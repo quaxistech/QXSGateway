@@ -63,3 +63,7 @@ CMakeUserPresets.json
 *.swo
 *~
 .cache/
+
+# Python: только исходники и тесты, без генерируемого bytecode.
+__pycache__/
+*.py[cod]

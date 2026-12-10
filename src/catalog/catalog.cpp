@@ -4,6 +4,7 @@
 #include <array>
 #include <charconv>
 #include <chrono>
+#include <tuple>
 #include <utility>
 
 namespace quaxis::gateway::catalog
@@ -240,6 +241,10 @@ namespace quaxis::gateway::catalog
                 require(covered.size() < max_operations && covered.emplace(identifier(o,"id"),
                     CoverageRecord{status,std::move(source),std::move(date),std::move(reason)}).second);
             }
+            // Один внешний method/path в рамках профиля регистрируется
+            // ровно один раз. Алиасы источника разрешаются на этапе review,
+            // иначе два ID могли бы получить разные квоты и политики.
+            std::set<std::tuple<std::string,Method,std::string>> endpoints;
             for (const auto& file : array(at(manifest,"operations"))) {
                 auto doc=reader.read(string(file));
                 for (const auto& item : array(doc)) {
@@ -268,6 +273,7 @@ namespace quaxis::gateway::catalog
                     // Даже валидный v2 path недопустим внутри UTA-профиля.
                     const auto& policy=trust.rest_profiles.at(profile_id);
                     require(valid_path(path) && path.starts_with(policy.path_prefix));
+                    require(endpoints.emplace(profile_id,method,path).second);
                     std::set<std::string,std::less<>> permissions;
                     for (const auto& v : array(at(o,"permissions"))) {
                         auto permission=string(v); require(valid_identifier(permission) && permissions.insert(std::move(permission)).second);

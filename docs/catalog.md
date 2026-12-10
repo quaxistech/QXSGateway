@@ -2,7 +2,7 @@
 
 База Gateway: `e082b33cda47a15341e99a9591d3e7022118e70f` (этап 3, 18/18
 тестов на целевой Ubuntu). QXSLib: `v0.1.0`,
-`1f0703d459774571bc2e94d3539dd73ed07e4f70`, без изменений. Целевая область SPEC уточнена: UTA-first, без обязательного Classic.
+`1f0703d459774571bc2e94d3539dd73ed07e4f70`, без изменений. Целевая область SPEC v1.2: современные интерфейсы UTA, актуальный SBE и hosted MCP.
 Эта поставка **не завершает этап 4 и не является релизом адаптера Bitget**.
 
 ## Что реализовано
@@ -19,43 +19,25 @@
 - `gatewayd --check-catalog exchanges/bitget`: offline validation.
   Проверка не открывает сеть, не активирует каталог, не означает готовность API.
 
-## Проверенный инвентарь верхнего уровня (2026-12-10)
+## Проверенный инвентарь UTA (2026-12-10)
 
-| Источник | Группы | Сумма опубликованных счётчиков |
-|---|---:|---:|
-| UTA REST | 19 | 308 |
-| Classic REST | 41 | 330 |
-| Всего REST | 60 | 638 |
+В 19 группах из Zudoku извлечены 342 записи / 338 уникальных method+path.
+Опубликованный счётчик 308 — не denominator для окончательной метрики coverage.
+Две пары alias совпадают; две пары Reality Order требуют разрешения конфликтов.
+`inventory.json` и `research/contracts/` — неисполняемый источник для review.
+Полный структурный аудит: 684 схемы, 386 примеров, 36 несоответствий источника.
 
-Это сумма counters на официальных страницах, не уникальное множество
-операций и не denominator для окончательной метрики coverage. Нельзя
-из этих чисел заключать, что все операции доступны конкретному аккаунту.
-`inventory.json` сохраняет все группы, их исходные числа и URL. Файл
-информационный: не входит в исполняемый manifest. Никакие непроверенные
-пути не генерируются автоматически из названий групп.
+Источники: [UTA API catalog](https://www.bitget.com/docs/uta/catalog),
+[UTA Quick Start](https://www.bitget.com/docs/uta/quick-start),
+[Market Data](https://www.bitget.com/docs/catalog/market/market-data),
+[REST errors](https://www.bitget.com/docs/uta/error-code/restapi),
+[SBE](https://www.bitget.com/docs/uta/websocket/sbe/sbe-intro),
+[Agent Hub](https://www.bitget.com/docs/uta/agent-hub).
 
-Источники:
-
-- https://www.bitget.com/docs/uta/catalog
-- https://www.bitget.com/docs/classic/catalog?tab=broker
-- https://www.bitget.com/docs/uta/quick-start
-- https://www.bitget.com/docs/classic/rest-api
-- https://www.bitget.com/docs/catalog/market/market-data
-- https://www.bitget.com/docs/catalog/classic-common-public/classic-common
-- https://www.bitget.com/docs/uta/error-code/restapi
-- https://www.bitget.com/docs/classic/error-code/restapi
-- https://www.bitget.com/docs/classic/websocket/intro
-- https://www.bitget.com/docs/uta/websocket/public/Tickers-Channel
-- https://www.bitget.com/docs/uta/websocket/sbe/sbe-intro
-- https://www.bitget.com/docs/uta/demo-trading/websocket
-- https://www.bitget.com/docs/uta/agent-hub
-
-UTA и Classic документируют 8000 REST requests/IP/min для обычного origin;
-UTA дополнительно указывает совместный REST/WS quota. Для обычных
-live REST профилей здесь выбран общий `bitget.common-ip` консервативно,
-чтобы не удвоить лимит по версиям. Coordinator ещё не существует;
-точная семантика всех групп, weight и временных окон должна быть сверена
-перед исполнением. VIP и Lo-La нельзя считать доступными обычному аккаунту.
+Для обычного origin документировано 8000 REST requests/IP/min; UTA также
+указывает совместный REST/WS quota. `bitget.common-ip` — общий локальный
+scope будущего coordinator. Он ещё не реализован; точная семантика квот
+сверяется до исполнения. VIP/Lo-La требуют подтверждённого доступа.
 
 Документированные кандидаты (без реального исполнения):
 
@@ -65,13 +47,8 @@ live REST профилей здесь выбран общий `bitget.common-ip`
 | bitget.uta.market.rpi-symbols | GET /api/v3/market/rpi-symbols | 10/s |
 | bitget.uta.market.tickers | GET /api/v3/market/tickers | 20/s |
 
-Classic-кандидат исключён из активируемого manifest. Старые отдельные
-Classic runtime descriptor/schema/fixture удаляются при переносе комплекта;
-официальные исходные контракты сохраняются в исследовательском корпусе.
-
-UTA time возвращает миллисекундный и микросекундный timestamps строками;
-Classic time — миллисекундный. Tickers request требует category, symbol
-необязателен. Поля ответа ticker зависят от продукта; документ не гарантирует
+UTA time возвращает миллисекундный и микросекундный timestamps строками.
+Tickers request требует category, symbol необязателен. Поля ответа ticker зависят от продукта; документ не гарантирует
 наличие всех полей, а пример spot содержит `platformTurnover24h`, хотя поле
 описано как rToken-only. Не запрещаем наличие этого поля для spot и не
 превращаем один пример в требование наличия каждого поля. Дополнительные
@@ -112,7 +89,7 @@ symlink в declared tree запрещены, общий объём 64 MiB, фа�
 (точные HTTPS origin, path-prefix, environment), известные signed-auth
 identifiers и официальные URL-prefixes документации. Bitget policy
 разрешает только `uta-v3`, `https://api.bitget.com`, `/api/v3/`, live;
-Classic или demo не могут быть активированы изменением JSON.
+Другие профили, включая ещё не реализованный demo, не могут быть активированы изменением JSON.
 Signed auth пока запрещён. Legacy-страницы UTA допускаются как evidence,
 но не как основание для произвольного расширения сетевой политики. Проверка строки
 origin не заменяет DNS/IP/TLS/peer policy. `path` — только буквальные
@@ -129,7 +106,7 @@ body и побочные эффекты в этом профиле. Права �
 явным public GET read, по умолчанию отсутствует. `safe_read` retry только
 GET/HEAD read и не является разрешением на повтор транспорта. Rate limits
 проверяются по scope, positive count/window/weight, согласованности группы;
-metadata ещё не исполняется. `timeout_ms` и `cache_ttl_ms` необязательны;
+metadata ещё не исполняется. Повторный method/path в одном профиле запрещён, даже под новым ID. `timeout_ms` и `cache_ttl_ms` необязательны;
 если отсутствуют, не выводим биржевые defaults из догадок. При будущем
 исполнении верхняя граница timeout определяется также Gateway Limits.
 
@@ -217,12 +194,11 @@ Store сейчас используется в интеграционных unit
 
 ```bash
 cd /home/quaxis/Development/repos/quaxistech/QXSGateway
-python3 scripts/check_stage3.py --phase all --jobs 1
+python3 scripts/check_gateway.py --phase all --jobs 1
 ./build/debug/gatewayd --check-catalog exchanges/bitget
 ```
 
-Скрипт сохранён под существующим именем, чтобы не плодить новые скрипты;
-обновлена проверяемая матрица: 9/9 Debug, Release и ASan+UBSan, 3/3 TSan,
+Единая проверяемая матрица: 9/9 Debug, Release и ASan+UBSan, 3/3 TSan,
 всего 30. Старые 18 относятся к принятому коммиту этапа 3. TSan scope
 по-прежнему исключает JSON-dependent модули, включая catalog, не является
 доказательством отсутствия races в Store. Concurrency snapshot проверяется

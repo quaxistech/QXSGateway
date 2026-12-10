@@ -18,7 +18,7 @@ namespace
     namespace fs=std::filesystem;
     namespace bj=boost::json;
     constexpr std::string_view uta="bitget.uta.market.time";
-    constexpr std::string_view classic="bitget.classic.public.time";
+    constexpr std::string_view unregistered="bitget.unregistered.operation";
     constexpr std::string_view rpi="bitget.uta.market.rpi-symbols";
     constexpr std::string_view tickers="bitget.uta.market.tickers";
     const fs::path uta_file="rest/uta-v3/market.json";
@@ -73,7 +73,7 @@ namespace
         check(rpi_op && !rpi_op->rate_limits.empty() && rpi_op->rate_limits.front().maximum==10,"RPI rate");
         const auto* profile=first->profile("uta-v3");
         check(profile && !profile->rate_limits.empty() && profile->rate_limits.front().maximum==8000,"common quota");
-        check(!first->find(classic) && !first->profile("classic-v2"),"Classic excluded");
+        check(!first->find(unregistered) && !first->profile("unapproved-profile"),"unapproved profile excluded");
         const auto* ticker_op=first->find(tickers);
         check(ticker_op && ticker_op->parameters.size()==2,"query mapping");
         check(first->find("not-registered")==nullptr,"unknown operation");
@@ -89,7 +89,7 @@ namespace
         check(first->validate_request(tickers,bj::object{{"category","spot"}})==V::invalid,"wrong enum case");
         check(first->validate_response(tickers,"success",read(source/"examples/uta-tickers.success.json"))==V::valid,"ticker example");
         check(first->validate_response(uta,"success",read(source/"examples/uta-time.success.json"))==V::valid,"UTA example");
-        check(first->validate_response(classic,"success",bj::object{})==V::indeterminate,"Classic not registered");
+        check(first->validate_response(unregistered,"success",bj::object{})==V::indeterminate,"unregistered response");
         check(first->validate_response(rpi,"success",read(source/"examples/uta-rpi-symbols.success.json"))==V::valid,"RPI example");
         check(first->validate_response(uta,"success",bj::parse(R"({"code":"00000","msg":"success","requestTime":1,"data":{"serverTime":"1"}})"))==V::invalid,"UTA microseconds required");
         check(first->validate_response(uta,"exchange_error",bj::parse(R"({"code":"40017","msg":"error"})"))==V::valid,"synthetic error");
@@ -103,12 +103,22 @@ namespace
         };
         rejects([](const fs::path& p){ mutate(p/"profiles.json",[](bj::value& d){d.as_array()[0].as_object()["origin"]="https://evil.example";}); },"origin allowlist");
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["path"]="/api/v3/../b";}); },"dot segments");
-        rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["path"]="/api/v2/public/time";}); },"Classic path in UTA");
+        rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["path"]="/api/v2/public/time";}); },"obsolete path in UTA");
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["path"]="/api/v30/market/time";}); },"prefix boundary");
-        rejects([](const fs::path& p){ mutate(p/"profiles.json",[](bj::value& d){auto extra=d.as_array()[0]; extra.as_object()["id"]="classic-v2"; d.as_array().push_back(std::move(extra));}); },"unapproved profile");
+        rejects([](const fs::path& p){ mutate(p/"profiles.json",[](bj::value& d){auto extra=d.as_array()[0]; extra.as_object()["id"]="unapproved-profile"; d.as_array().push_back(std::move(extra));}); },"unapproved profile");
         rejects([](const fs::path& p){ mutate(p/"profiles.json",[](bj::value& d){d.as_array()[0].as_object()["environment"]="demo";}); },"live origin cannot be relabelled demo");
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["path"]="/a?x=1";}); },"query in path");
-        rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){auto& a=d.as_array(); auto duplicate=a[0]; a.push_back(std::move(duplicate));}); },"duplicate ID");
+        rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){auto& a=d.as_array(); auto duplicate=a[0]; duplicate.as_object()["path"]="/api/v3/synthetic/duplicate-id"; a.push_back(std::move(duplicate));}); },"duplicate ID");
+        rejects([](const fs::path& p){
+            // Два разных ID и две корректные записи coverage не должны
+            // позволять зарегистрировать один внешний method/path дважды.
+            mutate(p/uta_file,[](bj::value& d){auto duplicate=d.as_array()[0];
+                duplicate.as_object()["id"]="bitget.uta.synthetic.alias";
+                d.as_array().push_back(std::move(duplicate));});
+            mutate(p/"coverage.json",[](bj::value& d){auto duplicate=d.as_array()[0];
+                duplicate.as_object()["id"]="bitget.uta.synthetic.alias";
+                d.as_array().push_back(std::move(duplicate));});
+        },"duplicate external endpoint");
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["kind"]="mcp";}); },"unsupported kind");
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["effect"]="withdraw";}); },"anonymous side effect");
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["auth"]="unknown";}); },"unknown auth");

@@ -15,7 +15,17 @@ import json
 from pathlib import Path
 import sys
 
-from import_bitget_contracts import unique, reject_constant, write_json
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    raise ValueError(f"non-finite JSON number: {value}")
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "exchanges/bitget/research/contracts"
@@ -68,7 +78,9 @@ def audit(root):
             raise ValueError("group count mismatch")
         for record in records:
             oid = record["id"]
-            if record["group"] != name or (name, oid) in ids or record["executable"] is not False:
+            if (record["group"] != name or (name, oid) in ids or
+                    record["executable"] is not False or record["profile"] != "uta-v3" or
+                    not record["path"].startswith("/api/v3/")):
                 raise ValueError("invalid source record")
             ids.add((name, oid))
             counts["contracts"] += 1
@@ -129,15 +141,22 @@ def audit(root):
               "examples": results, "source_example_conflicts": conflicts,
               "legacy_cross_check": dict(legacy_counts), "legacy_conflicts": legacy_conflicts,
               "semantic_approval": False, "executable_operations": 0}
-    write_json(root / "structural-audit.json", report)
     return report
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", nargs="?", type=Path, default=DEFAULT)
+    p.add_argument("--write", action="store_true", help="Explicitly regenerate the reference report")
     args = p.parse_args()
     report = audit(args.root)
+    target = args.root / "structural-audit.json"
+    if args.write:
+        # Отчёт содержит только целые счётчики и диагностические строки.
+        target.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True,
+                                     separators=(",", ":")) + "\n", encoding="utf-8")
+    elif load(target) != report:
+        raise ValueError("reference audit differs; review before regenerating")
     print(json.dumps({"counts": report["counts"], "schema_errors": len(report["schema_errors"]),
                       "source_example_conflicts": len(report["source_example_conflicts"]),
                       "legacy_cross_check": report["legacy_cross_check"]}, ensure_ascii=False))

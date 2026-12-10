@@ -52,7 +52,7 @@ int main(int argc, char** argv) {
         std::size_t operations=0,schemas=0,valid=0,invalid=0;
         std::set<std::pair<std::string,std::string>> seen;
         std::set<std::tuple<std::string,std::string,std::string>> unique_endpoints;
-        std::size_t uta_records=0,classic_records=0,uta_valid=0,uta_invalid=0;
+        require(manifest.at("groups").as_array().size() == 19,"UTA group count");
         for (const auto& group : manifest.at("groups").as_array()) {
             const auto name = str(group.at("group"));
             const auto file = str(group.at("file"));
@@ -68,10 +68,8 @@ int main(int argc, char** argv) {
                 ++operations;
                 const auto profile=str(record.at("profile"));
                 const auto path=str(record.at("path"));
-                const bool uta=profile=="uta-v3";
-                require(uta || profile=="classic-v2","unknown source profile");
-                if (uta) { ++uta_records; require(path.starts_with("/api/v3/"),"UTA path"); }
-                else ++classic_records;
+                require(profile == "uta-v3" && path.starts_with("/api/v3/"),
+                    "only current UTA source contracts are allowed");
                 unique_endpoints.emplace(profile,str(record.at("method")),path);
                 for (const auto& c : record.at("structural_cases").as_array()) {
                     const auto cid = str(c.at("name"));
@@ -87,8 +85,8 @@ int main(int argc, char** argv) {
                         const auto verdict = compiled->validate("source.json",ex.at("value"));
                         // Независимая reference-проверка фиксирует также ошибки
                         // документации. Никакого преобразования invalid в valid.
-                        if (it->second == "valid" && verdict == Verdict::valid) { ++valid; if (uta) ++uta_valid; }
-                        else if (it->second == "invalid" && verdict == Verdict::invalid) { ++invalid; if (uta) ++uta_invalid; }
+                        if (it->second == "valid" && verdict == Verdict::valid) ++valid;
+                        else if (it->second == "invalid" && verdict == Verdict::invalid) ++invalid;
                         else throw std::runtime_error("verdict mismatch: "+name+"/"+id+"/"+cid+
                             " expected "+it->second+" actual "+std::to_string(static_cast<int>(verdict)));
                         expected.erase(it);
@@ -98,13 +96,11 @@ int main(int argc, char** argv) {
         }
         require(expected.empty(),"unmatched audit examples");
         // Неподвижный regression fixture — не результат текущего live discovery.
-        require(operations == 676 && schemas == 1352 && valid == 685 && invalid == 63 &&
-            uta_records == 342 && classic_records == 334 && unique_endpoints.size() == 672 &&
-            uta_valid == 350 && uta_invalid == 36,
-            "source snapshot regression counts changed");
+        require(operations == 342 && schemas == 684 && valid == 350 && invalid == 36 &&
+            unique_endpoints.size() == 338,"UTA source snapshot regression counts changed");
         std::cout << "Source contracts: " << operations << "; schemas: " << schemas
                   << "; valid examples: " << valid << "; source contradictions: " << invalid
-                  << "; UTA records: " << uta_records << "; UTA source contradictions: " << uta_invalid << '\n';
+                  << "; unique UTA endpoints: " << unique_endpoints.size() << '\n';
         return 0;
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

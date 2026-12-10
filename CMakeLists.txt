@@ -95,9 +95,9 @@ if(BUILD_TESTING)
         add_test(NAME gateway.source_contracts COMMAND gateway_source_contracts_test
             "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget/research/contracts")
         find_package(Python3 REQUIRED COMPONENTS Interpreter)
-        add_test(NAME gateway.source_import COMMAND ${Python3_EXECUTABLE}
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/import_bitget_contracts_test.py")
-        set_tests_properties(gateway.source_contracts gateway.source_import PROPERTIES TIMEOUT 120)
+        add_test(NAME gateway.source_inventory COMMAND ${Python3_EXECUTABLE}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/source_inventory_test.py")
+        set_tests_properties(gateway.source_contracts gateway.source_inventory PROPERTIES TIMEOUT 120)
         add_test(NAME gateway.lifecycle COMMAND ${Python3_EXECUTABLE}
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/lifecycle.py"
             "$<TARGET_FILE:gatewayd>" "${CMAKE_CURRENT_SOURCE_DIR}/config/gateway.example.json"

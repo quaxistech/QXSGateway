@@ -8,11 +8,11 @@ C++23, Linux, CMake 3.28+, Ninja. Нормативный документ — [S
 Фундаментальное ядро (этап 3) принято: 18/18 тестов на целевой Ubuntu.
 Этап 4 в разработке: проверяемый REST catalog, профиль JSON Schema,
 immutable revision и атомарный reload в памяти. Первый адаптер ориентирован
-на UTA V3; Classic V2 хранится только как исследовательский справочный corpus.
+исключительно на UTA V3, текущий UTA WS JSON/RPC, SBE и hosted Agent Hub.
 Описаны три документированные публичные UTA REST-операции, но ни одна ещё
 не исполняется. Из официального Zudoku извлечены 342 UTA записи (338 уникальных
-method/path); все 60 групп вместе с Classic — 676 записей. Семантическая
-проверка endpoint-level, WS/SBE/MCP и авторизованных профилей не завершена. Каталог проверяется отдельно от Runtime, не активируется
+method/path) в 19 группах. Семантическая проверка endpoint-level, WS/SBE/MCP
+и авторизованных профилей не завершена. Каталог проверяется отдельно от Runtime, не активируется
 при запуске демона. `ready=false`, `listener_active=false`, `catalog_revision=null`.
 Демон не открывает сетевых портов, Unix sockets или БД. Не устанавливать
 его как production gateway и не передавать ему API-ключи.
@@ -41,7 +41,7 @@ ctest --preset debug
 Другие presets: `release`, `asan`, `tsan`. Полная проверка текущего этапа:
 
 ```bash
-python3 scripts/check_stage3.py --phase all --jobs 1
+python3 scripts/check_gateway.py --phase all --jobs 1
 ```
 
 Логи и JUnit: `build/gateway-checks/`. Ожидается 9 тестов в Debug,
@@ -50,6 +50,8 @@ TSan покрывает domain, ResourceBudget и Runtime; JSON/Config, catalog 
 launcher не собираются в этом профиле в соответствии с принятой QXSLib
 матрицей. Это ограничение, а не утверждение о TSan-проверке всего демона.
 Скрипт не меняет исходники, Git index, коммиты и удалённый репозиторий.
+После восстановления файлов из архива, если сохранены старые timestamps,
+один раз используйте `--clean`. В обычной работе нужна incremental build.
 
 ## Запуск ядра после сборки
 
