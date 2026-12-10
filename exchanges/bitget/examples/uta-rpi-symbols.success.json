@@ -1,0 +1,11 @@
+{
+  "code": "00000",
+  "msg": "success",
+  "requestTime": 1780000000000,
+  "data": [
+    {
+      "category": "spot",
+      "symbol": "BTCUSDT"
+    }
+  ]
+}

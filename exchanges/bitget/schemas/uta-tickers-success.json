@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "SPOT",
+              "USDT-FUTURES",
+              "COIN-FUTURES",
+              "USDC-FUTURES"
+            ]
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "type": "string"
+          },
+          "openPrice24h": {
+            "type": "string"
+          },
+          "lowPrice24h": {
+            "type": "string"
+          },
+          "highPrice24h": {
+            "type": "string"
+          },
+          "ask1Price": {
+            "type": "string"
+          },
+          "bid1Price": {
+            "type": "string"
+          },
+          "bid1Size": {
+            "type": "string"
+          },
+          "ask1Size": {
+            "type": "string"
+          },
+          "price24hPcnt": {
+            "type": "string"
+          },
+          "turnover24h": {
+            "type": "string"
+          },
+          "volume24h": {
+            "type": "string"
+          },
+          "indexPrice": {
+            "type": "string"
+          },
+          "markPrice": {
+            "type": "string"
+          },
+          "fundingRate": {
+            "type": "string"
+          },
+          "openInterest": {
+            "type": "string"
+          },
+          "deliveryStartTime": {
+            "type": "string"
+          },
+          "deliveryTime": {
+            "type": "string"
+          },
+          "platformTurnover24h": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "deliveryStatus": {
+            "type": "string",
+            "enum": [
+              "delivery_config_period",
+              "delivery_normal",
+              "delivery_before",
+              "delivery_period"
+            ]
+          }
+        },
+        "required": [
+          "category",
+          "symbol"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "additionalProperties": true
+}

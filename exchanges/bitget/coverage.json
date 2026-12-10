@@ -1,0 +1,23 @@
+[
+  {
+    "id": "bitget.uta.market.time",
+    "status": "DOCUMENTED",
+    "source": "https://www.bitget.com/docs/catalog/market/market-data",
+    "verified_at": "2026-12-10",
+    "reason": "Success contract checked against official documentation; common error envelope is provisional, execution and live verification are not implemented."
+  },
+  {
+    "id": "bitget.uta.market.rpi-symbols",
+    "status": "DOCUMENTED",
+    "source": "https://www.bitget.com/docs/catalog/market/market-data",
+    "verified_at": "2026-12-10",
+    "reason": "Success contract checked against official documentation; common error envelope is provisional, execution and live verification are not implemented."
+  },
+  {
+    "id": "bitget.uta.market.tickers",
+    "status": "DOCUMENTED",
+    "source": "https://www.bitget.com/docs/catalog/market/market-data",
+    "verified_at": "2026-12-10",
+    "reason": "Request fields and published response field types checked; conditional field presence and error variants require further verification. No execution or live verification."
+  }
+]

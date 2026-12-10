@@ -1,0 +1,9 @@
+{
+  "code": "00000",
+  "msg": "success",
+  "requestTime": 1780000000000,
+  "data": {
+    "serverTime": "1780000000000",
+    "serverTimeMicros": "1780000000000000"
+  }
+}

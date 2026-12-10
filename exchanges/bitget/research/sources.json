@@ -1,0 +1,379 @@
+{
+  "verified_at": "2026-12-10",
+  "scope": "Verified official REST group links and advertised counts; not endpoint-level completion",
+  "rest": [
+    {
+      "profile": "uta-v3",
+      "source": "https://www.bitget.com/docs/uta/catalog",
+      "groups": [
+        {
+          "name": "market",
+          "advertised_count": 35,
+          "source": "https://www.bitget.com/docs/catalog/market"
+        },
+        {
+          "name": "trading",
+          "advertised_count": 42,
+          "source": "https://www.bitget.com/docs/catalog/trading"
+        },
+        {
+          "name": "account",
+          "advertised_count": 59,
+          "source": "https://www.bitget.com/docs/catalog/account"
+        },
+        {
+          "name": "tax",
+          "advertised_count": 1,
+          "source": "https://www.bitget.com/docs/catalog/tax"
+        },
+        {
+          "name": "copy-trading",
+          "advertised_count": 9,
+          "source": "https://www.bitget.com/docs/catalog/copy-trading"
+        },
+        {
+          "name": "earn",
+          "advertised_count": 32,
+          "source": "https://www.bitget.com/docs/catalog/earn"
+        },
+        {
+          "name": "p2p",
+          "advertised_count": 18,
+          "source": "https://www.bitget.com/docs/catalog/p2p"
+        },
+        {
+          "name": "crypto-loans",
+          "advertised_count": 11,
+          "source": "https://www.bitget.com/docs/catalog/crypto-loans"
+        },
+        {
+          "name": "reality",
+          "advertised_count": 16,
+          "source": "https://www.bitget.com/docs/catalog/reality"
+        },
+        {
+          "name": "stock-plus",
+          "advertised_count": 25,
+          "source": "https://www.bitget.com/docs/catalog/stock-plus"
+        },
+        {
+          "name": "institutional-loan",
+          "advertised_count": 9,
+          "source": "https://www.bitget.com/docs/catalog/institutional-loan"
+        },
+        {
+          "name": "broker",
+          "advertised_count": 14,
+          "source": "https://www.bitget.com/docs/catalog/broker"
+        },
+        {
+          "name": "affiliate",
+          "advertised_count": 9,
+          "source": "https://www.bitget.com/docs/catalog/affiliate"
+        },
+        {
+          "name": "institutional-rate-limit",
+          "advertised_count": 2,
+          "source": "https://www.bitget.com/docs/catalog/institutional-rate-limit"
+        },
+        {
+          "name": "stp-group",
+          "advertised_count": 4,
+          "source": "https://www.bitget.com/docs/catalog/stp-group"
+        },
+        {
+          "name": "custody",
+          "advertised_count": 6,
+          "source": "https://www.bitget.com/docs/catalog/custody"
+        },
+        {
+          "name": "cfd-market",
+          "advertised_count": 2,
+          "source": "https://www.bitget.com/docs/catalog/cfd-market"
+        },
+        {
+          "name": "cfd-trade",
+          "advertised_count": 9,
+          "source": "https://www.bitget.com/docs/catalog/cfd-trade"
+        },
+        {
+          "name": "cfd-account",
+          "advertised_count": 5,
+          "source": "https://www.bitget.com/docs/catalog/cfd-account"
+        }
+      ],
+      "advertised_total": 308
+    },
+    {
+      "profile": "classic-v2",
+      "source": "https://www.bitget.com/docs/classic/catalog",
+      "groups": [
+        {
+          "name": "public-notice",
+          "advertised_count": 1,
+          "source": "https://www.bitget.com/docs/catalog/classic-common-notice"
+        },
+        {
+          "name": "public-trading-insights",
+          "advertised_count": 11,
+          "source": "https://www.bitget.com/docs/catalog/classic-common-apidata"
+        },
+        {
+          "name": "public-config",
+          "advertised_count": 3,
+          "source": "https://www.bitget.com/docs/catalog/classic-common-public"
+        },
+        {
+          "name": "public-assets",
+          "advertised_count": 3,
+          "source": "https://www.bitget.com/docs/catalog/classic-common-account"
+        },
+        {
+          "name": "virtual-subaccount",
+          "advertised_count": 8,
+          "source": "https://www.bitget.com/docs/catalog/classic-common-vsubaccount"
+        },
+        {
+          "name": "spot-market",
+          "advertised_count": 11,
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-market"
+        },
+        {
+          "name": "spot-account",
+          "advertised_count": 21,
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-account"
+        },
+        {
+          "name": "spot-bgb-convert",
+          "advertised_count": 3,
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-bgb-convert"
+        },
+        {
+          "name": "spot-trade",
+          "advertised_count": 11,
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-trade"
+        },
+        {
+          "name": "spot-convert",
+          "advertised_count": 4,
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-convert"
+        },
+        {
+          "name": "spot-trigger",
+          "advertised_count": 7,
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-plan"
+        },
+        {
+          "name": "futures-market",
+          "advertised_count": 20,
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-market"
+        },
+        {
+          "name": "futures-account",
+          "advertised_count": 20,
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-account"
+        },
+        {
+          "name": "futures-trade",
+          "advertised_count": 13,
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-trade"
+        },
+        {
+          "name": "futures-trigger",
+          "advertised_count": 9,
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-plan"
+        },
+        {
+          "name": "futures-position",
+          "advertised_count": 5,
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-position"
+        },
+        {
+          "name": "margin-cross-account",
+          "advertised_count": 10,
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-cross-account"
+        },
+        {
+          "name": "margin-cross-trade",
+          "advertised_count": 8,
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-cross-trade"
+        },
+        {
+          "name": "margin-cross-records",
+          "advertised_count": 5,
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-cross-record"
+        },
+        {
+          "name": "margin-isolated-account",
+          "advertised_count": 10,
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-isolated-account"
+        },
+        {
+          "name": "margin-isolated-trade",
+          "advertised_count": 8,
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-isolated-trade"
+        },
+        {
+          "name": "margin-isolated-records",
+          "advertised_count": 5,
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-isolated-record"
+        },
+        {
+          "name": "margin-common",
+          "advertised_count": 2,
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-common"
+        },
+        {
+          "name": "copy-spot-trader",
+          "advertised_count": 12,
+          "source": "https://www.bitget.com/docs/catalog/classic-copytrading-spot-trader"
+        },
+        {
+          "name": "copy-spot-follower",
+          "advertised_count": 10,
+          "source": "https://www.bitget.com/docs/catalog/classic-copytrading-spot-follower"
+        },
+        {
+          "name": "copy-futures-trader",
+          "advertised_count": 15,
+          "source": "https://www.bitget.com/docs/catalog/classic-copytrading-future-trader"
+        },
+        {
+          "name": "copy-futures-follower",
+          "advertised_count": 10,
+          "source": "https://www.bitget.com/docs/catalog/classic-copytrading-future-follower"
+        },
+        {
+          "name": "tax",
+          "advertised_count": 4,
+          "source": "https://www.bitget.com/docs/catalog/classic-tax-tax-records"
+        },
+        {
+          "name": "p2p",
+          "advertised_count": 4,
+          "source": "https://www.bitget.com/docs/catalog/classic-p2p-p2p"
+        },
+        {
+          "name": "affiliate",
+          "advertised_count": 8,
+          "source": "https://www.bitget.com/docs/catalog/classic-affiliate-customer-info"
+        },
+        {
+          "name": "broker-api-key",
+          "advertised_count": 4,
+          "source": "https://www.bitget.com/docs/catalog/classic-broker-apikey"
+        },
+        {
+          "name": "broker-commission",
+          "advertised_count": 3,
+          "source": "https://www.bitget.com/docs/catalog/classic-broker-commission"
+        },
+        {
+          "name": "broker-subaccount",
+          "advertised_count": 17,
+          "source": "https://www.bitget.com/docs/catalog/classic-broker-subaccount"
+        },
+        {
+          "name": "institutional-account",
+          "advertised_count": 4,
+          "source": "https://www.bitget.com/docs/catalog/classic-instloan-account"
+        },
+        {
+          "name": "institutional-orders",
+          "advertised_count": 2,
+          "source": "https://www.bitget.com/docs/catalog/classic-instloan-orders"
+        },
+        {
+          "name": "institutional-public",
+          "advertised_count": 3,
+          "source": "https://www.bitget.com/docs/catalog/classic-instloan-public"
+        },
+        {
+          "name": "earn-on-chain-elite",
+          "advertised_count": 8,
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-elite"
+        },
+        {
+          "name": "simple-earn",
+          "advertised_count": 9,
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-savings"
+        },
+        {
+          "name": "sharkfin",
+          "advertised_count": 7,
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-sharkfin"
+        },
+        {
+          "name": "earn-loan",
+          "advertised_count": 11,
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-loan"
+        },
+        {
+          "name": "earn-account",
+          "advertised_count": 1,
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-account"
+        }
+      ],
+      "advertised_total": 330
+    }
+  ],
+  "additional_interfaces": [
+    {
+      "name": "uta-ws-json",
+      "source": "https://www.bitget.com/docs/uta/quick-start",
+      "state": "INVENTORY_REQUIRED"
+    },
+    {
+      "name": "classic-ws-json",
+      "source": "https://www.bitget.com/docs/classic/websocket/intro",
+      "state": "INVENTORY_REQUIRED"
+    },
+    {
+      "name": "uta-sbe",
+      "source": "https://www.bitget.com/docs/uta/websocket/sbe/sbe-intro",
+      "state": "INVENTORY_REQUIRED",
+      "documented_channels": [
+        "Depth50",
+        "BestBidAsk",
+        "Trade"
+      ]
+    },
+    {
+      "name": "agent-hub-mcp",
+      "source": "https://www.bitget.com/docs/uta/agent-hub",
+      "state": "INVENTORY_REQUIRED"
+    },
+    {
+      "name": "demo-vip-lo-la",
+      "source": "https://www.bitget.com/docs/uta/quick-start",
+      "state": "INVENTORY_REQUIRED"
+    }
+  ],
+  "descriptors_in_this_revision": 4,
+  "ready": 0,
+  "live_verified": 0,
+  "legacy_roots": [
+    "https://www.bitget.com/legacy-docs/uta/intro",
+    "https://www.bitget.com/legacy-docs/classic/intro"
+  ],
+  "extra_pages": [
+    "https://www.bitget.com/docs/uta/quick-start",
+    "https://www.bitget.com/docs/uta/best-practices-guide",
+    "https://www.bitget.com/docs/classic/rest-api",
+    "https://www.bitget.com/docs/uta/websocket/public/Tickers-Channel",
+    "https://www.bitget.com/docs/uta/websocket/sbe/sbe-intro",
+    "https://www.bitget.com/legacy-docs/uta/sbe/sbe-depth50",
+    "https://www.bitget.com/legacy-docs/uta/sbe/sbe-bbo",
+    "https://www.bitget.com/legacy-docs/uta/sbe/sbe-trade",
+    "https://www.bitget.com/docs/uta/agent-hub",
+    "https://www.bitget.com/support/articles/12560603902071",
+    "https://www.bitget.com/legacy-docs/uta/public/Instruments",
+    "https://www.bitget.com/legacy-docs/uta/trade/Place-Order",
+    "https://www.bitget.com/legacy-docs/uta/trade/Get-Order-History",
+    "https://www.bitget.com/docs/catalog/market/market-data",
+    "https://www.bitget.com/docs/catalog/trading/order-management",
+    "https://www.bitget.com/docs/catalog/cfd-account/cfd-account",
+    "https://www.bitget.com/docs/catalog/classic-spot-trade/classic-spot-trade",
+    "https://www.bitget.com/docs/catalog/classic-copytrading-future-follower/classic-copytrading-future-copytrade-follower"
+  ]
+}

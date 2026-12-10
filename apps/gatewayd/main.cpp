@@ -1,5 +1,6 @@
 #include "core/application.hpp"
 #include "core/config.hpp"
+#include "exchanges/bitget/catalog_policy.hpp"
 #include <qxs/cli.hpp>
 #include <qxs/log.hpp>
 #include <qxs/process.hpp>
@@ -71,9 +72,28 @@ int main(int argc, char** argv)
         auto configured = qxs::cli::configure_service(cli,options,"gatewayd",QXS_GATEWAY_VERSION);
         if (!configured) return fail("CLI configuration failed");
         bool diagnostics = false;
+        std::string catalog_dir;
+        cli.add_option("--check-catalog",catalog_dir,"Validate Bitget catalog offline; no network or activation");
         cli.add_flag("--diagnostics",diagnostics,"Start core, print diagnostics, then shut down");
         const auto parsed = qxs::cli::parse(cli,argc,argv,std::cout,std::cerr);
         if (!parsed.run) return parsed.exit_code;
+        if (!catalog_dir.empty()) {
+            if (!options.config.empty() || options.check_config || diagnostics)
+                return fail("Choose catalog inspection alone");
+            auto revision=catalog::Revision::load(catalog_dir,bitget::catalog_trust());
+            if (!revision) {
+                // Не печатаем путь, содержимое документа и произвольный what().
+                std::cerr << "Catalog rejected: " << catalog::issue_name(revision.error().issue) << '\n';
+                return 1;
+            }
+            boost::json::object result;
+            result["catalog_revision"]=(*revision)->id();
+            result["documented_operations"]=(*revision)->operation_count();
+            result["executable_operations"]=0;
+            result["activated"]=false;
+            std::cout << boost::json::serialize(result) << '\n';
+            return std::cout ? 0 : 1;
+        }
         if (options.config.empty() || (options.check_config && diagnostics))
             return fail("Specify --config; choose at most one inspection mode");
         auto settings = quaxis::gateway::load_settings(options.config);

@@ -1,0 +1,491 @@
+{
+  "verified_at": "2026-12-10",
+  "scope": "UTA V3 target; Classic reference only. Advertised counts retained as historical evidence, not acceptance denominator.",
+  "rest": [
+    {
+      "profile": "uta-v3",
+      "source": "https://www.bitget.com/docs/uta/catalog",
+      "groups": [
+        {
+          "name": "account",
+          "source": "https://www.bitget.com/docs/catalog/account",
+          "advertised_count": 59,
+          "structured_count": 64,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "affiliate",
+          "source": "https://www.bitget.com/docs/catalog/affiliate",
+          "advertised_count": 9,
+          "structured_count": 9,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "broker",
+          "source": "https://www.bitget.com/docs/catalog/broker",
+          "advertised_count": 14,
+          "structured_count": 17,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "cfd-account",
+          "source": "https://www.bitget.com/docs/catalog/cfd-account",
+          "advertised_count": 5,
+          "structured_count": 5,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "cfd-market",
+          "source": "https://www.bitget.com/docs/catalog/cfd-market",
+          "advertised_count": 2,
+          "structured_count": 2,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "cfd-trade",
+          "source": "https://www.bitget.com/docs/catalog/cfd-trade",
+          "advertised_count": 9,
+          "structured_count": 9,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "copy-trading",
+          "source": "https://www.bitget.com/docs/catalog/copy-trading",
+          "advertised_count": 9,
+          "structured_count": 27,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "crypto-loans",
+          "source": "https://www.bitget.com/docs/catalog/crypto-loans",
+          "advertised_count": 11,
+          "structured_count": 11,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "custody",
+          "source": "https://www.bitget.com/docs/catalog/custody",
+          "advertised_count": 6,
+          "structured_count": 6,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "earn",
+          "source": "https://www.bitget.com/docs/catalog/earn",
+          "advertised_count": 32,
+          "structured_count": 32,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "institutional-loan",
+          "source": "https://www.bitget.com/docs/catalog/institutional-loan",
+          "advertised_count": 9,
+          "structured_count": 10,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "institutional-rate-limit",
+          "source": "https://www.bitget.com/docs/catalog/institutional-rate-limit",
+          "advertised_count": 2,
+          "structured_count": 2,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "market",
+          "source": "https://www.bitget.com/docs/catalog/market",
+          "advertised_count": 35,
+          "structured_count": 41,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "p2p",
+          "source": "https://www.bitget.com/docs/catalog/p2p",
+          "advertised_count": 18,
+          "structured_count": 18,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "reality",
+          "source": "https://www.bitget.com/docs/catalog/reality",
+          "advertised_count": 16,
+          "structured_count": 17,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "stock-plus",
+          "source": "https://www.bitget.com/docs/catalog/stock-plus",
+          "advertised_count": 25,
+          "structured_count": 25,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "stp-group",
+          "source": "https://www.bitget.com/docs/catalog/stp-group",
+          "advertised_count": 4,
+          "structured_count": 4,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "tax",
+          "source": "https://www.bitget.com/docs/catalog/tax",
+          "advertised_count": 1,
+          "structured_count": 1,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "trading",
+          "source": "https://www.bitget.com/docs/catalog/trading",
+          "advertised_count": 42,
+          "structured_count": 42,
+          "navigation_state": "NAVIGATION_MATCHED"
+        }
+      ],
+      "advertised_total": 308,
+      "target_scope": true,
+      "structured_records": 342,
+      "unique_method_path_within_profile": 338
+    },
+    {
+      "profile": "classic-v2",
+      "source": "https://www.bitget.com/docs/classic/catalog?tab=broker",
+      "groups": [
+        {
+          "name": "classic-affiliate-customer-info",
+          "source": "https://www.bitget.com/docs/catalog/classic-affiliate-customer-info",
+          "advertised_count": 8,
+          "structured_count": 9,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-broker-apikey",
+          "source": "https://www.bitget.com/docs/catalog/classic-broker-apikey",
+          "advertised_count": 4,
+          "structured_count": 4,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-broker-commission",
+          "source": "https://www.bitget.com/docs/catalog/classic-broker-commission",
+          "advertised_count": 3,
+          "structured_count": 6,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-broker-subaccount",
+          "source": "https://www.bitget.com/docs/catalog/classic-broker-subaccount",
+          "advertised_count": 17,
+          "structured_count": 17,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-common-account",
+          "source": "https://www.bitget.com/docs/catalog/classic-common-account",
+          "advertised_count": 3,
+          "structured_count": 3,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-common-apidata",
+          "source": "https://www.bitget.com/docs/catalog/classic-common-apidata",
+          "advertised_count": 11,
+          "structured_count": 11,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-common-notice",
+          "source": "https://www.bitget.com/docs/catalog/classic-common-notice",
+          "advertised_count": 1,
+          "structured_count": 1,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-common-public",
+          "source": "https://www.bitget.com/docs/catalog/classic-common-public",
+          "advertised_count": 3,
+          "structured_count": 3,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-common-vsubaccount",
+          "source": "https://www.bitget.com/docs/catalog/classic-common-vsubaccount",
+          "advertised_count": 8,
+          "structured_count": 8,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-contract-account",
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-account",
+          "advertised_count": 20,
+          "structured_count": 20,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-contract-market",
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-market",
+          "advertised_count": 20,
+          "structured_count": 20,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-contract-plan",
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-plan",
+          "advertised_count": 9,
+          "structured_count": 9,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-contract-position",
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-position",
+          "advertised_count": 5,
+          "structured_count": 5,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-contract-trade",
+          "source": "https://www.bitget.com/docs/catalog/classic-contract-trade",
+          "advertised_count": 13,
+          "structured_count": 13,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-copytrading-future-follower",
+          "source": "https://www.bitget.com/docs/catalog/classic-copytrading-future-follower",
+          "advertised_count": 10,
+          "structured_count": 10,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-copytrading-future-trader",
+          "source": "https://www.bitget.com/docs/catalog/classic-copytrading-future-trader",
+          "advertised_count": 15,
+          "structured_count": 15,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-copytrading-spot-follower",
+          "source": "https://www.bitget.com/docs/catalog/classic-copytrading-spot-follower",
+          "advertised_count": 10,
+          "structured_count": 10,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-copytrading-spot-trader",
+          "source": "https://www.bitget.com/docs/catalog/classic-copytrading-spot-trader",
+          "advertised_count": 12,
+          "structured_count": 12,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-instloan-account",
+          "source": "https://www.bitget.com/docs/catalog/classic-instloan-account",
+          "advertised_count": 4,
+          "structured_count": 4,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-instloan-orders",
+          "source": "https://www.bitget.com/docs/catalog/classic-instloan-orders",
+          "advertised_count": 2,
+          "structured_count": 2,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-instloan-public",
+          "source": "https://www.bitget.com/docs/catalog/classic-instloan-public",
+          "advertised_count": 3,
+          "structured_count": 3,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-margin-common",
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-common",
+          "advertised_count": 2,
+          "structured_count": 2,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-margin-cross-account",
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-cross-account",
+          "advertised_count": 10,
+          "structured_count": 10,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-margin-cross-record",
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-cross-record",
+          "advertised_count": 5,
+          "structured_count": 5,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-margin-cross-trade",
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-cross-trade",
+          "advertised_count": 8,
+          "structured_count": 8,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-margin-isolated-account",
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-isolated-account",
+          "advertised_count": 10,
+          "structured_count": 10,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-margin-isolated-record",
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-isolated-record",
+          "advertised_count": 5,
+          "structured_count": 5,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-margin-isolated-trade",
+          "source": "https://www.bitget.com/docs/catalog/classic-margin-isolated-trade",
+          "advertised_count": 8,
+          "structured_count": 8,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-p2p-p2p",
+          "source": "https://www.bitget.com/docs/catalog/classic-p2p-p2p",
+          "advertised_count": 4,
+          "structured_count": 4,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-spot-account",
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-account",
+          "advertised_count": 21,
+          "structured_count": 21,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-spot-bgb-convert",
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-bgb-convert",
+          "advertised_count": 3,
+          "structured_count": 3,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-spot-convert",
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-convert",
+          "advertised_count": 4,
+          "structured_count": 4,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-spot-market",
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-market",
+          "advertised_count": 11,
+          "structured_count": 11,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-spot-plan",
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-plan",
+          "advertised_count": 7,
+          "structured_count": 7,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-spot-trade",
+          "source": "https://www.bitget.com/docs/catalog/classic-spot-trade",
+          "advertised_count": 11,
+          "structured_count": 11,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "classic-tax-tax-records",
+          "source": "https://www.bitget.com/docs/catalog/classic-tax-tax-records",
+          "advertised_count": 4,
+          "structured_count": 4,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "earn-classic-account",
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-account",
+          "advertised_count": 1,
+          "structured_count": 1,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "earn-classic-elite",
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-elite",
+          "advertised_count": 8,
+          "structured_count": 8,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "earn-classic-loan",
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-loan",
+          "advertised_count": 11,
+          "structured_count": 11,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "earn-classic-savings",
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-savings",
+          "advertised_count": 9,
+          "structured_count": 9,
+          "navigation_state": "NAVIGATION_MATCHED"
+        },
+        {
+          "name": "earn-classic-sharkfin",
+          "source": "https://www.bitget.com/docs/catalog/earn-classic-sharkfin",
+          "advertised_count": 7,
+          "structured_count": 7,
+          "navigation_state": "NAVIGATION_MATCHED"
+        }
+      ],
+      "advertised_total": 330,
+      "target_scope": false,
+      "structured_records": 334,
+      "unique_method_path_within_profile": 334
+    }
+  ],
+  "additional_interfaces": [
+    {
+      "name": "uta-ws-json",
+      "source": "https://www.bitget.com/docs/uta/quick-start",
+      "state": "INVENTORY_REQUIRED"
+    },
+    {
+      "name": "classic-ws-json",
+      "source": "https://www.bitget.com/docs/classic/websocket/intro",
+      "state": "REFERENCE_ONLY"
+    },
+    {
+      "name": "uta-sbe",
+      "source": "https://www.bitget.com/docs/uta/websocket/sbe/sbe-intro",
+      "state": "INVENTORY_REQUIRED",
+      "documented_channels": [
+        "Depth50",
+        "BestBidAsk",
+        "Trade"
+      ]
+    },
+    {
+      "name": "agent-hub-mcp",
+      "source": "https://www.bitget.com/docs/uta/agent-hub",
+      "state": "INVENTORY_REQUIRED"
+    },
+    {
+      "name": "demo-vip-lo-la",
+      "source": "https://www.bitget.com/docs/uta/quick-start",
+      "state": "INVENTORY_REQUIRED"
+    }
+  ],
+  "descriptors_in_this_revision": 3,
+  "ready": 0,
+  "live_verified": 0,
+  "source_corpus": {
+    "groups": 60,
+    "records": 676,
+    "unique_profile_method_path": 672,
+    "unique_method_path": 669,
+    "schema_count": 1352,
+    "source_example_conflicts": 63,
+    "uta_source_example_conflicts": 36,
+    "semantic_review_complete": false
+  }
+}

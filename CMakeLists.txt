@@ -53,9 +53,15 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     add_library(gateway_config STATIC src/core/config.cpp src/core/request.cpp)
     target_link_libraries(gateway_config PUBLIC gateway_domain QXS::config
         PRIVATE gateway_build_options)
+    # Каталог использует строгий JSON QXSLib, поэтому следует тому же
+    # ограничению TSan, что и config. Не создаём подмену реализации.
+    add_library(gateway_catalog STATIC src/catalog/schema.cpp src/catalog/catalog.cpp
+        src/exchanges/bitget/catalog_policy.cpp)
+    target_link_libraries(gateway_catalog PUBLIC gateway_domain QXS::config
+        PRIVATE gateway_build_options)
     add_executable(gatewayd apps/gatewayd/main.cpp)
     target_compile_definitions(gatewayd PRIVATE QXS_GATEWAY_VERSION="${PROJECT_VERSION}")
-    target_link_libraries(gatewayd PRIVATE gateway_runtime gateway_config
+    target_link_libraries(gatewayd PRIVATE gateway_runtime gateway_config gateway_catalog
         QXS::process QXS::log QXS::cli gateway_build_options)
 endif()
 
@@ -75,10 +81,27 @@ if(BUILD_TESTING)
         add_executable(gateway_config_test tests/unit/config_test.cpp)
         target_link_libraries(gateway_config_test PRIVATE gateway_config gateway_build_options)
         add_test(NAME gateway.config COMMAND gateway_config_test)
+        add_executable(gateway_schema_test tests/unit/schema_test.cpp)
+        target_link_libraries(gateway_schema_test PRIVATE gateway_catalog gateway_build_options)
+        add_test(NAME gateway.schema COMMAND gateway_schema_test)
+        add_executable(gateway_catalog_test tests/unit/catalog_test.cpp)
+        target_link_libraries(gateway_catalog_test PRIVATE gateway_catalog gateway_build_options)
+        add_test(NAME gateway.catalog COMMAND gateway_catalog_test
+            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget")
+        # Реальные структурные схемы производителя как offline regression
+        # fixtures. Исследовательский corpus не активируется в runtime.
+        add_executable(gateway_source_contracts_test tests/unit/source_contracts_test.cpp)
+        target_link_libraries(gateway_source_contracts_test PRIVATE gateway_catalog gateway_build_options)
+        add_test(NAME gateway.source_contracts COMMAND gateway_source_contracts_test
+            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget/research/contracts")
         find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        add_test(NAME gateway.source_import COMMAND ${Python3_EXECUTABLE}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/import_bitget_contracts_test.py")
+        set_tests_properties(gateway.source_contracts gateway.source_import PROPERTIES TIMEOUT 120)
         add_test(NAME gateway.lifecycle COMMAND ${Python3_EXECUTABLE}
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/lifecycle.py"
-            "$<TARGET_FILE:gatewayd>" "${CMAKE_CURRENT_SOURCE_DIR}/config/gateway.example.json")
-        set_tests_properties(gateway.config gateway.lifecycle PROPERTIES TIMEOUT 40)
+            "$<TARGET_FILE:gatewayd>" "${CMAKE_CURRENT_SOURCE_DIR}/config/gateway.example.json"
+            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget")
+        set_tests_properties(gateway.config gateway.lifecycle gateway.schema gateway.catalog PROPERTIES TIMEOUT 60)
     endif()
 endif()

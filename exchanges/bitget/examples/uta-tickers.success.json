@@ -1,0 +1,23 @@
+{
+  "code": "00000",
+  "msg": "success",
+  "requestTime": 1780000000000,
+  "data": [
+    {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "lastPrice": "90000.0000000000000001",
+      "openPrice24h": "91000",
+      "highPrice24h": "93000",
+      "lowPrice24h": "89000",
+      "ask1Price": "90001",
+      "bid1Price": "90000",
+      "bid1Size": "0.123",
+      "ask1Size": "0.234",
+      "price24hPcnt": "-0.01",
+      "turnover24h": "123456789.123456789",
+      "volume24h": "1234.123456789",
+      "ts": "1780000000000"
+    }
+  ]
+}

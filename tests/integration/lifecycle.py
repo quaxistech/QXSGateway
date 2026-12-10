@@ -11,6 +11,7 @@ import tempfile
 
 EXE = sys.argv[1]
 CONFIG = sys.argv[2]
+CATALOG = sys.argv[3]
 
 
 def require(condition, message):
@@ -69,12 +70,19 @@ def main():
     require("0.1.0" in run("--version").stdout, "wrong gateway version")
     require("--check-config" in run("--help").stdout, "missing CLI option")
     run(expected=1)
+    checked = json.loads(run("--check-catalog", CATALOG).stdout)
+    require(checked["catalog_revision"] == "bitget-2026-12-10-r2" and checked["documented_operations"] == 3 and checked["executable_operations"] == 0
+            and checked["activated"] is False, "false catalog readiness")
+    run("--check-catalog", CATALOG, "--config", CONFIG, expected=1)
+    run("--check-catalog", CATALOG, "--diagnostics", expected=1)
     run("--config", CONFIG, "--check-config", "--diagnostics", expected=1)
     secret_marker = "PRIVATE_MARKER_NOT_FOR_LOG"
     result = run("--" + secret_marker, expected=1)
     require(secret_marker not in result.stderr and secret_marker not in result.stdout, "argv leaked")
     with tempfile.TemporaryDirectory() as directory:
         path = pathlib.Path(directory) / "config.json"
+        result = run("--check-catalog", str(pathlib.Path(directory) / secret_marker), expected=1)
+        require(secret_marker not in result.stderr and secret_marker not in result.stdout, "catalog path leaked")
         path.write_text(json.dumps({"schema_version": 1, secret_marker: "secret"}), encoding="utf-8")
         result = run("--config", str(path), "--check-config", expected=1)
         require(secret_marker not in result.stderr and secret_marker not in result.stdout, "config leaked")

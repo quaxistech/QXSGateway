@@ -1,0 +1,117 @@
+#pragma once
+
+#include "catalog/schema.hpp"
+#include "core/contracts.hpp"
+#include <atomic>
+#include <filesystem>
+#include <memory>
+#include <span>
+#include <vector>
+
+namespace quaxis::gateway::catalog
+{
+    // Политика доверия передаётся владельцем приложения, не клиентом и не
+    // самим каталогом. Совпадение origin НЕ заменяет DNS/IP/TLS policy.
+    // Привязка профиля к origin, окружению и пространству REST paths.
+    // Каталог не может расширять эту политику: для нового профиля нужен
+    // явно проверенный контракт в адаптере (включая demo и VIP).
+    struct TrustedRestProfile {
+        std::string origin;
+        std::string path_prefix;
+        Environment environment;
+    };
+    struct Trust {
+        std::string exchange;
+        std::map<std::string, TrustedRestProfile, std::less<>> rest_profiles;
+        std::set<std::string, std::less<>> signed_auth;
+        std::set<std::string, std::less<>> documentation_prefixes;
+    };
+    enum class Method { get, post, put, patch, delete_, head, options };
+    enum class Location { query, body };
+    enum class Scope { ip, uid, account, api_key, connection };
+    enum class Coverage { documented, ready, live_verified, access_required, no_documented_api, deprecated };
+    struct RateLimit {
+        std::string group;
+        Scope scope;
+        std::uint64_t maximum, weight;
+        std::chrono::milliseconds window;
+    };
+    struct Parameter { std::string name; Location location; };
+    struct Profile {
+        std::string id, origin, source, verified_at;
+        Environment environment;
+        std::vector<RateLimit> rate_limits;
+    };
+    struct Operation {
+        OperationIdentity identity;
+        Method method;
+        std::string path, auth, source, verified_at, request_schema;
+        std::vector<std::string> permissions;
+        std::vector<Parameter> parameters;
+        std::map<std::string,std::string,std::less<>> response_variants;
+        std::vector<RateLimit> rate_limits;
+        bool safe_read_retry;
+        std::optional<std::chrono::milliseconds> cache_ttl;
+        std::optional<std::chrono::milliseconds> timeout;
+        Coverage coverage;
+    };
+    struct CoverageRecord {
+        Coverage status;
+        std::string source, verified_at, reason;
+    };
+    struct ErrorRule {
+        Status status;
+        // Только кандидат для безопасных чтений. Никакой автоматической
+        // классификации доставки и никакого разрешения повтора записи.
+        bool retryable_read;
+        std::string source, verified_at;
+    };
+    enum class Issue { invalid_document, file_error, unsupported_contract, incompatible_revision,
+        concurrent_reload, memory_limit };
+    struct LoadError {
+        Issue issue;
+        std::string file; // Только проверенный относительный путь.
+        std::error_code cause{};
+    };
+    [[nodiscard]] std::string_view issue_name(Issue) noexcept;
+
+    class Revision final {
+    public:
+        using Ptr = std::shared_ptr<const Revision>;
+        using Outcome = std::expected<Ptr,LoadError>;
+        [[nodiscard]] static Outcome load(const std::filesystem::path&, const Trust&);
+        [[nodiscard]] const std::string& id() const noexcept { return id_; }
+        [[nodiscard]] const std::string& exchange() const noexcept { return exchange_; }
+        [[nodiscard]] std::size_t operation_count() const noexcept { return operations_.size(); }
+        // Возвращаем borrowed pointer; владелец обязан держать Ptr весь
+        // срок использования. Никаких ссылок на сменяемый mutable каталог.
+        [[nodiscard]] const Operation* find(std::string_view id) const;
+        [[nodiscard]] const Profile* profile(std::string_view id) const;
+        [[nodiscard]] const CoverageRecord* coverage_record(std::string_view id) const;
+        [[nodiscard]] const ErrorRule* error(std::string_view profile, std::string_view code) const;
+        [[nodiscard]] Verdict validate_request(std::string_view id, const boost::json::value&) const;
+        [[nodiscard]] Verdict validate_response(std::string_view id, std::string_view variant,
+            const boost::json::value&) const;
+        [[nodiscard]] bool compatible_with(const Revision& previous) const;
+    private:
+        Revision(std::string id, std::string exchange, Schemas schemas)
+            : id_(std::move(id)), exchange_(std::move(exchange)), schemas_(std::move(schemas)) {}
+        std::string id_, exchange_;
+        Schemas schemas_;
+        std::map<std::string,Profile,std::less<>> profiles_;
+        std::map<std::string,Operation,std::less<>> operations_;
+        std::map<std::string,CoverageRecord,std::less<>> coverage_;
+        std::map<std::string,std::map<std::string,ErrorRule,std::less<>>,std::less<>> errors_;
+    };
+
+    class Store final {
+    public:
+        // Пустой Store означает отсутствие принятой ревизии, а не готовность.
+        [[nodiscard]] Revision::Ptr snapshot() const noexcept;
+        // Сначала полный load; затем единственный CAS. При любой ошибке
+        // старая ревизия остаётся доступной. Конкурентный reload не теряется.
+        [[nodiscard]] Revision::Outcome reload(const std::filesystem::path&, const Trust&);
+    private:
+        std::atomic<Revision::Ptr> current_{};
+    };
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "bitget.uta.market.time",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/time",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "empty-request.json",
+    "response_variants": {
+      "success": "uta-time-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.time",
+        "scope": "ip",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/market-data",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "bitget.uta.market.rpi-symbols",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/rpi-symbols",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "empty-request.json",
+    "response_variants": {
+      "success": "uta-rpi-symbols-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.rpi-symbols",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/market-data",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "bitget.uta.market.tickers",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/tickers",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "uta-tickers-request.json",
+    "response_variants": {
+      "success": "uta-tickers-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.tickers",
+        "scope": "ip",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/market-data",
+    "verified_at": "2026-12-10"
+  }
+]

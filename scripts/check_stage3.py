@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Приёмка только фундаментального ядра; не повторяет полную QXSLib acceptance."""
+"""Регрессионная матрица текущего Gateway, включая каталог; не повторяет QXSLib acceptance."""
 import argparse
 import os
 import pathlib
@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASE_TESTS = {"gateway.dependencies", "gateway.domain", "gateway.application"}
-FULL_TESTS = BASE_TESTS | {"gateway.config", "gateway.lifecycle"}
+FULL_TESTS = BASE_TESTS | {"gateway.config", "gateway.lifecycle", "gateway.schema", "gateway.catalog", "gateway.source_contracts", "gateway.source_import"}
 
 
 def run(command, log, env):
@@ -50,7 +50,7 @@ def main():
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
-    logs = ROOT / "build" / "stage3-checks"
+    logs = ROOT / "build" / "gateway-checks"
     logs.mkdir(parents=True, exist_ok=True)
     phases = ["debug", "release", "asan", "tsan"] if args.phase == "all" else [args.phase]
     count = 0
@@ -66,14 +66,14 @@ def main():
         junit.unlink(missing_ok=True)
         run(["ctest", "--preset", phase, "--output-junit", str(junit)], logs / f"{phase}-test.log", env)
         count += verify_report(junit, BASE_TESTS if phase == "tsan" else FULL_TESTS)
-    print(f"STAGE 3 {'MATRIX' if args.phase == 'all' else args.phase.upper()} PASSED: {count} test cases; logs: {logs}")
+    print(f"GATEWAY {'MATRIX' if args.phase == 'all' else args.phase.upper()} PASSED: {count} test cases; logs: {logs}")
     if "tsan" in phases:
-        print("TSan scope: domain, resources, Runtime; JSON/Config and daemon launcher excluded explicitly.")
+        print("TSan scope: domain, resources, Runtime; JSON/Config, catalog and daemon launcher excluded explicitly.")
 
 
 if __name__ == "__main__":
     try:
         main()
     except (RuntimeError, OSError, ET.ParseError) as error:
-        print(f"STAGE 3 FAILED: {error}", file=sys.stderr)
+        print(f"GATEWAY FAILED: {error}", file=sys.stderr)
         sys.exit(1)

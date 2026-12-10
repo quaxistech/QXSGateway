@@ -1,0 +1,18 @@
+[
+  {
+    "id": "uta-v3",
+    "origin": "https://api.bitget.com",
+    "environment": "live",
+    "rate_limits": [
+      {
+        "group": "bitget.common-ip",
+        "scope": "ip",
+        "max": 8000,
+        "weight": 1,
+        "window_ms": 60000
+      }
+    ],
+    "source": "https://www.bitget.com/docs/uta/quick-start",
+    "verified_at": "2026-12-10"
+  }
+]

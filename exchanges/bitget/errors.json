@@ -1,0 +1,74 @@
+[
+  {
+    "profile": "uta-v3",
+    "code": "25000",
+    "status": "UPSTREAM_ERROR",
+    "retryable_read": false,
+    "source": "https://www.bitget.com/docs/uta/error-code/restapi",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "profile": "uta-v3",
+    "code": "25001",
+    "status": "TIMEOUT",
+    "retryable_read": false,
+    "source": "https://www.bitget.com/docs/uta/error-code/restapi",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "profile": "uta-v3",
+    "code": "25004",
+    "status": "RATE_LIMITED",
+    "retryable_read": false,
+    "source": "https://www.bitget.com/docs/uta/error-code/restapi",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "profile": "uta-v3",
+    "code": "40006",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://www.bitget.com/docs/uta/error-code/restapi",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "profile": "uta-v3",
+    "code": "40008",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://www.bitget.com/docs/uta/error-code/restapi",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "profile": "uta-v3",
+    "code": "40009",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://www.bitget.com/docs/uta/error-code/restapi",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "profile": "uta-v3",
+    "code": "40017",
+    "status": "EXCHANGE_REJECTED",
+    "retryable_read": false,
+    "source": "https://www.bitget.com/docs/uta/error-code/restapi",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "profile": "uta-v3",
+    "code": "25620",
+    "status": "ACCESS_DENIED",
+    "retryable_read": false,
+    "source": "https://www.bitget.com/docs/uta/error-code/restapi",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "profile": "uta-v3",
+    "code": "25212",
+    "status": "UPSTREAM_ERROR",
+    "retryable_read": false,
+    "source": "https://www.bitget.com/docs/uta/error-code/restapi",
+    "verified_at": "2026-12-10"
+  }
+]

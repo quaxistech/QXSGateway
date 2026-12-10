@@ -5,11 +5,15 @@ C++23, Linux, CMake 3.28+, Ninja. Нормативный документ — [S
 
 ## Текущее состояние
 
-Этап 3: фундаментальное ядро. Первый будущий адаптер — Bitget. На этом
-этапе `gatewayd` запускает QXSLib Runtime, проверяет конфигурацию, выводит
-локальные диагностические снимки и штатно останавливается по SIGINT/SIGTERM.
-Каталог, входящий API, SDK, реальные биржевые операции и transport ещё не
-подключены. `ready=false`, `listener_active=false`, `catalog_revision=null`.
+Фундаментальное ядро (этап 3) принято: 18/18 тестов на целевой Ubuntu.
+Этап 4 в разработке: проверяемый REST catalog, профиль JSON Schema,
+immutable revision и атомарный reload в памяти. Первый адаптер ориентирован
+на UTA V3; Classic V2 хранится только как исследовательский справочный corpus.
+Описаны три документированные публичные UTA REST-операции, но ни одна ещё
+не исполняется. Из официального Zudoku извлечены 342 UTA записи (338 уникальных
+method/path); все 60 групп вместе с Classic — 676 записей. Семантическая
+проверка endpoint-level, WS/SBE/MCP и авторизованных профилей не завершена. Каталог проверяется отдельно от Runtime, не активируется
+при запуске демона. `ready=false`, `listener_active=false`, `catalog_revision=null`.
 Демон не открывает сетевых портов, Unix sockets или БД. Не устанавливать
 его как production gateway и не передавать ему API-ключи.
 
@@ -40,9 +44,9 @@ ctest --preset debug
 python3 scripts/check_stage3.py --phase all --jobs 1
 ```
 
-Логи и JUnit: `build/stage3-checks/`. Ожидается 5 тестов в Debug,
-Release и ASan/UBSan, 3 в TSan (18 зарегистрированных тестов суммарно).
-TSan покрывает domain, ResourceBudget и Runtime; JSON/Config и полноценный
+Логи и JUnit: `build/gateway-checks/`. Ожидается 9 тестов в Debug,
+Release и ASan/UBSan, 3 в TSan (30 зарегистрированных тестов суммарно).
+TSan покрывает domain, ResourceBudget и Runtime; JSON/Config, catalog и полноценный
 launcher не собираются в этом профиле в соответствии с принятой QXSLib
 матрицей. Это ограничение, а не утверждение о TSan-проверке всего демона.
 Скрипт не меняет исходники, Git index, коммиты и удалённый репозиторий.
@@ -51,11 +55,13 @@ launcher не собираются в этом профиле в соответ�
 
 ```bash
 ./build/debug/gatewayd --version
+./build/debug/gatewayd --check-catalog exchanges/bitget
 ./build/debug/gatewayd --config config/gateway.example.json --check-config
 ./build/debug/gatewayd --config config/gateway.example.json --diagnostics
 ./build/debug/gatewayd --config config/gateway.example.json
 ```
 
+`--check-catalog` проверяет документированную кандидатную ревизию, не запускает сеть и не означает готовность API.
 `--check-config` не создаёт workers, слушателей или хранилищ.
 `--diagnostics` выполняет полный lifecycle ядра и завершает процесс.
 Обычный запуск ожидает SIGINT/SIGTERM, остановить Ctrl+C. Стандартный
@@ -63,3 +69,6 @@ launcher не собираются в этом профиле в соответ�
 `--config` обязателен для запуска; конфигурация не содержит секретов.
 
 Подробности: [docs/foundation.md](docs/foundation.md).
+
+Формат и границы текущего каталога: [docs/catalog.md](docs/catalog.md).
+Исходные контракты и аудит: [docs/bitget-contracts.md](docs/bitget-contracts.md).

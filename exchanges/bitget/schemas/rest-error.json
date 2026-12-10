@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "not": {
+        "const": "00000"
+      }
+    },
+    "msg": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "code",
+    "msg"
+  ],
+  "additionalProperties": true
+}
