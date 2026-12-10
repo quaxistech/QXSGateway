@@ -1,69 +1,26 @@
 {
-    "version": 6,
-
-    "cmakeMinimumRequired": {
-        "major": 3,
-        "minor": 28,
-        "patch": 0
-    },
-
-    "configurePresets": [
-        {
-            "name": "debug",
-            "displayName": "QXSGateway Debug",
-            "description": "Сборка для разработки и отладки",
-            "generator": "Ninja",
-            "binaryDir": "${sourceDir}/build/debug",
-
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_CXX_COMPILER": "g++",
-                "BUILD_TESTING": "ON"
-            }
-        },
-
-        {
-            "name": "release",
-            "displayName": "QXSGateway Release",
-            "description": "Оптимизированная сборка",
-            "inherits": "debug",
-            "binaryDir": "${sourceDir}/build/release",
-
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release"
-            }
-        }
-    ],
-
-    "buildPresets": [
-        {
-            "name": "debug",
-            "configurePreset": "debug"
-        },
-
-        {
-            "name": "release",
-            "configurePreset": "release"
-        }
-    ],
-
-    "testPresets": [
-        {
-            "name": "debug",
-            "configurePreset": "debug",
-
-            "output": {
-                "outputOnFailure": true
-            }
-        },
-
-        {
-            "name": "release",
-            "configurePreset": "release",
-
-            "output": {
-                "outputOnFailure": true
-            }
-        }
-    ]
+  "version": 6,
+  "cmakeMinimumRequired": {"major": 3, "minor": 28, "patch": 0},
+  "configurePresets": [
+    {"name": "debug", "generator": "Ninja", "binaryDir": "${sourceDir}/build/debug",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "CMAKE_CXX_COMPILER": "g++", "BUILD_TESTING": "ON", "GATEWAY_SANITIZER": "none"}},
+    {"name": "release", "inherits": "debug", "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}},
+    {"name": "asan", "inherits": "debug", "binaryDir": "${sourceDir}/build/asan",
+      "cacheVariables": {"GATEWAY_SANITIZER": "address"}},
+    {"name": "tsan", "inherits": "debug", "binaryDir": "${sourceDir}/build/tsan",
+      "cacheVariables": {"GATEWAY_SANITIZER": "thread"}}
+  ],
+  "buildPresets": [
+    {"name": "debug", "configurePreset": "debug"},
+    {"name": "release", "configurePreset": "release"},
+    {"name": "asan", "configurePreset": "asan"},
+    {"name": "tsan", "configurePreset": "tsan"}
+  ],
+  "testPresets": [
+    {"name": "debug", "configurePreset": "debug", "output": {"outputOnFailure": true}, "execution": {"noTestsAction": "error"}},
+    {"name": "release", "configurePreset": "release", "output": {"outputOnFailure": true}, "execution": {"noTestsAction": "error"}},
+    {"name": "asan", "configurePreset": "asan", "output": {"outputOnFailure": true}, "execution": {"noTestsAction": "error"}},
+    {"name": "tsan", "configurePreset": "tsan", "output": {"outputOnFailure": true}, "execution": {"noTestsAction": "error"}}
+  ]
 }

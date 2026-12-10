@@ -1,110 +1,125 @@
-// ============================================================
-// QXSGateway
-//
-// Основная точка входа в серверное приложение gatewayd.
-//
-// На текущем этапе программа поддерживает вывод версии
-// и справочной информации.
-//
-// В дальнейшем здесь будет выполняться запуск сервиса,
-// загрузка конфигурации и инициализация сетевого контура.
-// ============================================================
-
-// Стандартные коды завершения программы.
-#include <cstdlib>
-
-// Стандартные потоки ввода и вывода.
+#include "core/application.hpp"
+#include "core/config.hpp"
+#include <qxs/cli.hpp>
+#include <qxs/log.hpp>
+#include <qxs/process.hpp>
+#include <qxs/version.hpp>
+#include <CLI/CLI.hpp>
+#include <boost/json.hpp>
+#include <array>
 #include <iostream>
-
-// Строковое представление без копирования строки.
-#include <string_view>
-
 
 namespace
 {
-
-    // Вывод версии приложения.
-    //
-    // noexcept не указываем, поскольку операции вывода
-    // потенциально могут завершиться исключением.
-    void print_version()
+    using namespace quaxis::gateway;
+    // Только контролируемые поля, без пути config, request body, argv,
+    // секретов или содержимого исключений. stdout — локальная диагностика,
+    // не входящий /v1/status. Логи идут через QXSLib на stderr.
+    std::string phase(qxs::health::Phase p)
     {
-        std::cout
-            << "QXSGateway "
-            << QXS_GATEWAY_VERSION
-            << '\n';
+        switch (p) {
+        case qxs::health::Phase::starting: return "STARTING";
+        case qxs::health::Phase::running: return "RUNNING";
+        case qxs::health::Phase::stopping: return "STOPPING";
+        case qxs::health::Phase::stopped: return "STOPPED";
+        case qxs::health::Phase::failed: return "FAILED";
+        }
+        return "FAILED";
     }
-
-
-    // Вывод справочной информации.
-    void print_help()
+    void print_diagnostics(const Diagnostics& d)
     {
-        std::cout
-            << "QXSGateway\n"
-            << "Cryptocurrency Exchange Connectivity Gateway\n"
-            << '\n'
-            << "Usage:\n"
-            << "  gatewayd --version    Show version\n"
-            << "  gatewayd --help       Show help\n";
+        boost::json::object out;
+        out["version"] = QXS_GATEWAY_VERSION;
+        out["qxslib_version"] = std::string(qxs::version());
+        out["phase"] = phase(d.health.phase);
+        out["live"] = d.health.live;
+        out["ready"] = d.health.ready;
+        out["catalog_revision"] = nullptr;
+        out["listener_active"] = false;
+        out["uptime_ms"] = d.uptime.count();
+        out["worker_queued"] = d.workers.queued;
+        out["worker_running"] = d.workers.running;
+        out["worker_accepted"] = d.workers.accepted;
+        out["worker_rejected"] = d.workers.rejected;
+        out["schedules"] = d.scheduler.registered;
+        out["budget_open"] = d.resources.accepting;
+        out["clients"] = d.resources.used.clients;
+        out["pending_requests"] = d.resources.used.pending;
+        out["buffer_bytes"] = d.resources.used.bytes;
+        out["max_clients"] = d.resources.capacity.clients;
+        out["max_pending_requests"] = d.resources.capacity.pending;
+        out["max_buffer_bytes"] = d.resources.capacity.bytes;
+        boost::json::array blocked;
+        for (const auto& dep : d.health.dependencies) {
+            if (dep.status != qxs::health::Status::healthy || dep.stale)
+                blocked.emplace_back(dep.dependency.name);
+        }
+        out["unready_dependencies"] = std::move(blocked);
+        std::cout << boost::json::serialize(out) << std::endl;
     }
-
+    int fail(const char* message)
+    {
+        std::cerr << message << '\n'; return 1;
+    }
 }
 
-
-// Главная функция программы.
-//
-// argc — количество аргументов командной строки.
-//
-// argv — массив указателей на строки, содержащие
-// аргументы командной строки.
-//
-// argv[0] содержит имя или путь запускаемой программы.
-int main(int argc, char* argv[])
+int main(int argc, char** argv)
 {
-    // Если пользователь запустил программу без аргументов,
-    // выводим справочную информацию.
-    if (argc == 1)
-    {
-        print_help();
-
-        return EXIT_SUCCESS;
+    try {
+        CLI::App cli{"QXSGateway foundation (no network listeners)"};
+        qxs::cli::ServiceOptions options;
+        auto configured = qxs::cli::configure_service(cli,options,"gatewayd",QXS_GATEWAY_VERSION);
+        if (!configured) return fail("CLI configuration failed");
+        bool diagnostics = false;
+        cli.add_flag("--diagnostics",diagnostics,"Start core, print diagnostics, then shut down");
+        const auto parsed = qxs::cli::parse(cli,argc,argv,std::cout,std::cerr);
+        if (!parsed.run) return parsed.exit_code;
+        if (options.config.empty() || (options.check_config && diagnostics))
+            return fail("Specify --config; choose at most one inspection mode");
+        auto settings = quaxis::gateway::load_settings(options.config);
+        if (!settings) return fail("Invalid configuration");
+        // Проверка конфигурации не создаёт threads, sockets, DB или файлы.
+        if (options.check_config) { std::cout << "Configuration OK\n"; return 0; }
+        // Сигналы блокируются ДО создания logger/Runtime workers. Signals
+        // уничтожается последним: все потоки уже завершены к restore mask.
+        const std::array watched{qxs::process::Signal::interrupt,qxs::process::Signal::terminate};
+        auto signals = qxs::process::Signals::create(watched);
+        if (!signals) return fail("Signal initialization failed");
+        qxs::LogOptions log_options;
+        log_options.queue_capacity = settings->log_queue;
+        auto logs = qxs::LogContext::create(log_options);
+        if (!logs) return fail("Log initialization failed");
+        qxs::LoggerOptions logger_options;
+        logger_options.level = settings->debug_logging ? qxs::LogLevel::debug : qxs::LogLevel::info;
+        auto logger = (*logs)->create_logger("gateway.core",logger_options);
+        if (!logger) return fail("Logger initialization failed");
+        auto app = quaxis::gateway::Application::create(*settings);
+        if (!app) return fail("Runtime initialization failed");
+        if (auto started = (*app)->start(); !started) return fail("Runtime startup failed");
+        (void)logger->log(qxs::LogLevel::info,"foundation_started",
+            qxs::PublicText("Core running; catalog and incoming API unavailable"));
+        auto snap = (*app)->snapshot();
+        if (!snap) return fail("Diagnostics failed");
+        print_diagnostics(*snap);
+        bool signal_ok = true;
+        if (!diagnostics) {
+            const auto received = (*signals)->wait();
+            signal_ok = received.has_value();
+        }
+        const auto stopped = (*app)->shutdown();
+        const auto final = (*app)->snapshot();
+        if (final) print_diagnostics(*final);
+        // Уничтожение Runtime до shutdown логгера, чтобы никакие будущие
+        // callbacks не могли логировать через закрытый backend.
+        app->reset();
+        (void)logger->log(stopped ? qxs::LogLevel::info : qxs::LogLevel::error,
+            "foundation_stopped",qxs::PublicText("Core lifecycle completed"));
+        const auto stats = (*logs)->shutdown();
+        if (!signal_ok || !stopped || !final || !std::cout || stats.backend_errors != 0 ||
+            stats.final_flush_errors != 0 || stats.dispatch_errors != 0)
+            return fail("Core shutdown or diagnostics failed");
+        return 0;
+    } catch (...) {
+        return fail("Gateway failure");
     }
-
-    // На данном этапе поддерживаем ровно один аргумент.
-    if (argc != 2)
-    {
-        std::cerr << "Invalid number of arguments.\n";
-
-        return EXIT_FAILURE;
-    }
-
-    // Создаём строковое представление первого аргумента.
-    //
-    // std::string_view не выделяет дополнительную память
-    // и не копирует содержимое исходной строки.
-    const std::string_view argument{argv[1]};
-
-    // Проверяем запрос версии приложения.
-    if (argument == "--version")
-    {
-        print_version();
-
-        return EXIT_SUCCESS;
-    }
-
-    // Проверяем запрос справочной информации.
-    if (argument == "--help")
-    {
-        print_help();
-
-        return EXIT_SUCCESS;
-    }
-
-    // Неизвестный аргумент считается ошибкой.
-    std::cerr
-        << "Unknown argument: "
-        << argument
-        << '\n';
-
-    return EXIT_FAILURE;
 }

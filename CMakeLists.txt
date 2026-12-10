@@ -1,155 +1,84 @@
-# ============================================================
-# QXSGateway — основная конфигурация системы сборки.
-# ============================================================
-
-# Минимальная версия CMake.
 cmake_minimum_required(VERSION 3.28)
+project(QXSGateway VERSION 0.1.0
+    DESCRIPTION "Cryptocurrency Exchange Connectivity Gateway" LANGUAGES CXX)
 
-# Название проекта, текущая версия и используемый язык.
-project(
-    QXSGateway
-    VERSION 0.1.0
-    DESCRIPTION "Cryptocurrency Exchange Connectivity Gateway"
-    LANGUAGES CXX
-)
-
-# ============================================================
-# Настройки языка C++.
-# ============================================================
-
-# Используем стандарт C++23.
 set(CMAKE_CXX_STANDARD 23)
-
-# Запрещаем автоматический переход на более старый стандарт.
-# Если компилятор не поддерживает C++23, конфигурация
-# проекта должна завершиться ошибкой.
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-# Отключаем нестандартные расширения компилятора GNU.
-# Предпочитаем стандартный C++23.
 set(CMAKE_CXX_EXTENSIONS OFF)
-
-# Отключаем автоматическое сканирование модулей C++20/23.
-#
-# В проекте используются традиционные заголовочные файлы,
-# поэтому дополнительный анализ зависимостей модулей
-# на данном этапе не требуется.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-
-# Создаём compile_commands.json.
-# Этот файл содержит команды компиляции каждого файла
-# и используется средствами анализа кода в VS Code.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# ============================================================
-# Поиск внешних библиотек.
-# ============================================================
+# Санитайзер должен инструментировать и Gateway, и подключаемые архивы.
+# Нельзя смешивать ASan и TSan в одном процессе.
+set(GATEWAY_SANITIZER "none" CACHE STRING "none, address, thread")
+set_property(CACHE GATEWAY_SANITIZER PROPERTY STRINGS none address thread)
+if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    message(FATAL_ERROR "Gateway requires GCC or Clang on Linux")
+endif()
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "Gateway requires Linux")
+endif()
+if(GATEWAY_SANITIZER STREQUAL "address")
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer
+        -fno-sanitize-recover=all -fno-pie)
+    add_link_options(-fsanitize=address,undefined -no-pie)
+elseif(GATEWAY_SANITIZER STREQUAL "thread")
+    add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=thread)
+elseif(NOT GATEWAY_SANITIZER STREQUAL "none")
+    message(FATAL_ERROR "Unknown GATEWAY_SANITIZER")
+endif()
+# Принятая QXSLib проверена с Werror; распространяем его на оба дерева.
+add_compile_options(-Werror)
 
-# Boost.JSON.
-# Базовые заголовочные файлы Boost также содержат
-# Boost.Asio и Boost.Beast.
-find_package(Boost 1.83 CONFIG REQUIRED COMPONENTS json)
-
-# Библиотека для выполнения HTTP/HTTPS-запросов.
-find_package(CURL REQUIRED)
-
-# Библиотека криптографии и TLS.
-find_package(OpenSSL 3.0 REQUIRED)
-
-# Библиотека локального технического журнала.
-find_package(SQLite3 REQUIRED)
-
-# Поддержка многопоточности.
+# ResourceBudget использует std::mutex/std::jthread; общий Threads target
+# виден и QXSLib в дочерней директории.
 find_package(Threads REQUIRED)
+include(cmake/QXSLib.cmake)
 
-# ============================================================
-# Общие параметры компиляции.
-# ============================================================
+add_library(gateway_build_options INTERFACE)
+target_compile_options(gateway_build_options INTERFACE
+    -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 
-# INTERFACE — специальная цель CMake, которая сама
-# не создаёт исполняемый файл или библиотеку.
-# Она хранит настройки, используемые другими целями.
-add_library(qxs_build_options INTERFACE)
+# Модуль без JSON отделён для настоящего TSan-теста, а не для заглушек.
+add_library(gateway_domain STATIC src/core/contracts.cpp src/core/resources.cpp)
+target_include_directories(gateway_domain PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(gateway_domain PUBLIC QXS::core Threads::Threads PRIVATE gateway_build_options)
 
-# Настраиваем предупреждения компилятора.
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+add_library(gateway_runtime STATIC src/core/application.cpp)
+target_link_libraries(gateway_runtime PUBLIC gateway_domain QXS::runtime
+    PRIVATE gateway_build_options)
 
-    target_compile_options(
-        qxs_build_options
-        INTERFACE
-            -Wall
-            -Wextra
-            -Wpedantic
-            -Wconversion
-            -Wshadow
-    )
-
+if(NOT GATEWAY_SANITIZER STREQUAL "thread")
+    add_library(gateway_config STATIC src/core/config.cpp src/core/request.cpp)
+    target_link_libraries(gateway_config PUBLIC gateway_domain QXS::config
+        PRIVATE gateway_build_options)
+    add_executable(gatewayd apps/gatewayd/main.cpp)
+    target_compile_definitions(gatewayd PRIVATE QXS_GATEWAY_VERSION="${PROJECT_VERSION}")
+    target_link_libraries(gatewayd PRIVATE gateway_runtime gateway_config
+        QXS::process QXS::log QXS::cli gateway_build_options)
 endif()
 
-# ============================================================
-# Основное исполняемое приложение.
-# ============================================================
-
-# Создаём исполняемый файл gatewayd.
-add_executable(
-    gatewayd
-    apps/gatewayd/main.cpp
-)
-
-# Передаём версию проекта в исходный код C++.
-# Благодаря этому версия хранится в одном месте — CMake.
-target_compile_definitions(
-    gatewayd
-    PRIVATE
-        QXS_GATEWAY_VERSION="${PROJECT_VERSION}"
-)
-
-# Подключаем общие параметры компиляции.
-target_link_libraries(
-    gatewayd
-    PRIVATE
-        qxs_build_options
-)
-
-# ============================================================
-# Автоматическое тестирование.
-# ============================================================
-
-# Подключаем стандартную систему тестирования CTest.
 include(CTest)
-
-# Тесты собираются, если BUILD_TESTING включён.
 if(BUILD_TESTING)
-
-    # Создаём программу проверки зависимостей.
-    add_executable(
-        qxs_dependency_test
-        tests/unit/dependency_test.cpp
-    )
-
-    # Подключаем все основные библиотеки проекта.
-    target_link_libraries(
-        qxs_dependency_test
-        PRIVATE
-            qxs_build_options
-            Boost::json
-            CURL::libcurl
-            OpenSSL::SSL
-            OpenSSL::Crypto
-            SQLite::SQLite3
-            Threads::Threads
-    )
-
-    # Регистрируем тест проверки библиотек.
-    add_test(
-        NAME dependencies
-        COMMAND qxs_dependency_test
-    )
-
-    # Регистрируем тест запуска основной программы.
-    add_test(
-        NAME gateway_version
-        COMMAND gatewayd --version
-    )
-
+    add_executable(qxs_dependency_test tests/unit/dependency_test.cpp)
+    target_link_libraries(qxs_dependency_test PRIVATE gateway_runtime gateway_build_options)
+    add_test(NAME gateway.dependencies COMMAND qxs_dependency_test)
+    add_executable(gateway_domain_test tests/unit/domain_test.cpp)
+    target_link_libraries(gateway_domain_test PRIVATE gateway_domain gateway_build_options)
+    add_test(NAME gateway.domain COMMAND gateway_domain_test)
+    add_executable(gateway_application_test tests/unit/application_test.cpp)
+    target_link_libraries(gateway_application_test PRIVATE gateway_runtime gateway_build_options)
+    add_test(NAME gateway.application COMMAND gateway_application_test)
+    set_tests_properties(gateway.dependencies gateway.domain gateway.application PROPERTIES TIMEOUT 30)
+    if(TARGET gatewayd)
+        add_executable(gateway_config_test tests/unit/config_test.cpp)
+        target_link_libraries(gateway_config_test PRIVATE gateway_config gateway_build_options)
+        add_test(NAME gateway.config COMMAND gateway_config_test)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        add_test(NAME gateway.lifecycle COMMAND ${Python3_EXECUTABLE}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/lifecycle.py"
+            "$<TARGET_FILE:gatewayd>" "${CMAKE_CURRENT_SOURCE_DIR}/config/gateway.example.json")
+        set_tests_properties(gateway.config gateway.lifecycle PROPERTIES TIMEOUT 40)
+    endif()
 endif()
