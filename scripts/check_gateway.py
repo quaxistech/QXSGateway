@@ -14,7 +14,7 @@ FULL_TESTS = BASE_TESTS | {"gateway.config", "gateway.lifecycle", "gateway.schem
                            "gateway.source_contracts", "gateway.source_inventory", "gateway.multi_catalog",
                            "gateway.catalog_cli", "gateway.http_contract", "gateway.protocol_contract",
                            "gateway.quota_contract", "gateway.advanced_contract", "gateway.sbe_schema",
-                           "gateway.http_engine", "gateway.http_pool", "gateway.ws_codec", "gateway.ws_engine", "gateway.ws_bingx", "gateway.ws_transport", "gateway.access", "gateway.command_journal", "gateway.secure_service"}
+                           "gateway.http_engine", "gateway.http_pool", "gateway.ws_codec", "gateway.ws_engine", "gateway.ws_bingx", "gateway.ws_transport", "gateway.access", "gateway.command_journal", "gateway.secure_service", "gateway.stream_sdk"}
 
 
 def run(command, log, env):

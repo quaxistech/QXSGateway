@@ -41,6 +41,27 @@ namespace quaxis::gateway::access {
         const Account* account=nullptr;
         const Credential* credential=nullptr;
     };
+    // Отдельные registry и store: account/alias никогда не владеют
+    // ключевым материалом. Изменяемые контейнеры доступны только parser;
+    // опубликованный Policy остаётся immutable snapshot.
+    class AccountRegistry final {
+    public:
+        [[nodiscard]] const Account* find(std::string_view id) const;
+        [[nodiscard]] const Account* resolve(std::string_view ref) const;
+    private:
+        friend class Policy;
+        std::map<std::string,Account,std::less<>> accounts_;
+        std::map<std::string,std::string,std::less<>> refs_;
+    };
+    class CredentialStore final {
+    public:
+        [[nodiscard]] const Credential* find(std::string_view id) const;
+        [[nodiscard]] std::expected<qxs::crypto::Secret,Status> copy(const Credential&) const;
+    private:
+        friend class Policy;
+        [[nodiscard]] std::expected<void,Status> load_material();
+        std::map<std::string,Credential,std::less<>> credentials_;
+    };
     // Снимок конфигурации после строгой проверки. Borrowed указатели не
     // переживают этот объект. Никакой запрос клиента не выбирает credential.
     class Policy final {
@@ -58,9 +79,8 @@ namespace quaxis::gateway::access {
         [[nodiscard]] const std::optional<Remote>& remote() const noexcept {return remote_;}
         [[nodiscard]] const std::map<std::string,Identity,std::less<>>& principals() const noexcept {return principals_;}
     private:
-        std::map<std::string,Account,std::less<>> accounts_;
-        std::map<std::string,std::string,std::less<>> refs_;
-        std::map<std::string,Credential,std::less<>> credentials_;
+        AccountRegistry accounts_;
+        CredentialStore credentials_;
         std::map<std::string,Identity,std::less<>> principals_;
         std::optional<Remote> remote_;
     };

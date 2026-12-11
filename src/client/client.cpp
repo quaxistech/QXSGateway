@@ -1,4 +1,5 @@
 #include <quaxis/gateway/client.hpp>
+#include "stream_worker.hpp"
 #include <qxs/secrets.hpp>
 #include <qxs/json.hpp>
 #include <curl/curl.h>
@@ -7,6 +8,7 @@
 #include <algorithm>
 #include <utility>
 #include <array>
+#include <optional>
 #include <condition_variable>
 #include <deque>
 #include <mutex>
@@ -122,7 +124,7 @@ namespace quaxis::gateway::client {
         }catch(...){return std::unexpected(fail(FailureKind::overloaded));}
     }
     void Client::request_stop()noexcept{std::lock_guard lock(impl_->mutex);impl_->worker.request_stop();impl_->cv.notify_all();}
-    struct Stream::Impl{Options options;Easy easy;Headers headers;Token token;std::string fragment;bool broken=false;explicit Impl(Options o):options(std::move(o)),easy(curl_easy_init()){}~Impl(){easy.reset();}};
+    struct Stream::Impl{Options options;Easy easy;Headers headers;Token token;std::string fragment;std::optional<bool> binary;bool broken=false;explicit Impl(Options o):options(std::move(o)),easy(curl_easy_init()){}~Impl(){easy.reset();}};
     Stream::Stream(std::unique_ptr<Impl> p):impl_(std::move(p)){}Stream::~Stream()=default;
     std::expected<std::unique_ptr<Stream>,Failure> Stream::open(Options o,std::chrono::milliseconds timeout,std::stop_token stop){
         try{if(!valid(o)||!initialized()||timeout<=0ms||timeout>60s)return std::unexpected(fail(FailureKind::invalid_options));Control control{Clock::now()+timeout,stop,{}};auto p=std::make_unique<Impl>(std::move(o));if(!p->easy)return std::unexpected(fail(FailureKind::overloaded));
@@ -138,20 +140,49 @@ namespace quaxis::gateway::client {
         while(offset<json.size()&&!c.stopped()&&Clock::now()<c.deadline){std::size_t n=0;auto rc=curl_ws_send(impl_->easy.get(),json.data()+offset,json.size()-offset,&n,offset==0?static_cast<curl_off_t>(json.size()):0,CURLWS_TEXT|CURLWS_OFFSET);offset+=n;if(rc==CURLE_OK&&offset==json.size())return {};if(rc!=CURLE_OK&&rc!=CURLE_AGAIN){impl_->broken=true;return std::unexpected(curl_fail(rc,true));}if(!wait_socket(impl_->easy.get(),POLLOUT,c))break;}
         impl_->broken=true;return std::unexpected(stopped(c,true));
     }
-    std::expected<std::string,Failure> Stream::next(std::chrono::milliseconds timeout,std::stop_token stop){
+    std::expected<StreamFrame,Failure> Stream::next_frame(std::chrono::milliseconds timeout,std::stop_token stop){
         if(impl_->broken||timeout<=0ms||timeout>60s)return std::unexpected(fail(FailureKind::invalid_request));
         Control c{Clock::now()+timeout,stop,{}};std::array<char,16384> buf{};
         try{while(!c.stopped()&&Clock::now()<c.deadline){std::size_t n=0;const curl_ws_frame* meta=nullptr;auto rc=curl_ws_recv(impl_->easy.get(),buf.data(),buf.size(),&n,&meta);
             if(rc==CURLE_AGAIN){if(wait_socket(impl_->easy.get(),POLLIN,c))continue;break;}
             if(rc!=CURLE_OK||!meta||(meta->flags&CURLWS_CLOSE)){impl_->broken=true;return std::unexpected(curl_fail(rc==CURLE_OK?CURLE_GOT_NOTHING:rc,false));}
             if(meta->flags&(CURLWS_PING|CURLWS_PONG))continue;
-            if(!(meta->flags&CURLWS_TEXT)||n>impl_->options.response_limit-impl_->fragment.size()||meta->bytesleft<0||static_cast<std::uint64_t>(meta->bytesleft)>impl_->options.response_limit-impl_->fragment.size()-n){impl_->broken=true;return std::unexpected(fail(FailureKind::protocol));}
-            impl_->fragment.append(buf.data(),n);if(meta->bytesleft==0&&!(meta->flags&CURLWS_CONT)){
-                auto text=std::exchange(impl_->fragment,{});qxs::JsonLimits limits;limits.max_bytes=impl_->options.response_limit;limits.max_string_bytes=impl_->options.response_limit;auto v=qxs::parse_json(text,limits);if(!v||!v->is_object()){impl_->broken=true;return std::unexpected(fail(FailureKind::protocol));}return text;}}
+            const bool binary=(meta->flags&CURLWS_BINARY)!=0,text=(meta->flags&CURLWS_TEXT)!=0;
+            if(binary==text||(impl_->binary&&*impl_->binary!=binary)||n>impl_->options.response_limit-impl_->fragment.size()||meta->bytesleft<0||static_cast<std::uint64_t>(meta->bytesleft)>impl_->options.response_limit-impl_->fragment.size()-n){impl_->broken=true;return std::unexpected(fail(FailureKind::protocol));}
+            impl_->binary=binary;impl_->fragment.append(buf.data(),n);
+            if(meta->bytesleft==0&&!(meta->flags&CURLWS_CONT)){
+                auto bytes=std::exchange(impl_->fragment,{});impl_->binary.reset();auto frame=detail::split_frame(std::move(bytes),binary,impl_->options.response_limit);
+                if(!frame){impl_->broken=true;return frame;}
+                qxs::JsonLimits limits;limits.max_bytes=impl_->options.response_limit;limits.max_string_bytes=impl_->options.response_limit;
+                auto v=qxs::parse_json(frame->json,limits);if(!v||!v->is_object()){impl_->broken=true;return std::unexpected(fail(FailureKind::protocol));}return frame;
+            }}
         }catch(...){impl_->broken=true;return std::unexpected(fail(FailureKind::overloaded));}
-        // Partial message остаётся у одного Stream между next() calls;
-        // ошибка транспорта (не timeout) запрещает дальнейшее использование.
+        // Неполный frame остаётся у одного владельца между next() calls.
         if(!c.stopped()&&Clock::now()<c.deadline)impl_->broken=true;
         return std::unexpected(stopped(c,false));
+    }
+    std::expected<std::string,Failure> Stream::next(std::chrono::milliseconds timeout,std::stop_token stop){
+        auto frame=next_frame(timeout,stop);if(!frame)return std::unexpected(frame.error());
+        if(frame->binary){impl_->broken=true;return std::unexpected(fail(FailureKind::protocol));}return std::move(frame->json);
+    }
+    namespace {
+        class IpcWire final:public detail::StreamWire {
+            std::unique_ptr<Stream> stream_;
+        public:
+            explicit IpcWire(std::unique_ptr<Stream> stream):stream_(std::move(stream)){}
+            std::expected<void,Failure> send(std::string_view s,std::chrono::milliseconds t,std::stop_token stop)override{return stream_->send(s,t,stop);}
+            std::expected<StreamFrame,Failure> next(std::chrono::milliseconds t,std::stop_token stop)override{return stream_->next_frame(t,stop);}
+        };
+    }
+    std::expected<std::unique_ptr<AsyncStream>,Failure> AsyncStream::create(AsyncStreamOptions options){
+        try{
+            if(!valid(options.endpoint)||!initialized()||!detail::stream_options_ok(options))return std::unexpected(fail(FailureKind::invalid_options));
+            // Секреты и endpoint — из доверенной SDK-конфигурации; запросы
+            // подписки не влияют на адрес, CA или bearer token.
+            detail::WireFactory factory=[endpoint=options.endpoint](std::chrono::milliseconds t,std::stop_token stop)->std::expected<std::unique_ptr<detail::StreamWire>,Failure>{
+                auto stream=Stream::open(endpoint,t,stop);if(!stream)return std::unexpected(stream.error());return std::make_unique<IpcWire>(std::move(*stream));
+            };
+            return std::unique_ptr<AsyncStream>(new AsyncStream(std::make_unique<detail::StreamWorker>(std::move(options),std::move(factory))));
+        }catch(...){return std::unexpected(fail(FailureKind::overloaded));}
     }
 }

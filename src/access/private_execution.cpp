@@ -1,6 +1,8 @@
 #include "access/private_execution.hpp"
 #include <algorithm>
 #include <future>
+#include <condition_variable>
+#include <random>
 #include <limits>
 #include <set>
 #include <openssl/crypto.h>
@@ -11,7 +13,6 @@ namespace quaxis::gateway::access {
         using namespace std::chrono_literals;
         using Wall=std::chrono::system_clock;
         constexpr std::size_t max_wire=2U*1024U*1024U;
-        constexpr std::size_t max_response=16U*1024U*1024U;
         std::string_view env(Environment e){return e==Environment::live?"live":e==Environment::demo?"demo":"";}
         bool same_binding(const Authorization& a,const Authorization& b){
             if(!a.account||!b.account||!a.credential||!b.credential)return false;
@@ -112,6 +113,30 @@ namespace quaxis::gateway::access {
             max_sample_age>0ms&&max_sample_age<=5min&&max_uncertainty>0ms&&max_uncertainty<=20s&&(id.effect==Effect::read||evidence);
     }
     PrivateResult PrivateExecutor::execute(const PrivateInvocation& call,const PrivateContract& contract,qxs::ops::Control control){
+        // Повтор возможен только для явно объявленного safe_read GET/HEAD.
+        // Каждый attempt снова проходит ACL, quota, clock и signer. Никакого
+        // reuse старого signed payload и никаких retry для side effects.
+        const bool safe=contract.matches(call.resolved)&&call.resolved.operation->safe_read_retry&&
+            contract.effect==Effect::read&&(contract.method==cat::Method::get||contract.method==cat::Method::head);
+        std::size_t attempts=0;bool previously_sent=false;
+        for(std::size_t n=0;;++n){
+            Retry retry;auto result=execute_once(call,contract,control,retry);
+            attempts+=result.result.attempts;result.result.attempts=attempts;
+            if(previously_sent&&result.result.delivery==DeliveryState::not_sent)result.result.delivery=DeliveryState::possibly_sent;
+            previously_sent=previously_sent||result.result.delivery!=DeliveryState::not_sent;
+            if(!safe||!retry.allowed||n>=read_retries_||!qxs::ops::check(control))return result;
+            const auto upper=250LL*(1LL<<static_cast<unsigned>(n));
+            // Локальный RNG; недоступность entropy не превращает read в write.
+            thread_local std::mt19937_64 random(std::random_device{}());
+            std::uniform_int_distribution<long long> jitter(upper/2,upper);
+            const auto delay=std::max(std::chrono::milliseconds(jitter(random)),retry.cooldown);
+            if(control.deadline-ex::Clock::now()<=delay)return result;
+            std::mutex mutex;std::unique_lock lock(mutex);std::condition_variable_any wait;
+            (void)wait.wait_for(lock,control.stop,delay,[]{return false;});
+            if(!qxs::ops::check(control)){result.result.status=stopped(control);result.result.payload.reset();return result;}
+        }
+    }
+    PrivateResult PrivateExecutor::execute_once(const PrivateInvocation& call,const PrivateContract& contract,qxs::ops::Control control,Retry& retry){
         std::optional<CommandTicket> intent;bool may_have_sent=false;
         // Journal completion deliberately has independent DB deadline: client
         // disconnect/timeout never cancels recording of a possibly sent write.
@@ -194,13 +219,17 @@ namespace quaxis::gateway::access {
                 }
             }
             if(denied!=Status::ok)return finish(failure(denied),CommandState::not_sent);
-            // No retries (including transport errors); exactly one admitted send.
+            // Один attempt: повтор рассматривается только внешним safe-read loop.
             // The Transport contract guarantees completion even on cancellation.
             ex::WireOutcome outcome=sent?future.get():ex::WireOutcome(std::unexpected(sent.error()));
             const auto received=ex::Clock::now();
-            auto inspected=ex::inspect_response(call.resolved,std::move(outcome),max_response,started,received,wall_started,Wall::now());
+            auto inspected=ex::inspect_response(call.resolved,std::move(outcome),response_limit_,started,received,wall_started,Wall::now());
             inspected.result.attempts=1;
-            if(inspected.cooldown)(void)limiter_.block_live(quota,received+*inspected.cooldown);
+            bool quota_ok=true;
+            if(inspected.cooldown){quota_ok=limiter_.block_live(quota,received+*inspected.cooldown).has_value();retry.cooldown=*inspected.cooldown;}
+            // Ошибка публикации cooldown не разрешает повтор. Terminal
+            // evidence уже полученного write оценивается независимо.
+            retry.allowed=!write&&quota_ok&&inspected.retry;
             CommandState terminal=CommandState::unknown_outcome;
             if(inspected.result.delivery==DeliveryState::not_sent)terminal=CommandState::not_sent;
             else if(write&&inspected.result.delivery==DeliveryState::response_received){
@@ -213,9 +242,9 @@ namespace quaxis::gateway::access {
             // Revoke/rotation after send suppresses response; journal outcome
             // has already been saved. Service must recheck once more at reply.
             if(!policies_.still_authorized(*call.admitted,call.principal,identity,call.account_ref)){
-                r.result.status=Status::access_denied;r.result.payload.reset();r.command_state.reset();}
+                r.result.status=Status::access_denied;r.result.payload.reset();r.command_state.reset();retry.allowed=false;}
             return r;
-        }catch(...){return finish(failure(intent&&may_have_sent?Status::unknown_outcome:Status::internal_error,may_have_sent?DeliveryState::possibly_sent:DeliveryState::not_sent),
+        }catch(...){retry.allowed=false;return finish(failure(intent&&may_have_sent?Status::unknown_outcome:Status::internal_error,may_have_sent?DeliveryState::possibly_sent:DeliveryState::not_sent),
             may_have_sent?CommandState::unknown_outcome:CommandState::not_sent);}
     }
     std::expected<CommandState,Status> PrivateExecutor::reconcile(const RecoveryCommand& item,

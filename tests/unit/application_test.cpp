@@ -14,6 +14,18 @@ namespace {
         CHECK(running->health.phase == qxs::health::Phase::running);
         CHECK(running->health.live && !running->health.ready);
         CHECK(running->health.dependencies.size() == 2);
+        // Readiness зависит от обоих реально запущенных компонентов.
+        CHECK((*app)->report_dependencies(true,false));
+        auto incomplete=(*app)->snapshot();CHECK(incomplete&&!incomplete->health.ready);
+        CHECK((*app)->report_dependencies(true,true));
+        auto ready=(*app)->snapshot();CHECK(ready&&ready->health.ready);
+        {
+            auto lease=(*app)->resources().acquire({1,1,4096});CHECK(lease);
+            auto busy=(*app)->snapshot();CHECK(busy&&busy->resources.used.clients==1&&busy->resources.used.pending==1&&busy->resources.used.bytes==4096);
+        }
+        auto free=(*app)->snapshot();CHECK(free&&free->resources.used.clients==0&&free->resources.used.pending==0&&free->resources.used.bytes==0);
+        CHECK((*app)->report_dependencies(true,false));
+        auto not_ready=(*app)->snapshot();CHECK(not_ready&&!not_ready->health.ready);
         CHECK(!(*app)->start());
         CHECK((*app)->shutdown()); CHECK((*app)->shutdown());
         auto stopped = (*app)->snapshot(); CHECK(stopped);

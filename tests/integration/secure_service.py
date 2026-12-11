@@ -222,10 +222,12 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
             id_a,raw_a=first_data(a);id_b,raw_b=first_data(b)
             check(id_a!=id_b and raw_a==raw_b and '9007199254740993' in raw_a,'two IPC consumers share exact market data')
             stats=run_cli(sock,'status');check(stats['ws_channels']==1 and stats['ws_consumers']==2,'one shared stream')
+            check(stats['budget_clients']==2 and stats['budget_pending']==0 and stats['budget_bytes']>=2*1024*1024,'shared resource admission')
             # Revoking limited principal must not disconnect owner or reset pools.
             policy['principals'][1]['grants']=[];write_policy(config,policy)
             check(run_cli(sock,'reload')['status']=='OK','active ACL revoke')
             stats=run_cli(sock,'status');check(stats['ws_channels']==1 and stats['ws_consumers']==1,'revocation isolates other consumer')
+            check(stats['budget_clients']==1,'revocation releases client lease')
             ws_send(a,{'type':'unsubscribe','request_id':'u','subscription_id':id_a})
             for _ in range(32):
                 if ws_read(a)['type']=='unsubscribed':break
@@ -251,7 +253,7 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     read_op='binance.fixture.reconcile'
     entries.append({'id':read_op,'profile':'spot-v3','kind':'rest','method':'GET','path':'/api/v3/qxg-fixture-reconcile','auth':'fixture-hmac','permissions':['fixture-read'],'effect':'read',
         'parameters':[{'name':'clientId','in':'query'}],'request_schema':'fixture-reconcile-request.json','response_variants':{'success':'fixture-reconcile-success.json','exchange_error':'rest-error.json'},
-        'rate_limits':[{'group':'local.fixture.reconcile','scope':'account','max':8,'weight':1,'window_ms':60000}],'retry':'none','pagination':'none','source':source,'verified_at':date});save(ops,entries)
+        'rate_limits':[{'group':'local.fixture.reconcile','scope':'account','max':8,'weight':1,'window_ms':60000}],'retry':'safe_read','pagination':'none','source':source,'verified_at':date});save(ops,entries)
     cv=load(coverage);cv.extend({'id':oid,'status':'DOCUMENTED','source':source,'verified_at':date,'reason':'Synthetic test only, never a real Binance operation.'} for oid in (op,read_op));save(coverage,cv)
     def key(name,value):
         file=directory/name;file.write_text(value);file.chmod(0o600);return str(file)
@@ -273,6 +275,9 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         disabled.unlink()
         # Первый write сам синхронизирует время через общий public engine.
         first=command('one');check(first['command_state']=='CONFIRMED' and json.loads(first['raw_json'])['key']=='A','durable signed write')
+        read=json.dumps({'request_id':'retry-read','operation':read_op,'account_ref':'a','params':{'clientId':'retry'}})
+        retry=req(sock,'POST','/v1/call',read,{'Authorization':'Bearer '+OWNER})[1]
+        check(retry['status']=='OK' and retry['attempts']==2,f'safe private retry: {retry}')
         duplicate=command('one');check(duplicate['command_state']=='CONFIRMED' and duplicate['attempts']==0,'no duplicate send')
         check(command('one',amount='0.00000000000000000002')['status']=='COMMAND_CONFLICT','different canonical bytes rejected')
         check(command('deny',account='b',auth=token)['status']=='ACCESS_DENIED','other subaccount denied')

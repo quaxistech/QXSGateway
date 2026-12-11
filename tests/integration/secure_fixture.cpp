@@ -19,7 +19,7 @@ namespace {
         auto hex=qxs::encoding::hex_encode(*mac);if(!hex)return std::unexpected(g::Status::auth_failed);return std::move(*hex);
     }
     class Http final:public ex::Transport{
-        std::atomic<unsigned> dispatches_{0};
+        std::atomic<unsigned> dispatches_{0},retry_reads_{0};
         std::filesystem::path clock_disabled_;
     public:
         explicit Http(std::filesystem::path clock_disabled):clock_disabled_(std::move(clock_disabled)){}
@@ -52,6 +52,8 @@ namespace {
                 for(const char* key:{"fixture-key-A","fixture-key-B","fixture-key-C","fixture-key-D"}){
                     auto expected=signature(qxs::encoding::bytes(key),timestamp,"GET",p.target(),{});if(expected&&*expected==mac)verified=true;}
                 if(!verified)return std::unexpected(ex::WireFailure{g::Status::auth_failed});
+                // Контролируемый transient read: повтор требует новой подписи и квоты.
+                if(ref=="retry"&&retry_reads_.fetch_add(1)==0){done(std::unexpected(ex::WireFailure{g::Status::network_error,g::DeliveryState::possibly_sent,{},true}));return {};}
                 // Контролируемый read fixture: только three известен бирже.
                 done(ex::WireResponse{200,{{"Content-Type","application/json"}},bj::serialize(bj::object{{"clientId",ref},{"terminal",ref=="three"?"confirmed":"unknown"}}),0L});return {};
             }

@@ -3,6 +3,7 @@
 #include "access/policy.hpp"
 #include "execution/http_response.hpp"
 #include <shared_mutex>
+#include <algorithm>
 
 namespace quaxis::gateway::access {
     // Единая policy generation. Publisher — управляющий поток; worker
@@ -81,8 +82,9 @@ namespace quaxis::gateway::access {
     class PrivateExecutor final {
     public:
         PrivateExecutor(PolicySlot& policies,SigningClock& clock,execution::RateLimiter& limiter,
-            execution::Transport& transport,CommandJournal* journal,TimeRefresh refresh={})
-            :policies_(policies),clock_(clock),limiter_(limiter),transport_(transport),journal_(journal),refresh_(std::move(refresh)){}
+            execution::Transport& transport,CommandJournal* journal,TimeRefresh refresh={},
+            std::size_t read_retries=2,std::size_t response_limit=16U*1024U*1024U)
+            :policies_(policies),clock_(clock),limiter_(limiter),transport_(transport),journal_(journal),refresh_(std::move(refresh)),read_retries_(std::min(read_retries,std::size_t{2})),response_limit_(std::min(response_limit,std::size_t{16U*1024U*1024U})){}
         [[nodiscard]] PrivateResult execute(const PrivateInvocation&,const PrivateContract&,qxs::ops::Control);
         // Никакого вызова original write. Только статический read contract,
         // актуальная ACL и доказанный terminal result.
@@ -91,5 +93,8 @@ namespace quaxis::gateway::access {
     private:
         PolicySlot& policies_;SigningClock& clock_;execution::RateLimiter& limiter_;
         execution::Transport& transport_;CommandJournal* journal_;TimeRefresh refresh_;
+        const std::size_t read_retries_,response_limit_;
+        struct Retry {bool allowed=false;std::chrono::milliseconds cooldown{0};};
+        [[nodiscard]] PrivateResult execute_once(const PrivateInvocation&,const PrivateContract&,qxs::ops::Control,Retry&);
     };
 }

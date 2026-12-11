@@ -28,6 +28,8 @@ int main(){
     auto changed=fixture;changed.at("credentials").as_array()[0].as_object()["generation"]=2;auto rotated=ac::Policy::parse(bj::serialize(changed));check(rotated&&p->reload_compatible(*rotated),"rotation supported");if(rotated)check(!rotated->reload_compatible(*p),"rollback generation denied");
     changed=fixture;changed.at("principals").as_array()[1].as_object()["admin"]=true;auto expanded=ac::Policy::parse(bj::serialize(changed));check(expanded&&!p->reload_compatible(*expanded),"admin escalation denied");
     changed=fixture;changed.at("principals").as_array()[1].as_object()["grants"]=bj::array{};auto revoked=ac::Policy::parse(bj::serialize(changed));check(revoked&&p->reload_compatible(*revoked)&&!revoked->authorize("radar",read,"sub-ref"),"revoke");
+    changed=fixture;changed.at("credentials").as_array().pop_back();auto removed=ac::Policy::parse(bj::serialize(changed));
+    check(removed&&p->reload_compatible(*removed)&&!removed->reload_compatible(*p),"deleted credential cannot be reintroduced by reload");
     changed=fixture;changed.at("account_refs").as_array()[1].as_object()["account"]="master";check(!ac::Policy::parse(bj::serialize(changed)),"invalid alias/credential");
     changed=fixture;changed.at("accounts").as_array()[1].as_object()["uid"]="100";check(!ac::Policy::parse(bj::serialize(changed)),"duplicated external account");
     changed=fixture;changed.at("credentials").as_array()[0].as_object()["file"]="relative";check(!ac::Policy::parse(bj::serialize(changed)),"relative secret rejected");

@@ -2,7 +2,7 @@
 
 Нормативные требования SPEC v1.5 и ROADMAP.md остаются неизменными. Baseline
 принятых этапов 1–5: `4f1d0c0892c25736b81b56dce45472c8a9b85b8c`.
-Предыдущий кандидат этапа 6 (`84687a8982adc77fde45d44a6fcc841f23efc3f7`) прошёл 82/82 offline, 15/15 live HTTP, 5/5 live WS + RPC, natural drain. Первая поставка private REST gate собрана в Debug, но не принята: 23/26, отказали gateway.http_pool, gateway.command_journal и gateway.secure_service. Исправленная поставка ниже ещё не прошла полную целевую матрицу; не production release.
+Предыдущий кандидат этапа 6 (`84687a8982adc77fde45d44a6fcc841f23efc3f7`) прошёл 82/82 offline, 15/15 live HTTP, 5/5 live WS + RPC, natural drain. Первая поставка private REST gate собрана в Debug, но не принята: 23/26, отказали gateway.http_pool, gateway.command_journal и gateway.secure_service. Исправление принято на `397631c4d97c9d42686fed88ed9e38a79d5bdca4`: 82/82 offline, 15/15 live HTTP, 5/5 live WS + RPC, all ACK, natural drain. Текущий расширенный кандидат ещё не прошёл полную целевую матрицу; не production release.
 
 ## Реализация
 
@@ -33,7 +33,7 @@
   отсутствия активных операций и WS-сессий, иначе отказ без частичного commit.
 - SDK C++23 `QXSGateway::client` и `gatewayctl` не содержат биржевых секретов
   и не подключаются к биржам. HTTP асинхронный, bounded queue, deadline,
-  stop_token; WS Stream с bounded send/next и явным владением. Для IPC
+  stop_token; WS Stream с bounded send/next и явным владением; AsyncStream — один worker на все подтверждённые подписки одного IPC socket. Для IPC
   применён существующий libcurl, так как клиентские интерфейсы QXSLib v0.1.0
   не предоставляют Unix socket и mTLS. Redirects/proxies отключены; TLS
   server hostname/CA проверяются. POST не переиспользует IPC connection;
@@ -50,7 +50,7 @@
 Новые тесты: `gateway.access`, `gateway.command_journal`,
 `gateway.secure_service`. Последний проверяет реальный Unix IPC, сертификаты,
 отказ неизвестным principals, reload, два клиента и fake upstream через
-тот же service. Предыдущая поставка прошла 82 теста (26+26+26+4). Текущая расширяет существующие группы; ожидается та же численность, новые сценарии ещё не подтверждены на Ubuntu.
+тот же service. Предыдущая поставка прошла 82 теста (26+26+26+4). Добавлен gateway.stream_sdk, ожидается 85 (27+27+27+4); новые целевые сценарии ещё не подтверждены на Ubuntu.
 TSan покрытие остаётся прежним и не включает новый access/server/SDK.
 
 `config/access.example.json` умышленно не даёт никаких прав. Для локальной
@@ -88,14 +88,13 @@ printf '%s\n' '{"request_id":"time-1","operation":"bitget.uta.market.time","para
   не зарегистрировано ни одного private контракта; синтетический fixture-hmac
   не является протоколом какой-либо биржи.
 - PrivateExecutor использует тот же физический HTTP transport и RateLimiter,
-  что public engine. Отдельная bounded очередь QXS::concurrency (4 workers,
-  32 queued) обслуживает blocking journal/send completion вне server strand.
+  что public engine. Общий bounded worker pool Foundation QXS::Runtime обслуживает blocking journal/send completion вне server strand (по Settings, default 4 workers/256 queued).
   Квота опирается на stable account/UID/master, credential ID и environment;
   scope конкретного окна задаётся каталогом. Поколение ключа не сбрасывает
   account quota. При отсутствии свежего sample выполняется проверенный public
   time operation через общий HTTP Engine, вне server strand. Отсутствие
   пригодного sample после refresh блокирует signed send; оценка времени
-  монотонная, учитывает неопределённость. Private retry отключён, в том числе для read.
+  монотонная, учитывает неопределённость. Повторы разрешены исключительно для reviewed safe_read GET/HEAD: bounded jitter, deadline, повторная ACL/clock/sign/quota проверка, без reuse подписанных байтов; write никогда не повторяется.
 - Для write повтор проверяется до квоты; новый intent резервируется до
   отправки. Отпечаток включает unsigned wire, revision и reconciliation ref,
   но не timestamp подписи и не credential generation. Повтор с изменённым
@@ -142,21 +141,64 @@ printf '%s\n' '{"request_id":"time-1","operation":"bitget.uta.market.time","para
   выполнены; полноценная сборка с закреплённой QXSLib, CTest, TLS/IPC и
   live probes этой поставки в среде подготовки не выполнялись.
 
+## Runtime, registry и async SDK — текущие изменения
+
+- Сервис использует Application/Foundation Runtime и его общий worker pool,
+  без второго pool для private calls. Readiness публикуется после открытия
+  listeners и загрузки каталога; остановка прекращает admission, отменяет
+  работы, дренирует HTTP, присоединяет workers и закрывает WS.
+- `gatewayd --serve ACCESS --catalog-root exchanges --config SETTINGS`
+  принимает существующий конфиг Foundation. Ограничения engines не выше
+  утверждённых локальных ceilings. ResourceBudget резервирует входящий
+  вызов + предел RAW response, WS client и consumer, исходящие IPC frames
+  до completion. При timeout/revoke lease сохраняется до завершения
+  уже допущенной работы. Это логический бюджет, не точная RSS гарантия;
+  буферы libcurl/QXS server ограничены отдельно. `/v1/status` сообщает
+  budget_clients, budget_pending, budget_bytes, budget_capacity_bytes.
+- AccountRegistry и CredentialStore разделены в immutable policy snapshot;
+  opaque key bytes читаются только из проверенных файлов, временный буфер
+  очищается по RAII. Reload не допускает повторное введение удалённого ID;
+  расширение реестров требует контролируемого restart. Generation/rotation,
+  cross-account ACL и отсутствие fallback сохранены.
+- AsyncStream::subscribe/unsubscribe/next возвращают futures; локальный
+  subscription ID стабилен при reconnect, connection_epoch отличает
+  разные IPC соединения. Явное событие disconnected предшествует restore;
+  старая очередь очищается, только подтверждённые подписки восстанавливаются.
+  Неподтверждённая или снятая подписка не повторяется. Overflow вызывает
+  discontinuity и bounded reconnect после наблюдения gap клиентом.
+  Stream::next_frame сохраняет binary metadata и неизменённый RAW payload;
+  старый Stream::next сохраняет текстовый контракт. Frame decoder проверяет
+  4-byte BE length, metadata <=64 KiB и общий limit. Входящий public daemon
+  пока публикует JSON; binary upstream production route ещё не активирован.
+- Тест gateway.stream_sdk использует реальный код SDK worker и frame decoder
+  с контролируемым Wire; проверяет reconnect, stable logical ID, deadlines,
+  cancellation, queue pressure, exact bytes, unsubscribe и rejection.
+  На GCC14/Boost.JSON в среде подготовки выполнены пять запусков с -O3
+  и строгими предупреждениями и отдельный ASan/UBSan запуск без runtime
+  ошибок. При инструментированной сборке системный Boost выдал warnings;
+  не заявляется чистая target ASan Werror сборка. Контракт private retry и
+  resource/health checks добавлены в существующие integration/lifecycle tests.
+  Полная сборка с закреплённой QXSLib и настоящим libcurl WS/WSS недоступна
+  в среде подготовки: итоговая CTest матрица не выполнена.
+
 ## Незакрытые обязательства этапа 6
 
 Новый кандидат не завершает нормативный этап:
 
-- Реальные биржевые signer/response evidence/reconciliation contracts не
-  зарегистрированы; безопасные private read retry, private WS/RPC и другие
-  private transport hooks не завершены. Новые time refresh, recovery worker,
-  миграция и IPC проверки ещё не прошли целевую приёмку; legacy reserved без
-  metadata остаётся unknown. Fault injection DB/квот требует расширения.
-- Полный CredentialStore для всех форматов ключей/OAuth, group mode 0660 и
-  меж-UID доступ (QXS::server сейчас same UID only), Foundation Runtime и
-  общий resource budget, полноценный reload и асинхронный streaming SDK
-  (reconnect, binary framing, все типы сообщений) не завершены.
-- Целевые CMake/CTest, новые IPC сценарии, ASan/UBSan и расширение области
-  TSan, cancellation/overload/fault injection требуют подтверждения.
+- Production private signer/response evidence/reconciliation contracts ещё
+  не зарегистрированы; конкретные официальные контракты относятся к
+  адаптерным этапам. Private WS/RPC authenticated session/durable gate
+  не реализованы в общем engine. Legacy reserved без metadata остаётся
+  unknown. Fault injection DB/квот и полная проверка demo/live требуют расширения.
+- Group mode 0660 и меж-UID доступ невозможны на принятом QXS::server без
+  изменения библиотеки: он требует directory 0700, socket 0600 и peer uid
+  равный effective uid. Нельзя обходить эти проверки chmod или proxy.
+  QXSLib закреплена без изменений; требуется отдельно согласованное
+  расширение. Форматы/OAuth и private session rotation, полный reload,
+  end-to-end binary streaming, CLI diagnostics/config validate и
+  проверка нового SDK на настоящем IPC не закрыты целиком.
+- Полная целевая CMake/CTest, ASan/UBSan и расширение области TSan,
+  cancellation/overload/fault injection требуют подтверждения.
 
 До закрытия требований не объявлять этап 6 завершённым и не открывать
 production private execution. Этап 7 не начинается. Все T01–T25 сохраняются.

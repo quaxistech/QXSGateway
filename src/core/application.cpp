@@ -5,8 +5,8 @@ namespace quaxis::gateway
 {
     using qxs::ops::Control;
     Application::Application(Settings settings, std::unique_ptr<ResourceBudget> budget,
-        std::unique_ptr<qxs::runtime::Runtime> runtime)
-        : settings_(settings), created_(Control::Clock::now()),
+        std::unique_ptr<qxs::runtime::Runtime> runtime,std::array<qxs::health::Id,2> dependencies)
+        : settings_(settings), created_(Control::Clock::now()), dependencies_(dependencies),
           budget_(std::move(budget)), runtime_(std::move(runtime)) {}
     Application::~Application() = default;
     qxs::Result<std::unique_ptr<Application>> Application::create(const Settings& settings)
@@ -21,9 +21,12 @@ namespace quaxis::gateway
         try {
             // Отсутствие каталога и listener — реальные препятствия для
             // readiness. Не делаем успешный startup равным готовности API.
+            std::array<qxs::health::Id,2> dependencies{};
+            std::size_t next=0;
             for (const char* name : {"api_catalog", "incoming_listener"}) {
                 auto id = (*runtime)->health().add({name,qxs::health::Scope::readiness,true,std::nullopt});
                 if (!id) return std::unexpected(id.error());
+                dependencies[next++]=*id;
                 auto marked = (*runtime)->health().report(*id,qxs::health::Status::unhealthy);
                 if (!marked) return std::unexpected(marked.error());
             }
@@ -35,7 +38,7 @@ namespace quaxis::gateway
                 [resources](Control) -> qxs::Result<void> { resources->close(); return {}; },
                 [resources](Control) -> qxs::Result<void> { resources->close(); return {}; }});
             if (!registered) return std::unexpected(registered.error());
-            return std::unique_ptr<Application>(new Application(settings,std::move(*budget),std::move(*runtime)));
+            return std::unique_ptr<Application>(new Application(settings,std::move(*budget),std::move(*runtime),dependencies));
         } catch (const std::bad_alloc&) {
             return std::unexpected(std::make_error_code(std::errc::not_enough_memory));
         }
@@ -43,6 +46,12 @@ namespace quaxis::gateway
     qxs::Result<void> Application::start()
     {
         return runtime_->start({Control::Clock::now()+settings_.startup_timeout,{}});
+    }
+    qxs::Result<void> Application::report_dependencies(bool catalog,bool listener)
+    {
+        auto mark=[&](std::size_t i,bool ready){return runtime_->health().report(dependencies_[i],ready?qxs::health::Status::healthy:qxs::health::Status::unhealthy);};
+        if(auto r=mark(0,catalog);!r)return r;
+        return mark(1,listener);
     }
     qxs::Result<void> Application::shutdown()
     {

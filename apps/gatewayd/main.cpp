@@ -414,13 +414,15 @@ int main(int argc, char** argv)
         const auto parsed = qxs::cli::parse(cli,argc,argv,std::cout,std::cerr);
         if (!parsed.run) return parsed.exit_code;
         if(!serve_policy.empty()||!check_policy.empty()){
-            if(!options.config.empty()||options.check_config||diagnostics||capture_bingx_frames||!catalog_dir.empty()||!catalog_set_dir.empty()||!catalog_exchange.empty()||!http_probe_dir.empty()||!ws_probe_dir.empty()||!bingx_probe_dir.empty())return fail("Choose secure mode alone");
+            if(options.check_config||diagnostics||capture_bingx_frames||!catalog_dir.empty()||!catalog_set_dir.empty()||!catalog_exchange.empty()||!http_probe_dir.empty()||!ws_probe_dir.empty()||!bingx_probe_dir.empty())return fail("Choose secure mode alone");
             if(!check_policy.empty()){
-                if(!serve_policy.empty()||!catalog_root.empty()||!socket_path.empty())return fail("Choose access inspection alone");
+                if(!serve_policy.empty()||!catalog_root.empty()||!socket_path.empty()||!options.config.empty())return fail("Choose access inspection alone");
                 return quaxis::gateway::access::validate_policy(check_policy);
             }
             if(catalog_root.empty())return fail("Specify --catalog-root");
-            return quaxis::gateway::access::serve(catalog_root,serve_policy,socket_path);
+            quaxis::gateway::Settings settings;
+            if(!options.config.empty()){auto loaded=quaxis::gateway::load_settings(options.config);if(!loaded)return fail("Invalid configuration");settings=std::move(*loaded);}
+            return quaxis::gateway::access::serve(catalog_root,serve_policy,socket_path,settings);
         }
         if(!catalog_root.empty()||!socket_path.empty())return fail("--catalog-root/--socket require --serve");
         if(capture_bingx_frames&&bingx_probe_dir.empty())return fail("Frame capture requires --probe-ws-bingx");

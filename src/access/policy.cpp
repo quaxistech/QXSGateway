@@ -39,18 +39,32 @@ namespace quaxis::gateway::access {
         auto text=qxs::read_secret_file(file,2U*1024U*1024U);
         if(!text)return std::unexpected(Status::config_error);
         auto p=parse(*text);OPENSSL_cleanse(text->data(),text->size());if(!p)return p;
+        if(auto loaded=p->credentials_.load_material();!loaded)return std::unexpected(loaded.error());
+        return p;
+    }
+    const Account* AccountRegistry::find(std::string_view id)const{
+        auto it=accounts_.find(id);return it==accounts_.end()?nullptr:&it->second;
+    }
+    const Account* AccountRegistry::resolve(std::string_view ref)const{
+        auto it=refs_.find(ref);return it==refs_.end()?nullptr:find(it->second);
+    }
+    const Credential* CredentialStore::find(std::string_view id)const{
+        auto it=credentials_.find(id);return it==credentials_.end()?nullptr:&it->second;
+    }
+    std::expected<void,Status> CredentialStore::load_material(){
         // Владеющий immutable secret для данной generation. Изменение
         // файла на диске не меняет уже принятый ключ без reload.
         try{
             std::size_t total=0;
-            for(auto& [id,c]:p->credentials_){(void)id;auto bytes=qxs::read_secret_file(c.file,16384);
+            for(auto& [id,c]:credentials_){(void)id;auto bytes=qxs::read_secret_file(c.file,16384);
                 if(!bytes||bytes->empty())return std::unexpected(Status::config_error);
-                if(bytes->size()>8U*1024U*1024U-total){OPENSSL_cleanse(bytes->data(),bytes->size());return std::unexpected(Status::overloaded);}
-                total+=bytes->size();auto secret=qxs::crypto::Secret::copy(qxs::encoding::bytes(*bytes));OPENSSL_cleanse(bytes->data(),bytes->size());
+                struct Cleanse {std::string& value;~Cleanse(){OPENSSL_cleanse(value.data(),value.size());}} cleanup{*bytes};
+                if(bytes->size()>8U*1024U*1024U-total)return std::unexpected(Status::overloaded);
+                total+=bytes->size();auto secret=qxs::crypto::Secret::copy(qxs::encoding::bytes(*bytes));
                 if(!secret)return std::unexpected(Status::config_error);
                 c.material=std::make_shared<const qxs::crypto::Secret>(std::move(*secret));
             }
-            return p;
+            return {};
         }catch(...){return std::unexpected(Status::overloaded);}
     }
     std::expected<Policy,Status> Policy::parse(std::string_view text){
@@ -61,20 +75,20 @@ namespace quaxis::gateway::access {
             for(const auto& item:array(o,"accounts",4096)){
                 const auto& a=item.as_object();fields(a,{"id","master","exchange","uid","profile","environment"});
                 Account v{identifier(a,"id"),identifier(a,"master"),identifier(a,"exchange"),identifier(a,"uid"),identifier(a,"profile"),env(get(a,"environment"))};
-                require(p.accounts_.emplace(v.id,v).second);
+                require(p.accounts_.accounts_.emplace(v.id,v).second);
             }
-            for(const auto& [key,a]:p.accounts_){const auto m=p.accounts_.find(a.master);require(m!=p.accounts_.end()&&m->second.master==m->second.id&&m->second.exchange==a.exchange&&m->second.environment==a.environment);(void)key;}
+            for(const auto& [key,a]:p.accounts_.accounts_){const auto m=p.accounts_.accounts_.find(a.master);require(m!=p.accounts_.accounts_.end()&&m->second.master==m->second.id&&m->second.exchange==a.exchange&&m->second.environment==a.environment);(void)key;}
             // UID одного exchange/environment не может незаметно стать двумя
             // внутренними аккаунтами: иначе возможно разделение shared quota.
             std::set<std::tuple<std::string,Environment,std::string>> uids;
-            for(const auto& [key,a]:p.accounts_){(void)key;require(uids.emplace(a.exchange,a.environment,a.uid).second);}
+            for(const auto& [key,a]:p.accounts_.accounts_){(void)key;require(uids.emplace(a.exchange,a.environment,a.uid).second);}
             for(const auto& item:array(o,"account_refs",8192)){
-                const auto& a=item.as_object();fields(a,{"ref","account"});auto id=identifier(a,"account");require(p.accounts_.contains(id));require(p.refs_.emplace(identifier(a,"ref"),id).second);
+                const auto& a=item.as_object();fields(a,{"ref","account"});auto id=identifier(a,"account");require(p.accounts_.accounts_.contains(id));require(p.accounts_.refs_.emplace(identifier(a,"ref"),id).second);
             }
             for(const auto& item:array(o,"credentials",8192)){
                 const auto& a=item.as_object();fields(a,{"id","account","generation","file","effects"});
                 Credential c;c.id=identifier(a,"id");c.account=identifier(a,"account");c.generation=number(a.at("generation"),UINT64_MAX);c.file=absolute(get(a,"file"));
-                require(c.generation>0&&p.accounts_.contains(c.account));for(const auto& v:array(a,"effects",6))require(c.effects.insert(effect(str(v))).second);require(!c.effects.empty());require(p.credentials_.emplace(c.id,c).second);
+                require(c.generation>0&&p.accounts_.accounts_.contains(c.account));for(const auto& v:array(a,"effects",6))require(c.effects.insert(effect(str(v))).second);require(!c.effects.empty());require(p.credentials_.credentials_.emplace(c.id,c).second);
             }
             std::set<std::string> tokens,certificates;std::set<std::uint32_t> default_uids,token_uids;
             for(const auto& item:array(o,"principals",256)){
@@ -90,7 +104,7 @@ namespace quaxis::gateway::access {
                     const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect"});
                     Grant v{identifier(go,"operation"),optional(go,"account_ref"),optional(go,"credential"),effect(get(go,"effect"))};
                     if(v.account_ref.empty())require(v.credential.empty()&&v.effect==Effect::read);
-                    else{const auto ref=p.refs_.find(v.account_ref);const auto cred=p.credentials_.find(v.credential);require(ref!=p.refs_.end()&&cred!=p.credentials_.end()&&cred->second.account==ref->second&&cred->second.effects.contains(v.effect));}
+                    else{const auto ref=p.accounts_.refs_.find(v.account_ref);const auto cred=p.credentials_.credentials_.find(v.credential);require(ref!=p.accounts_.refs_.end()&&cred!=p.credentials_.credentials_.end()&&cred->second.account==ref->second&&cred->second.effects.contains(v.effect));}
                     require(std::none_of(id.grants.begin(),id.grants.end(),[&](const Grant& old){return old.operation==v.operation&&old.account_ref==v.account_ref&&old.effect==v.effect;}));id.grants.push_back(std::move(v));
                 }
                 require(p.principals_.emplace(id.id,id).second);
@@ -120,9 +134,9 @@ namespace quaxis::gateway::access {
         for(const auto& g:p->grants){if(g.operation!=op.id||g.effect!=op.effect||g.account_ref!=ref)continue;
             if(op.access==Access::public_data&&op.effect==Effect::read&&ref.empty())return Authorization{};
             if(op.access!=Access::private_account||ref.empty())break;
-            const auto r=refs_.find(ref);if(r==refs_.end())break;const auto& a=accounts_.at(r->second);const auto& c=credentials_.at(g.credential);
-            if(a.exchange!=op.exchange||a.profile!=op.profile||a.environment!=op.environment||c.account!=a.id||!c.effects.contains(op.effect))break;
-            return Authorization{&a,&c};
+            const auto* a=accounts_.resolve(ref);const auto* c=credentials_.find(g.credential);
+            if(!a||!c||a->exchange!=op.exchange||a->profile!=op.profile||a->environment!=op.environment||c->account!=a->id||!c->effects.contains(op.effect))break;
+            return Authorization{a,c};
         }
         return std::unexpected(Status::access_denied);
     }
@@ -138,18 +152,25 @@ namespace quaxis::gateway::access {
             for(const auto& g:p.grants)if(std::find(old->grants.begin(),old->grants.end(),g)==old->grants.end())return false;
         }
         // Нельзя перепривязать стабильный account/credential ID или alias.
-        for(const auto& [key,a]:accounts_)if(auto i=next.accounts_.find(key);i!=next.accounts_.end()&&!same_account(a,i->second))return false;
-        for(const auto& [key,a]:refs_)if(auto i=next.refs_.find(key);i!=next.refs_.end()&&a!=i->second)return false;
-        for(const auto& [key,c]:credentials_)if(auto i=next.credentials_.find(key);i!=next.credentials_.end()){
+        // Новые объекты также требуют restart: это не даёт удалить ID,
+        // затем вернуть его с другим UID/alias или старой generation.
+        for(const auto& [key,a]:next.accounts_.accounts_){(void)a;if(!accounts_.accounts_.contains(key))return false;}
+        for(const auto& [key,a]:next.accounts_.refs_){(void)a;if(!accounts_.refs_.contains(key))return false;}
+        for(const auto& [key,c]:next.credentials_.credentials_){(void)c;if(!credentials_.credentials_.contains(key))return false;}
+        for(const auto& [key,a]:accounts_.accounts_)if(auto i=next.accounts_.accounts_.find(key);i!=next.accounts_.accounts_.end()&&!same_account(a,i->second))return false;
+        for(const auto& [key,a]:accounts_.refs_)if(auto i=next.accounts_.refs_.find(key);i!=next.accounts_.refs_.end()&&a!=i->second)return false;
+        for(const auto& [key,c]:credentials_.credentials_)if(auto i=next.credentials_.credentials_.find(key);i!=next.credentials_.credentials_.end()){
             const auto& n=i->second;if(c.account!=n.account||n.generation<c.generation||(n.generation==c.generation&&n.file!=c.file)||!std::includes(c.effects.begin(),c.effects.end(),n.effects.begin(),n.effects.end()))return false;
             if(n.generation==c.generation&&c.material&&n.material&&!qxs::crypto::constant_time_equal(c.material->view(),n.material->view()))return false;
         }
         return true;
     }
     std::expected<qxs::crypto::Secret,Status> Policy::secret(const Credential& credential)const{
-        const auto i=credentials_.find(credential.id);if(i==credentials_.end()||i->second.generation!=credential.generation||i->second.account!=credential.account)return std::unexpected(Status::auth_failed);
-        if(!i->second.material)return std::unexpected(Status::auth_failed);
-        auto s=qxs::crypto::Secret::copy(i->second.material->view());if(!s)return std::unexpected(Status::auth_failed);return std::move(*s);
+        return credentials_.copy(credential);
+    }
+    std::expected<qxs::crypto::Secret,Status> CredentialStore::copy(const Credential& credential)const{
+        const auto* c=find(credential.id);if(!c||c->generation!=credential.generation||c->account!=credential.account||!c->material)return std::unexpected(Status::auth_failed);
+        auto s=qxs::crypto::Secret::copy(c->material->view());if(!s)return std::unexpected(Status::auth_failed);return std::move(*s);
     }
     std::optional<std::string_view> raw_member(std::string_view json,std::string_view key){
         // Только структурные границы. Экранированный ключ декодируется
