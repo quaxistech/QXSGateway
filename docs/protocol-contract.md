@@ -61,7 +61,9 @@ subscribe ACK содержал string id, code=0, msg="", dataType="", data=null
 Неверный непустой topic, иной тип topic или non-null data не являются ACK.
 NACK с ненулевым целочисленным code сохраняет прежнюю классификацию.
 Пустой topic не допускается для маршрутизации snapshot. Старый вариант без интервала не объявлен недействующим;
-переход не является доказательством причины CONNECTING timeout. Live review обязателен.
+переход не является доказательством причины первоначального CONNECTING timeout.
+На commit 2fc0d38 фактически подтверждены subscribe ACK, snapshot и
+unsubscribe ACK BingX r6; все пять публичных потоков прошли live probe.
 
 PreparedStream и PreparedRpc владеют всеми байтами и identity. Классификатор
 работает после строгого JSON parse и декомпрессии, не меняет RAW. Проверяется
@@ -69,7 +71,8 @@ PreparedStream и PreparedRpc владеют всеми байтами и identi
 ACK/NACK не означают исполнение ордера или LIVE. RPC классификация отдельно
 от подписок; time не принимает params/credentials, успех требует положительный
 целочисленный serverTime. RPC error не является решением о retry.
-Fixtures синтетические, не получены из live соединения.
+Большинство fixtures синтетические; регрессия ACK BingX r6 воспроизводит
+фактическую структуру ответа, захваченную при публичном live probe e01f8e0.
 
 ## Официальные источники и профильные отличия
 

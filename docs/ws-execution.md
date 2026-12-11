@@ -95,18 +95,36 @@ QXS transport, освобождает leases после подтверждённ
 - Расширен `gateway.rate_limiter`: shared live clock concurrent reservation,
   retirement и сохранение IP budget, запрет retirement pending ticket.
 
-Последний проверенный комплект: 73/73 offline test cases (23 Debug, 23 Release,
-23 ASan/UBSan, 4 TSan), 15/15 live HTTP, 4/5 live streams + RPC OK. Текущий
-комплект исправляет подтверждённый ACK envelope и расширяет регрессии
-внутри существующих тестов; capture-поставка e01f8e0 прошла 73/73 offline.
-Счётчик остаётся 73, требуется повторная сборка и проверка r6.
-Отдельно `gatewayd --probe-ws exchanges`: 5 public snapshots, по 2 consumers
-на поток, matching shared payload, 5 unsubscribe ACK и public Binance time RPC.
-Ожидается 6 connections (5 streams + separate RPC) без reconnect, но фактические
-показатели выводятся честно. Никаких ключей/ордеров, нет listener. Full target
-build и реальные запросы требуют проверки на целевой машине.
+### Принятая ревизия (11 декабря 2026 года)
 
-## Диагностика неполной live-приёмки BingX
+Код `2fc0d38f4d5060ead6c5a8c2e101ea9664e5edcf` прошёл на целевой Ubuntu
+73/73 offline test cases (23 Debug, 23 Release, 23 ASan/UBSan, 4 TSan),
+без пропущенных тестов, 15/15 live HTTP и 5/5 live public WS streams
+с двумя потребителями каждого потока, плюс Binance public time RPC.
+Все операции подтвердили subscribe ACK, первый валидный snapshot,
+shared_payload=true и unsubscribe ACK. BingX r6 принят.
+
+| Показатель live WS | Фактический результат |
+|---|---:|
+| Connections / opened | 6 / 6 |
+| Subscribe / unsubscribe | 5 / 5 |
+| Subscribe ACK / unsubscribe ACK | 5 / 5 |
+| NACK / reconnect / overflow | 0 / 0 / 0 |
+| Fanout | 13 |
+| Quota denials / unmatched frames | 0 / 0 |
+| Sessions / channels / consumers до shutdown | 0 / 0 / 0 |
+| Queued bytes до shutdown | 0 |
+| Natural drain / all ACKs / acceptance | true / true / true |
+
+Короткая live-проверка не охватывает длительный heartbeat: наблюдаемые
+heartbeat_received и heartbeat_send_admitted равны 0. Heartbeat и recovery
+проверяются существующими offline fixtures. TSan не покрывает HTTP/WS
+execution/transport, JSON/Config, catalog и launcher. Этот результат
+закрывает вертикальную приёмку этапа 5, но не полный T11, private sessions,
+полное покрытие API или production acceptance. Listener оставался выключен;
+следующий этап 6 — интеграция постоянного демона, security и клиентского API.
+
+## История диагностики и исправления BingX
 
 Прежний probe завершился `PROBE_TIMEOUT`, `CONNECTING`, `last_status=OK`.
 Это не подтверждает ни отказ конкретной стадии DNS/TCP/TLS/upgrade, ни
@@ -136,8 +154,8 @@ commit e01f8e0 воспроизвёл шесть успешных Upgrade и п�
 закрывал соединение до snapshot. Исправление r6 допускает этот конкретный
 вариант ACK, не меняет snapshot routing, timeout, quota, gzip или transport.
 В регрессии проверяется точный captured subscribe ACK и синтетический
-unsubscribe ACK той же формы; фактический unsubscribe и snapshot ещё
-не получены, поэтому полной live-приёмки пока нет.
+unsubscribe ACK той же формы. Последующий полный probe на 2fc0d38
+подтвердил реальный unsubscribe ACK, snapshot и LIVE без reconnect.
 
 Контракт BingX r6: тот же официальный public endpoint, topic
 `BTC-USDT@depth5@500ms` с явно документированным интервалом. Старый JS bundle

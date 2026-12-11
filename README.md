@@ -7,20 +7,20 @@ SPEC v1.5 согласует scope пяти бирж, HTTP/WS engines и account
 
 ## Текущее состояние
 
-Этапы 1–4 приняты: 61/61 тест и 15/15 реальных HTTP reads на целевой Ubuntu.
-Последний проверенный комплект этапа 5: 73/73 offline, 15/15 live HTTP,
-4/5 live streams и public RPC OK; BingX проходит HTTP Upgrade (101),
-но после admission подписки получает malformed_stream_frame / SCHEMA_MISMATCH.
-Live capture на commit e01f8e0 подтвердил шесть успешных subscribe ACK
-с `dataType=""`, `data=null`; прежний classifier ошибочно отклонял пустой topic.
-В BingX r6 исправлен только ACK envelope: точный string ID, integer code=0,
-отсутствующий/пустой/совпадающий topic, отсутствующий/null data. Snapshot
-по-прежнему требует точного topic и отдельной проверки. Diagnostic capture
-доступен только через `gatewayd --probe-ws-bingx exchanges --capture-public-frames`;
-обычный probe и daemon не выводят RAW кадры. 73/73 offline подтверждены для
-e01f8e0, исправление r6 требует повторной сборки и live-приёмки пяти бирж.
+Этапы 1–5 приняты на целевой Ubuntu. Ревизия кода
+`2fc0d38f4d5060ead6c5a8c2e101ea9664e5edcf` прошла 73/73 offline,
+15/15 live HTTP, 5/5 live WS streams и Binance public time RPC.
+Все пять потоков подтвердили subscribe ACK, первый валидный snapshot,
+shared payload для двух потребителей и unsubscribe ACK. Фактически 6 WS
+connections, 0 reconnects, 0 overflow, natural_drain=true, sessions=0,
+acceptance_passed=true. BingX r6 устраняет ранее обнаруженную ошибку ACK
+с пустым dataType; фактические snapshot и отписка теперь подтверждены.
+Diagnostic capture доступен только через
+`gatewayd --probe-ws-bingx exchanges --capture-public-frames`;
+обычный probe и daemon не выводят RAW кадры. Следующий этап —
+Secure Execution + Client Access (этап 6); входящий API ещё не реализован.
 Пять бирж, 18 REST, 5 WS, 1 WS RPC, 39 профилей и advanced contracts сохраняются.
-Кандидат этапа 5 — общий public WS manager поверх QXS::websocket, multiplexing,
+Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
 fan-out, ACK/snapshot, heartbeat, bounded gzip, reconnect/epoch, capacity leases,
 shared RateLimiter и public RPC correlation. Публичный build-tree target:
 `QXSGateway::websocket`, заголовок `<quaxis/gateway/websocket.hpp>`.
