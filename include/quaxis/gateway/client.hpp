@@ -23,7 +23,7 @@ namespace quaxis::gateway::client {
         std::size_t queue_limit=16;
         std::size_t response_limit=32U*1024U*1024U;
     };
-    enum class Route { health,status,capabilities,call,reload };
+    enum class Route { health,status,capabilities,call,reload,recovery,reconcile };
     enum class FailureKind { invalid_options, invalid_request, overloaded, canceled, timeout, transport, protocol, unsupported };
     struct Failure {FailureKind kind;std::error_code code{};bool possibly_sent=false;};
     struct Response {unsigned http_status=0;std::string json;};

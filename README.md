@@ -18,8 +18,7 @@ acceptance_passed=true. BingX r6 устраняет ранее обнаруже�
 Diagnostic capture доступен только через
 `gatewayd --probe-ws-bingx exchanges --capture-public-frames`;
 обычный probe и daemon не выводят RAW кадры. Текущая разработка — Secure Execution + Client Access (этап 6).
-Поставлен кандидат с Unix HTTP/WS, опциональным mTLS, ACL, SDK/CLI и
-локальным компонентом command journal; полная приёмка этапа 6 не проведена.
+Предыдущий кандидат с Unix HTTP/WS, mTLS, ACL, SDK/CLI и журналом принят на commit `84687a8982adc77fde45d44a6fcc841f23efc3f7`: 82/82 offline, 15/15 HTTP, 5/5 WS + RPC. Первая поставка private REST gate собрана в Debug, но не принята (23/26: HTTP pool, journal, secure service). Исправленная поставка устраняет найденные причины и добавляет автоматический time refresh и read-only reconciliation; ожидает целевой приёмки. Production private endpoints не активированы; этап 6 не завершён.
 Границы и запуск — [docs/secure-execution.md](docs/secure-execution.md).
 Пять бирж, 18 REST, 5 WS, 1 WS RPC, 39 профилей и advanced contracts сохраняются.
 Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
@@ -63,7 +62,7 @@ python3 scripts/check_gateway.py --phase all --jobs 1
 
 Логи и JUnit: `build/gateway-checks/`. На кандидате этапа 6 ожидается 26 тестов в Debug,
 Release и ASan/UBSan, 4 в TSan (82 зарегистрированных теста суммарно).
-Это планируемая матрица, а не результат выполненной приёмки.
+Baseline прошёл 82/82; первый private gate не прошёл Debug (23/26). Исправленная поставка ещё не прошла целевую матрицу.
 TSan покрывает domain, ResourceBudget, Runtime и rate limiter; JSON/Config, catalog, HTTP/WS execution/transport и полноценный
 launcher не собираются в этом профиле в соответствии с принятой QXSLib
 матрицей. Это ограничение, а не утверждение о TSan-проверке всего демона.

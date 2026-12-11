@@ -7,6 +7,7 @@ import json
 import os
 import pathlib
 import socket
+import shutil
 import ssl
 import struct
 import subprocess
@@ -92,8 +93,8 @@ def run_cli(path, *args, input_text=None, expected=0):
     check(p.returncode == expected, f'CLI {args}: {p.returncode} {p.stderr}')
     return json.loads(p.stdout)
 
-def start(path, config, fake=False):
-    command=[FIXTURE,ROOT,str(config),str(path)] if fake else [DAEMON,'--serve',str(config),'--catalog-root',ROOT,'--socket',str(path)]
+def start(path, config, fake=False, root=ROOT):
+    command=[FIXTURE,str(root),str(config),str(path)] if fake else [DAEMON,'--serve',str(config),'--catalog-root',str(root),'--socket',str(path)]
     p = subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
     try:
         deadline=time.monotonic()+15
@@ -231,4 +232,77 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
             else:raise RuntimeError('unsubscribe missing')
     finally:
         stop(p,sock)
-print('Unix IPC / separate principals / deny / atomic reload / mTLS / fake-upstream fan-out / shutdown OK')
+    # Synthetic private contract, only in the temporary test directory and
+    # injected fake transport. No request can reach a real exchange.
+    root=directory/'fixture-catalog';shutil.copytree(ROOT,root)
+    bd=root/'binance';manifest=bd/'manifest.json';ops=bd/'rest/spot-v3/market.json';coverage=bd/'coverage.json'
+    def load(path): return json.loads(path.read_text())
+    def save(path,obj): path.write_text(json.dumps(obj),encoding='utf-8')
+    m=load(manifest);m['revision']='binance-fixture-r1';m['schemas'].extend(['fixture-request.json','fixture-reconcile-request.json','fixture-reconcile-success.json']);save(manifest,m)
+    save(bd/'schemas/fixture-request.json',{'type':'object','properties':{'clientId':{'type':'string'},'amount':{'type':'string'},'mode':{'type':'string'}},'required':['clientId','amount','mode'],'additionalProperties':False})
+    save(bd/'schemas/fixture-reconcile-request.json',{'type':'object','properties':{'clientId':{'type':'string'}},'required':['clientId'],'additionalProperties':False})
+    save(bd/'schemas/fixture-reconcile-success.json',{'type':'object','properties':{'clientId':{'type':'string'},'terminal':{'type':'string'}},'required':['clientId','terminal'],'additionalProperties':False})
+    entries=load(ops);source=entries[0]['source'];date=entries[0]['verified_at'];op='binance.fixture.write'
+    entries.append({'id':op,'profile':'spot-v3','kind':'rest','method':'POST','path':'/api/v3/qxg-fixture-write','auth':'fixture-hmac','permissions':['fixture-write'],'effect':'write','body_format':'json',
+        'parameters':[{'name':name,'in':'body'} for name in ('clientId','amount','mode')],
+        'request_schema':'fixture-request.json','response_variants':{'success':'time-success.json','exchange_error':'rest-error.json'},
+        'rate_limits':[{'group':'local.fixture.account','scope':'account','max':3,'weight':1,'window_ms':60000}],
+        'retry':'none','pagination':'none','source':source,'verified_at':date})
+    read_op='binance.fixture.reconcile'
+    entries.append({'id':read_op,'profile':'spot-v3','kind':'rest','method':'GET','path':'/api/v3/qxg-fixture-reconcile','auth':'fixture-hmac','permissions':['fixture-read'],'effect':'read',
+        'parameters':[{'name':'clientId','in':'query'}],'request_schema':'fixture-reconcile-request.json','response_variants':{'success':'fixture-reconcile-success.json','exchange_error':'rest-error.json'},
+        'rate_limits':[{'group':'local.fixture.reconcile','scope':'account','max':8,'weight':1,'window_ms':60000}],'retry':'none','pagination':'none','source':source,'verified_at':date});save(ops,entries)
+    cv=load(coverage);cv.extend({'id':oid,'status':'DOCUMENTED','source':source,'verified_at':date,'reason':'Synthetic test only, never a real Binance operation.'} for oid in (op,read_op));save(coverage,cv)
+    def key(name,value):
+        file=directory/name;file.write_text(value);file.chmod(0o600);return str(file)
+    policy['accounts']=[{'id':i,'master':'master','exchange':'binance','uid':uid,'profile':'spot-v3','environment':'live'} for i,uid in [('master','100'),('sub-a','101'),('sub-b','102')]]
+    policy['account_refs']=[{'ref':'a','account':'sub-a'},{'ref':'b','account':'sub-b'}]
+    policy['credentials']=[{'id':i,'account':a,'generation':1,'file':key(i,'fixture-key-'+k),'effects':['read','trade']} for i,a,k in [('key-a','sub-a','A'),('key-b','sub-a','B'),('key-c','sub-b','C')]]
+    policy['principals'][0]['grants']=[{'operation':public_ops[0],'effect':'read'},{'operation':op,'account_ref':'a','credential':'key-a','effect':'trade'},{'operation':op,'account_ref':'b','credential':'key-c','effect':'trade'}]
+    policy['principals'][0]['grants'].extend([{'operation':read_op,'account_ref':'a','credential':'key-a','effect':'read'},{'operation':read_op,'account_ref':'b','credential':'key-c','effect':'read'}])
+    policy['principals'][1]['grants']=[{'operation':op,'account_ref':'a','credential':'key-b','effect':'trade'},{'operation':read_op,'account_ref':'a','credential':'key-b','effect':'read'}]
+    write_policy(config,policy)
+    def command(cid,account='a',mode='ok',amount='0.00000000000000000001',auth=OWNER):
+        body=json.dumps({'request_id':'req-'+cid,'operation':op,'account_ref':account,'command_id':cid,'params':{'clientId':cid,'amount':amount,'mode':mode}})
+        return req(sock,'POST','/v1/call',body,{'Authorization':'Bearer '+auth})[1]
+    disabled=directory/'clock-disabled'
+    disabled.touch()
+    p=start(sock,config,fake=True,root=root)
+    try:
+        cold=command('cold');check(cold['status']=='UNAVAILABLE',f'no wall-clock fallback: {cold}')
+        disabled.unlink()
+        # Первый write сам синхронизирует время через общий public engine.
+        first=command('one');check(first['command_state']=='CONFIRMED' and json.loads(first['raw_json'])['key']=='A','durable signed write')
+        duplicate=command('one');check(duplicate['command_state']=='CONFIRMED' and duplicate['attempts']==0,'no duplicate send')
+        check(command('one',amount='0.00000000000000000002')['status']=='COMMAND_CONFLICT','different canonical bytes rejected')
+        check(command('deny',account='b',auth=token)['status']=='ACCESS_DENIED','other subaccount denied')
+        check(command('two',mode='not-sent',auth=token)['command_state']=='NOT_SENT','durable not sent')
+        check(command('three',mode='unknown',auth=token)['command_state']=='UNKNOWN_OUTCOME','ambiguous result')
+        check(command('three',mode='unknown',auth=token)['attempts']==0,'ambiguous write never replayed')
+        # New credential generation, same account quota. No fallback to master.
+        policy['credentials'][0]['file']=key('key-a-v2','fixture-key-D');policy['credentials'][0]['generation']=2
+        write_policy(config,policy);check(run_cli(sock,'reload')['status']=='OK','credential rotation')
+        check(command('one')['command_state']=='CONFIRMED','dedup stable across rotation')
+        check(command('four')['status']=='RATE_LIMITED','account quota shared across two keys and rotation')
+        other=command('other',account='b');check(other['command_state']=='CONFIRMED' and json.loads(other['raw_json'])['key']=='C','subaccount isolation')
+    finally: stop(p,sock)
+    p=start(sock,config,fake=True,root=root)
+    try:
+        # Duplicates are resolved before clock/quota, including after restart.
+        check(command('one')['attempts']==0 and command('one')['command_state']=='CONFIRMED','confirmed after restart')
+        check(command('two',mode='not-sent',auth=token)['command_state']=='NOT_SENT','NOT_SENT after restart')
+        check(command('three',mode='unknown',auth=token)['command_state']=='UNKNOWN_OUTCOME','unknown after restart')
+        listing=run_cli(sock,'recovery',input_text=json.dumps({'after':'','limit':100}))
+        check(listing['status']=='OK' and len(listing['commands'])==1,f'recovery list: {listing}')
+        item=listing['commands'][0];check(item['reference']=='three' and item['principal']=='limited','stored recovery binding')
+        check(req(sock,'POST','/v1/admin/recovery',json.dumps({'after':'','limit':100}),{'Authorization':'Bearer '+token})[0]==403,'non-admin recovery denied')
+        check(req(sock,'POST','/v1/admin/reconcile',json.dumps({'id':item['id'],'outcome':'CONFIRMED'}))[0]==400,'no caller-supplied evidence')
+        rec=run_cli(sock,'reconcile',input_text=json.dumps({'id':item['id']}))
+        check(rec.get('command_state')=='CONFIRMED',f'read-only reconcile: {rec}')
+        reconciled=command('three',mode='unknown',auth=token);check(reconciled['command_state']=='CONFIRMED' and reconciled['attempts']==0,'reconciled duplicate never sent')
+        rotated=command('new-key');check(rotated['command_state']=='CONFIRMED' and json.loads(rotated['raw_json'])['key']=='D','new generation used')
+        policy['principals'][0]['grants']=[g for g in policy['principals'][0]['grants'] if g.get('account_ref')!='a']
+        write_policy(config,policy);check(run_cli(sock,'reload')['status']=='OK','private revoke')
+        check(command('new-key')['status']=='ACCESS_DENIED','revoked principal gets no old private result')
+    finally: stop(p,sock)
+print('Unix IPC / principals / mTLS / shared WS / private gate / durable dedup / rotation / quotas / shutdown OK')

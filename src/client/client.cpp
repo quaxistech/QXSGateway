@@ -72,8 +72,8 @@ namespace quaxis::gateway::client {
             }
             return true;
         }
-        std::string_view route_path(Route r){switch(r){case Route::health:return "/v1/health";case Route::status:return "/v1/status";case Route::capabilities:return "/v1/capabilities";case Route::call:return "/v1/call";case Route::reload:return "/v1/admin/reload";}return {};}
-        bool post(Route r){return r==Route::call||r==Route::reload;}
+        std::string_view route_path(Route r){switch(r){case Route::health:return "/v1/health";case Route::status:return "/v1/status";case Route::capabilities:return "/v1/capabilities";case Route::call:return "/v1/call";case Route::reload:return "/v1/admin/reload";case Route::recovery:return "/v1/admin/recovery";case Route::reconcile:return "/v1/admin/reconcile";}return {};}
+        bool post(Route r){return r==Route::call||r==Route::reload||r==Route::recovery||r==Route::reconcile;}
         Outcome perform(CURL* c,const Options& o,Route route,const std::string& json,Control& control){
             if(control.stopped())return std::unexpected(fail(FailureKind::canceled));
             if(Clock::now()>=control.deadline)return std::unexpected(fail(FailureKind::timeout));

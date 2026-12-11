@@ -1,5 +1,5 @@
 #pragma once
-#include "execution/http_engine.hpp"
+#include "access/private_execution.hpp"
 #include "execution/ws_transport.hpp"
 #include <filesystem>
 #include <functional>
@@ -9,6 +9,9 @@ namespace quaxis::gateway::access {
     struct ServiceTransports {
         std::function<std::expected<std::unique_ptr<execution::Transport>,Status>()> http;
         std::function<std::expected<std::unique_ptr<execution::WsTransport>,Status>()> websocket;
+        // Static reviewed adapter registrations; never loaded from access.json.
+        std::shared_ptr<const PrivateContracts> private_contracts{};
+        std::function<std::expected<catalog::Registry,catalog::LoadError>()> registry{};
     };
     int serve_with_transports(const std::filesystem::path& catalog_root,const std::filesystem::path& policy_path,
               const std::filesystem::path& socket_path,ServiceTransports);

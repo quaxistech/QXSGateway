@@ -33,4 +33,9 @@ namespace quaxis::gateway::catalog
     [[nodiscard]] std::expected<PreparedHttp,PrepareIssue> prepare_public_http(
         const Revision&, std::string_view operation_id, std::string_view raw_params,
         std::size_t max_bytes = 2U*1024U*1024U);
+    // Только deterministic preparation, не выдаёт права на отправку.
+    // Public entrypoint по-прежнему не принимает private descriptors.
+    [[nodiscard]] std::expected<PreparedHttp,PrepareIssue> prepare_private_http(
+        const Revision&,std::string_view operation_id,std::string_view raw_params,
+        std::size_t max_bytes=2U*1024U*1024U);
 }

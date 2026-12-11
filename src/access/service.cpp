@@ -6,6 +6,7 @@
 #include "execution/qxs_http_transport.hpp"
 #include "execution/ws_engine.hpp"
 #include <qxs/server/server.hpp>
+#include <qxs/concurrency.hpp>
 #include <qxs/json.hpp>
 #include <qxs/encoding.hpp>
 #include <qxs/secrets.hpp>
@@ -18,6 +19,7 @@
 #include <cstdlib>
 #include <fcntl.h>
 #include <future>
+#include <stdexcept>
 #include <iostream>
 #include <limits>
 #include <sys/file.h>
@@ -72,14 +74,26 @@ namespace quaxis::gateway::access {
             srv::Response response;response.status=status;response.headers.push_back({"Content-Type","application/json"});response.body=std::move(payload);(void)r.respond(std::move(response));
         }
         void reply_error(const srv::Reply& r,Status s){reply(r,http_status(s),error(s));}
+        // Один physical transport, HTTP engine owns a forwarding handle;
+        // private workers retain the same owner, not a second connection pool.
+        class SharedTransport final:public ex::Transport {
+        public:
+            explicit SharedTransport(std::shared_ptr<ex::Transport> owner):owner_(std::move(owner)){}
+            std::expected<void,ex::WireFailure> send(const catalog::PreparedHttp& p,ex::Clock::time_point deadline,std::stop_token stop,Completion done)override{
+                return owner_->send(p,deadline,stop,std::move(done));
+            }
+            void request_stop()noexcept override{owner_->request_stop();}
+        private:std::shared_ptr<ex::Transport> owner_;
+        };
         struct Bundle {
             catalog::MultiRevision::Ptr snapshot;
+            std::shared_ptr<ex::Transport> transport;
             std::unique_ptr<ex::HttpEngine> http;
             std::unique_ptr<ex::WsEngine> ws;
         };
         std::expected<catalog::MultiRevision::Ptr,Status> load_snapshot(const std::filesystem::path& root,
-            const catalog::MultiRevision::Ptr& previous={}){
-            auto registry=exchanges::builtin_registry();if(!registry)return std::unexpected(Status::config_error);
+            const catalog::MultiRevision::Ptr& previous={},const ServiceTransports* factories=nullptr){
+            auto registry=factories&&factories->registry?factories->registry():exchanges::builtin_registry();if(!registry)return std::unexpected(Status::config_error);
             catalog::MultiStore store(std::move(*registry));
             auto snapshot=previous?store.prepare_replacement(root,previous):store.initialize(root);
             if(!snapshot)return std::unexpected(Status::config_error);
@@ -90,9 +104,10 @@ namespace quaxis::gateway::access {
             ex::WsOptions wo;wo.enabled_operations=stream_ids;
             auto ht=factories.http();auto wt=factories.websocket();
             if(!ht||!wt)return std::unexpected(Status::unavailable);
-            auto h=ex::HttpEngine::create(snapshot,ho,limiter,std::move(*ht));auto w=ex::WsEngine::create(snapshot,wo,limiter,std::move(*wt));
+            auto transport=std::shared_ptr<ex::Transport>(std::move(*ht));
+            auto h=ex::HttpEngine::create(snapshot,ho,limiter,std::make_unique<SharedTransport>(transport));auto w=ex::WsEngine::create(snapshot,wo,limiter,std::move(*wt));
             if(!h||!w)return std::unexpected(Status::config_error);
-            return Bundle{std::move(snapshot),std::move(*h),std::move(*w)};
+            return Bundle{std::move(snapshot),std::move(transport),std::move(*h),std::move(*w)};
         }
         struct Resolved {OperationIdentity identity;bool enabled=false;};
         std::optional<Resolved> resolve(const catalog::MultiRevision& s,std::string_view id){
@@ -101,10 +116,32 @@ namespace quaxis::gateway::access {
             if(auto r=s.resolve_rpc(id))return Resolved{r->descriptor->identity,stream_ids.contains(id)&&r->descriptor->identity.access==Access::public_data&&r->descriptor->identity.effect==Effect::read};
             return {};
         }
+        TimeRefresh clock_refresh(ex::HttpEngine* http,catalog::MultiRevision::Ptr snapshot,std::shared_ptr<SigningClock> clock){
+            return [http,snapshot=std::move(snapshot),clock=std::move(clock)](const PrivateContract& c,qxs::ops::Control ctl)->std::expected<void,Status>{
+                auto op_time=snapshot->resolve(c.time_operation);if(!op_time||!rest_ids.contains(c.time_operation)||op_time->operation->auth!="none")return std::unexpected(Status::config_error);
+                const auto& id=op_time->operation->identity;
+                if(id.kind!=OperationKind::rest||id.access!=Access::public_data||id.effect!=Effect::read||id.exchange!=c.exchange||id.environment!=c.environment||id.profile!=c.time_profile)return std::unexpected(Status::config_error);
+                auto future=http->submit(c.time_operation,"{}",{"qxg.internal.clock",ctl.deadline,ctl.stop,{}});
+                if(!future)return std::unexpected(future.error());
+                const auto result=future->get();
+                if(result.status!=Status::ok)return std::unexpected(result.status);
+                if(!result.payload||!result.payload->server_time)return std::unexpected(Status::unavailable);
+                (void)clock->publish(id,*result.payload->server_time);return {};
+            };
+        }
+        struct MaintenanceResult {Status status=Status::ok;bj::object body;std::string cursor;};
+        struct Maintenance {
+            std::future<MaintenanceResult> future;std::stop_source stop;
+            std::optional<srv::Reply> response;std::string principal;
+            std::shared_ptr<const Policy> admitted;
+            ex::Clock::time_point deadline;
+        };
         struct Pending {
             srv::Reply reply;std::string principal,request_id;OperationIdentity identity;
             ex::Clock::time_point deadline;std::stop_source stop;
             std::optional<std::future<ex::HttpResult>> http;std::optional<std::uint64_t> rpc;
+            std::optional<std::future<PrivateResult>> private_call{};
+            std::shared_ptr<const Policy> admitted{};std::string account_ref{};bool write=false;
         };
         struct Subscription {std::uint64_t upstream;std::string request_id,operation,revision;bool confirmed=false;std::optional<StreamState> last;std::uint64_t epoch=0;};
         struct Client {srv::WebSocket ws;std::string principal;std::map<std::uint64_t,Subscription> subscriptions;};
@@ -112,8 +149,19 @@ namespace quaxis::gateway::access {
         class Service {
         public:
             Service(Policy p,Bundle b,std::shared_ptr<ex::RateLimiter> l,std::filesystem::path root,std::filesystem::path policy,ServiceTransports factories)
-                :policy_(std::move(p)),bundle_(std::move(b)),limiter_(std::move(l)),root_(std::move(root)),policy_path_(std::move(policy)),factories_(std::move(factories)){pending_.reserve(max_pending);}
-            ~Service(){stop();}
+                :policy_(std::make_shared<const Policy>(std::move(p))),bundle_(std::move(b)),limiter_(std::move(l)),root_(std::move(root)),policy_path_(std::move(policy)),factories_(std::move(factories)),policies_(std::make_shared<PolicySlot>(policy_)),clock_(std::make_shared<SigningClock>()){
+                pending_.reserve(max_pending);
+                if(factories_.private_contracts&&!factories_.private_contracts->empty()){
+                    auto pool=qxs::concurrency::Pool::create({4,32});if(!pool)throw std::runtime_error("private worker pool");
+                    private_pool_=std::move(*pool);
+                    // Durable state never lives in XDG_RUNTIME_DIR. A failed
+                    // journal blocks writes; public/authorized reads survive.
+                    auto journal=CommandJournal::open(policy_path_.parent_path()/"commands.sqlite");
+                    if(journal)journal_=std::shared_ptr<CommandJournal>(std::move(*journal));
+                    else std::cerr<<"Command journal unavailable; writes disabled\n";
+                }
+            }
+            ~Service(){stop();if(private_pool_)private_pool_->join();}
             srv::Handlers handlers(bool remote){
                 srv::Handlers h;
                 h.http=[this](srv::Request request,srv::Reply r){on_http(std::move(request),r);};
@@ -124,6 +172,7 @@ namespace quaxis::gateway::access {
                 return h;
             }
             void tick(){
+                poll_maintenance();
                 if(reload_&&reload_->wait_for(0ms)==std::future_status::ready){
                     auto candidate=reload_->get();reload_.reset();reloading_=false;
                     if(!candidate){reply_error(reload_reply_,candidate.error());}
@@ -134,28 +183,37 @@ namespace quaxis::gateway::access {
                         // ACL-only reload сохраняет живые engines/pools и
                         // немедленно отзывает права на существующие consumer.
                         const auto h=bundle_.http->statistics();const auto w=bundle_.ws->statistics();
-                        if(replacement&&(!pending_.empty()||h.pending||h.active||w.consumers||w.sessions)){
+                        const auto private_stats=private_pool_?private_pool_->statistics():qxs::concurrency::PoolStatistics{};
+                        if(replacement&&(!pending_.empty()||h.pending||h.active||w.consumers||w.sessions||private_stats.running||private_stats.queued)){
                             reply_error(reload_reply_,Status::overloaded);
                         }else{
+                            auto next_policy=std::make_shared<const Policy>(std::move(next));
+                            auto next_clock=replacement?std::make_shared<SigningClock>():clock_;
+                            if(!policies_->publish(policy_,next_policy)){reply_error(reload_reply_,Status::config_error);return;}
                             for(auto it=pending_.begin();it!=pending_.end();){auto& p=*it;
-                                if(!policy_.same_authentication(p.principal,next)||!next.authorize(p.principal,p.identity,{})){
+                                if(p.private_call?!policies_->still_authorized(*p.admitted,p.principal,p.identity,p.account_ref):
+                                    (!policy_->same_authentication(p.principal,*next_policy)||!next_policy->authorize(p.principal,p.identity,{}))){
                                     p.stop.request_stop();if(p.rpc)(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);
                                     reply(p.reply,403,base(p,Status::access_denied,DeliveryState::possibly_sent));it=pending_.erase(it);
                                 }else ++it;
                             }
-                            for(auto it=clients_.begin();it!=clients_.end();){auto& c=it->second;bool revoke=bool(replacement)||!policy_.same_authentication(c.principal,next);
+                            for(auto it=clients_.begin();it!=clients_.end();){auto& c=it->second;bool revoke=bool(replacement)||!policy_->same_authentication(c.principal,*next_policy);
                                 for(const auto& [id,sub]:c.subscriptions){(void)id;auto op=resolve(*bundle_.snapshot,sub.operation);
-                                    if(!op||!next.authorize(c.principal,op->identity,{}))revoke=true;
+                                    if(!op||!next_policy->authorize(c.principal,op->identity,{}))revoke=true;
                                 }
                                 if(revoke){for(const auto& [id,sub]:c.subscriptions){(void)id;(void)bundle_.ws->unsubscribe(c.principal,sub.upstream);}(void)c.ws.close();it=clients_.erase(it);}else ++it;
                             }
-                            policy_=std::move(next);if(replacement)bundle_=std::move(*replacement);
+                            policy_=std::move(next_policy);if(replacement){bundle_=std::move(*replacement);clock_=std::move(next_clock);}
                             reply(reload_reply_,200,{{"status","OK"}});
                         }
                     }
                 }
                 for(auto it=pending_.begin();it!=pending_.end();){auto& p=*it;
-                    if(stopping_||ex::Clock::now()>=p.deadline){p.stop.request_stop();if(p.rpc)(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);reply(p.reply,stopping_?503U:504U,base(p,stopping_?Status::unavailable:Status::timeout,DeliveryState::possibly_sent));it=pending_.erase(it);continue;}
+                    if(stopping_||ex::Clock::now()>=p.deadline){p.stop.request_stop();if(p.rpc)(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);auto o=base(p,stopping_?Status::unavailable:Status::timeout,DeliveryState::possibly_sent);if(p.write)o["command_state"]="UNKNOWN_OUTCOME";reply(p.reply,stopping_?503U:504U,std::move(o));it=pending_.erase(it);continue;}
+                    if(p.private_call&&p.private_call->wait_for(0ms)==std::future_status::ready){
+                        try{auto result=p.private_call->get();deliver_private(p,result);}catch(...){reply_error(p.reply,Status::unavailable);}
+                        it=pending_.erase(it);continue;
+                    }
                     if(p.http&&p.http->wait_for(0ms)==std::future_status::ready){auto result=p.http->get();deliver_http(p,result);it=pending_.erase(it);continue;}
                     if(p.rpc){auto packet=bundle_.ws->next(p.principal,*p.rpc);auto state=bundle_.ws->state(p.principal,*p.rpc);
                         if(packet){auto o=base(p,packet->status,DeliveryState::response_received);if(packet->raw)o["raw_json"]=*packet->raw;reply(p.reply,200,std::move(o));(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);it=pending_.erase(it);continue;}
@@ -164,7 +222,7 @@ namespace quaxis::gateway::access {
                 }
                 for(auto& [key,c]:clients_){(void)key;for(auto it=c.subscriptions.begin();it!=c.subscriptions.end();){auto& sub=it->second;const auto id=std::to_string(it->first);
                     auto resolved=resolve(*bundle_.snapshot,sub.operation);auto state=bundle_.ws->state(c.principal,sub.upstream);
-                    if(!resolved||!resolved->enabled||!policy_.authorize(c.principal,resolved->identity,{})||!state){(void)bundle_.ws->unsubscribe(c.principal,sub.upstream);(void)c.ws.close();it=c.subscriptions.erase(it);continue;}
+                    if(!resolved||!resolved->enabled||!policy_->authorize(c.principal,resolved->identity,{})||!state){(void)bundle_.ws->unsubscribe(c.principal,sub.upstream);(void)c.ws.close();it=c.subscriptions.erase(it);continue;}
                     if(state->terminal){(void)send(c,{{"type","error"},{"subscription_id",id},{"status",std::string(wire_name(state->status))},{"state",std::string(wire_name(state->state))}});(void)bundle_.ws->unsubscribe(c.principal,sub.upstream);it=c.subscriptions.erase(it);continue;}
                     if(!sub.confirmed&&(state->state==StreamState::syncing||state->state==StreamState::live)){
                         sub.confirmed=true;if(!send(c,{{"type","subscribed"},{"request_id",sub.request_id},{"subscription_id",id},{"state",std::string(wire_name(state->state))}}))break;}
@@ -175,24 +233,161 @@ namespace quaxis::gateway::access {
                     ++it;
                 }}
             }
-            void stop()noexcept{if(stopping_)return;stopping_=true;for(auto& p:pending_){p.stop.request_stop();if(p.rpc)(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);}for(auto& [key,c]:clients_){(void)key;for(auto& [id,s]:c.subscriptions){(void)id;(void)bundle_.ws->unsubscribe(c.principal,s.upstream);}(void)c.ws.close();}clients_.clear();bundle_.http->request_stop();}
-            void drain(){if(reload_){(void)reload_->get();reload_.reset();}bundle_.http->shutdown();bundle_.ws->shutdown();}
+            void stop()noexcept{if(stopping_)return;stopping_=true;if(maintenance_)maintenance_->stop.request_stop();for(auto& p:pending_){p.stop.request_stop();if(p.rpc)(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);}for(auto& [key,c]:clients_){(void)key;for(auto& [id,s]:c.subscriptions){(void)id;(void)bundle_.ws->unsubscribe(c.principal,s.upstream);}(void)c.ws.close();}clients_.clear();if(private_pool_)private_pool_->shutdown(qxs::concurrency::StopMode::cancel);bundle_.http->request_stop();}
+            void drain(){if(reload_){(void)reload_->get();reload_.reset();}bundle_.http->shutdown();if(private_pool_)private_pool_->join();bundle_.ws->shutdown();}
         private:
+            enum class MaintenanceKind { automatic, list, reconcile };
+            bool start_maintenance(MaintenanceKind kind,std::string value,std::size_t count,
+                std::optional<srv::Reply> response={},std::string principal={}){
+                if(!journal_||!private_pool_||!factories_.private_contracts||maintenance_||stopping_||reloading_)return false;
+                auto promise=std::make_shared<std::promise<MaintenanceResult>>();
+                Maintenance job{promise->get_future(),{},std::move(response),std::move(principal),policy_,ex::Clock::now()+30s};
+                auto journal=journal_;auto contracts=factories_.private_contracts;auto snapshot=bundle_.snapshot;auto* http=bundle_.http.get();
+                auto policies=policies_;auto clock=clock_;auto limiter=limiter_;auto transport=bundle_.transport;
+                auto ticket=private_pool_->submit([promise,journal,contracts,snapshot,http,policies,clock,limiter,transport,kind,value=std::move(value),count](qxs::ops::Control control)->qxs::Result<void>{
+                    MaintenanceResult result;
+                    try{
+                        PrivateExecutor executor(*policies,*clock,*limiter,*transport,journal.get(),clock_refresh(http,snapshot,clock));
+                        const qxs::db::Control db_control{control.deadline,control.stop};
+                        if(kind==MaintenanceKind::reconcile){
+                            auto item=journal->recovery_item(value,db_control);
+                            if(!item)result.status=item.error();else if(!*item)result.status=Status::invalid_request;
+                            else{auto state=executor.reconcile(**item,*snapshot,*contracts,control);
+                                if(!state)result.status=state.error();else result.body["command_state"]=std::string(wire_name(*state));}
+                        }else{
+                            auto page=journal->recovery_page(value,count,db_control);
+                            if(!page)result.status=page.error();else if(kind==MaintenanceKind::list){
+                                bj::array rows;
+                                for(const auto& item:*page){
+                                    bj::object row{{"id",item.operation.id},{"operation",item.operation_id},{"catalog_revision",item.revision},{"reference",item.reconciliation_ref},{"created_ms",item.operation.created_ms},{"command_state",item.active?"PENDING":"UNKNOWN_OUTCOME"}};
+                                    if(auto scope=decode_scope(item.scope);scope){row["principal"]=scope->principal;row["account"]=scope->account;row["command_id"]=scope->command_id;row["environment"]=scope->environment;}
+                                    rows.emplace_back(std::move(row));
+                                }
+                                result.body["commands"]=std::move(rows);
+                                result.body["next"]=page->size()==count?page->back().operation.id:std::string{};
+                            }else{
+                                // Automatic work never grants another send of the
+                                // original write. Bounded page, bounded read deadline.
+                                for(const auto& item:*page){
+                                    if(!qxs::ops::check(control))break;
+                                    auto per=control;per.deadline=std::min(per.deadline,ex::Clock::now()+3s);
+                                    (void)executor.reconcile(item,*snapshot,*contracts,per);
+                                    result.cursor=item.operation.id;
+                                }
+                                if(page->empty()||(page->size()<count&&!result.cursor.empty()&&result.cursor==page->back().operation.id))result.cursor.clear();
+                                // Terminal-only retention; DB owner and control
+                                // are shared with normal command completion.
+                                if(qxs::ops::check(control)&&result.cursor.empty()){
+                                    constexpr auto age=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::days(31)).count();
+                                    auto pruned=journal->prune_terminal(now_ms()-age,128,db_control);if(!pruned)result.status=pruned.error();
+                                }
+                            }
+                        }
+                    }catch(...){result.status=Status::unavailable;}
+                    result.body["status"]=std::string(wire_name(result.status));
+                    promise->set_value(std::move(result));return {};
+                },{job.deadline,job.stop.get_token()});
+                if(!ticket)return false;
+                maintenance_.emplace(std::move(job));return true;
+            }
+            void poll_maintenance(){
+                if(maintenance_){
+                    auto& job=*maintenance_;
+                    if(stopping_||ex::Clock::now()>=job.deadline)job.stop.request_stop();
+                    if(job.future.wait_for(0ms)==std::future_status::ready){
+                        MaintenanceResult result;
+                        try{result=job.future.get();}catch(...){result.status=Status::unavailable;result.body=error(result.status);}
+                        if(job.response){const auto* p=policy_->principal(job.principal);
+                            if(!p||!p->admin||!job.admitted->same_authentication(job.principal,*policy_))reply_error(*job.response,Status::access_denied);
+                            else reply(*job.response,http_status(result.status),std::move(result.body));
+                        }else{
+                            if(result.status==Status::ok)recovery_cursor_=std::move(result.cursor);
+                            next_maintenance_=ex::Clock::now()+(recovery_cursor_.empty()?30s:5s);
+                        }
+                        maintenance_.reset();
+                    }
+                }
+                if(!maintenance_&&journal_&&!stopping_&&!reloading_&&ex::Clock::now()>=next_maintenance_){
+                    next_maintenance_=ex::Clock::now()+30s;
+                    (void)start_maintenance(MaintenanceKind::automatic,recovery_cursor_,8);
+                }
+            }
+            void recovery_request(const srv::Request& r,const Identity& p,const srv::Reply& response){
+                // Local admin only. No caller-supplied outcome or external URL.
+                if(!r.peer.local||!p.admin){reply_error(response,Status::access_denied);return;}
+                if(!journal_){reply_error(response,Status::unavailable);return;}
+                qxs::JsonLimits limits;limits.max_bytes=4096;auto parsed=qxs::parse_json(r.body,limits);
+                if(!parsed||!parsed->is_object()){reply_error(response,Status::invalid_request);return;}
+                const auto& o=parsed->as_object();
+                if(r.target=="/v1/admin/reconcile"){
+                    auto id=text(o.if_contains("id"));if(o.size()!=1||!valid_identifier(id)){reply_error(response,Status::invalid_request);return;}
+                    if(!start_maintenance(MaintenanceKind::reconcile,std::string(id),1,response,p.id))reply_error(response,Status::overloaded);
+                    return;
+                }
+                auto after=text(o.if_contains("after"));const auto* lim=o.if_contains("limit");
+                if(o.size()!=2||!o.if_contains("after")||!o.at("after").is_string()||(!after.empty()&&!valid_identifier(after))||!lim||!lim->is_int64()||lim->as_int64()<1||lim->as_int64()>100){reply_error(response,Status::invalid_request);return;}
+                if(!start_maintenance(MaintenanceKind::list,std::string(after),static_cast<std::size_t>(lim->as_int64()),response,p.id))reply_error(response,Status::overloaded);
+            }
             const Identity* authenticate(const srv::Request& r)const{
                 if(r.find_header("Origin"))return nullptr; // Никакого browser IPC/CSRF.
                 auto auth=r.find_header("Authorization").value_or(std::string_view{});
-                if(r.peer.local&&r.peer.uid)return policy_.identify(r.peer.uid,{},auth);
-                if(r.peer.tls&&!r.peer.certificate_sha256.empty()&&auth.empty())return policy_.identify({},r.peer.certificate_sha256,{});
+                if(r.peer.local&&r.peer.uid)return policy_->identify(r.peer.uid,{},auth);
+                if(r.peer.tls&&!r.peer.certificate_sha256.empty()&&auth.empty())return policy_->identify({},r.peer.certificate_sha256,{});
                 return nullptr;
             }
             bj::object base(const Pending& p,Status status,DeliveryState delivery){return {{"request_id",p.request_id},{"operation",p.identity.id},{"profile",p.identity.profile},{"catalog_revision",p.identity.catalog_revision},{"status",std::string(wire_name(status))},{"delivery",std::string(wire_name(delivery))},{"received_at_ms",now_ms()}};}
             void deliver_http(const Pending& p,const ex::HttpResult& result){
-                if(!policy_.authorize(p.principal,p.identity,{})){reply_error(p.reply,Status::access_denied);return;}
+                if(!policy_->authorize(p.principal,p.identity,{})){reply_error(p.reply,Status::access_denied);return;}
+                if(result.status==Status::ok&&result.payload&&result.payload->server_time)(void)clock_->publish(p.identity,*result.payload->server_time);
                 auto o=base(p,result.status,result.delivery);o["cached"]=result.cached;o["attempts"]=result.attempts;
                 if(result.payload){const auto& data=*result.payload;o["upstream_http_status"]=data.http_status;if(data.exchange_code)o["exchange_code"]=*data.exchange_code;if(data.retry_after)o["retry_after_ms"]=data.retry_after->count();
                     bj::object headers;for(const auto& [name,value]:data.allowed_headers)headers[name]=value;o["upstream_headers"]=std::move(headers);
                     if(data.json_valid)o["raw_json"]=data.raw;else if(auto encoded=qxs::encoding::base64_encode(qxs::encoding::bytes(data.raw));encoded){o["raw_base64"]=std::move(*encoded);o["content_type"]=data.content_type;}}
                 reply(p.reply,result.delivery==DeliveryState::response_received?200:http_status(result.status),std::move(o));
+            }
+            const PrivateContract* private_contract(const catalog::ResolvedOperation& op)const{
+                if(!factories_.private_contracts||!private_pool_)return nullptr;
+                const auto i=factories_.private_contracts->find(op.operation->identity.id);
+                if(i==factories_.private_contracts->end()||!i->second.matches(op))return nullptr;
+                const auto& c=i->second;
+                auto time=bundle_.snapshot->resolve(c.time_operation);
+                if(!time||!rest_ids.contains(c.time_operation)||time->operation->auth!="none")return nullptr;
+                const auto& id=time->operation->identity;
+                if(id.kind!=OperationKind::rest||id.access!=Access::public_data||id.effect!=Effect::read||id.exchange!=c.exchange||id.environment!=c.environment||id.profile!=c.time_profile)return nullptr;
+                return &c;
+            }
+            void deliver_private(const Pending& p,const PrivateResult& result){
+                if(!p.admitted||!policies_->still_authorized(*p.admitted,p.principal,p.identity,p.account_ref)){
+                    reply(p.reply,403,base(p,Status::access_denied,result.result.delivery));return;
+                }
+                const auto& r=result.result;auto o=base(p,r.status,r.delivery);o["attempts"]=r.attempts;o["cached"]=false;
+                if(result.command_state)o["command_state"]=std::string(wire_name(*result.command_state));
+                if(r.payload){const auto& data=*r.payload;o["upstream_http_status"]=data.http_status;if(data.exchange_code)o["exchange_code"]=*data.exchange_code;
+                    if(data.json_valid)o["raw_json"]=data.raw;else if(auto encoded=qxs::encoding::base64_encode(qxs::encoding::bytes(data.raw));encoded){o["raw_base64"]=std::move(*encoded);o["content_type"]=data.content_type;}}
+                reply(p.reply,r.delivery==DeliveryState::response_received?200:http_status(r.status),std::move(o));
+            }
+            void private_call(const Identity& principal,const RequestDocument& doc,const catalog::ResolvedOperation& op,const srv::Reply& response,std::string_view params,const Limits& limits){
+                const auto* contract=private_contract(op);if(!contract){reply_error(response,Status::unsupported_operation);return;}
+                if(op.operation->identity.effect!=Effect::read&&!journal_){reply_error(response,Status::unavailable);return;}
+                if(doc.fields.max_age||!doc.fields.account_ref){reply_error(response,Status::invalid_request);return;}
+                const auto& identity=op.operation->identity;const bool write=identity.effect!=Effect::read;
+                if(write!=doc.fields.command_id.has_value()){reply_error(response,Status::invalid_request);return;}
+                Pending entry{response,principal.id,doc.fields.request_id,identity,ex::Clock::now()+doc.fields.timeout.value_or(limits.total_timeout),{}, {}, {}};
+                entry.admitted=policy_;entry.account_ref=*doc.fields.account_ref;entry.write=write;
+                PrivateInvocation call{op,policy_,principal.id,entry.account_ref,doc.fields.command_id.value_or(""),std::string(params)};
+                auto promise=std::make_shared<std::promise<PrivateResult>>();entry.private_call.emplace(promise->get_future());
+                auto pool=private_pool_;auto policies=policies_;auto clock=clock_;auto limiter=limiter_;auto transport=bundle_.transport;auto journal=journal_;auto contracts=factories_.private_contracts;
+                auto* http=bundle_.http.get();auto snapshot=bundle_.snapshot;
+                auto ticket=pool->submit([call=std::move(call),promise,policies,clock,limiter,transport,journal,contracts,contract,http,snapshot](qxs::ops::Control control)->qxs::Result<void>{
+                    (void)contracts; // keeps immutable contract pointer alive
+                    // Bundle replacement запрещён, пока worker queued/running.
+                    // Drain останавливает HTTP engine, но не уничтожает его до join.
+                    auto refresh=clock_refresh(http,snapshot,clock);
+                    PrivateExecutor executor(*policies,*clock,*limiter,*transport,journal.get(),std::move(refresh));
+                    promise->set_value(executor.execute(call,*contract,control));return {};
+                },{entry.deadline,entry.stop.get_token()});
+                if(!ticket){reply_error(response,Status::overloaded);return;}
+                pending_.push_back(std::move(entry));
             }
             void on_http(srv::Request r,srv::Reply response){
                 const auto* p=authenticate(r);if(!p){reply_error(response,Status::access_denied);return;}
@@ -201,18 +396,23 @@ namespace quaxis::gateway::access {
                     const auto h=bundle_.http->statistics();const auto w=bundle_.ws->statistics();bj::object rev;for(const auto* name:{"bitget","binance","bingx","bybit","gate"})rev[name]=bundle_.snapshot->exchange(name)->id();
                     reply(response,200,{{"status","OK"},{"ready",!stopping_&&!reloading_},{"catalog_revisions",std::move(rev)},{"http_pending",h.pending},{"http_active",h.active},{"http_dispatches",h.dispatches},{"http_coalesced",h.coalesced},{"ws_sessions",w.sessions},{"ws_channels",w.channels},{"ws_consumers",w.consumers},{"ws_connects",w.connects},{"ws_reconnects",w.reconnects},{"ws_overflow",w.overflow}});return;}
                 if(r.method=="GET"&&r.target=="/v1/capabilities"&&r.body.empty()){
-                    bj::array ops;for(const auto& g:p->grants){auto op=resolve(*bundle_.snapshot,g.operation);if(op&&op->enabled&&policy_.authorize(p->id,op->identity,g.account_ref))ops.emplace_back(g.operation);}reply(response,200,{{"status","OK"},{"operations",std::move(ops)},{"private_execution",false},{"writes_enabled",false}});return;}
+                    bj::array ops;bool private_enabled=false,writes=false;
+                    for(const auto& g:p->grants){auto op=resolve(*bundle_.snapshot,g.operation);if(!op||!policy_->authorize(p->id,op->identity,g.account_ref))continue;
+                        if(op->enabled)ops.emplace_back(g.operation);
+                        else if(auto private_op=bundle_.snapshot->resolve(g.operation);private_op&&private_contract(*private_op)&&(private_op->operation->identity.effect==Effect::read||journal_)){ops.emplace_back(g.operation);private_enabled=true;writes|=op->identity.effect!=Effect::read;}}
+                    reply(response,200,{{"status","OK"},{"operations",std::move(ops)},{"private_execution",private_enabled},{"writes_enabled",writes}});return;}
                 if(stopping_||reloading_){reply_error(response,Status::unavailable);return;}
+                if(r.method=="POST"&&(r.target=="/v1/admin/recovery"||r.target=="/v1/admin/reconcile")){recovery_request(r,*p,response);return;}
                 if(r.method=="POST"&&r.target=="/v1/admin/reload"&&r.body=="{}"){
-                    if(!p->admin){reply_error(response,Status::access_denied);return;}
+                    if(!r.peer.local||!p->admin){reply_error(response,Status::access_denied);return;}
                     // Загрузка файлов/подготовка нового engine вне callback.
                     // Пока кандидат готовится, новые операции не принимаются;
                     // принятые публичные reads и subscriptions не блокируются.
-                    auto old=policy_;auto snapshot=bundle_.snapshot;auto root=root_;auto path=policy_path_;auto limiter=limiter_;auto factories=factories_;
+                    auto old=*policy_;auto snapshot=bundle_.snapshot;auto root=root_;auto path=policy_path_;auto limiter=limiter_;auto factories=factories_;
                     reload_reply_=response;reloading_=true;
                     try{reload_.emplace(std::async(std::launch::async,[old=std::move(old),snapshot=std::move(snapshot),root=std::move(root),path=std::move(path),limiter=std::move(limiter),factories=std::move(factories)]()mutable->ReloadResult{
                         auto policy=Policy::load(path);if(!policy||!old.reload_compatible(*policy))return std::unexpected(Status::config_error);
-                        auto next=load_snapshot(root,snapshot);if(!next)return std::unexpected(next.error());
+                        auto next=load_snapshot(root,snapshot,&factories);if(!next)return std::unexpected(next.error());
                         std::optional<Bundle> replacement;if(*next!=snapshot){auto b=build(*next,limiter,factories);if(!b)return std::unexpected(b.error());replacement.emplace(std::move(*b));}
                         return std::pair<Policy,std::optional<Bundle>>{std::move(*policy),std::move(replacement)};}));}
                     catch(...){reloading_=false;reply_error(response,Status::overloaded);}return;}
@@ -220,7 +420,12 @@ namespace quaxis::gateway::access {
                 if(pending_.size()>=max_pending||std::count_if(pending_.begin(),pending_.end(),[&](const Pending& a){return a.principal==p->id;})>=16){reply_error(response,Status::overloaded);return;}
                 Limits limits;limits.request_bytes=max_http_body;auto doc=parse_call(r.body,limits);if(!doc){reply_error(response,doc.error().status);return;}
                 auto resolved=resolve(*bundle_.snapshot,doc->fields.operation);if(!resolved){reply_error(response,Status::unsupported_operation);return;}
-                auto auth=policy_.authorize(p->id,resolved->identity,doc->fields.account_ref.value_or(""));if(!auth){reply_error(response,auth.error());return;}
+                auto auth=policy_->authorize(p->id,resolved->identity,doc->fields.account_ref.value_or(""));if(!auth){reply_error(response,auth.error());return;}
+                if(resolved->identity.access==Access::private_account){
+                    auto op=bundle_.snapshot->resolve(doc->fields.operation);auto params=raw_member(r.body,"params");
+                    if(!op||!params){reply_error(response,Status::unsupported_operation);return;}
+                    private_call(*p,*doc,*op,response,*params,limits);return;
+                }
                 if(!resolved->enabled||resolved->identity.access!=Access::public_data||resolved->identity.effect!=Effect::read){reply_error(response,Status::unsupported_operation);return;}
                 if(doc->fields.command_id||doc->fields.account_ref||(doc->fields.max_age&&!resolved->identity.cacheable)){reply_error(response,Status::invalid_request);return;}
                 auto params=raw_member(r.body,"params");if(!params){reply_error(response,Status::invalid_request);return;}
@@ -234,7 +439,7 @@ namespace quaxis::gateway::access {
             void on_message(ClientKey key,srv::Message msg){
                 auto found=clients_.find(key);if(found==clients_.end())return;auto& c=found->second;
                 auto fail=[&](Status s,std::string_view request={}){(void)send(c,{{"type","error"},{"request_id",std::string(request)},{"status",std::string(wire_name(s))}});};
-                if(stopping_||reloading_||!policy_.principal(c.principal)){fail(Status::unavailable);return;}
+                if(stopping_||reloading_||!policy_->principal(c.principal)){fail(Status::unavailable);return;}
                 if(msg.kind!=srv::MessageKind::text||msg.data.size()>max_http_body){fail(Status::invalid_request);return;}
                 auto v=qxs::parse_json(msg.data);if(!v||!v->is_object()){fail(Status::invalid_request);return;}const auto& o=v->as_object();auto type=text(o.if_contains("type")),request=text(o.if_contains("request_id"));if(!valid_identifier(request)){fail(Status::invalid_request);return;}
                 if(type=="ping"&&o.size()==2){(void)send(c,{{"type","pong"},{"request_id",std::string(request)}});return;}
@@ -242,16 +447,20 @@ namespace quaxis::gateway::access {
                 if(type!="subscribe"||o.size()!=4||!o.if_contains("params")||!o.at("params").is_object()){fail(Status::invalid_request,request);return;}
                 auto operation=text(o.if_contains("operation"));auto resolved=resolve(*bundle_.snapshot,operation);
                 if(!resolved||!resolved->enabled||resolved->identity.kind!=OperationKind::websocket_subscription){fail(Status::unsupported_operation,request);return;}
-                if(!policy_.authorize(c.principal,resolved->identity,{})){fail(Status::access_denied,request);return;}
+                if(!policy_->authorize(c.principal,resolved->identity,{})){fail(Status::access_denied,request);return;}
                 if(c.subscriptions.size()>=max_per_client||bundle_.ws->statistics().consumers>=max_subscriptions){fail(Status::overloaded,request);return;}
                 if(std::any_of(c.subscriptions.begin(),c.subscriptions.end(),[&](const auto& item){return item.second.request_id==request;})){fail(Status::command_conflict,request);return;}
                 auto raw=raw_member(msg.data,"params");if(!raw){fail(Status::invalid_request,request);return;}auto id=bundle_.ws->subscribe(c.principal,operation,*raw);if(!id){fail(id.error(),request);return;}
                 try{c.subscriptions.emplace(*id,Subscription{*id,std::string(request),std::string(operation),resolved->identity.catalog_revision,false,{},0});}catch(...){(void)bundle_.ws->unsubscribe(c.principal,*id);throw;}
             }
             using ReloadResult=std::expected<std::pair<Policy,std::optional<Bundle>>,Status>;
-            Policy policy_;Bundle bundle_;std::shared_ptr<ex::RateLimiter> limiter_;std::filesystem::path root_,policy_path_;ServiceTransports factories_;
+            std::shared_ptr<const Policy> policy_;Bundle bundle_;std::shared_ptr<ex::RateLimiter> limiter_;std::filesystem::path root_,policy_path_;ServiceTransports factories_;
+            std::shared_ptr<PolicySlot> policies_;std::shared_ptr<SigningClock> clock_;
+            std::shared_ptr<CommandJournal> journal_;std::shared_ptr<qxs::concurrency::Pool> private_pool_;
             std::vector<Pending> pending_;std::map<ClientKey,Client> clients_;bool stopping_=false,reloading_=false;
             std::optional<std::future<ReloadResult>> reload_;srv::Reply reload_reply_;
+            std::optional<Maintenance> maintenance_;std::string recovery_cursor_;
+            ex::Clock::time_point next_maintenance_=ex::Clock::now()+30s;
         };
         srv::Options server_options(){srv::Options o;o.max_connections=16;o.max_request_bytes=max_http_body;o.max_response_bytes=max_response;o.max_message_bytes=max_stream_frame;o.max_queue_bytes=16U*1024U*1024U;o.max_queue_messages=32;o.max_buffer_budget=1700ULL*1024U*1024U;o.application_timeout=65s;o.idle_timeout=90s;return o;}
     }
@@ -262,7 +471,7 @@ namespace quaxis::gateway::access {
             auto socket=configured_socket;if(socket.empty()){const auto* xdg=std::getenv("XDG_RUNTIME_DIR");if(!xdg||!*xdg){std::cerr<<"XDG_RUNTIME_DIR required\n";return 1;}socket=std::filesystem::path(xdg)/"quaxis-gateway/gateway.sock";}
             Fd lock;if(!prepare_socket(socket,lock)){std::cerr<<"Socket path or owner rejected\n";return 1;}
             boost::asio::io_context io;boost::asio::signal_set signals(io,SIGINT,SIGTERM);bool stop=false;signals.async_wait([&](boost::system::error_code e,int){if(!e)stop=true;});
-            auto limiter=std::make_shared<ex::RateLimiter>();auto snapshot=load_snapshot(root);if(!snapshot){std::cerr<<"Catalog rejected\n";return 1;}if(!factories.http||!factories.websocket)return 1;auto bundle=build(*snapshot,limiter,factories);if(!bundle){std::cerr<<"Execution initialization failed\n";return 1;}
+            auto limiter=std::make_shared<ex::RateLimiter>();auto snapshot=load_snapshot(root,{},&factories);if(!snapshot){std::cerr<<"Catalog rejected\n";return 1;}if(!factories.http||!factories.websocket)return 1;auto bundle=build(*snapshot,limiter,factories);if(!bundle){std::cerr<<"Execution initialization failed\n";return 1;}
             auto remote=policy->remote();Service service(std::move(*policy),std::move(*bundle),limiter,root,path,std::move(factories));
             auto local_options=server_options();local_options.unix_path=socket.string();local_options.allowed_hosts={"gateway.local"};auto local=srv::Server::listen(io.get_executor(),std::move(local_options),service.handlers(false));if(!local){std::cerr<<"Unix listener failed\n";return 1;}
             std::unique_ptr<srv::Server> tls;

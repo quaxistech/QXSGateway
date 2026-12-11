@@ -51,13 +51,25 @@ namespace quaxis::gateway::execution {
                     // QXS дополнительно проверяет URL, DNS IP, фактического
                     // peer и TLS identity; redirect и decompress выключены.
                     http::Request request(p.origin+p.target(),*deadline,policy_);
+                    // Public engine остаётся read-only. Private gate передаёт
+                    // только подготовленный и подписанный trusted request.
+                    const bool private_request=p.identity.access==Access::private_account;
+                    if(!private_request&&(p.identity.access!=Access::public_data||p.identity.effect!=Effect::read||
+                        (p.method!=catalog::Method::get&&p.method!=catalog::Method::head)||!p.body.empty()||!p.content_type.empty()))
+                        return std::unexpected(WireFailure{Status::unsupported_operation,DeliveryState::not_sent,{},false});
                     switch(p.method){
                     case catalog::Method::get:request.method=http::Method::get;break;
                     case catalog::Method::head:request.method=http::Method::head;break;
-                    default:return std::unexpected(WireFailure{Status::unsupported_operation,DeliveryState::not_sent,{},false});
+                    case catalog::Method::post:request.method=http::Method::post;break;
+                    case catalog::Method::put:request.method=http::Method::put;break;
+                    case catalog::Method::patch:request.method=http::Method::patch;break;
+                    case catalog::Method::delete_:request.method=http::Method::delete_;break;
+                    case catalog::Method::options:request.method=http::Method::options;break;
                     }
-                    if(!p.body.empty()||!p.content_type.empty())return std::unexpected(WireFailure{Status::config_error,DeliveryState::not_sent,{},false});
-                    request.headers.reserve(p.headers.size());
+                    if(!p.content_type.empty()){
+                        request.body=p.body;request.headers.push_back({"Content-Type",p.content_type});
+                    }else if(!p.body.empty())return std::unexpected(WireFailure{Status::config_error,DeliveryState::not_sent,{},false});
+                    request.headers.reserve(request.headers.size()+p.headers.size());
                     for(const auto& [n,v]:p.headers)request.headers.push_back(http::Header{n,v});
                     auto admitted=client_->async_request(std::move(request),
                         [done=std::move(completion)](http::Outcome result) mutable {

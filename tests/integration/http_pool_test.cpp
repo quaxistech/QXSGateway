@@ -37,11 +37,16 @@ int main(int argc,char** argv){
     // включая OperationIdentity. Поле method задаём до первого использования.
     // Не используем вложенный aggregate initializer из-за предупреждения GCC 15 при -O3.
     cat::PreparedHttp request;
+    request.identity.access=g::Access::public_data;
+    request.identity.effect=g::Effect::read;
+    request.identity.kind=g::OperationKind::rest;
     request.method=cat::Method::get;
     request.origin=argv[1];
     request.path="/exact";
     request.query="symbol=BTC%2FUSDT";
-    auto first=call(**transport,request);check(first&&first->status==200&&first->body=="{\"ok\":true}","first TLS response / exact target");
+    auto first=call(**transport,request);
+    if(!first)std::cerr<<"transport status: "<<g::wire_name(first.error().status)<<" / "<<first.error().cause.message()<<'\n';
+    check(first&&first->status==200&&first->body=="{\"ok\":true}","first TLS response / exact target");
     auto second=call(**transport,request);check(second&&second->status==200,"second TLS response");
     check(!connection(*first).empty()&&connection(*first)==connection(*second),"TLS socket reused");
     // Тестовый CA не разрешает выход за пределы exact origin.

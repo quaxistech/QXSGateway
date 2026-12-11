@@ -1,0 +1,262 @@
+#include "access/private_execution.hpp"
+#include <algorithm>
+#include <future>
+#include <limits>
+#include <set>
+#include <openssl/crypto.h>
+
+namespace quaxis::gateway::access {
+    namespace {
+        namespace ex=execution;namespace cat=catalog;
+        using namespace std::chrono_literals;
+        using Wall=std::chrono::system_clock;
+        constexpr std::size_t max_wire=2U*1024U*1024U;
+        constexpr std::size_t max_response=16U*1024U*1024U;
+        std::string_view env(Environment e){return e==Environment::live?"live":e==Environment::demo?"demo":"";}
+        bool same_binding(const Authorization& a,const Authorization& b){
+            if(!a.account||!b.account||!a.credential||!b.credential)return false;
+            const auto& x=*a.account;const auto& y=*b.account;
+            return x.id==y.id&&x.uid==y.uid&&x.master==y.master&&x.exchange==y.exchange&&x.profile==y.profile&&x.environment==y.environment&&
+                a.credential->id==b.credential->id&&a.credential->generation==b.credential->generation&&a.credential->material&&b.credential->material&&
+                qxs::crypto::constant_time_equal(a.credential->material->view(),b.credential->material->view());
+        }
+        bool same_access(const Policy& old,const Policy& next,std::string_view principal,const OperationIdentity& identity,std::string_view ref){
+            if(!old.same_authentication(principal,next))return false;
+            auto a=old.authorize(principal,identity,ref);auto b=next.authorize(principal,identity,ref);
+            return a&&b&&same_binding(*a,*b);
+        }
+        void append(std::string& out,std::string_view value){
+            // Prefix length, not delimiter escaping; includes empty fields.
+            out+=std::to_string(value.size());out.push_back(':');out+=value;
+        }
+        std::string canonical(const cat::PreparedHttp& p,std::string_view reference){
+            std::string out;append(out,"qxg-private-http-v1");
+            append(out,p.identity.id);append(out,p.identity.exchange);append(out,p.identity.profile);append(out,p.identity.catalog_revision);
+            append(out,env(p.identity.environment));append(out,std::to_string(static_cast<int>(p.identity.effect)));
+            append(out,std::to_string(static_cast<int>(p.method)));append(out,p.origin);append(out,p.path);append(out,p.query);append(out,p.body);append(out,p.content_type);
+            append(out,std::to_string(p.headers.size()));for(const auto& [key,value]:p.headers){append(out,key);append(out,value);}append(out,reference);
+            return out;
+        }
+        std::string lower(std::string_view value){std::string s(value);for(char& c:s)if(c>='A'&&c<='Z')c=static_cast<char>(c-'A'+'a');return s;}
+        bool header_name(std::string_view value){return !value.empty()&&value.size()<=128&&std::ranges::all_of(value,[](char c){
+            return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||std::string_view("!#$%&'*+-.^_`|~").find(c)!=std::string_view::npos;});}
+        bool signed_valid(const cat::PreparedHttp& p,const SignedFields& s){
+            // Query must remain an encoded origin-form suffix; no fragment,
+            // whitespace, backslash or raw control characters.
+            if(!std::ranges::all_of(s.query,[](char c){return c>='!'&&c<='~'&&c!='#'&&c!='\\';})||s.query.starts_with('?')||s.headers.size()>64)return false;
+            if((p.method==cat::Method::get||p.method==cat::Method::head||p.method==cat::Method::options)&&!s.body.empty())return false;
+            if(p.content_type.empty()&&!s.body.empty())return false;
+            std::size_t budget=max_wire;auto debit=[&](std::string_view v){if(v.size()>budget)return false;budget-=v.size();return true;};
+            if(!debit(p.origin)||!debit(p.path)||!debit(p.content_type)||!debit(s.query)||!debit(s.body))return false;
+            std::set<std::string,std::less<>> seen;
+            for(const auto& [key,value]:s.headers){
+                const auto k=lower(key);
+                if(!header_name(key)||!debit(key)||!debit(value)||value.empty()||value.size()>16384||value.front()==' '||value.back()==' '||
+                    !std::ranges::all_of(value,[](char c){return c>=' '&&c<='~';})||!seen.insert(k).second||
+                    k=="host"||k=="connection"||k=="content-length"||k=="transfer-encoding"||k=="content-type"||k=="content-encoding"||k=="expect"||k=="upgrade"||k=="trailer"||k.starts_with("proxy-")||k=="cookie"||k=="set-cookie")return false;
+            }
+            // Signer не может удалить/переписать бизнес-заголовок из schema.
+            for(const auto& h:p.headers)if(std::find(s.headers.begin(),s.headers.end(),h)==s.headers.end())return false;
+            return true;
+        }
+        void wipe(std::string& s)noexcept{if(!s.empty())OPENSSL_cleanse(s.data(),s.size());}
+        struct WipeFields {SignedFields& fields;~WipeFields(){wipe(fields.query);wipe(fields.body);for(auto& h:fields.headers)wipe(h.second);}};
+        struct WipePrepared {cat::PreparedHttp& request;~WipePrepared(){wipe(request.query);wipe(request.body);for(auto& h:request.headers)wipe(h.second);}};
+        PrivateResult failure(Status s,DeliveryState d=DeliveryState::not_sent){PrivateResult r;r.result.status=s;r.result.delivery=d;return r;}
+        PrivateResult previous(CommandState state){
+            auto r=failure(state==CommandState::confirmed?Status::ok:state==CommandState::rejected?Status::exchange_rejected:
+                state==CommandState::not_sent?Status::unavailable:Status::unknown_outcome,
+                state==CommandState::not_sent?DeliveryState::not_sent:DeliveryState::possibly_sent);r.command_state=state;return r;
+        }
+        Status stopped(qxs::ops::Control c){return c.stop.stop_requested()?Status::unavailable:Status::timeout;}
+        Status preparation(cat::PrepareIssue e){switch(e){case cat::PrepareIssue::unknown_operation:case cat::PrepareIssue::unsupported:return Status::unsupported_operation;
+            case cat::PrepareIssue::memory_limit:case cat::PrepareIssue::resource_limit:return Status::overloaded;default:return Status::invalid_request;}}
+        struct QuotaLease {ex::RateLimiter& limiter;std::uint64_t ticket;~QuotaLease(){if(ticket)(void)limiter.complete_live(ticket);}};
+    }
+    std::shared_ptr<const Policy> PolicySlot::snapshot()const{std::shared_lock lock(mutex_);return current_;}
+    bool PolicySlot::publish(const std::shared_ptr<const Policy>& expected,std::shared_ptr<const Policy> next){
+        if(!expected||!next||!expected->reload_compatible(*next))return false;
+        std::unique_lock lock(mutex_);if(current_!=expected)return false;current_=std::move(next);return true;
+    }
+    bool PolicySlot::still_authorized(const Policy& admitted,std::string_view principal,const OperationIdentity& identity,std::string_view ref)const{
+        std::shared_lock lock(mutex_);return current_&&same_access(admitted,*current_,principal,identity,ref);
+    }
+    bool SigningClock::publish(const OperationIdentity& identity,const ex::TimeSample& sample){
+        if(identity.access!=Access::public_data||identity.effect!=Effect::read||identity.kind!=OperationKind::rest||env(identity.environment).empty()||
+            !valid_identifier(identity.exchange)||!valid_identifier(identity.profile)||sample.server_ms<946684800000LL||sample.server_ms>4102444800000LL||
+            sample.uncertainty<0ms||sample.uncertainty>10s||sample.observed>ex::Clock::now())return false;
+        std::lock_guard lock(mutex_);Key key{identity.exchange,identity.environment,identity.profile};auto i=samples_.find(key);
+        if(i!=samples_.end()){if(sample.observed<=i->second.observed)return false;i->second=sample;return true;}
+        if(samples_.size()>=128)return false;
+        samples_.emplace(std::move(key),sample);return true;
+    }
+    std::expected<SigningTime,Status> SigningClock::estimate(const OperationIdentity& identity,std::string_view profile,
+        std::chrono::milliseconds max_age,std::chrono::milliseconds max_uncertainty,ex::Clock::time_point now)const{
+        if(max_age<=0ms||max_age>5min||max_uncertainty<=0ms||max_uncertainty>20s)return std::unexpected(Status::config_error);
+        std::lock_guard lock(mutex_);auto i=samples_.find(Key{identity.exchange,identity.environment,std::string(profile)});
+        if(i==samples_.end()||now<i->second.observed)return std::unexpected(Status::unavailable);
+        const auto age=std::chrono::duration_cast<std::chrono::milliseconds>(now-i->second.observed);
+        if(age>max_age)return std::unexpected(Status::unavailable);
+        // server_ms взят в пределах RTT, observed — конец RTT. Двойная
+        // uncertainty консервативно включает этот сдвиг; drift budget 1000 ppm.
+        const auto uncertainty=2*i->second.uncertainty+age/1000+1ms;
+        if(uncertainty>max_uncertainty)return std::unexpected(Status::unavailable);
+        return SigningTime{i->second.server_ms+age.count(),uncertainty};
+    }
+    bool PrivateContract::matches(const cat::ResolvedOperation& op)const{
+        if(!op.revision||!op.operation)return false;
+        const auto& id=op.operation->identity;
+        return op.revision->find(id.id)==op.operation&&id.kind==OperationKind::rest&&id.access==Access::private_account&&id.effect!=Effect::unspecified&&
+            id.id==operation&&id.exchange==exchange&&id.profile==profile&&id.catalog_revision==revision&&id.environment==environment&&
+            op.operation->method==method&&op.operation->path==path&&id.effect==effect&&op.operation->auth==auth&&auth!="none"&&!auth.empty()&&valid_identifier(time_profile)&&valid_identifier(time_operation)&&sign&&
+            max_sample_age>0ms&&max_sample_age<=5min&&max_uncertainty>0ms&&max_uncertainty<=20s&&(id.effect==Effect::read||evidence);
+    }
+    PrivateResult PrivateExecutor::execute(const PrivateInvocation& call,const PrivateContract& contract,qxs::ops::Control control){
+        std::optional<CommandTicket> intent;bool may_have_sent=false;
+        // Journal completion deliberately has independent DB deadline: client
+        // disconnect/timeout never cancels recording of a possibly sent write.
+        auto finish=[&](PrivateResult r,CommandState state){
+            if(intent){auto saved=journal_->finish(*intent,state);intent.reset();if(!saved){r.result.status=Status::unknown_outcome;r.command_state=CommandState::unknown_outcome;r.result.payload.reset();}
+                else r.command_state=*saved;}
+            return r;
+        };
+        try{
+            if(!contract.matches(call.resolved)||!call.admitted)return failure(Status::unsupported_operation);
+            const auto& identity=call.resolved.operation->identity;
+            const bool write=identity.effect!=Effect::read;
+            if(call.account_ref.empty()||(write&&!valid_identifier(call.command_id))||(!write&&!call.command_id.empty()))return failure(Status::invalid_request);
+            if(!qxs::ops::check(control))return failure(stopped(control));
+            auto authorized=call.admitted->authorize(call.principal,identity,call.account_ref);
+            if(!authorized||!authorized->account||!authorized->credential||!authorized->credential->material||
+                !policies_.still_authorized(*call.admitted,call.principal,identity,call.account_ref))return failure(Status::access_denied);
+            auto prepared=cat::prepare_private_http(*call.resolved.revision,identity.id,call.params);
+            if(!prepared)return failure(preparation(prepared.error()));
+            WipePrepared wipe_prepared{*prepared};
+            std::string ref;if(write&&contract.reconciliation_ref){auto r=contract.reconciliation_ref(*prepared,call.command_id);if(!r)return failure(r.error());ref=std::move(*r);if(!ref.empty()&&!valid_identifier(ref))return failure(Status::config_error);}
+            const auto& a=*authorized->account;const auto& c=*authorized->credential;
+            CommandScope scope{call.principal,a.exchange,a.profile,a.id,std::string(env(a.environment)),call.command_id};
+            std::string unsigned_bytes;
+            if(write){
+                if(!journal_)return failure(Status::unavailable);
+                unsigned_bytes=canonical(*prepared,ref);
+                auto old=journal_->lookup(scope,unsigned_bytes,{control.deadline,control.stop});
+                if(!old)return failure(old.error());
+                if(*old)return previous((**old).state);
+            }
+            // Check clock prior to consuming quota/journal. Recheck again just
+            // before send, because durable SQLite commit may be slow.
+            auto estimate=clock_.estimate(identity,contract.time_profile,contract.max_sample_age,contract.max_uncertainty);
+            if(!estimate&&estimate.error()==Status::unavailable&&refresh_){
+                // Public time проходит тот же HTTP engine и тот же limiter,
+                // а не отдельный HTTP client. Ни один write ещё не зарезервирован.
+                auto refreshed=refresh_(contract,control);
+                if(!refreshed)return failure(refreshed.error());
+                estimate=clock_.estimate(identity,contract.time_profile,contract.max_sample_age,contract.max_uncertainty);
+            }
+            if(!estimate)return failure(estimate.error());
+            if(!qxs::ops::check(control))return failure(stopped(control));
+            ex::QuotaContext quota{a.exchange,std::string(env(a.environment)),"default-egress",a.uid,a.id,c.id,{},a.master};
+            auto reserved=limiter_.reserve_live(quota,prepared->charges);if(!reserved)return failure(Status::overloaded);
+            if(!reserved->admitted)return failure(Status::rate_limited);
+            QuotaLease lease{limiter_,reserved->ticket};
+            if(write){auto gate=journal_->begin(scope,unsigned_bytes,{control.deadline,control.stop},identity.id,ref,identity.catalog_revision,a.uid,a.master);
+                if(!gate)return failure(gate.error());
+                if(!gate->dispatch)return previous(gate->state);
+                intent.emplace(std::move(gate->ticket));}
+            auto completion=std::make_shared<std::promise<ex::WireOutcome>>();auto future=completion->get_future();
+            const auto started=ex::Clock::now();const auto wall_started=Wall::now();
+            std::expected<void,ex::WireFailure> sent=std::unexpected(ex::WireFailure{Status::internal_error});
+            Status denied=Status::ok;
+            {
+                // Publication/revocation is serialized with nonblocking
+                // send admission, not with DB/transport completion.
+                std::shared_lock lock(policies_.mutex_);const auto& current=policies_.current_;
+                if(!current||!same_access(*call.admitted,*current,call.principal,identity,call.account_ref))denied=Status::access_denied;
+                else if(!qxs::ops::check(control))denied=stopped(control);
+                else{
+                    auto time=clock_.estimate(identity,contract.time_profile,contract.max_sample_age,contract.max_uncertainty);
+                    if(!time)denied=time.error();else{
+                        auto signed_fields=contract.sign(*prepared,c.material->view(),*time);
+                        if(!signed_fields)denied=signed_fields.error();else{
+                            WipeFields wipe_signed{*signed_fields};
+                            if(!signed_valid(*prepared,*signed_fields))denied=Status::config_error;
+                            else if(!qxs::ops::check(control))denied=stopped(control);
+                            else{
+                                // Copy only the final fields into the immutable
+                                // wire request. Old unsigned buffers are wiped.
+                                wipe(prepared->query);wipe(prepared->body);for(auto& h:prepared->headers)wipe(h.second);
+                                prepared->query=std::move(signed_fields->query);prepared->body=std::move(signed_fields->body);prepared->headers=std::move(signed_fields->headers);
+                                may_have_sent=true;
+                                sent=transport_.send(*prepared,control.deadline,control.stop,[completion](ex::WireOutcome outcome){completion->set_value(std::move(outcome));});
+                            }
+                        }
+                    }
+                }
+            }
+            if(denied!=Status::ok)return finish(failure(denied),CommandState::not_sent);
+            // No retries (including transport errors); exactly one admitted send.
+            // The Transport contract guarantees completion even on cancellation.
+            ex::WireOutcome outcome=sent?future.get():ex::WireOutcome(std::unexpected(sent.error()));
+            const auto received=ex::Clock::now();
+            auto inspected=ex::inspect_response(call.resolved,std::move(outcome),max_response,started,received,wall_started,Wall::now());
+            inspected.result.attempts=1;
+            if(inspected.cooldown)(void)limiter_.block_live(quota,received+*inspected.cooldown);
+            CommandState terminal=CommandState::unknown_outcome;
+            if(inspected.result.delivery==DeliveryState::not_sent)terminal=CommandState::not_sent;
+            else if(write&&inspected.result.delivery==DeliveryState::response_received){
+                const auto proof=contract.evidence(inspected);
+                if(proof==CommandState::confirmed&&inspected.result.status==Status::ok)terminal=proof;
+                else if(proof==CommandState::rejected&&inspected.result.status==Status::exchange_rejected)terminal=proof;
+            }
+            auto r=finish(PrivateResult{std::move(inspected.result),{}},terminal);
+            if(write&&r.command_state==CommandState::unknown_outcome){r.result.status=Status::unknown_outcome;r.result.payload.reset();}
+            // Revoke/rotation after send suppresses response; journal outcome
+            // has already been saved. Service must recheck once more at reply.
+            if(!policies_.still_authorized(*call.admitted,call.principal,identity,call.account_ref)){
+                r.result.status=Status::access_denied;r.result.payload.reset();r.command_state.reset();}
+            return r;
+        }catch(...){return finish(failure(intent&&may_have_sent?Status::unknown_outcome:Status::internal_error,may_have_sent?DeliveryState::possibly_sent:DeliveryState::not_sent),
+            may_have_sent?CommandState::unknown_outcome:CommandState::not_sent);}
+    }
+    std::expected<CommandState,Status> PrivateExecutor::reconcile(const RecoveryCommand& item,
+        const cat::MultiRevision& snapshot,const PrivateContracts& contracts,qxs::ops::Control control){
+        try{
+            if(!journal_)return std::unexpected(Status::unavailable);
+            if(item.active)return CommandState::pending;
+            // Legacy reserved остаётся unknown: из него нельзя вывести
+            // внешний client order ID. Никогда не преобразуем в новую write.
+            if(item.operation.state!=qxs::db::OperationState::uncertain||item.reconciliation_ref.empty()||item.revision.empty()||item.uid.empty()||item.master.empty())return CommandState::unknown_outcome;
+            if(!qxs::ops::check(control))return std::unexpected(stopped(control));
+            auto scope=decode_scope(item.scope);if(!scope)return CommandState::unknown_outcome;
+            auto write=snapshot.resolve(item.operation_id);auto rule=contracts.find(item.operation_id);
+            if(!write||rule==contracts.end()||!rule->second.matches(*write)||!rule->second.reconciliation)return CommandState::unknown_outcome;
+            const auto& id=write->operation->identity;const auto& rec=*rule->second.reconciliation;
+            if(id.effect==Effect::read||id.exchange!=scope->exchange||id.profile!=scope->profile||id.catalog_revision!=item.revision||env(id.environment)!=scope->environment||!rec.parameters||!rec.evidence)return CommandState::unknown_outcome;
+            auto read=snapshot.resolve(rec.read_operation);auto read_contract=contracts.find(rec.read_operation);
+            if(!read||read_contract==contracts.end()||!read_contract->second.matches(*read))return CommandState::unknown_outcome;
+            const auto& ri=read->operation->identity;
+            if(ri.effect!=Effect::read||ri.exchange!=id.exchange||ri.profile!=id.profile||ri.environment!=id.environment||ri.catalog_revision!=id.catalog_revision)return CommandState::unknown_outcome;
+            auto policy=policies_.snapshot();if(!policy)return CommandState::unknown_outcome;
+            const auto* principal=policy->principal(scope->principal);if(!principal)return CommandState::unknown_outcome;
+            // Используем только исходный principal и текущие явные read/write
+            // grants на тот же account; root/master не является fallback.
+            std::string write_ref,read_ref;
+            for(const auto& grant:principal->grants){
+                const bool w=grant.operation==id.id;const bool r=grant.operation==ri.id;if(!w&&!r)continue;
+                const auto& target=w?id:ri;auto auth=policy->authorize(principal->id,target,grant.account_ref);
+                if(!auth||!auth->account||!auth->credential||auth->account->id!=scope->account||auth->account->uid!=item.uid||auth->account->master!=item.master)continue;
+                auto& ref=w?write_ref:read_ref;if(ref.empty()||grant.account_ref<ref)ref=grant.account_ref;
+            }
+            if(write_ref.empty()||read_ref.empty())return CommandState::unknown_outcome;
+            auto params=rec.parameters(item.reconciliation_ref);if(!params)return CommandState::unknown_outcome;
+            PrivateInvocation read_call{*read,policy,principal->id,read_ref,{},std::move(*params)};
+            auto result=execute(read_call,read_contract->second,control);
+            if(result.result.status!=Status::ok||result.result.delivery!=DeliveryState::response_received)return CommandState::unknown_outcome;
+            if(!policies_.still_authorized(*policy,principal->id,id,write_ref)||!policies_.still_authorized(*policy,principal->id,ri,read_ref))return CommandState::unknown_outcome;
+            const auto proof=rec.evidence(result.result,item.reconciliation_ref);
+            if(proof!=CommandState::confirmed&&proof!=CommandState::rejected)return CommandState::unknown_outcome;
+            return journal_->reconcile({item.operation.id,item.operation.fingerprint},proof);
+        }catch(...){return std::unexpected(Status::unavailable);}
+    }
+
+}

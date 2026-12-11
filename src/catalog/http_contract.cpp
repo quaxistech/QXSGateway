@@ -142,18 +142,20 @@ namespace quaxis::gateway::catalog
         try {return std::optional<std::string>{std::string(token)};}
         catch (const std::bad_alloc&) {return std::unexpected(CursorIssue::memory_limit);}
     }
-    std::expected<PreparedHttp,PrepareIssue> prepare_public_http(const Revision& revision,
-        std::string_view operation_id,std::string_view raw_params,std::size_t max_bytes) {
+    namespace {
+    std::expected<PreparedHttp,PrepareIssue> prepare_http(const Revision& revision,
+        std::string_view operation_id,std::string_view raw_params,std::size_t max_bytes,bool private_request) {
         try {
             if (max_bytes==0 || max_bytes>hard_limit || raw_params.size()>max_bytes)
                 return std::unexpected(PrepareIssue::resource_limit);
             const auto* op=revision.find(operation_id);
             if (!op) return std::unexpected(PrepareIssue::unknown_operation);
             const auto& id=op->identity;
-            // До ACL/journal/auth stage никакие приватные запросы и записи
-            // не проходят эту функцию, даже при синтетическом descriptor.
-            if (id.kind!=OperationKind::rest || id.access!=Access::public_data ||
-                id.effect!=Effect::read || op->auth!="none")
+            // Private compiler не даёт разрешения send. Вызывается только
+            // private gate после выбора проверенного adapter contract.
+            if (id.kind!=OperationKind::rest || (private_request
+                ? (id.access!=Access::private_account || op->auth=="none" || id.effect==Effect::unspecified)
+                : (id.access!=Access::public_data || id.effect!=Effect::read || op->auth!="none")))
                 return std::unexpected(PrepareIssue::unsupported);
             const auto* profile=revision.profile(id.profile);
             if (!profile || profile->environment!=id.environment)
@@ -229,5 +231,14 @@ namespace quaxis::gateway::catalog
         catch (const Precision&) {return std::unexpected(PrepareIssue::indeterminate_precision);}
         catch (const Limit&) {return std::unexpected(PrepareIssue::resource_limit);}
         catch (const std::bad_alloc&) {return std::unexpected(PrepareIssue::memory_limit);}
+    }
+    }
+    std::expected<PreparedHttp,PrepareIssue> prepare_public_http(const Revision& revision,
+        std::string_view operation_id,std::string_view raw_params,std::size_t max_bytes) {
+        return prepare_http(revision,operation_id,raw_params,max_bytes,false);
+    }
+    std::expected<PreparedHttp,PrepareIssue> prepare_private_http(const Revision& revision,
+        std::string_view operation_id,std::string_view raw_params,std::size_t max_bytes) {
+        return prepare_http(revision,operation_id,raw_params,max_bytes,true);
     }
 }

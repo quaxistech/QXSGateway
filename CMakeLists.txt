@@ -98,9 +98,9 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     add_library(QXSGateway::websocket ALIAS gateway_ws_execution)
     # QXS::server/journal остаются владельцами сетевых и DB протоколов.
     find_package(OpenSSL 3.0 REQUIRED)
-    add_library(gateway_access STATIC src/access/policy.cpp src/access/command_journal.cpp src/access/service.cpp)
+    add_library(gateway_access STATIC src/access/policy.cpp src/access/command_journal.cpp src/access/private_execution.cpp src/access/service.cpp)
     target_link_libraries(gateway_access PUBLIC gateway_config gateway_http_execution gateway_ws_execution
-        QXS::server QXS::journal QXS::crypto PRIVATE OpenSSL::Crypto gateway_build_options)
+        QXS::server QXS::journal QXS::crypto QXS::concurrency PRIVATE OpenSSL::Crypto gateway_build_options)
     add_library(QXSGateway::access ALIAS gateway_access)
     add_library(quaxis-gateway-client STATIC src/client/client.cpp)
     target_include_directories(quaxis-gateway-client PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
