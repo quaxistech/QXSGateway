@@ -11,10 +11,14 @@ SPEC v1.5 согласует scope пяти бирж, HTTP/WS engines и account
 Последний проверенный комплект этапа 5: 73/73 offline, 15/15 live HTTP,
 4/5 live streams и public RPC OK; BingX проходит HTTP Upgrade (101),
 но после admission подписки получает malformed_stream_frame / SCHEMA_MISMATCH.
-Точный отвергнутый контракт ещё не установлен. Полная приёмка этапа 5 открыта.
-Текущая диагностическая поставка добавляет явный bounded capture только для
-`gatewayd --probe-ws-bingx exchanges --capture-public-frames`; обычный probe
-и daemon не выводят RAW кадры. Изменённые файлы требуют повторной сборки и тестов.
+Live capture на commit e01f8e0 подтвердил шесть успешных subscribe ACK
+с `dataType=""`, `data=null`; прежний classifier ошибочно отклонял пустой topic.
+В BingX r6 исправлен только ACK envelope: точный string ID, integer code=0,
+отсутствующий/пустой/совпадающий topic, отсутствующий/null data. Snapshot
+по-прежнему требует точного topic и отдельной проверки. Diagnostic capture
+доступен только через `gatewayd --probe-ws-bingx exchanges --capture-public-frames`;
+обычный probe и daemon не выводят RAW кадры. 73/73 offline подтверждены для
+e01f8e0, исправление r6 требует повторной сборки и live-приёмки пяти бирж.
 Пять бирж, 18 REST, 5 WS, 1 WS RPC, 39 профилей и advanced contracts сохраняются.
 Кандидат этапа 5 — общий public WS manager поверх QXS::websocket, multiplexing,
 fan-out, ACK/snapshot, heartbeat, bounded gzip, reconnect/epoch, capacity leases,

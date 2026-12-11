@@ -101,7 +101,12 @@ namespace {
     constexpr std::string_view bingx="bingx.swap.ws.depth5",binance="binance.spot.ws.book-ticker";
     constexpr std::string_view depth=R"({"code":0,"dataType":"BTC-USDT@depth5@500ms","ts":1791849600123,"data":{"bids":[["1.00000000000000000001","2"]],"asks":[["1.2","3"]]}})";
     constexpr std::string_view ticker=R"({"stream":"btcusdt@bookTicker","data":{"u":9007199254740993,"s":"BTCUSDT","b":"1.1","B":"2","a":"1.2","A":"3"}})";
-    std::string ack(const bj::object& cmd,int code=0){return bj::serialize(bj::object{{"id",cmd.at("id")},{"code",code},{"msg",""}});}
+    // Повторяем envelope фактического subscribe ACK, подставляя ID
+    // текущей команды. Для unsubscribe/NACK это синтетические fixtures.
+    std::string ack(const bj::object& cmd,int code=0){
+        return bj::serialize(bj::object{{"id",cmd.at("id")},{"code",code},
+            {"msg",""},{"dataType",""},{"data",nullptr}});
+    }
     void capture_test(const cat::ProtocolProfile& profile){
         ex::BingxProbeLog log;
         auto fake=std::make_unique<Controlled>();auto* wire=fake.get();
@@ -113,7 +118,7 @@ namespace {
         check(capture.connect(7,profile),"public capture connect");
         const std::string request=R"({"id":"17","reqType":"sub","dataType":"BTC-USDT@depth5@500ms"})";
         check(capture.send(7,17,request,ex::Clock::now()+2s),"capture send forwarded");
-        const std::string response=R"({"id":"17","code":0,"dataType":"","msg":""})";
+        const std::string response=R"({"id":"17","code":0,"msg":"","dataType":"","data":null})";
         auto compressed=gzip(response);wire->frame(7,compressed,false);
         auto batch=capture.drain();
         check(std::ranges::any_of(batch.events,[&](const auto& event){return event.kind==ex::WsEventKind::message&&event.bytes==compressed;}),"capture does not mutate wire bytes");
@@ -167,7 +172,10 @@ namespace {
         until([&]{return wire->pong(next);},"gzip Ping -> text Pong");
         check(e.state("a",*a)->state==g::StreamState::subscribing&&!e.next("a",*a),"no LIVE before matching ACK");
         wire->compressed(next,ack(sub));
-        until([&]{return e.state("a",*a)->state==g::StreamState::syncing;},"matching compressed ACK");
+        until([&]{return e.state("a",*a)->state==g::StreamState::syncing;},"matching compressed ACK with empty dataType");
+        check(e.operation_statistics().at(std::string(bingx)).subscribe_acks==1 &&
+            e.state("b",*b)->state==g::StreamState::syncing && !e.next("a",*a) &&
+            !e.next("b",*b) && !wire->aborted(next),"ACK alone cannot establish LIVE or abort session");
         wire->compressed(next,R"({"code":0,"dataType":"BTC-USDT@depth5","ts":1,"data":{"bids":[],"asks":[]}})");
         wire->compressed(next,"Ping");
         until([&]{return e.statistics().heartbeat_received>=2;},"legacy frame processed");

@@ -90,6 +90,30 @@ namespace {
                 check(cat::classify_stream_frame(*prepared,bj::parse(R"({"code":0,"dataType":"BTC-USDT@depth5@500ms","ts":1,"data":{"bids":[["1"]],"asks":[]}})"))==F::malformed,"incomplete level");
                 check(cat::classify_stream_frame(*prepared,bj::parse(R"({"id":"17","code":0,"dataType":"ETH-USDT@depth5@500ms"})"))==F::malformed,"ACK topic mismatch");
                 check(cat::classify_stream_frame(*prepared,bj::parse(R"({"id":"18","code":0,"msg":""})"))==F::unrelated,"wrong ACK id");
+                // Точные decoded RAW ACK из журнала live capture; здесь
+                // request ID тот же, что на реальном wire. Unsubscribe
+                // с тем же envelope — синтетическая проверка, не live факт.
+                const auto live_sub=cat::prepare_stream(catalog,c.id,params,C::subscribe,{1,1700000000});
+                const auto live_unsub=cat::prepare_stream(catalog,c.id,params,C::unsubscribe,{2,1700000000});
+                check(live_sub && live_unsub,"prepare correlated live ACK fixture");
+                const auto observed=bj::parse(R"({"id":"1","code":0,"msg":"","dataType":"","data":null})");
+                const auto observed2=bj::parse(R"({"id":"2","code":0,"msg":"","dataType":"","data":null})");
+                check(cat::classify_stream_frame(*live_sub,observed)==F::ack,"captured BingX ACK");
+                check(cat::classify_stream_frame(*live_unsub,observed)==F::unrelated,"old subscribe ACK cannot remove subscription");
+                check(cat::classify_stream_frame(*live_unsub,observed2)==F::ack,"matching unsubscribe ACK envelope");
+                check(cat::classify_stream_frame(*live_sub,observed2)==F::unrelated,"foreign ID cannot establish ACK");
+                check(cat::classify_stream_frame(*live_sub,bj::parse(R"({"id":"1","code":0,"dataType":"BTC-USDT@depth5@500ms","data":null})"))==F::ack,"matching nonempty ACK topic");
+                check(cat::classify_stream_frame(*live_sub,bj::parse(R"({"id":"1","code":0,"dataType":"ETH-USDT@depth5@500ms","data":null})"))==F::malformed,"wrong nonempty ACK topic");
+                for(const auto* raw:{R"({"id":"1","code":0,"dataType":null,"data":null})",
+                    R"({"id":"1","code":0,"dataType":false,"data":null})",
+                    R"({"id":"1","code":"0","dataType":"","data":null})",
+                    R"({"id":"1","dataType":"","data":null})",
+                    R"({"id":"1","code":0,"dataType":"","data":{}})"})
+                    check(cat::classify_stream_frame(*live_sub,bj::parse(raw))==F::malformed,"invalid ACK remains malformed");
+                check(cat::classify_stream_frame(*live_sub,bj::parse(R"({"id":1,"code":0,"dataType":"","data":null})"))==F::unrelated,"numeric ID not coerced");
+                check(cat::classify_stream_frame(*live_sub,bj::parse(R"({"code":0,"dataType":"","data":null})"))==F::unrelated,"missing ID not ACK");
+                check(cat::classify_stream_frame(*live_sub,bj::parse(R"({"id":"1","code":100400,"dataType":"","data":null})"))==F::nack,"error code is not success");
+                check(cat::classify_stream_frame(*live_sub,bj::parse(R"({"code":0,"dataType":"","ts":1,"data":{"bids":[],"asks":[]}})"))==F::unrelated,"empty topic never routes snapshot");
             }
             check(!cat::prepare_stream(catalog,c.id,bj::object{{"symbol","../x"}},C::subscribe,context),"path/topic injection");
             check(!cat::prepare_stream(catalog,c.id,bj::object{{"symbol",c.symbol},{"endpoint","wss://evil.invalid"}},C::subscribe,context),"endpoint injection");

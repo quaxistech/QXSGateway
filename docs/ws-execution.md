@@ -97,8 +97,9 @@ QXS transport, освобождает leases после подтверждённ
 
 Последний проверенный комплект: 73/73 offline test cases (23 Debug, 23 Release,
 23 ASan/UBSan, 4 TSan), 15/15 live HTTP, 4/5 live streams + RPC OK. Текущий
-комплект добавляет diagnostic capture и регрессию внутри существующих тестов;
-счётчик остаётся 73, требуется повторная сборка и проверка.
+комплект исправляет подтверждённый ACK envelope и расширяет регрессии
+внутри существующих тестов; capture-поставка e01f8e0 прошла 73/73 offline.
+Счётчик остаётся 73, требуется повторная сборка и проверка r6.
 Отдельно `gatewayd --probe-ws exchanges`: 5 public snapshots, по 2 consumers
 на поток, matching shared payload, 5 unsubscribe ACK и public Binance time RPC.
 Ожидается 6 connections (5 streams + separate RPC) без reconnect, но фактические
@@ -123,16 +124,30 @@ URL, headers, error.message(), close reason или credentials. `CONNECTING` eve
 admission subscribe, затем malformed_stream_frame / SCHEMA_MISMATCH, без ACK,
 NACK, snapshots или quota denials. Остальные четыре потока и RPC прошли;
 natural_drain=true, sessions=0. Ошибка generic:125 следует после protocol_error
-и не доказывает первичную сетевую проблему. Точный вариант входящего кадра
-ещё неизвестен, поэтому classifier не ослабляется по предположению.
+и не доказывает первичную сетевую проблему. Следующий isolated probe на
+commit e01f8e0 воспроизвёл шесть успешных Upgrade и получил шесть ACK,
+каждый с соответствующим ID. Первый фактический decoded RAW:
 
-Контракт BingX r5: тот же официальный public endpoint, topic
+```json
+{"id":"1","code":0,"msg":"","dataType":"","data":null}
+```
+
+Прежний classifier считал присутствующий пустой topic несовпадающим,
+закрывал соединение до snapshot. Исправление r6 допускает этот конкретный
+вариант ACK, не меняет snapshot routing, timeout, quota, gzip или transport.
+В регрессии проверяется точный captured subscribe ACK и синтетический
+unsubscribe ACK той же формы; фактический unsubscribe и snapshot ещё
+не получены, поэтому полной live-приёмки пока нет.
+
+Контракт BingX r6: тот же официальный public endpoint, topic
 `BTC-USDT@depth5@500ms` с явно документированным интервалом. Старый JS bundle
 указывает `BTC-USDT@depth5`, но содержит другой пример response dataType.
 Дополнительный официальный reference согласует request и response topic с
 интервалом. Не используется fallback к другим topic/endpoint; старая форма
-не доказана неверной. ACK/NACK по ID и optional topic, snapshot только с
-matching dataType, code=0, положительным ts и проверенными asks/bids.
+не доказана неверной. ACK по точному string ID, integer code=0,
+отсутствующему/пустому/совпадающему topic и отсутствующему/null data.
+Ненулевой integer code остаётся NACK. Snapshot только с matching dataType,
+code=0, положительным ts и проверенными asks/bids. ACK без snapshot не LIVE.
 Gzip и server Ping/client Pong остаются обязательными; квоты и тайм-ауты
 не увеличиваются для обхода ошибки.
 

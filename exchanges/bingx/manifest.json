@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "bingx-2026-12-11-r5",
+  "revision": "bingx-2026-12-11-r6",
   "exchange": "bingx",
   "profiles": "profiles.json",
   "schemas": [

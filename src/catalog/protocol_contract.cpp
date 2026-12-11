@@ -271,7 +271,14 @@ namespace quaxis::gateway::catalog
                 if (!eq(id,r.request_id)) return FrameKind::unrelated;
                 if (integer(code) && !numeric_eq(code,0)) return FrameKind::nack;
                 const auto* topic=field(v,"dataType");
-                if ((topic && !eq(topic,r.topic)) || (data && !data->is_null())) return FrameKind::malformed;
+                // Live capture (2026-12-11): успешный ACK BingX содержит
+                // string id, code=0, msg="", dataType="", data=null.
+                // Пустой topic в ACK означает отсутствие echo, а не
+                // рыночные данные. Корреляция остаётся по точному ID
+                // текущей команды; непустой topic обязан совпадать.
+                // Для snapshot ниже по-прежнему требуется точный topic.
+                if ((topic && !eq(topic,"") && !eq(topic,r.topic)) ||
+                    (data && !data->is_null())) return FrameKind::malformed;
                 return numeric_eq(code,0)?FrameKind::ack:FrameKind::malformed;
             }
             if (!eq(field(v,"dataType"),r.topic)) return FrameKind::unrelated;
