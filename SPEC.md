@@ -2,7 +2,7 @@
 
 **Версия:** 1.5
 **Дата:** 2026-12-11
-**Статус:** этапы 1–5 приняты. На commit `2fc0d38f4d5060ead6c5a8c2e101ea9664e5edcf` подтверждены 73/73 offline, 15/15 live HTTP, 5/5 live WS streams + Binance public RPC OK; 6 WS connections, 0 reconnects, 0 overflow, все ACK, natural drain, acceptance_passed=true. BingX ACK исправление r6 подтверждено. Следующий этап 6; входящий API, private/write и полный production scope ещё не реализованы.
+**Статус:** этапы 1–5 приняты. На commit `2fc0d38f4d5060ead6c5a8c2e101ea9664e5edcf` подтверждены 73/73 offline, 15/15 live HTTP, 5/5 live WS streams + Binance public RPC OK; 6 WS connections, 0 reconnects, 0 overflow, все ACK, natural drain, acceptance_passed=true. BingX ACK исправление r6 подтверждено. Этап 6 в разработке: кандидат Unix HTTP/WS, mTLS, ACL, SDK/CLI и journal-компонента; полная приёмка отсутствует. Private/write не активированы. Нормативные требования не сокращены; фактические границы — docs/secure-execution.md.
 **Биржи первого релиза:** Bitget, Binance, BingX, Bybit, Gate.io.
 **Среда:** Ubuntu 26 (целевая 26.04 LTS), Linux, C++23, VS Code, CMake 3.28+, Ninja.
 **Язык:** русский; имена файлов, API, код и машинные сообщения — английский.

@@ -1,0 +1,18 @@
+[Unit]
+Description=QUAXIS Exchange Connectivity Gateway
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/gatewayd --serve %h/.config/quaxis-gateway/access.json --catalog-root %h/.local/share/quaxis-gateway/exchanges
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

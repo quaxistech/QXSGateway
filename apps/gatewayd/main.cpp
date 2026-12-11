@@ -1,4 +1,5 @@
 #include "core/application.hpp"
+#include "access/service.hpp"
 #include "core/config.hpp"
 #include "exchanges/registry.hpp"
 #include <quaxis/gateway/http.hpp>
@@ -391,11 +392,16 @@ namespace
 int main(int argc, char** argv)
 {
     try {
-        CLI::App cli{"QXSGateway (no incoming network listeners)"};
+        CLI::App cli{"QXSGateway"};
         qxs::cli::ServiceOptions options;
         auto configured = qxs::cli::configure_service(cli,options,"gatewayd",QXS_GATEWAY_VERSION);
         if (!configured) return fail("CLI configuration failed");
         bool diagnostics = false,capture_bingx_frames=false;
+        std::string serve_policy,check_policy,catalog_root,socket_path;
+        cli.add_option("--serve",serve_policy,"Run secure API with protected access policy");
+        cli.add_option("--check-access",check_policy,"Validate protected access policy offline");
+        cli.add_option("--catalog-root",catalog_root,"Catalog directory for --serve");
+        cli.add_option("--socket",socket_path,"Explicit Unix socket path for --serve");
         std::string catalog_dir, catalog_set_dir, catalog_exchange, http_probe_dir, ws_probe_dir, bingx_probe_dir;
         cli.add_option("--check-catalog",catalog_dir,"Validate one catalog offline; no network or activation");
         cli.add_option("--catalog-exchange",catalog_exchange,"Registered exchange for --check-catalog (default: bitget)");
@@ -407,6 +413,16 @@ int main(int argc, char** argv)
         cli.add_flag("--diagnostics",diagnostics,"Start core, print diagnostics, then shut down");
         const auto parsed = qxs::cli::parse(cli,argc,argv,std::cout,std::cerr);
         if (!parsed.run) return parsed.exit_code;
+        if(!serve_policy.empty()||!check_policy.empty()){
+            if(!options.config.empty()||options.check_config||diagnostics||capture_bingx_frames||!catalog_dir.empty()||!catalog_set_dir.empty()||!catalog_exchange.empty()||!http_probe_dir.empty()||!ws_probe_dir.empty()||!bingx_probe_dir.empty())return fail("Choose secure mode alone");
+            if(!check_policy.empty()){
+                if(!serve_policy.empty()||!catalog_root.empty()||!socket_path.empty())return fail("Choose access inspection alone");
+                return quaxis::gateway::access::validate_policy(check_policy);
+            }
+            if(catalog_root.empty())return fail("Specify --catalog-root");
+            return quaxis::gateway::access::serve(catalog_root,serve_policy,socket_path);
+        }
+        if(!catalog_root.empty()||!socket_path.empty())return fail("--catalog-root/--socket require --serve");
         if(capture_bingx_frames&&bingx_probe_dir.empty())return fail("Frame capture requires --probe-ws-bingx");
         if (!ws_probe_dir.empty()||!bingx_probe_dir.empty()) {
             if ((!ws_probe_dir.empty()&&!bingx_probe_dir.empty())||!http_probe_dir.empty() || !options.config.empty() || options.check_config || diagnostics ||

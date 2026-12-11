@@ -17,8 +17,10 @@ acceptance_passed=true. BingX r6 устраняет ранее обнаруже�
 с пустым dataType; фактические snapshot и отписка теперь подтверждены.
 Diagnostic capture доступен только через
 `gatewayd --probe-ws-bingx exchanges --capture-public-frames`;
-обычный probe и daemon не выводят RAW кадры. Следующий этап —
-Secure Execution + Client Access (этап 6); входящий API ещё не реализован.
+обычный probe и daemon не выводят RAW кадры. Текущая разработка — Secure Execution + Client Access (этап 6).
+Поставлен кандидат с Unix HTTP/WS, опциональным mTLS, ACL, SDK/CLI и
+локальным компонентом command journal; полная приёмка этапа 6 не проведена.
+Границы и запуск — [docs/secure-execution.md](docs/secure-execution.md).
 Пять бирж, 18 REST, 5 WS, 1 WS RPC, 39 профилей и advanced contracts сохраняются.
 Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
 fan-out, ACK/snapshot, heartbeat, bounded gzip, reconnect/epoch, capacity leases,
@@ -26,8 +28,8 @@ shared RateLimiter и public RPC correlation. Публичный build-tree targ
 `QXSGateway::websocket`, заголовок `<quaxis/gateway/websocket.hpp>`.
 `gatewayd --probe-http exchanges` — 15 public reads. `gatewayd --probe-ws exchanges`
 — пять public snapshots с двумя внутренними потребителями и Binance public time RPC.
-Обычный `gatewayd --config` пока не активирует входящий API, не открывает listener
-и не выполняет запросы сам. `--check-catalog-set` остаётся offline: `activated=false`,
+Обычный `gatewayd --config` сохраняет диагностический lifecycle без listener.
+Входящий сервис запускается явно через `gatewayd --serve` с защищённой access policy. `--check-catalog-set` остаётся offline: `activated=false`,
 `executable_operations=0`. Никаких API keys, private/write или произвольного URL.
 Полные адаптеры, delta/sequence/CRC hooks, private auth, ACL, SDK и production deployment
 ещё не приняты. Не устанавливать как production gateway и не передавать ключи.
@@ -43,7 +45,7 @@ untracked файлов на configure и build. Ignored build-артефакты
 `-DQXSLIB_SOURCE_DIR=/absolute/path/to/QXSLib` при конфигурации каждого
 нужного preset. Требуются установленные зависимости принятой QXSLib:
 Boost.JSON, spdlog, CLI11 и C++23 toolchain, а для тестов — Python 3.
-Для HTTP нужны принятые QXSLib зависимости: libcurl >= 8.10 с OpenSSL backend, OpenSSL >= 3, Boost.URL; для локальных TLS-тестов openssl CLI. Для gzip — zlib development headers/library (Ubuntu: zlib1g-dev). SQLite/PostgreSQL не нужны.
+Для HTTP нужны принятые QXSLib зависимости: libcurl >= 8.10 с OpenSSL backend, OpenSSL >= 3, Boost.URL; для локальных TLS-тестов openssl CLI. Для gzip — zlib development headers/library (Ubuntu: zlib1g-dev). Для кандидата этапа 6 дополнительно нужны SQLite development headers/library (Ubuntu: libsqlite3-dev) и libcurl с включённым WS/WSS для потокового SDK. PostgreSQL не нужен.
 
 ## Сборка и тестирование
 
@@ -59,8 +61,9 @@ ctest --preset debug
 python3 scripts/check_gateway.py --phase all --jobs 1
 ```
 
-Логи и JUnit: `build/gateway-checks/`. Ожидается 23 теста в Debug,
-Release и ASan/UBSan, 4 в TSan (73 зарегистрированных теста суммарно).
+Логи и JUnit: `build/gateway-checks/`. На кандидате этапа 6 ожидается 26 тестов в Debug,
+Release и ASan/UBSan, 4 в TSan (82 зарегистрированных теста суммарно).
+Это планируемая матрица, а не результат выполненной приёмки.
 TSan покрывает domain, ResourceBudget, Runtime и rate limiter; JSON/Config, catalog, HTTP/WS execution/transport и полноценный
 launcher не собираются в этом профиле в соответствии с принятой QXSLib
 матрицей. Это ограничение, а не утверждение о TSan-проверке всего демона.
@@ -108,7 +111,7 @@ int main(int argc, char** argv) {
 Владелец QXSLib в таком дереве — Gateway; сначала добавить Gateway, затем
 использовать созданные QXS targets в parent, не подключать QXSLib второй раз.
 Нет install/export package или стабильного ABI. `QXSGateway::http` — технический build-tree execution API для доверенного владельца daemon/runtime, не клиентский SDK и не разрешение независимых pools каждого приложения. При standalone сборке daemon/tests по умолчанию включены.
-Тонкий SDK для общего daemon относится к этапу 6; независимые сетевые процессы
+В кандидате доступен build-tree `QXSGateway::client` и `gatewayctl`; независимые сетевые процессы
 не должны обходить shared budgets, ACL и journal. Для нескольких приложений
 рекомендуется один gatewayd с общими соединениями/квотами.
 

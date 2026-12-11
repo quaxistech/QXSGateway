@@ -194,6 +194,24 @@ namespace quaxis::gateway::catalog
         } catch (const std::bad_alloc&) { return no_memory(); }
     }
 
+    MultiRevision::Outcome MultiStore::prepare_replacement(const std::filesystem::path& root,
+        MultiRevision::Ptr previous) const {
+        try {
+            if(!previous||!valid_root(root)||previous->exchange_count()!=registry_.entries().size())return invalid();
+            auto revisions=previous->revisions_;bool changed=false;
+            for(const auto& [name,adapter]:registry_.entries()){
+                auto old=revisions.find(name);if(old==revisions.end())return incompatible();
+                auto next=Revision::load(root/name,adapter.trust);if(!next)return std::unexpected(next.error());
+                if((*next)->id()==old->second->id())continue;
+                if(!(*next)->compatible_with(*old->second))return incompatible();
+                old->second=std::move(*next);changed=true;
+            }
+            if(!changed)return previous;
+            return MultiRevision::Ptr(new MultiRevision(std::move(revisions),previous->envelopes_));
+        }catch(const std::filesystem::filesystem_error& e){return std::unexpected(LoadError{Issue::file_error,{},e.code()});}
+         catch(const std::bad_alloc&){return no_memory();}
+    }
+
     MultiRevision::Outcome MultiStore::reload(const std::filesystem::path& root,
         std::span<const std::string_view> changed) {
         try {

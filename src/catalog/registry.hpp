@@ -101,6 +101,11 @@ namespace quaxis::gateway::catalog
         // Все выбранные каталоги публикуются одним CAS или ни один.
         [[nodiscard]] MultiRevision::Outcome reload(const std::filesystem::path& exchanges_root,
             std::span<const std::string_view> changed);
+        // Подготовка immutable снимка для внешнего владельца runtime.
+        // Не публикует его и не меняет current_; прежние revision IDs
+        // сохраняют именно прежние объекты (изменение без bump не активируется).
+        [[nodiscard]] MultiRevision::Outcome prepare_replacement(
+            const std::filesystem::path& exchanges_root,MultiRevision::Ptr previous) const;
     private:
         [[nodiscard]] MultiRevision::Outcome publish(MultiRevision::Ptr previous,
             MultiRevision::Revisions revisions, MultiRevision::Envelopes envelopes);

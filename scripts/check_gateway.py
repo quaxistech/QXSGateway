@@ -14,7 +14,7 @@ FULL_TESTS = BASE_TESTS | {"gateway.config", "gateway.lifecycle", "gateway.schem
                            "gateway.source_contracts", "gateway.source_inventory", "gateway.multi_catalog",
                            "gateway.catalog_cli", "gateway.http_contract", "gateway.protocol_contract",
                            "gateway.quota_contract", "gateway.advanced_contract", "gateway.sbe_schema",
-                           "gateway.http_engine", "gateway.http_pool", "gateway.ws_codec", "gateway.ws_engine", "gateway.ws_bingx", "gateway.ws_transport"}
+                           "gateway.http_engine", "gateway.http_pool", "gateway.ws_codec", "gateway.ws_engine", "gateway.ws_bingx", "gateway.ws_transport", "gateway.access", "gateway.command_journal", "gateway.secure_service"}
 
 
 def run(command, log, env):
@@ -79,7 +79,7 @@ def main():
         count += verify_report(junit, BASE_TESTS if phase == "tsan" else FULL_TESTS)
     print(f"GATEWAY {'MATRIX' if args.phase == 'all' else args.phase.upper()} PASSED: {count} test cases; logs: {logs}")
     if "tsan" in phases:
-        print("TSan scope: domain, resources, Runtime, shared rate limiter; JSON/Config, catalog, HTTP/WS execution/transport and daemon launcher excluded explicitly.")
+        print("TSan scope: domain, resources, Runtime, shared rate limiter; JSON/Config, catalog, HTTP/WS execution/transport daemon launcher, secure access, command journal and IPC SDK excluded explicitly.")
 
 
 if __name__ == "__main__":

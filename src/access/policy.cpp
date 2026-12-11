@@ -1,0 +1,172 @@
+#include "access/policy.hpp"
+#include <qxs/json.hpp>
+#include <qxs/encoding.hpp>
+#include <qxs/secrets.hpp>
+#include <openssl/crypto.h>
+#include <algorithm>
+#include <limits>
+#include <stdexcept>
+#include <tuple>
+
+namespace quaxis::gateway::access {
+    namespace {
+        namespace bj=boost::json;
+        void require(bool condition){if(!condition)throw std::invalid_argument("policy");}
+        std::string str(const bj::value& v){require(v.is_string());return std::string(v.as_string());}
+        std::string get(const bj::object& o,const char* key){return str(o.at(key));}
+        std::string optional(const bj::object& o,const char* key){const auto* v=o.if_contains(key);return v?str(*v):std::string{};}
+        std::string identifier(const bj::object& o,const char* key){auto s=get(o,key);require(valid_identifier(s));return s;}
+        void fields(const bj::object& o,std::initializer_list<std::string_view> names){
+            for(const auto& v:o)require(std::find(names.begin(),names.end(),std::string_view(v.key()))!=names.end());
+        }
+        std::uint64_t number(const bj::value& v,std::uint64_t max){
+            std::uint64_t n=0;if(v.is_uint64())n=v.as_uint64();else{require(v.is_int64()&&v.as_int64()>=0);n=static_cast<std::uint64_t>(v.as_int64());}require(n<=max);return n;
+        }
+        bool hex(std::string_view s){return s.size()==64&&std::all_of(s.begin(),s.end(),[](char c){return (c>='0'&&c<='9')||(c>='a'&&c<='f');});}
+        Effect effect(std::string_view s){if(s=="read")return Effect::read;if(s=="trade")return Effect::write;if(s=="transfer")return Effect::transfer;if(s=="withdraw")return Effect::withdraw;if(s=="credential")return Effect::credential;if(s=="admin")return Effect::admin;throw std::invalid_argument("effect");}
+        Environment env(std::string_view s){if(s=="live")return Environment::live;if(s=="demo")return Environment::demo;throw std::invalid_argument("environment");}
+        std::filesystem::path absolute(std::string_view v){std::filesystem::path p(v);require(p.is_absolute()&&v.size()<=4096&&v.find('\0')==v.npos);for(const auto& c:p)require(c!="."&&c!="..");return p;}
+        const bj::array& array(const bj::object& o,const char* name,std::size_t max){const auto& a=o.at(name).as_array();require(a.size()<=max);return a;}
+        bool equal_secret(std::string_view a,std::string_view b){return qxs::crypto::constant_time_equal(qxs::encoding::bytes(a),qxs::encoding::bytes(b));}
+        bool same_account(const Account& a,const Account& b){return a.id==b.id&&a.master==b.master&&a.exchange==b.exchange&&a.uid==b.uid&&a.profile==b.profile&&a.environment==b.environment;}
+    }
+    std::expected<std::string,Status> digest(std::string_view bytes){
+        auto h=qxs::crypto::hash(qxs::crypto::Digest::sha256,qxs::encoding::bytes(bytes));
+        if(!h)return std::unexpected(Status::internal_error);
+        auto s=qxs::encoding::hex_encode(*h);if(!s)return std::unexpected(Status::internal_error);return std::move(*s);
+    }
+    std::expected<Policy,Status> Policy::load(const std::filesystem::path& file){
+        auto text=qxs::read_secret_file(file,2U*1024U*1024U);
+        if(!text)return std::unexpected(Status::config_error);
+        auto p=parse(*text);OPENSSL_cleanse(text->data(),text->size());if(!p)return p;
+        // Владеющий immutable secret для данной generation. Изменение
+        // файла на диске не меняет уже принятый ключ без reload.
+        try{
+            std::size_t total=0;
+            for(auto& [id,c]:p->credentials_){(void)id;auto bytes=qxs::read_secret_file(c.file,16384);
+                if(!bytes||bytes->empty())return std::unexpected(Status::config_error);
+                if(bytes->size()>8U*1024U*1024U-total){OPENSSL_cleanse(bytes->data(),bytes->size());return std::unexpected(Status::overloaded);}
+                total+=bytes->size();auto secret=qxs::crypto::Secret::copy(qxs::encoding::bytes(*bytes));OPENSSL_cleanse(bytes->data(),bytes->size());
+                if(!secret)return std::unexpected(Status::config_error);
+                c.material=std::make_shared<const qxs::crypto::Secret>(std::move(*secret));
+            }
+            return p;
+        }catch(...){return std::unexpected(Status::overloaded);}
+    }
+    std::expected<Policy,Status> Policy::parse(std::string_view text){
+        try {
+            qxs::JsonLimits limits;limits.max_bytes=2U*1024U*1024U;
+            auto root=qxs::parse_json(text,limits);require(root&&root->is_object());const auto& o=root->as_object();
+            fields(o,{"accounts","account_refs","credentials","principals","remote"});Policy p;
+            for(const auto& item:array(o,"accounts",4096)){
+                const auto& a=item.as_object();fields(a,{"id","master","exchange","uid","profile","environment"});
+                Account v{identifier(a,"id"),identifier(a,"master"),identifier(a,"exchange"),identifier(a,"uid"),identifier(a,"profile"),env(get(a,"environment"))};
+                require(p.accounts_.emplace(v.id,v).second);
+            }
+            for(const auto& [key,a]:p.accounts_){const auto m=p.accounts_.find(a.master);require(m!=p.accounts_.end()&&m->second.master==m->second.id&&m->second.exchange==a.exchange&&m->second.environment==a.environment);(void)key;}
+            // UID одного exchange/environment не может незаметно стать двумя
+            // внутренними аккаунтами: иначе возможно разделение shared quota.
+            std::set<std::tuple<std::string,Environment,std::string>> uids;
+            for(const auto& [key,a]:p.accounts_){(void)key;require(uids.emplace(a.exchange,a.environment,a.uid).second);}
+            for(const auto& item:array(o,"account_refs",8192)){
+                const auto& a=item.as_object();fields(a,{"ref","account"});auto id=identifier(a,"account");require(p.accounts_.contains(id));require(p.refs_.emplace(identifier(a,"ref"),id).second);
+            }
+            for(const auto& item:array(o,"credentials",8192)){
+                const auto& a=item.as_object();fields(a,{"id","account","generation","file","effects"});
+                Credential c;c.id=identifier(a,"id");c.account=identifier(a,"account");c.generation=number(a.at("generation"),UINT64_MAX);c.file=absolute(get(a,"file"));
+                require(c.generation>0&&p.accounts_.contains(c.account));for(const auto& v:array(a,"effects",6))require(c.effects.insert(effect(str(v))).second);require(!c.effects.empty());require(p.credentials_.emplace(c.id,c).second);
+            }
+            std::set<std::string> tokens,certificates;std::set<std::uint32_t> default_uids,token_uids;
+            for(const auto& item:array(o,"principals",256)){
+                const auto& a=item.as_object();fields(a,{"id","uid","token_sha256","certificate_sha256","admin","grants"});
+                Identity id;id.id=identifier(a,"id");id.token_hash=optional(a,"token_sha256");id.certificate=optional(a,"certificate_sha256");
+                if(const auto* v=a.if_contains("uid"))id.uid=static_cast<std::uint32_t>(number(*v,UINT32_MAX));
+                require(id.uid.has_value()!=!id.certificate.empty());
+                if(!id.certificate.empty())require(hex(id.certificate)&&id.token_hash.empty()&&certificates.insert(id.certificate).second);
+                if(!id.token_hash.empty()){require(id.uid&&hex(id.token_hash)&&tokens.insert(id.token_hash).second&&!default_uids.contains(*id.uid));token_uids.insert(*id.uid);}
+                else if(id.uid)require(!token_uids.contains(*id.uid)&&default_uids.insert(*id.uid).second);
+                if(const auto* v=a.if_contains("admin")){require(v->is_bool());id.admin=v->as_bool();}
+                for(const auto& g:array(a,"grants",4096)){
+                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect"});
+                    Grant v{identifier(go,"operation"),optional(go,"account_ref"),optional(go,"credential"),effect(get(go,"effect"))};
+                    if(v.account_ref.empty())require(v.credential.empty()&&v.effect==Effect::read);
+                    else{const auto ref=p.refs_.find(v.account_ref);const auto cred=p.credentials_.find(v.credential);require(ref!=p.refs_.end()&&cred!=p.credentials_.end()&&cred->second.account==ref->second&&cred->second.effects.contains(v.effect));}
+                    require(std::none_of(id.grants.begin(),id.grants.end(),[&](const Grant& old){return old.operation==v.operation&&old.account_ref==v.account_ref&&old.effect==v.effect;}));id.grants.push_back(std::move(v));
+                }
+                require(p.principals_.emplace(id.id,id).second);
+            }
+            if(const auto* v=o.if_contains("remote");v&&!v->is_null()){
+                const auto& a=v->as_object();fields(a,{"address","port","host","certificate","key","ca"});Remote r;
+                r.address=get(a,"address");r.host=get(a,"host");r.port=static_cast<std::uint16_t>(number(a.at("port"),65535));
+                r.certificate=absolute(get(a,"certificate")).string();r.key=absolute(get(a,"key")).string();r.ca=absolute(get(a,"ca")).string();
+                require(!r.address.empty()&&!r.host.empty()&&r.port!=0&&r.host.size()<=255);p.remote_=std::move(r);
+            }
+            return p;
+        } catch(const std::bad_alloc&){return std::unexpected(Status::overloaded);}catch(...){return std::unexpected(Status::config_error);}
+    }
+    const Identity* Policy::principal(std::string_view id)const{auto p=principals_.find(id);return p==principals_.end()?nullptr:&p->second;}
+    const Identity* Policy::identify(std::optional<std::uint32_t> uid,std::string_view cert,std::string_view auth)const{
+        std::string hash;if(!auth.empty()){
+            if(!uid||!auth.starts_with("Bearer ")||auth.size()!=71)return nullptr;
+            const auto token=auth.substr(7);if(!hex(token))return nullptr;
+            auto h=digest(token);if(!h)return nullptr;hash=std::move(*h);
+        }
+        for(const auto& [key,p]:principals_){(void)key;if(uid){if(p.uid==uid&&equal_secret(p.token_hash,hash))return &p;}
+            else if(!cert.empty()&&p.certificate==cert&&!p.uid)return &p;}
+        return nullptr;
+    }
+    std::expected<Authorization,Status> Policy::authorize(std::string_view id,const OperationIdentity& op,std::string_view ref)const{
+        const auto* p=principal(id);if(!p)return std::unexpected(Status::access_denied);
+        for(const auto& g:p->grants){if(g.operation!=op.id||g.effect!=op.effect||g.account_ref!=ref)continue;
+            if(op.access==Access::public_data&&op.effect==Effect::read&&ref.empty())return Authorization{};
+            if(op.access!=Access::private_account||ref.empty())break;
+            const auto r=refs_.find(ref);if(r==refs_.end())break;const auto& a=accounts_.at(r->second);const auto& c=credentials_.at(g.credential);
+            if(a.exchange!=op.exchange||a.profile!=op.profile||a.environment!=op.environment||c.account!=a.id||!c.effects.contains(op.effect))break;
+            return Authorization{&a,&c};
+        }
+        return std::unexpected(Status::access_denied);
+    }
+    bool Policy::same_authentication(std::string_view id,const Policy& next)const{
+        const auto* a=principal(id);const auto* b=next.principal(id);return a&&b&&a->uid==b->uid&&a->token_hash==b->token_hash&&a->certificate==b->certificate;
+    }
+    bool Policy::reload_compatible(const Policy& next)const{
+        if(remote_!=next.remote_)return false;
+        // Reload не повышает права. Новые grants/principals вводятся через
+        // явный контролируемый restart, отзыв и rotation — через reload.
+        for(const auto& [id,p]:next.principals_){
+            const auto* old=principal(id);if(!old||p.uid!=old->uid||p.certificate!=old->certificate||(!old->admin&&p.admin))return false;
+            for(const auto& g:p.grants)if(std::find(old->grants.begin(),old->grants.end(),g)==old->grants.end())return false;
+        }
+        // Нельзя перепривязать стабильный account/credential ID или alias.
+        for(const auto& [key,a]:accounts_)if(auto i=next.accounts_.find(key);i!=next.accounts_.end()&&!same_account(a,i->second))return false;
+        for(const auto& [key,a]:refs_)if(auto i=next.refs_.find(key);i!=next.refs_.end()&&a!=i->second)return false;
+        for(const auto& [key,c]:credentials_)if(auto i=next.credentials_.find(key);i!=next.credentials_.end()){
+            const auto& n=i->second;if(c.account!=n.account||n.generation<c.generation||(n.generation==c.generation&&n.file!=c.file)||!std::includes(c.effects.begin(),c.effects.end(),n.effects.begin(),n.effects.end()))return false;
+            if(n.generation==c.generation&&c.material&&n.material&&!qxs::crypto::constant_time_equal(c.material->view(),n.material->view()))return false;
+        }
+        return true;
+    }
+    std::expected<qxs::crypto::Secret,Status> Policy::secret(const Credential& credential)const{
+        const auto i=credentials_.find(credential.id);if(i==credentials_.end()||i->second.generation!=credential.generation||i->second.account!=credential.account)return std::unexpected(Status::auth_failed);
+        if(!i->second.material)return std::unexpected(Status::auth_failed);
+        auto s=qxs::crypto::Secret::copy(i->second.material->view());if(!s)return std::unexpected(Status::auth_failed);return std::move(*s);
+    }
+    std::optional<std::string_view> raw_member(std::string_view json,std::string_view key){
+        // Только структурные границы. Экранированный ключ декодируется
+        // библиотекой; пробелы, escapes и числа значения не изменяются.
+        std::size_t i=0;auto ws=[&]{while(i<json.size()&&(json[i]==' '||json[i]=='\n'||json[i]=='\r'||json[i]=='\t'))++i;};
+        auto quoted=[&](){if(i>=json.size()||json[i++]!='"')return false;while(i<json.size()){const char ch=json[i++];if(ch=='"')return true;if(ch=='\\'){if(i==json.size())return false;++i;}}return false;};
+        ws();if(i==json.size()||json[i++]!='{')return {};ws();
+        while(i<json.size()&&json[i]!='}'){
+            const auto start=i;if(!quoted())return {};auto k=qxs::parse_json(json.substr(start,i-start));if(!k||!k->is_string())return {};ws();if(i==json.size()||json[i++]!=':')return {};ws();const auto begin=i;
+            std::size_t depth=0;while(i<json.size()){
+                const char c=json[i];if(c=='"'){if(!quoted())return {};continue;}
+                if(c=='{'||c=='[')++depth;else if(c=='}'||c==']'){if(!depth)break;--depth;}else if(c==','&&!depth)break;++i;
+            }
+            auto end=i;while(end>begin&&(json[end-1]==' '||json[end-1]=='\n'||json[end-1]=='\r'||json[end-1]=='\t'))--end;
+            if(std::string_view(k->as_string())==key)return json.substr(begin,end-begin);
+            if(i==json.size()||json[i]!=',')break;
+            ++i;ws();
+        }return {};
+    }
+}
