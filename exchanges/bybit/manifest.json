@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "revision": "bybit-2026-12-11-r4",
+  "exchange": "bybit",
+  "profiles": "profiles.json",
+  "schemas": [
+    "empty-request.json",
+    "time-success.json",
+    "rest-error.json",
+    "tickers-request.json",
+    "tickers-success.json",
+    "instruments-request.json",
+    "instruments-success.json"
+  ],
+  "operations": [
+    "rest/v5/market.json"
+  ],
+  "coverage": "coverage.json",
+  "errors": "errors.json",
+  "protocols": "protocols.json"
+}

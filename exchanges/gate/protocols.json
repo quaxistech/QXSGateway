@@ -1,0 +1,17 @@
+{
+  "profiles": [
+    "v4-spot-ws-public",
+    "v4-spot-ws-private",
+    "v4-spot-ws-rpc",
+    "v4-spot-sbe",
+    "exchange-mcp"
+  ],
+  "streams": [
+    {
+      "id": "gate.spot.ws.ticker",
+      "profile": "v4-spot-ws-public",
+      "channel": "spot.tickers"
+    }
+  ],
+  "rpcs": []
+}

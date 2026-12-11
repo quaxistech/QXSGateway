@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "spot",
+            "linear",
+            "inverse",
+            "option"
+          ]
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "lastPrice": {
+                "type": "string"
+              },
+              "indexPrice": {
+                "type": "string"
+              },
+              "markPrice": {
+                "type": "string"
+              },
+              "prevPrice24h": {
+                "type": "string"
+              },
+              "price24hPcnt": {
+                "type": "string"
+              },
+              "highPrice24h": {
+                "type": "string"
+              },
+              "lowPrice24h": {
+                "type": "string"
+              },
+              "prevPrice1h": {
+                "type": "string"
+              },
+              "openInterest": {
+                "type": "string"
+              },
+              "openInterestValue": {
+                "type": "string"
+              },
+              "singleOpenInterest": {
+                "type": "string"
+              },
+              "singleOpenInterestValue": {
+                "type": "string"
+              },
+              "turnover24h": {
+                "type": "string"
+              },
+              "volume24h": {
+                "type": "string"
+              },
+              "fundingRate": {
+                "type": "string"
+              },
+              "nextFundingTime": {
+                "type": "string"
+              },
+              "predictedDeliveryPrice": {
+                "type": "string"
+              },
+              "basisRate": {
+                "type": "string"
+              },
+              "basis": {
+                "type": "string"
+              },
+              "deliveryFeeRate": {
+                "type": "string"
+              },
+              "deliveryTime": {
+                "type": "string"
+              },
+              "ask1Size": {
+                "type": "string"
+              },
+              "bid1Price": {
+                "type": "string"
+              },
+              "ask1Price": {
+                "type": "string"
+              },
+              "bid1Size": {
+                "type": "string"
+              },
+              "bidIv": {
+                "type": "string"
+              },
+              "askIv": {
+                "type": "string"
+              },
+              "markIv": {
+                "type": "string"
+              },
+              "delta": {
+                "type": "string"
+              },
+              "gamma": {
+                "type": "string"
+              },
+              "vega": {
+                "type": "string"
+              },
+              "theta": {
+                "type": "string"
+              },
+              "underlyingPrice": {
+                "type": "string"
+              },
+              "totalVolume": {
+                "type": "string"
+              },
+              "totalTurnover": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "category",
+        "list"
+      ],
+      "additionalProperties": true
+    },
+    "time": {
+      "type": "integer"
+    },
+    "retExtInfo": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "time"
+  ],
+  "additionalProperties": true
+}

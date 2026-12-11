@@ -1,6 +1,12 @@
 #include "core/application.hpp"
 #include "core/config.hpp"
-#include "exchanges/bitget/catalog_policy.hpp"
+#include "exchanges/registry.hpp"
+#include <quaxis/gateway/http.hpp>
+#include <quaxis/gateway/websocket.hpp>
+#include "execution/bingx_probe_capture.hpp"
+#include "execution/ws_codec.hpp"
+#include <qxs/json.hpp>
+#include <thread>
 #include <qxs/cli.hpp>
 #include <qxs/log.hpp>
 #include <qxs/process.hpp>
@@ -8,6 +14,8 @@
 #include <CLI/CLI.hpp>
 #include <boost/json.hpp>
 #include <array>
+#include <algorithm>
+#include <vector>
 #include <iostream>
 
 namespace
@@ -62,38 +70,364 @@ namespace
     {
         std::cerr << message << '\n'; return 1;
     }
+    int reject_catalog(const catalog::LoadError& error)
+    {
+        // Не печатаем путь, содержимое документа и произвольный what().
+        std::cerr << "Catalog rejected: " << catalog::issue_name(error.issue) << '\n';
+        return 1;
+    }
+    boost::json::object inspection(const catalog::Revision& revision)
+    {
+        boost::json::object result;
+        result["catalog_revision"] = revision.id();
+        result["documented_operations"] = revision.operation_count();
+        result["documented_rpc"] = revision.protocols().rpc_count();
+        result["documented_streams"] = revision.protocols().stream_count();
+        result["protocol_profiles"] = revision.protocols().profile_count();
+        result["executable_operations"] = 0;
+        result["activated"] = false;
+        return result;
+    }
+    int check_catalog(const std::string& directory,const std::string& exchange)
+    {
+        auto registry=exchanges::builtin_registry();
+        if (!registry) return reject_catalog(registry.error());
+        const auto* adapter=registry->find(exchange);
+        if (!adapter) return fail("Unknown catalog exchange");
+        auto revision=catalog::Revision::load(directory,adapter->trust);
+        if (!revision) return reject_catalog(revision.error());
+        std::cout << boost::json::serialize(inspection(**revision)) << '\n';
+        return std::cout ? 0 : 1;
+    }
+    int check_catalog_set(const std::string& directory)
+    {
+        auto registry=exchanges::builtin_registry();
+        if (!registry) return reject_catalog(registry.error());
+        // Store локален этой диагностике; его snapshot не подключён к Runtime.
+        // Даже успешная проверка не активирует внешний transport или ACL.
+        catalog::MultiStore store(*registry);
+        auto loaded=store.initialize(directory);
+        if (!loaded) return reject_catalog(loaded.error());
+        boost::json::array details;
+        for (const auto& [name,adapter] : registry->entries()) {
+            (void)adapter;
+            const auto revision=(*loaded)->exchange(name);
+            if (!revision) return fail("Catalog set invariant failed");
+            auto detail=inspection(*revision);
+            detail["exchange"]=name;
+            details.emplace_back(std::move(detail));
+        }
+        boost::json::object result;
+        result["exchange_count"]=(*loaded)->exchange_count();
+        result["documented_operations"]=(*loaded)->operation_count();
+        result["documented_rpc"]=(*loaded)->rpc_count();
+        result["documented_streams"]=(*loaded)->stream_count();
+        result["protocol_profiles"]=(*loaded)->protocol_profile_count();
+        result["executable_operations"]=0;
+        result["activated"]=false;
+        result["exchanges"]=std::move(details);
+        std::cout << boost::json::serialize(result) << '\n';
+        return std::cout ? 0 : 1;
+    }
+    int probe_http(const std::string& directory)
+    {
+        namespace ex=execution;
+        using namespace std::chrono_literals;
+        // Явная локальная диагностика. Не запускает listener, не принимает
+        // ключи, не разрешает произвольный URL/метод. Одна engine и один
+        // connection cache для всей серии запросов всех пяти бирж.
+        struct Probe {const char* id;const char* params;};
+        const std::array probes{
+            Probe{"bitget.uta.market.time","{}"},
+            Probe{"bitget.uta.market.instruments",R"({"category":"SPOT","symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.tickers",R"({"category":"SPOT","symbol":"BTCUSDT"})"},
+            Probe{"binance.spot.market.time","{}"},
+            Probe{"binance.spot.market.exchange-info",R"({"symbol":"BTCUSDT"})"},
+            Probe{"binance.spot.market.price-ticker",R"({"symbol":"BTCUSDT"})"},
+            Probe{"bingx.swap.market.time","{}"},
+            Probe{"bingx.swap.market.contracts","{}"},
+            Probe{"bingx.swap.market.ticker",R"({"symbol":"BTC-USDT"})"},
+            Probe{"bybit.v5.market.time","{}"},
+            Probe{"bybit.v5.market.instruments",R"({"category":"spot","symbol":"BTCUSDT"})"},
+            Probe{"bybit.v5.market.tickers",R"({"category":"spot","symbol":"BTCUSDT"})"},
+            Probe{"gate.v4.spot.time","{}"},
+            Probe{"gate.v4.spot.currency-pair",R"({"currency_pair":"BTC_USDT"})"},
+            Probe{"gate.v4.spot.tickers",R"({"currency_pair":"BTC_USDT"})"}
+        };
+        auto registry=exchanges::builtin_registry();
+        if(!registry)return reject_catalog(registry.error());
+        catalog::MultiStore store(std::move(*registry));auto snapshot=store.initialize(directory);
+        if(!snapshot)return reject_catalog(snapshot.error());
+        ex::HttpOptions options;
+        for(const auto& probe:probes)options.enabled_operations.emplace(probe.id);
+        auto transport=ex::make_public_transport();
+        if(!transport)return fail("HTTP transport initialization failed");
+        auto engine=ex::HttpEngine::create(*snapshot,options,std::make_shared<ex::RateLimiter>(),std::move(*transport));
+        if(!engine)return fail("HTTP engine initialization failed");
+        // По одному запросу на origin; пять бирж параллельно, не очередь из
+        // пятнадцати запросов к одной бирже. Engine решает quota/cancellation.
+        std::size_t passed=0;
+        for(std::size_t phase_index=0;phase_index<3;++phase_index){
+            std::array<std::optional<std::future<ex::HttpResult>>,5> futures;
+            const auto deadline=ex::Clock::now()+15s;
+            for(std::size_t e=0;e<5;++e){
+                const auto& probe=probes[e*3+phase_index];
+                auto submitted=(*engine)->submit(probe.id,probe.params,{"operator-probe",deadline});
+                if(submitted)futures[e].emplace(std::move(*submitted));
+                else {
+                    boost::json::object out;out["operation"]=probe.id;
+                    out["status"]=std::string(wire_name(submitted.error()));out["admitted"]=false;
+                    std::cout<<boost::json::serialize(out)<<std::endl;
+                }
+            }
+            for(std::size_t e=0;e<5;++e){
+                if(!futures[e])continue;
+                const auto& probe=probes[e*3+phase_index];
+                auto r=futures[e]->get();boost::json::object out;
+                out["operation"]=probe.id;out["status"]=std::string(wire_name(r.status));
+                out["delivery"]=std::string(wire_name(r.delivery));out["attempts"]=r.attempts;
+                if(r.payload){
+                    out["http_status"]=r.payload->http_status;out["raw_bytes"]=r.payload->raw.size();
+                    if(r.payload->exchange_code)out["exchange_code"]=*r.payload->exchange_code;
+                    if(r.payload->retry_after)out["retry_after_ms"]=r.payload->retry_after->count();
+                    if(r.payload->new_connections)out["new_connections"]=*r.payload->new_connections;
+                    if(r.payload->server_time){out["server_time_ms"]=r.payload->server_time->server_ms;
+                        out["clock_offset_ms"]=r.payload->server_time->offset_ms;
+                        out["uncertainty_ms"]=r.payload->server_time->uncertainty.count();}
+                }
+                if(r.cause){out["error_category"]=r.cause.category().name();out["error_value"]=r.cause.value();}
+                if(r.status==Status::ok)++passed;
+                std::cout<<boost::json::serialize(out)<<std::endl;
+            }
+        }
+        (*engine)->shutdown();const auto stats=(*engine)->statistics();
+        boost::json::object result;result["probe_passed"]=passed;result["probe_total"]=probes.size();
+        result["dispatches"]=stats.dispatches;result["retries"]=stats.retries;
+        result["pending"]=stats.pending;result["active"]=stats.active;result["listener_active"]=false;
+        std::cout<<boost::json::serialize(result)<<std::endl;
+        return passed==probes.size()&&stats.pending==0&&stats.active==0&&std::cout?0:1;
+    }
+    std::string_view ws_stage_name(execution::WsTransportStage stage) noexcept
+    {
+        using S=execution::WsTransportStage;
+        switch(stage){
+        case S::none:return "none";
+        case S::dns:return "dns";
+        case S::tcp:return "tcp";
+        case S::tls:return "tls";
+        case S::upgrade:return "upgrade";
+        case S::read:return "read";
+        case S::write:return "write";
+        case S::close:return "close";
+        case S::callback:return "callback";
+        }
+        return "none";
+    }
+    // JSON строка сохраняет исходные лексемы; для непарсируемого кадра
+    // выдаём точные байты в hex, а не пытаемся исправлять UTF-8/JSON.
+    void print_bingx_capture(const execution::BingxProbeLog& capture)
+    {
+        namespace ex=execution;
+        constexpr std::string_view digits="0123456789abcdef";
+        for(const auto& frame:capture.frames){
+            boost::json::object line;
+            line["type"]="bingx_public_frame";
+            line["direction"]=frame.received?"rx":"tx_attempt";
+            line["session"]=frame.session;
+            line[frame.received?"generation":"send_token"]=frame.token;
+            line["text"]=frame.text;line["wire_bytes"]=frame.wire_bytes;
+            if(!frame.bytes){line["capture_status"]="WIRE_LIMIT";}
+            else {
+                std::string decoded;
+                bool decoded_ok=true;
+                if(frame.text)decoded=*frame.bytes;
+                else {
+                    auto result=ex::gunzip_message(*frame.bytes,ex::BingxProbeLog::max_bytes);
+                    if(result)decoded=std::move(*result);
+                    else decoded_ok=false;
+                }
+                const auto& bytes=decoded_ok?decoded:*frame.bytes;
+                qxs::JsonLimits limits;limits.max_bytes=ex::BingxProbeLog::max_bytes;
+                // Не сериализуем DOM обратно: RAW содержит исходные числа.
+                if(decoded_ok&&(bytes=="Ping"||bytes=="Pong"||qxs::parse_json(bytes,limits))){
+                    line["capture_status"]="DECODED";line["raw"]=bytes;
+                }else {
+                    std::string hex;hex.reserve(bytes.size()*2);
+                    for(char byte:bytes){const auto b=static_cast<unsigned char>(byte);
+                        hex.push_back(digits[b>>4U]);hex.push_back(digits[b&15U]);}
+                    line["capture_status"]=decoded_ok?"DECODED_HEX":"WIRE_HEX";
+                    line["hex"]=std::move(hex);
+                }
+            }
+            std::cout<<boost::json::serialize(line)<<std::endl;
+        }
+        boost::json::object summary;summary["type"]="bingx_public_capture_summary";
+        summary["frames"]=capture.frames.size();summary["limit"]=ex::BingxProbeLog::max_frames;
+        summary["allocation_failed"]=capture.allocation_failed;
+        std::cout<<boost::json::serialize(summary)<<std::endl;
+    }
+    int probe_ws(const std::string& directory,bool bingx_only=false,bool capture_frames=false)
+    {
+        namespace ex=execution;
+        using namespace std::chrono_literals;
+        auto registry=exchanges::builtin_registry();if(!registry)return reject_catalog(registry.error());
+        catalog::MultiStore store(std::move(*registry));auto snapshot=store.initialize(directory);
+        if(!snapshot)return reject_catalog(snapshot.error());
+        struct Probe {const char* id;const char* params;std::uint64_t a=0,b=0;std::optional<ex::WsPacket> first,second;bool done=false;};
+        std::vector<Probe> probes{
+            {"bitget.uta.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"binance.spot.ws.book-ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"bingx.swap.ws.depth5",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
+            {"bybit.spot.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"gate.spot.ws.ticker",R"({"symbol":"BTC_USDT"})",0,0,{},{},false}
+        };
+        if(bingx_only)std::erase_if(probes,[](const auto& probe){return std::string_view(probe.id)!="bingx.swap.ws.depth5";});
+        ex::WsOptions options;options.unsubscribe_grace=0ms;options.idle_timeout=1s;options.max_queue_messages=128;
+        for(const auto& probe:probes)options.enabled_operations.emplace(probe.id);
+        if(!bingx_only)options.enabled_operations.emplace("binance.spot.ws.time");
+        ex::BingxProbeLog capture;
+        auto transport=ex::make_ws_transport();if(!transport)return fail("WS transport initialization failed");
+        if(capture_frames){
+            if(!bingx_only)return fail("Frame capture requires isolated BingX probe");
+            *transport=std::make_unique<ex::BingxProbeCapture>(std::move(*transport),capture);
+        }
+        auto engine=ex::WsEngine::create(*snapshot,options,std::make_shared<ex::RateLimiter>(),std::move(*transport));
+        if(!engine)return fail("WS engine initialization failed");
+        auto& e=**engine;std::size_t passed=0;
+        for(auto& p:probes){auto a=e.subscribe("probe-a",p.id,p.params);auto b=e.subscribe("probe-b",p.id,p.params);
+            if(a)p.a=*a;
+            if(b)p.b=*b;
+            if(!a||!b){if(a)(void)e.unsubscribe("probe-a",*a);if(b)(void)e.unsubscribe("probe-b",*b);p.done=true;
+                boost::json::object out;out["operation"]=p.id;out["status"]="ADMISSION_FAILED";std::cout<<boost::json::serialize(out)<<std::endl;}}
+        std::expected<std::uint64_t,Status> rpc=std::unexpected(Status::unsupported_operation);
+        if(!bingx_only)rpc=e.rpc("probe-a","binance.spot.ws.time","{}",ex::Clock::now()+30s);
+        bool rpc_done=bingx_only||!rpc,rpc_ok=false;
+        const auto deadline=ex::Clock::now()+40s;
+        while(ex::Clock::now()<deadline){
+            bool all=true;
+            for(auto& p:probes){if(p.done)continue;all=false;
+                if(!p.first)p.first=e.next("probe-a",p.a);
+                if(!p.second)p.second=e.next("probe-b",p.b);
+                const auto sa=e.state("probe-a",p.a),sb=e.state("probe-b",p.b);
+                if(p.first&&sa&&p.first->epoch!=sa->epoch)p.first.reset();
+                if(p.second&&sb&&p.second->epoch!=sb->epoch)p.second.reset();
+                if(p.first&&p.second&&(p.first->epoch!=p.second->epoch||p.first->sequence!=p.second->sequence)){
+                    if(std::pair{p.first->epoch,p.first->sequence}<std::pair{p.second->epoch,p.second->sequence})p.first.reset();
+                    else p.second.reset();}
+                const bool pair=p.first&&p.second&&sa&&sb&&sa->state==StreamState::live&&sb->state==StreamState::live&&
+                    p.first->raw==p.second->raw&&p.first->epoch==p.second->epoch&&p.first->sequence==p.second->sequence;
+                if(pair||(sa&&sa->terminal)||(sb&&sb->terminal)){
+                    boost::json::object out;out["operation"]=p.id;out["status"]=pair?"OK":"FAILED";
+                    out["shared_payload"]=pair;
+                    if(sa)out["state"]=std::string(wire_name(sa->state));
+                    if(pair){out["epoch"]=p.first->epoch;out["sequence"]=p.first->sequence;out["raw_bytes"]=p.first->raw->size();++passed;}
+                    std::cout<<boost::json::serialize(out)<<std::endl;
+                    (void)e.unsubscribe("probe-a",p.a);(void)e.unsubscribe("probe-b",p.b);p.done=true;
+                }
+            }
+            if(!rpc_done&&rpc){const auto state=e.state("probe-a",*rpc);if(auto packet=e.next("probe-a",*rpc)){
+                    rpc_ok=packet->rpc&&packet->status==Status::ok;rpc_done=true;
+                }else if(state&&state->terminal)rpc_done=true;
+                if(rpc_done)(void)e.unsubscribe("probe-a",*rpc);}
+            if(all&&rpc_done)break;
+            std::this_thread::sleep_for(10ms);
+        }
+        for(auto& p:probes)if(!p.done){boost::json::object out;out["operation"]=p.id;out["status"]="PROBE_TIMEOUT";
+            if(auto state=e.state("probe-a",p.a)){out["state"]=std::string(wire_name(state->state));out["last_status"]=std::string(wire_name(state->status));}
+            std::cout<<boost::json::serialize(out)<<std::endl;(void)e.unsubscribe("probe-a",p.a);(void)e.unsubscribe("probe-b",p.b);}
+        if(rpc&&!rpc_done)(void)e.unsubscribe("probe-a",*rpc);
+        if(!bingx_only){boost::json::object rpc_out;rpc_out["operation"]="binance.spot.ws.time";rpc_out["status"]=rpc_ok?"OK":"FAILED";
+            std::cout<<boost::json::serialize(rpc_out)<<std::endl;}
+        // Не позволяем shutdown() скрыть зависшую подписку или сессию:
+        // проверяем естественное завершение unsubscribe/idle close до abort.
+        const auto drain_deadline=ex::Clock::now()+12s;
+        const auto drained=[](const ex::WsStats& s){return s.sessions==0&&s.channels==0&&s.consumers==0&&s.queued_bytes==0;};
+        while(!drained(e.statistics())&&ex::Clock::now()<drain_deadline)std::this_thread::sleep_for(25ms);
+        const auto before_shutdown=e.statistics();const bool natural_drain=drained(before_shutdown);
+        e.shutdown();const auto stats=e.statistics();
+        if(capture_frames)print_bingx_capture(capture);
+        for(const auto& d:e.diagnostics()){
+            boost::json::object line;line["type"]="ws_diagnostic";line["exchange"]=d.exchange;line["profile"]=d.profile;
+            if(!d.operation.empty())line["operation"]=d.operation;
+            line["session"]=d.session;line["generation"]=d.generation;line["reason"]=std::string(d.reason);
+            line["transport_stage"]=std::string(ws_stage_name(d.stage));
+            // category().name() — локальное имя категории std::error_code,
+            // не message(), upstream text, URL или содержимое заголовков.
+            if(d.error){line["error_category"]=d.error.category().name();line["error_code"]=d.error.value();}
+            if(d.http_status)line["http_status"]=d.http_status;
+            if(d.peer_close_code)line["peer_close_code"]=d.peer_close_code;
+            std::cout<<boost::json::serialize(line)<<std::endl;
+        }
+        const auto per_operation=e.operation_statistics();bool all_acks=true;
+        for(const auto& p:probes){const auto& counts=per_operation.at(p.id);
+            const bool ack_ok=counts.subscribe_acks>0&&counts.snapshots>0&&counts.unsubscribe_acks>0&&counts.nacks==0;
+            all_acks=all_acks&&ack_ok;
+            boost::json::object line;line["type"]="ws_operation_statistics";line["operation"]=p.id;
+            line["subscribe_acks"]=counts.subscribe_acks;line["unsubscribe_acks"]=counts.unsubscribe_acks;
+            line["nacks"]=counts.nacks;line["snapshots"]=counts.snapshots;line["reconnects"]=counts.reconnects;
+            line["quota_denials"]=counts.quota_denials;line["capacity_denials"]=counts.capacity_denials;line["acks_ok"]=ack_ok;
+            std::cout<<boost::json::serialize(line)<<std::endl;
+        }
+        boost::json::object out;
+        out["streams_passed"]=passed;out["streams_total"]=probes.size();
+        out["rpc_required"]=!bingx_only;if(bingx_only)out["rpc_passed"]=nullptr;else out["rpc_passed"]=rpc_ok;
+        out["connections"]=stats.connects;out["subscribes"]=stats.subscribes;out["unsubscribes"]=stats.unsubscribes;
+        out["unsubscribe_acks"]=stats.unsubscribe_acks;out["reconnects"]=stats.reconnects;out["fanout"]=stats.fanout;
+        out["overflow"]=stats.overflow;out["sessions"]=stats.sessions;out["listener_active"]=false;
+        out["opened"]=stats.opened;out["connect_rejected"]=stats.connect_rejected;out["disconnected"]=stats.disconnected;
+        out["subscribe_acks"]=stats.subscribe_acks;out["nacks"]=stats.nacks;out["heartbeat_received"]=stats.heartbeat_received;
+        out["heartbeat_send_admitted"]=stats.heartbeat_sent;out["quota_denials"]=stats.quota_denials;
+        out["unmatched_frames"]=stats.unmatched_frames;out["diagnostics_dropped"]=stats.diagnostics_dropped;
+        out["natural_drain"]=natural_drain;out["sessions_before_shutdown"]=before_shutdown.sessions;
+        out["channels_before_shutdown"]=before_shutdown.channels;out["consumers_before_shutdown"]=before_shutdown.consumers;
+        out["queued_bytes_before_shutdown"]=before_shutdown.queued_bytes;out["all_acks"]=all_acks;
+        const bool accepted=passed==probes.size()&&(bingx_only||rpc_ok)&&all_acks&&natural_drain&&drained(stats)&&stats.overflow==0;
+        out["acceptance_passed"]=accepted;std::cout<<boost::json::serialize(out)<<std::endl;
+        return accepted&&std::cout?0:1;
+    }
+
 }
 
 int main(int argc, char** argv)
 {
     try {
-        CLI::App cli{"QXSGateway foundation (no network listeners)"};
+        CLI::App cli{"QXSGateway (no incoming network listeners)"};
         qxs::cli::ServiceOptions options;
         auto configured = qxs::cli::configure_service(cli,options,"gatewayd",QXS_GATEWAY_VERSION);
         if (!configured) return fail("CLI configuration failed");
-        bool diagnostics = false;
-        std::string catalog_dir;
-        cli.add_option("--check-catalog",catalog_dir,"Validate Bitget catalog offline; no network or activation");
+        bool diagnostics = false,capture_bingx_frames=false;
+        std::string catalog_dir, catalog_set_dir, catalog_exchange, http_probe_dir, ws_probe_dir, bingx_probe_dir;
+        cli.add_option("--check-catalog",catalog_dir,"Validate one catalog offline; no network or activation");
+        cli.add_option("--catalog-exchange",catalog_exchange,"Registered exchange for --check-catalog (default: bitget)");
+        cli.add_option("--check-catalog-set",catalog_set_dir,"Validate all registered catalogs under exchanges root offline");
+        cli.add_option("--probe-http",http_probe_dir,"Explicit public REST probes of all five exchanges; no keys or listener");
+        cli.add_option("--probe-ws",ws_probe_dir,"Explicit public WS streams and RPC probes; no keys or listener");
+        cli.add_option("--probe-ws-bingx",bingx_probe_dir,"Isolated public BingX depth5 probe with stage diagnostics");
+        cli.add_flag("--capture-public-frames",capture_bingx_frames,"Capture bounded raw public BingX frames in isolated probe only");
         cli.add_flag("--diagnostics",diagnostics,"Start core, print diagnostics, then shut down");
         const auto parsed = qxs::cli::parse(cli,argc,argv,std::cout,std::cerr);
         if (!parsed.run) return parsed.exit_code;
-        if (!catalog_dir.empty()) {
-            if (!options.config.empty() || options.check_config || diagnostics)
-                return fail("Choose catalog inspection alone");
-            auto revision=catalog::Revision::load(catalog_dir,bitget::catalog_trust());
-            if (!revision) {
-                // Не печатаем путь, содержимое документа и произвольный what().
-                std::cerr << "Catalog rejected: " << catalog::issue_name(revision.error().issue) << '\n';
-                return 1;
-            }
-            boost::json::object result;
-            result["catalog_revision"]=(*revision)->id();
-            result["documented_operations"]=(*revision)->operation_count();
-            result["executable_operations"]=0;
-            result["activated"]=false;
-            std::cout << boost::json::serialize(result) << '\n';
-            return std::cout ? 0 : 1;
+        if(capture_bingx_frames&&bingx_probe_dir.empty())return fail("Frame capture requires --probe-ws-bingx");
+        if (!ws_probe_dir.empty()||!bingx_probe_dir.empty()) {
+            if ((!ws_probe_dir.empty()&&!bingx_probe_dir.empty())||!http_probe_dir.empty() || !options.config.empty() || options.check_config || diagnostics ||
+                !catalog_dir.empty() || !catalog_set_dir.empty() || !catalog_exchange.empty())return fail("Choose WS probe alone");
+            return probe_ws(bingx_probe_dir.empty()?ws_probe_dir:bingx_probe_dir,!bingx_probe_dir.empty(),capture_bingx_frames);
         }
+        if (!http_probe_dir.empty()) {
+            if (!options.config.empty() || options.check_config || diagnostics ||
+                !catalog_dir.empty() || !catalog_set_dir.empty() || !catalog_exchange.empty())
+                return fail("Choose HTTP probe alone");
+            return probe_http(http_probe_dir);
+        }
+        if (!catalog_dir.empty() || !catalog_set_dir.empty()) {
+            if (!options.config.empty() || options.check_config || diagnostics ||
+                (!catalog_dir.empty() && !catalog_set_dir.empty()) ||
+                (!catalog_set_dir.empty() && !catalog_exchange.empty()))
+                return fail("Choose catalog inspection alone");
+            if (!catalog_set_dir.empty()) return check_catalog_set(catalog_set_dir);
+            return check_catalog(catalog_dir,catalog_exchange.empty()?"bitget":catalog_exchange);
+        }
+        if (!catalog_exchange.empty()) return fail("--catalog-exchange requires --check-catalog");
         if (options.config.empty() || (options.check_config && diagnostics))
             return fail("Specify --config; choose at most one inspection mode");
         auto settings = quaxis::gateway::load_settings(options.config);

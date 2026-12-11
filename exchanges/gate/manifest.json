@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "revision": "gate-2026-12-11-r4",
+  "exchange": "gate",
+  "profiles": "profiles.json",
+  "schemas": [
+    "empty-request.json",
+    "time-success.json",
+    "rest-error.json",
+    "currency-pairs-request.json",
+    "currency-pairs-success.json",
+    "currency-pair-request.json",
+    "currency-pair-success.json",
+    "tickers-request.json",
+    "tickers-success.json"
+  ],
+  "operations": [
+    "rest/v4/market.json"
+  ],
+  "coverage": "coverage.json",
+  "errors": "errors.json",
+  "protocols": "protocols.json"
+}

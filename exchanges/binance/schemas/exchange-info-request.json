@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "minItems": 1,
+      "maxItems": 1000
+    },
+    "permissions": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      ]
+    },
+    "showPermissionSets": {
+      "type": "boolean"
+    },
+    "symbolStatus": {
+      "type": "string",
+      "enum": [
+        "TRADING",
+        "HALT",
+        "BREAK",
+        "CANCEL_ONLY"
+      ]
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "symbol",
+          "symbols"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "permissions",
+          "symbol"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "permissions",
+          "symbols"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "symbolStatus",
+          "symbol"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "symbolStatus",
+          "symbols"
+        ]
+      }
+    }
+  ]
+}

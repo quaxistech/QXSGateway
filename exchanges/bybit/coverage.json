@@ -1,0 +1,23 @@
+[
+  {
+    "id": "bybit.v5.market.time",
+    "status": "DOCUMENTED",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/time",
+    "verified_at": "2026-12-10",
+    "reason": "Public server time; offline contract candidate, not executable or live verified."
+  },
+  {
+    "id": "bybit.v5.market.tickers",
+    "status": "DOCUMENTED",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/tickers",
+    "verified_at": "2026-12-10",
+    "reason": "Options require symbol or baseCoin; baseCoin and expDate only apply to options. Product-dependent response fields remain optional. Offline candidate; execution and live verification are not implemented."
+  },
+  {
+    "id": "bybit.v5.market.instruments",
+    "status": "DOCUMENTED",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/instrument",
+    "verified_at": "2026-12-10",
+    "reason": "Cursor pagination for non-spot categories; spot explicitly disables it. Dynamic status/symbolType values and product semantics remain upstream-controlled. Offline candidate; execution and live verification are not implemented."
+  }
+]

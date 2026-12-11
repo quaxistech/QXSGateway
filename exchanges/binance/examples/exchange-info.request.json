@@ -1,0 +1,7 @@
+{
+  "permissions": [
+    "SPOT",
+    "MARGIN"
+  ],
+  "showPermissionSets": false
+}

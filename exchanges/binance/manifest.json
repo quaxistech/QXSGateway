@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "revision": "binance-2026-12-11-r4",
+  "exchange": "binance",
+  "profiles": "profiles.json",
+  "schemas": [
+    "empty-request.json",
+    "time-success.json",
+    "rest-error.json",
+    "price-ticker-request.json",
+    "price-ticker-success.json",
+    "exchange-info-request.json",
+    "exchange-info-success.json",
+    "execution-rules-request.json",
+    "execution-rules-success.json"
+  ],
+  "operations": [
+    "rest/spot-v3/market.json"
+  ],
+  "coverage": "coverage.json",
+  "errors": "errors.json",
+  "protocols": "protocols.json"
+}

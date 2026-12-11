@@ -1,0 +1,18 @@
+[
+  {
+    "id": "v4",
+    "origin": "https://api.gateio.ws",
+    "environment": "live",
+    "rate_limits": [
+      {
+        "group": "local.gate.v4.requests",
+        "scope": "ip",
+        "max": 100,
+        "weight": 1,
+        "window_ms": 10000
+      }
+    ],
+    "source": "https://www.gate.com/docs/developers/apiv4/en/",
+    "verified_at": "2026-12-10"
+  }
+]

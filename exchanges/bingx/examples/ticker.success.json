@@ -1,0 +1,12 @@
+{
+  "code": 0,
+  "msg": "",
+  "data": [
+    {
+      "symbol": "BTC-USDT",
+      "lastPrice": "67000.25",
+      "openPrice": "65000",
+      "closeTime": 1770000000000
+    }
+  ]
+}

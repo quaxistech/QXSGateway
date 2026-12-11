@@ -1,0 +1,146 @@
+[
+  {
+    "id": "bybit.v5.market.time",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/time",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "empty-request.json",
+    "response_variants": {
+      "success": "time-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.time",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/time",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "bybit.v5.market.tickers",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/tickers",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "expDate",
+        "in": "query"
+      }
+    ],
+    "request_schema": "tickers-request.json",
+    "response_variants": {
+      "success": "tickers-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.tickers",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/tickers",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "bybit.v5.market.instruments",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/instruments-info",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "symbolType",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "instruments-request.json",
+    "response_variants": {
+      "success": "instruments-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.instruments",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ],
+      "disabled_when": {
+        "parameter": "category",
+        "value": "spot"
+      }
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/market/instrument",
+    "verified_at": "2026-12-10"
+  }
+]

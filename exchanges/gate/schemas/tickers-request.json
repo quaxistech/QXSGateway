@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "currency_pair": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "timezone": {
+      "type": "string",
+      "enum": [
+        "utc0",
+        "utc8",
+        "all"
+      ]
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

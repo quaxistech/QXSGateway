@@ -1,0 +1,31 @@
+{
+  "profiles": [
+    "spot-ws-json",
+    "spot-ws-rpc",
+    "spot-sbe",
+    "spot-fix-oe",
+    "spot-fix-oe-hybrid",
+    "spot-fix-oe-sbe",
+    "spot-fix-dc",
+    "spot-fix-dc-hybrid",
+    "spot-fix-dc-sbe",
+    "spot-fix-md",
+    "spot-fix-md-hybrid",
+    "spot-fix-md-sbe",
+    "spot-ws-rpc-public"
+  ],
+  "streams": [
+    {
+      "id": "binance.spot.ws.book-ticker",
+      "profile": "spot-ws-json",
+      "channel": "bookTicker"
+    }
+  ],
+  "rpcs": [
+    {
+      "id": "binance.spot.ws.time",
+      "profile": "spot-ws-rpc-public",
+      "method": "time"
+    }
+  ]
+}

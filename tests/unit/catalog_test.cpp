@@ -44,14 +44,13 @@ namespace
     }
     void raw_write(const fs::path& path,std::string_view value) {
         std::ofstream out(path,std::ios::binary|std::ios::trunc);
-        out.write(value.data(),static_cast<std::streamsize>(value.size())); out.close();
-        check(static_cast<bool>(out),"raw fixture write");
+        out.write(value.data(),static_cast<std::streamsize>(value.size())); out.close(); check(static_cast<bool>(out),"raw fixture write");
     }
     void copy_fixture(const fs::path& source,const fs::path& destination) {
         // Исследовательский corpus не нужен для runtime теста. Копируем
         // только используемые declared directories и базовые документы.
         fs::create_directories(destination);
-        for (const char* name : {"manifest.json","profiles.json","coverage.json","errors.json"})
+        for (const char* name : {"manifest.json","profiles.json","coverage.json","errors.json","protocols.json"})
             fs::copy_file(source/name,destination/name);
         for (const char* name : {"schemas","rest","examples"})
             fs::copy(source/name,destination/name,fs::copy_options::recursive);
@@ -66,7 +65,7 @@ namespace
         using V=cat::Verdict;
         const auto trust=bg::catalog_trust();
         auto loaded=cat::Revision::load(source,trust); check(loaded.has_value(),"load baseline");
-        auto first=*loaded; check(first->operation_count()==3,"descriptor count");
+        auto first=*loaded; check(first->operation_count()==4,"descriptor count");
         const auto* op=first->find(uta); check(op && op->path=="/api/v3/market/time" && op->coverage==cat::Coverage::documented,"UTA time");
         check(op->rate_limits.size()==1 && op->rate_limits.front().maximum==20,"UTA rate");
         const auto* rpi_op=first->find(rpi);

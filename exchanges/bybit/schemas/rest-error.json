@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "not": {
+        "const": 0
+      }
+    },
+    "retMsg": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg"
+  ],
+  "additionalProperties": true
+}

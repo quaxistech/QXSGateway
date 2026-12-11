@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "timezone": {
+      "type": "string"
+    },
+    "serverTime": {
+      "type": "integer"
+    },
+    "rateLimits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rateLimitType": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "string"
+          },
+          "intervalNum": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rateLimitType",
+          "interval",
+          "intervalNum",
+          "limit"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "exchangeFilters": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "baseAsset": {
+            "type": "string"
+          },
+          "quoteAsset": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "timezone",
+    "serverTime",
+    "rateLimits",
+    "symbols"
+  ],
+  "additionalProperties": true
+}

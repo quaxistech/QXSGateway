@@ -1,0 +1,30 @@
+[
+  {
+    "id": "binance.spot.market.time",
+    "status": "DOCUMENTED",
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/general",
+    "verified_at": "2026-12-10",
+    "reason": "Public server time; offline contract candidate, not executable or live verified."
+  },
+  {
+    "id": "binance.spot.market.price-ticker",
+    "status": "DOCUMENTED",
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market",
+    "verified_at": "2026-12-10",
+    "reason": "Single symbol costs 2, otherwise 4; local shared weight windows are conservative rather than an official fixed quota. Response may be object or array. Offline candidate; execution and live verification are not implemented."
+  },
+  {
+    "id": "binance.spot.market.exchange-info",
+    "status": "DOCUMENTED",
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/general",
+    "verified_at": "2026-12-10",
+    "reason": "Exchange information is the authoritative source of upstream rateLimit definitions; no auto-adoption of limits in the offline compiler. Permission names remain exchange-controlled. Offline candidate; execution and live verification are not implemented."
+  },
+  {
+    "id": "binance.spot.market.execution-rules",
+    "status": "DOCUMENTED",
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/general",
+    "verified_at": "2026-12-10",
+    "reason": "The official weight is 2 per symbol, capped at 40, or 40 without a symbol filter or with symbolStatus. No combinations of query filters. Offline candidate; execution and live verification are not implemented."
+  }
+]

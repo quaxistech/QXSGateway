@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "spot",
+        "linear",
+        "inverse",
+        "option"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "baseCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "expDate": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "allOf": [
+        {
+          "properties": {
+            "category": {
+              "const": "option"
+            }
+          },
+          "required": [
+            "category"
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "required": [
+                "symbol"
+              ]
+            },
+            {
+              "required": [
+                "baseCoin"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "not": {
+            "properties": {
+              "category": {
+                "const": "option"
+              }
+            },
+            "required": [
+              "category"
+            ]
+          }
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "baseCoin"
+                ]
+              },
+              {
+                "required": [
+                  "expDate"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -19,5 +19,12 @@
     "source": "https://www.bitget.com/docs/catalog/market/market-data",
     "verified_at": "2026-12-10",
     "reason": "Request fields and published response field types checked; conditional field presence and error variants require further verification. No execution or live verification."
+  },
+  {
+    "id": "bitget.uta.market.instruments",
+    "status": "DOCUMENTED",
+    "source": "https://www.bitget.com/docs/catalog/market-market-data/market-instruments",
+    "verified_at": "2026-12-10",
+    "reason": "Official UTA market instruments, conditional fields retained as optional. Schema is a structural candidate, not an instrument-rule engine. Offline candidate; execution and live verification are not implemented."
   }
 ]

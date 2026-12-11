@@ -1,6 +1,7 @@
 #pragma once
 
 #include "catalog/schema.hpp"
+#include "catalog/protocol_contract.hpp"
 #include "core/contracts.hpp"
 #include <atomic>
 #include <filesystem>
@@ -19,24 +20,53 @@ namespace quaxis::gateway::catalog
         std::string origin;
         std::string path_prefix;
         Environment environment;
+        // Только явно доверенные прикладные заголовки (не auth/transport).
+        std::set<std::string,std::less<>> parameter_headers{};
     };
     struct Trust {
         std::string exchange;
         std::map<std::string, TrustedRestProfile, std::less<>> rest_profiles;
         std::set<std::string, std::less<>> signed_auth;
         std::set<std::string, std::less<>> documentation_prefixes;
+        ProtocolTrust protocol_trust{};
     };
     enum class Method { get, post, put, patch, delete_, head, options };
-    enum class Location { query, body };
-    enum class Scope { ip, uid, account, api_key, connection };
+    enum class Location { query, body, path, header };
+    enum class Serialization { scalar, repeated, comma_separated, json_array, scalar_or_json_array, json_value };
+    enum class BodyFormat { none, json, form };
+    // Условный вес только уменьшается относительно консервативного
+    // максимума. Неиспользуемое правило не может дать нулевую стоимость.
+    struct PresenceWeight {
+        std::string parameter;
+        std::uint64_t weight;
+        bool operator==(const PresenceWeight&) const = default;
+    };
     enum class Coverage { documented, ready, live_verified, access_required, no_documented_api, deprecated };
+    struct CountWeight {
+        std::string parameter;
+        std::uint64_t per_item;
+        bool operator==(const CountWeight&) const = default;
+    };
+    struct CursorPagination {
+        std::string request_parameter;
+        std::vector<std::string> response_path;
+        // Пустой cursor означает последнюю страницу; недостающий или
+        // неправильный тип не принимается автоматически за конец.
+        std::optional<std::pair<std::string,std::string>> disabled_when{};
+    };
     struct RateLimit {
         std::string group;
         Scope scope;
         std::uint64_t maximum, weight;
         std::chrono::milliseconds window;
+        std::optional<PresenceWeight> when_present{};
+        std::optional<CountWeight> by_count{};
     };
-    struct Parameter { std::string name; Location location; };
+    struct Parameter {
+        std::string name;
+        Location location;
+        Serialization serialization = Serialization::scalar;
+    };
     struct Profile {
         std::string id, origin, source, verified_at;
         Environment environment;
@@ -54,6 +84,8 @@ namespace quaxis::gateway::catalog
         std::optional<std::chrono::milliseconds> cache_ttl;
         std::optional<std::chrono::milliseconds> timeout;
         Coverage coverage;
+        BodyFormat body_format = BodyFormat::none;
+        std::optional<CursorPagination> cursor{};
     };
     struct CoverageRecord {
         Coverage status;
@@ -83,6 +115,7 @@ namespace quaxis::gateway::catalog
         [[nodiscard]] const std::string& id() const noexcept { return id_; }
         [[nodiscard]] const std::string& exchange() const noexcept { return exchange_; }
         [[nodiscard]] std::size_t operation_count() const noexcept { return operations_.size(); }
+        [[nodiscard]] const ProtocolCatalog& protocols() const noexcept { return protocols_; }
         // Возвращаем borrowed pointer; владелец обязан держать Ptr весь
         // срок использования. Никаких ссылок на сменяемый mutable каталог.
         [[nodiscard]] const Operation* find(std::string_view id) const;
@@ -98,6 +131,7 @@ namespace quaxis::gateway::catalog
             : id_(std::move(id)), exchange_(std::move(exchange)), schemas_(std::move(schemas)) {}
         std::string id_, exchange_;
         Schemas schemas_;
+        ProtocolCatalog protocols_;
         std::map<std::string,Profile,std::less<>> profiles_;
         std::map<std::string,Operation,std::less<>> operations_;
         std::map<std::string,CoverageRecord,std::less<>> coverage_;

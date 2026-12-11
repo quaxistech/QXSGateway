@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "symbolRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ruleType": {
+                  "type": "string"
+                },
+                "bidLimitMultUp": {
+                  "type": "string"
+                },
+                "bidLimitMultDown": {
+                  "type": "string"
+                },
+                "askLimitMultUp": {
+                  "type": "string"
+                },
+                "askLimitMultDown": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ruleType"
+              ],
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "symbol",
+          "rules"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "symbolRules"
+  ],
+  "additionalProperties": true
+}

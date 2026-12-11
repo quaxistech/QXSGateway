@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "isRwa": {
+            "type": "string"
+          },
+          "isReality": {
+            "type": "string"
+          },
+          "baseCoin": {
+            "type": "string"
+          },
+          "quoteCoin": {
+            "type": "string"
+          },
+          "buyLimitPriceRatio": {
+            "type": "string"
+          },
+          "sellLimitPriceRatio": {
+            "type": "string"
+          },
+          "feeRateUpRatio": {
+            "type": "string"
+          },
+          "makerFeeRate": {
+            "type": "string"
+          },
+          "takerFeeRate": {
+            "type": "string"
+          },
+          "minOrderQty": {
+            "type": "string"
+          },
+          "maxOrderQty": {
+            "type": "string"
+          },
+          "pricePrecision": {
+            "type": "string"
+          },
+          "quantityPrecision": {
+            "type": "string"
+          },
+          "quotePrecision": {
+            "type": "string"
+          },
+          "priceMultiplier": {
+            "type": "string"
+          },
+          "quantityMultiplier": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "minOrderAmount": {
+            "type": "string"
+          },
+          "maxSymbolOrderNum": {
+            "type": "string"
+          },
+          "maxProductOrderNum": {
+            "type": "string"
+          },
+          "maxPositionNum": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "offTime": {
+            "type": "string"
+          },
+          "limitOpenTime": {
+            "type": "string"
+          },
+          "deliveryTime": {
+            "type": "string"
+          },
+          "deliveryStartTime": {
+            "type": "string"
+          },
+          "deliveryPeriod": {
+            "type": "string"
+          },
+          "launchTime": {
+            "type": "string"
+          },
+          "fundInterval": {
+            "type": "string"
+          },
+          "minLeverage": {
+            "type": "string"
+          },
+          "maxLeverage": {
+            "type": "string"
+          },
+          "maintainTime": {
+            "type": "string"
+          },
+          "symbolType": {
+            "type": "string"
+          },
+          "maxMarketOrderQty": {
+            "type": "string"
+          },
+          "isIsolatedBaseBorrowable": {
+            "type": "string"
+          },
+          "isIsolatedQuotedBorrowable": {
+            "type": "string"
+          },
+          "warningRiskRatio": {
+            "type": "string"
+          },
+          "liquidationRiskRatio": {
+            "type": "string"
+          },
+          "maxCrossedLeverage": {
+            "type": "string"
+          },
+          "maxIsolatedLeverage": {
+            "type": "string"
+          },
+          "userMinBorrow": {
+            "type": "string"
+          },
+          "areaSymbol": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "category"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string"
+            },
+            "priceChange": {
+              "type": "string"
+            },
+            "priceChangePercent": {
+              "type": "string"
+            },
+            "lastPrice": {
+              "type": "string"
+            },
+            "lastQty": {
+              "type": "string"
+            },
+            "highPrice": {
+              "type": "string"
+            },
+            "lowPrice": {
+              "type": "string"
+            },
+            "volume": {
+              "type": "string"
+            },
+            "quoteVolume": {
+              "type": "string"
+            },
+            "openPrice": {
+              "type": "string"
+            },
+            "askPrice": {
+              "type": "string"
+            },
+            "askQty": {
+              "type": "string"
+            },
+            "bidPrice": {
+              "type": "string"
+            },
+            "bidQty": {
+              "type": "string"
+            },
+            "openTime": {
+              "type": "integer"
+            },
+            "closeTime": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "symbol",
+            "lastPrice"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "priceChange": {
+                "type": "string"
+              },
+              "priceChangePercent": {
+                "type": "string"
+              },
+              "lastPrice": {
+                "type": "string"
+              },
+              "lastQty": {
+                "type": "string"
+              },
+              "highPrice": {
+                "type": "string"
+              },
+              "lowPrice": {
+                "type": "string"
+              },
+              "volume": {
+                "type": "string"
+              },
+              "quoteVolume": {
+                "type": "string"
+              },
+              "openPrice": {
+                "type": "string"
+              },
+              "askPrice": {
+                "type": "string"
+              },
+              "askQty": {
+                "type": "string"
+              },
+              "bidPrice": {
+                "type": "string"
+              },
+              "bidQty": {
+                "type": "string"
+              },
+              "openTime": {
+                "type": "integer"
+              },
+              "closeTime": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "symbol",
+              "lastPrice"
+            ],
+            "additionalProperties": true
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "code",
+    "msg",
+    "data"
+  ],
+  "additionalProperties": true
+}

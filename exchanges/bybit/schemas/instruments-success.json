@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "spot",
+            "linear",
+            "inverse",
+            "option"
+          ]
+        },
+        "nextPageCursor": {
+          "type": "string"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "contractType": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "baseCoin": {
+                "type": "string"
+              },
+              "quoteCoin": {
+                "type": "string"
+              },
+              "symbolType": {
+                "type": "string"
+              },
+              "launchTime": {
+                "type": "string"
+              },
+              "deliveryTime": {
+                "type": "string"
+              },
+              "deliveryFeeRate": {
+                "type": "string"
+              },
+              "priceScale": {
+                "type": "string"
+              },
+              "settleCoin": {
+                "type": "string"
+              },
+              "copyTrading": {
+                "type": "string"
+              },
+              "upperFundingRate": {
+                "type": "string"
+              },
+              "lowerFundingRate": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "fullName": {
+                "type": "string"
+              },
+              "marketRegion": {
+                "type": "string"
+              },
+              "underlyingTicker": {
+                "type": "string"
+              },
+              "symbolId": {
+                "type": "integer"
+              },
+              "fundingInterval": {
+                "type": "integer"
+              },
+              "unifiedMarginTrade": {
+                "type": "boolean"
+              },
+              "forbidUplWithdrawal": {
+                "type": "boolean"
+              },
+              "isPreListing": {
+                "type": "boolean"
+              },
+              "priceFilter": {
+                "type": "object"
+              },
+              "lotSizeFilter": {
+                "type": "object"
+              },
+              "leverageFilter": {
+                "type": "object"
+              },
+              "riskParameters": {
+                "type": "object"
+              },
+              "preListingInfo": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "category",
+        "list"
+      ],
+      "additionalProperties": true
+    },
+    "time": {
+      "type": "integer"
+    },
+    "retExtInfo": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "time"
+  ],
+  "additionalProperties": true
+}

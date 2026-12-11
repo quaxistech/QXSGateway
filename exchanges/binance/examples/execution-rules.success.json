@@ -1,0 +1,16 @@
+{
+  "symbolRules": [
+    {
+      "symbol": "BTCUSDT",
+      "rules": [
+        {
+          "ruleType": "PRICE_RANGE",
+          "bidLimitMultUp": "1.0001",
+          "bidLimitMultDown": "0.0001",
+          "askLimitMultUp": "10000",
+          "askLimitMultDown": "0.9999"
+        }
+      ]
+    }
+  ]
+}

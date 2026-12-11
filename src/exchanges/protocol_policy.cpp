@@ -1,0 +1,173 @@
+#include "exchanges/protocol_policy.hpp"
+#include <stdexcept>
+
+namespace quaxis::gateway::exchanges
+{
+    namespace {
+        using namespace catalog;
+        using P=Protocol; using E=FrameEncoding; using A=SessionAuth; using H=Heartbeat;
+        using W=StreamWire; using S=SymbolFormat; using D=StreamData;
+        constexpr auto pub=Access::public_data;
+        constexpr auto priv=Access::private_account;
+        constexpr auto live=Environment::live;
+        constexpr auto demo=Environment::demo;
+        void profile(ProtocolTrust& t,std::string id,std::string endpoint,std::string source,
+            P protocol,E encoding,A auth,H heartbeat,Access access,Environment env=live,
+            std::string provisioned={}) {
+            ProtocolProfile p{id,std::move(endpoint),std::move(source),std::move(provisioned),env,protocol,encoding,auth,heartbeat,access};
+            if (!t.profiles.emplace(std::move(id),std::move(p)).second) throw std::logic_error("duplicate protocol profile");
+        }
+        using namespace std::chrono_literals;
+        using QA=QuotaAction; using Q=QuotaCharge; using C=CapacityClaim;
+        constexpr auto ip=Scope::ip;
+        constexpr auto conn=Scope::connection;
+        void quota(ProtocolTrust& t,std::string_view id,QA action,std::string source,
+            std::vector<Q> rates,std::vector<C> acquire={}) {
+            t.profiles.at(std::string(id)).quotas.push_back({action,{std::move(rates),std::move(acquire)},std::move(source)});
+        }
+        // Неподтверждённые message/connection limits не объявляются официальными.
+        // Это локальная минимальная безопасная политика для single-channel
+        // public baseline; до live activation обязательно сверить реальные квоты.
+        void local_stream_quotas(ProtocolTrust& t,std::string_view id,const std::string& exchange,
+            const std::string& source,QA heartbeat) {
+            const auto group="local."+exchange+".ws.";
+            quota(t,id,QA::connect,source,{{group+"connect",ip,10,1,5min}},{{group+"connections",ip,8,1}});
+            quota(t,id,QA::subscribe,source,{{group+"messages",conn,5,1,1s}},{{group+"channels",conn,40,1}});
+            quota(t,id,QA::unsubscribe,source,{{group+"messages",conn,5,1,1s}});
+            quota(t,id,heartbeat,source,{{group+"messages",conn,5,1,1s}});
+        }
+        void stream(ProtocolTrust& t,std::string id,std::string p,std::string topic,std::string source,
+            W wire,S symbol,D data=D::snapshot) {
+            if (!t.streams.emplace(std::move(id),StreamRule{std::move(p),std::move(topic),std::move(source),wire,symbol,data}).second)
+                throw std::logic_error("duplicate stream rule");
+        }
+    }
+    catalog::ProtocolTrust bitget_protocols() {
+        ProtocolTrust t;
+        const std::string q="https://www.bitget.com/docs/uta/quick-start";
+        profile(t,"uta-ws-public","wss://ws.bitget.com/v3/ws/public",q,P::websocket_stream,E::json,A::none,H::client_text,pub);
+        profile(t,"uta-ws-private","wss://ws.bitget.com/v3/ws/private",q,P::websocket_stream,E::json,A::signed_login,H::client_text,priv);
+        profile(t,"uta-sbe","wss://ws.bitget.com/v3/ws/public/sbe",q,P::websocket_stream,E::json_sbe,A::none,H::client_text,pub);
+        profile(t,"uta-agent-hub","https://agent.bitget.com/mcp","https://www.bitget.com/docs/uta/agent-hub",P::mcp,E::json,A::oauth,H::unreviewed,priv);
+        // Layout вычислен из актуального bitget-v5.xml (не из старых
+        // примеров integration guide, где фигурирует schema version 2).
+        t.profiles.at("uta-sbe").sbe_frame=SbeFrameRule{"schemas/sbe/bitget-v5.xml",
+            "https://www.bitget.com/docs/uta/websocket/sbe/sbe-intro",1,5,
+            {{1001,40,{16,16}},{1002,64,{}},{1003,16,{40}}}};
+        const std::string id="uta-ws-public";
+        quota(t,id,QA::connect,q,{{"bitget.uta.ws.connect",ip,300,1,5min}},{{"bitget.uta.ws.connections",ip,100,1}});
+        quota(t,id,QA::subscribe,q,{{"bitget.uta.ws.subscription-requests",conn,240,1,1h},
+            {"bitget.uta.ws.subscribe",conn,50,1,5s}},{{"bitget.uta.ws.channels",conn,1000,1},{"local.bitget.uta.ws.channels",conn,40,1}});
+        // Консервативно считаем unsubscribe в общей часовой квоте тоже;
+        // отдельно документирован предел сообщений unsubscribe/5s.
+        quota(t,id,QA::unsubscribe,q,{{"bitget.uta.ws.subscription-requests",conn,240,1,1h},
+            {"bitget.uta.ws.unsubscribe",conn,50,1,5s}});
+        quota(t,id,QA::ping,q,{{"bitget.uta.ws.ping",conn,10,1,5s}});
+        stream(t,"bitget.uta.ws.ticker","uta-ws-public","ticker","https://www.bitget.com/docs/uta/websocket/public/Tickers-Channel",W::bitget_args,S::upper_alnum);
+        return t;
+    }
+    catalog::ProtocolTrust binance_protocols() {
+        ProtocolTrust t;
+        const std::string ws="https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/ws-streams/~";
+        const std::string fix="https://developers.binance.com/en/docs/products/spot/fix-api";
+        profile(t,"spot-ws-json","wss://stream.binance.com:9443/stream",ws,P::websocket_stream,E::json,A::none,H::websocket_control,pub);
+        profile(t,"spot-ws-rpc","wss://ws-api.binance.com:443/ws-api/v3","https://developers.binance.com/en/docs/products/spot/web-socket-api",P::websocket_rpc,E::json,A::unreviewed,H::websocket_control,priv);
+        profile(t,"spot-ws-rpc-public","wss://ws-api.binance.com:443/ws-api/v3","https://developers.binance.com/en/docs/products/spot/web-socket-api",P::websocket_rpc,E::json,A::none,H::websocket_control,pub);
+        t.rpcs.emplace("binance.spot.ws.time",RpcRule{"spot-ws-rpc-public","time","https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-api.md#check-server-time",RpcWire::binance_time,1});
+        // SBE market data требует Ed25519 API key; не разделяем с anonymous streams.
+        profile(t,"spot-sbe","wss://stream-sbe.binance.com:9443/ws","https://developers.binance.com/en/docs/products/spot/sbe-market-data-streams",P::websocket_stream,E::json_sbe,A::api_key,H::websocket_control,priv);
+        for (const std::string_view role:{"oe","dc","md"}) {
+            const auto prefix="spot-fix-"+std::string(role);
+            const auto endpoint="tcp+tls://fix-"+std::string(role)+".binance.com:";
+            profile(t,prefix,endpoint+"9000",fix,P::fix,E::fix_tag_value,A::fix_logon,H::fix_session,priv);
+            profile(t,prefix+"-hybrid",endpoint+"9001",fix,P::fix,E::fix_tag_value_sbe,A::fix_logon,H::fix_session,priv);
+            profile(t,prefix+"-sbe",endpoint+"9002",fix,P::fix,E::sbe,A::fix_logon,H::fix_session,priv);
+            const auto fix_role=role=="oe"?FixRole::order_entry:role=="dc"?FixRole::drop_copy:FixRole::market_data;
+            t.profiles.at(prefix).fix_session=FixSessionRule{fix_role,fix,"FIX.4.4",true,FixRecovery::review_required,5s,60s};
+            t.profiles.at(prefix+"-hybrid").fix_session=t.profiles.at(prefix).fix_session;
+            t.profiles.at(prefix+"-sbe").fix_session=FixSessionRule{fix_role,fix,std::nullopt,true,FixRecovery::review_required,5s,60s};
+            for (const std::string_view suffix:{"-hybrid","-sbe"})
+                t.profiles.at(prefix+std::string(suffix)).fix_sofh=FixSofhRule{0xEB50U,20,fix};
+        }
+        const std::string ws_limits="https://developers.binance.com/en/docs/products/spot/web-socket-streams";
+        const std::string rpc_limits="https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-api.md#rate-limits";
+        // IP pool объединён консервативно для обеих JSON WS семей; это
+        // не утверждение, что биржа считает их одним физическим счётчиком.
+        const Q attempts{"local.binance.spot.ws.connect",ip,300,1,5min};
+        quota(t,"spot-ws-json",QA::connect,ws_limits,{attempts});
+        const Q message{"binance.spot.ws.messages",conn,5,1,1s};
+        quota(t,"spot-ws-json",QA::subscribe,ws_limits,{message},{{"binance.spot.ws.channels",conn,1024,1}});
+        quota(t,"spot-ws-json",QA::unsubscribe,ws_limits,{message});
+        quota(t,"spot-ws-json",QA::ping,ws_limits,{message});
+        quota(t,"spot-ws-json",QA::pong,ws_limits,{message});
+        // Тот же локальный REQUEST_WEIGHT pool, что REST market.json.
+        // Официальный текущий ceiling читается из exchangeInfo/rateLimits.
+        quota(t,"spot-ws-rpc-public",QA::connect,rpc_limits,{attempts,
+            {"local.binance.spot.request-weight",ip,100,2,1s},{"local.binance.spot.request-weight",ip,1200,2,60s}});
+        quota(t,"spot-ws-rpc-public",QA::rpc,rpc_limits,{{"local.binance.spot.request-weight",ip,100,1,1s},
+            {"local.binance.spot.request-weight",ip,1200,1,60s}});
+        // Не переносим limit JSON Streams на отдельный RPC endpoint.
+        quota(t,"spot-ws-rpc-public",QA::pong,rpc_limits,{{"local.binance.spot.rpc.control",conn,5,1,1s}});
+        quota(t,"spot-ws-rpc-public",QA::ping,rpc_limits,{{"local.binance.spot.rpc.control",conn,5,1,1s}});
+        stream(t,"binance.spot.ws.book-ticker","spot-ws-json","bookTicker",ws,W::binance_stream,S::upper_alnum);
+        return t;
+    }
+    catalog::ProtocolTrust bingx_protocols() {
+        ProtocolTrust t;
+        const std::string ws="https://bingx-api.github.io/docs/#/swapV2/socket";
+        // Конкретный адрес и форма dataType проверены в опубликованном docs
+        // bundle BingX-API/docs; private listenKey никогда не берётся из SDK.
+        profile(t,"swap-ws-public","wss://open-api-swap.bingx.com/swap-market",ws,P::websocket_stream,E::gzip_json,A::none,H::server_text,pub);
+        profile(t,"swap-ws-private","wss://open-api-swap.bingx.com/swap-market",ws,P::websocket_stream,E::gzip_json,A::listen_key,H::server_text,priv);
+        local_stream_quotas(t,"swap-ws-public","bingx",ws,QA::pong);
+        // Явно выбираем документированный 500 ms вариант limited depth.
+        // Старый docs bundle также описывает depth5 без интервала, но даёт
+        // противоречивый пример dataType ответа. Не переключаем topic скрыто.
+        stream(t,"bingx.swap.ws.depth5","swap-ws-public","depth5@500ms",
+            "https://github.com/BingX-API/api-ai-skills/blob/main/skills/swap-ws-market/api-reference.md",
+            W::bingx_data_type,S::upper_dash_pair);
+        return t;
+    }
+    catalog::ProtocolTrust bybit_protocols() {
+        ProtocolTrust t;
+        const std::string ws="https://bybit-exchange.github.io/docs/v5/ws/connect";
+        const std::string sbe="https://bybit-exchange.github.io/docs/v5/sbe/sbe-basic-info";
+        const std::string fix="https://bybit-exchange.github.io/docs/fix-api/guide";
+        for (const std::string_view market:{"spot","linear","inverse","option","rfq","event"}) {
+            profile(t,"v5-ws-"+std::string(market),"wss://stream.bybit.com/v5/public/"+std::string(market),ws,P::websocket_stream,E::json,A::none,H::client_json,pub);
+        }
+        profile(t,"v5-ws-private","wss://stream.bybit.com/v5/private",ws,P::websocket_stream,E::json,A::signed_login,H::client_json,priv);
+        profile(t,"v5-ws-trade","wss://stream.bybit.com/v5/trade","https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline",P::websocket_rpc,E::json,A::signed_login,H::client_json,priv);
+        // MMWS host выдаётся институциональному пользователю. Только path
+        // из официального контракта, никакого фиктивного имени хоста.
+        for (const std::string_view market:{"spot","linear","inverse"}) {
+            profile(t,"v5-sbe-"+std::string(market),"",sbe,P::websocket_stream,E::json_sbe,A::unreviewed,H::unreviewed,priv,live,"/v5/public-sbe/"+std::string(market));
+        }
+        profile(t,"v5-sbe-trade","",sbe,P::websocket_rpc,E::json_sbe,A::unreviewed,H::unreviewed,priv,live,"/v5/trade-sbe");
+        profile(t,"v5-sbe-private","",sbe,P::websocket_stream,E::json_sbe,A::unreviewed,H::unreviewed,priv,live,"/v5/private-sbe");
+        profile(t,"spot-fix-oe","tcp+tls://fix-oe.bybit.com:9000",fix,P::fix,E::fix_tag_value,A::fix_logon,H::fix_session,priv);
+        profile(t,"spot-fix-oe-testnet","tcp+tls://fix-oe-testnet.bybit.com:9000",fix,P::fix,E::fix_tag_value,A::fix_logon,H::fix_session,priv,demo);
+        for (const char* id:{"spot-fix-oe","spot-fix-oe-testnet"})
+            t.profiles.at(id).fix_session=FixSessionRule{FixRole::order_entry,fix,"FIX.4.4",false,FixRecovery::reset_without_resume,10s,10s};
+        const std::string limits="https://bybit-exchange.github.io/docs/v5/rate-limit";
+        quota(t,"v5-ws-spot",QA::connect,limits,{{"bybit.ws.connect",ip,500,1,5min}},{{"bybit.ws.spot.connections",ip,1000,1}});
+        const Q control{"local.bybit.spot.ws.messages",conn,5,1,1s};
+        quota(t,"v5-ws-spot",QA::subscribe,ws,{control},{{"local.bybit.spot.ws.channels",conn,40,1}});
+        quota(t,"v5-ws-spot",QA::unsubscribe,ws,{control});
+        quota(t,"v5-ws-spot",QA::ping,ws,{control});
+        stream(t,"bybit.spot.ws.ticker","v5-ws-spot","tickers","https://bybit-exchange.github.io/docs/v5/websocket/public/ticker",W::bybit_args,S::upper_alnum);
+        return t;
+    }
+    catalog::ProtocolTrust gate_protocols() {
+        ProtocolTrust t;
+        const std::string ws="https://www.gate.com/docs/developers/apiv4/ws/en/";
+        profile(t,"v4-spot-ws-public","wss://api.gateio.ws/ws/v4/",ws,P::websocket_stream,E::json,A::none,H::websocket_control,pub);
+        profile(t,"v4-spot-ws-private","wss://api.gateio.ws/ws/v4/",ws,P::websocket_stream,E::json,A::signed_login,H::websocket_control,priv);
+        profile(t,"v4-spot-ws-rpc","wss://api.gateio.ws/ws/v4/",ws,P::websocket_rpc,E::json,A::signed_login,H::websocket_control,priv);
+        profile(t,"v4-spot-sbe","wss://api.gateio.ws/ws/v4/ws/spot/sbe",ws,P::websocket_stream,E::json_sbe,A::none,H::websocket_control,pub);
+        profile(t,"exchange-mcp","https://api.gatemcp.ai/mcp/exchange","https://www.gate.com/docs/developers/agent/en/",P::mcp,E::json,A::unreviewed,H::unreviewed,priv);
+        local_stream_quotas(t,"v4-spot-ws-public","gate",ws,QA::pong);
+        stream(t,"gate.spot.ws.ticker","v4-spot-ws-public","spot.tickers",ws,W::gate_channel,S::upper_underscore_pair);
+        return t;
+    }
+}

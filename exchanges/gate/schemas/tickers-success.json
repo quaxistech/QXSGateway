@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "currency_pair": {
+        "type": "string"
+      },
+      "last": {
+        "type": "string"
+      },
+      "lowest_ask": {
+        "type": "string"
+      },
+      "lowest_size": {
+        "type": "string"
+      },
+      "highest_bid": {
+        "type": "string"
+      },
+      "highest_size": {
+        "type": "string"
+      },
+      "change_percentage": {
+        "type": "string"
+      },
+      "change_utc0": {
+        "type": "string"
+      },
+      "change_utc8": {
+        "type": "string"
+      },
+      "base_volume": {
+        "type": "string"
+      },
+      "quote_volume": {
+        "type": "string"
+      },
+      "high_24h": {
+        "type": "string"
+      },
+      "low_24h": {
+        "type": "string"
+      },
+      "etf_net_value": {
+        "type": "string"
+      },
+      "etf_pre_net_value": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "etf_pre_timestamp": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "etf_leverage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "currency_pair"
+    ],
+    "additionalProperties": true
+  }
+}

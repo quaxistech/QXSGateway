@@ -1,0 +1,411 @@
+#include "execution/ws_engine.hpp"
+#include "execution/ws_codec.hpp"
+#include <qxs/json.hpp>
+#include <algorithm>
+#include <atomic>
+#include <condition_variable>
+#include <deque>
+#include <limits>
+#include <mutex>
+#include <random>
+#include <stdexcept>
+#include <thread>
+
+namespace quaxis::gateway::execution {
+    namespace cat=catalog;
+    namespace bj=boost::json;
+    using namespace std::chrono_literals;
+    namespace {
+        // Глобальные ID физических соединений не переиспользуются между
+        // HTTP/WS runtime или экземплярами engine с общим limiter.
+        std::atomic<std::uint64_t> next_session{1};
+        std::uint64_t allocate_session() {
+            auto n=next_session.load(std::memory_order_relaxed);
+            while(n<UINT64_MAX && !next_session.compare_exchange_weak(n,n+1,std::memory_order_relaxed)){}
+            return n==UINT64_MAX?0:n;
+        }
+        std::int64_t utc_seconds(){return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();}
+        bool options_ok(const WsOptions& o){return o.max_sessions>0&&o.max_sessions<=64&&o.max_channels_per_session>0&&o.max_channels_per_session<=1024&&
+            o.max_consumers>0&&o.max_consumers<=4096&&o.max_per_principal>0&&o.max_per_principal<=o.max_consumers&&
+            o.max_queue_messages>0&&o.max_queue_messages<=1024&&o.max_queue_bytes>0&&o.max_queue_bytes<=o.max_total_queue_bytes&&
+            o.max_total_queue_bytes<=128U*1024U*1024U&&o.max_message_bytes>0&&o.max_message_bytes<=o.max_queue_bytes&&
+            o.ack_timeout>0ms&&o.ack_timeout<=60s&&o.snapshot_timeout>0ms&&o.snapshot_timeout<=5min&&
+            o.unsubscribe_grace>=0ms&&o.unsubscribe_grace<=1min&&o.idle_timeout>0ms&&o.idle_timeout<=5min&&
+            o.reconnect_min>0ms&&o.reconnect_min<=o.reconnect_max&&o.reconnect_max<=5min&&o.max_reconnects>0&&o.max_reconnects<=100&&
+            valid_identifier(o.egress)&&o.enabled_operations.size()<=1024;}
+        bool same_profile(const cat::ProtocolProfile& p,const cat::ProtocolProfile& q){return p==q;}
+        const bj::value* field(const bj::value& v,const char* key){return v.is_object()?v.as_object().if_contains(key):nullptr;}
+        bool eq(const bj::value* v,std::string_view s){return v&&v->is_string()&&std::string_view(v->as_string().data(),v->as_string().size())==s;}
+        bool yes(const bj::value* v){return v&&v->is_bool()&&v->as_bool();}
+        bool is_pong(const bj::value& v){return (eq(field(v,"op"),"ping")&&yes(field(v,"success"))&&eq(field(v,"ret_msg"),"pong"))||eq(field(v,"op"),"pong");}
+    }
+    struct WsEngine::Impl {
+        enum class Stage { waiting, pending, syncing, live, removing, done };
+        struct Consumer {
+            std::string principal;std::uint64_t channel=0;WsConsumerState state;
+            std::deque<WsPacket> queue;std::size_t bytes=0;
+        };
+        struct Channel {
+            std::uint64_t id=0,session=0,epoch=1,sequence=0;
+            cat::Revision::Ptr revision;
+            std::string operation,symbol;
+            cat::ProtocolProfile profile;
+            std::optional<cat::PreparedStream> stream;
+            std::optional<cat::PreparedRpc> rpc;
+            bj::value params;
+            Stage stage=Stage::waiting;
+            std::set<std::uint64_t> consumers;
+            std::vector<cat::CapacityClaim> held;
+            Clock::time_point due{},deadline{},empty_since{},last_data{};
+            std::size_t failures=0;
+            bool is_rpc=false,stale_reported=false,connect_blocked=false;
+            Status last_failure=Status::ok;
+        };
+        struct Session {
+            std::uint64_t id=0,connect_ticket=0,generation=0;
+            std::string exchange;
+            cat::ProtocolProfile profile;
+            QuotaContext context;
+            bool open=false,closing=false,pong_expected=false,pong_due=false,quota_blocked=false,unmatched_reported=false;
+            Clock::time_point opened{},next_ping{},pong_deadline{},idle_since{},connect_deadline{};
+            std::vector<cat::CapacityClaim> held;
+            std::map<std::uint64_t,std::uint64_t> tickets;
+        };
+        cat::MultiRevision::Ptr snapshot;WsOptions options;std::shared_ptr<RateLimiter> limiter;
+        std::unique_ptr<WsTransport> transport;
+        mutable std::mutex mutex;std::mutex shutdown_mutex;std::jthread worker;
+        bool closed=false;std::uint64_t next_id=1,next_wire=1;
+        std::map<std::uint64_t,Consumer> consumers;
+        std::map<std::uint64_t,Channel> channels;
+        std::map<std::uint64_t,Session> sessions;
+        WsStats stats;
+        std::deque<WsDiagnostic> trace;
+        std::map<std::string,WsOperationStats,std::less<>> operations;
+        // Ограниченный буфер событий, а не неограниченный лог каждого tick.
+        // Вызывается только под mutex scheduler; reason — строковый литерал.
+        void record(const Session& s,std::string_view reason,const Channel* ch=nullptr,
+                    const WsTransportEvent* event=nullptr)noexcept{
+            constexpr std::size_t limit=512;
+            try{
+                if(trace.size()==limit){trace.pop_front();++stats.diagnostics_dropped;}
+                trace.push_back({s.exchange,s.profile.id,ch?ch->operation:std::string{},s.id,
+                    s.generation,reason,event?event->stage:WsTransportStage::none,
+                    event?event->error:std::error_code{},event?event->http_status:0U,
+                    event?event->peer_close_code:std::uint16_t{0}});
+            }catch(...){++stats.diagnostics_dropped;}
+        }
+        std::mt19937_64 random{std::random_device{}()};
+        Impl(cat::MultiRevision::Ptr s,WsOptions o,std::shared_ptr<RateLimiter> l,std::unique_ptr<WsTransport> t)
+            :snapshot(std::move(s)),options(std::move(o)),limiter(std::move(l)),transport(std::move(t)){
+            for(const auto& op:options.enabled_operations)operations.try_emplace(op);
+        }
+        std::uint64_t wire_id(){if(next_wire>9007199254740991ULL)throw std::runtime_error("wire ID exhausted");return next_wire++;}
+        void clear(Consumer& c){stats.queued_bytes-=c.bytes;c.bytes=0;c.queue.clear();}
+        void publish(Channel& ch,StreamState state,Status status=Status::ok,bool terminal=false){
+            for(auto id:ch.consumers){auto& c=consumers.at(id);if(c.state.terminal)continue;
+                if(c.state.epoch!=ch.epoch||terminal||state==StreamState::reconnecting||state==StreamState::stale||state==StreamState::resync_required)clear(c);
+                c.state.state=state;c.state.epoch=ch.epoch;c.state.status=status;c.state.terminal=terminal;}
+        }
+        void end(Channel& ch,Status status){publish(ch,StreamState::unavailable,status,true);ch.stage=Stage::done;}
+        void deliver(Channel& ch,std::string bytes,Status status,Clock::time_point now){
+            if(ch.sequence==UINT64_MAX){end(ch,Status::resync_required);return;}
+            auto payload=std::make_shared<const std::string>(std::move(bytes));++ch.sequence;
+            for(auto it=ch.consumers.begin();it!=ch.consumers.end();){auto& c=consumers.at(*it);
+                if(c.state.terminal){it=ch.consumers.erase(it);continue;}
+                if(c.queue.size()>=options.max_queue_messages||payload->size()>options.max_queue_bytes-c.bytes||
+                    payload->size()>options.max_total_queue_bytes-stats.queued_bytes){
+                    clear(c);c.state={StreamState::resync_required,ch.epoch,Status::resync_required,true,0};++stats.overflow;it=ch.consumers.erase(it);continue;
+                }
+                c.queue.push_back(WsPacket{ch.epoch,ch.sequence,payload,now,ch.is_rpc,status});c.bytes+=payload->size();stats.queued_bytes+=payload->size();
+                c.state={StreamState::live,ch.epoch,status,ch.is_rpc,0};++stats.fanout;++it;
+            }
+            ch.last_data=now;if(ch.consumers.empty())ch.empty_since=now;
+        }
+        // В public baseline допустимы только IP/connection capacity scopes.
+        // Lease остаётся в Session/Channel до stopped/ACK unsubscribe.
+        bool capacity(const Session& target,std::span<const cat::CapacityClaim> requested)const{
+            for(const auto& q:requested){
+                if(q.scope!=cat::Scope::ip&&q.scope!=cat::Scope::connection)return false;
+                std::uint64_t used=0;
+                const auto add=[&](const Session& owner,std::span<const cat::CapacityClaim> held){
+                    if(owner.exchange!=target.exchange||owner.profile.environment!=target.profile.environment||
+                        (q.scope==cat::Scope::connection&&owner.id!=target.id))return true;
+                    for(const auto& h:held)if(h.scope==q.scope&&h.group==q.group){
+                        if(h.maximum!=q.maximum||used>q.maximum||h.count>q.maximum-used)return false;
+                        used+=h.count;}
+                    return true;};
+                for(const auto& [id,s]:sessions){(void)id;if(!add(s,s.held))return false;}
+                for(const auto& [id,ch]:channels){(void)id;auto i=sessions.find(ch.session);if(i!=sessions.end()&&!add(i->second,ch.held))return false;}
+                if(q.count>q.maximum||used>q.maximum-q.count)return false;
+            }return true;
+        }
+        void finish_ticket(std::uint64_t& ticket){if(ticket){if(!limiter->complete_live(ticket))throw std::runtime_error("quota completion");ticket=0;}}
+        void close(Session& s,std::string_view reason="close",Status cause=Status::unavailable){if(s.closing)return;record(s,reason);s.closing=true;s.open=false;transport->abort(s.id);
+            for(auto& [id,ch]:channels){(void)id;if(ch.session==s.id&&ch.stage!=Stage::done){
+                ch.last_failure=cause;
+                if(ch.is_rpc){end(ch,cause);}else{publish(ch,StreamState::reconnecting,cause);}}}}
+        std::chrono::milliseconds backoff(std::size_t failures){auto cap=options.reconnect_min;
+            for(std::size_t n=1;n<failures&&cap<options.reconnect_max;++n)cap=std::min(cap*2,options.reconnect_max);
+            std::uniform_int_distribution<std::chrono::milliseconds::rep> dist(cap.count()/2,cap.count());return std::chrono::milliseconds(std::max<std::chrono::milliseconds::rep>(1,dist(random)));}
+        void stopped(std::uint64_t id,Clock::time_point now){auto it=sessions.find(id);if(it==sessions.end())return;
+            auto& s=it->second;record(s,"stopped");finish_ticket(s.connect_ticket);for(auto& [token,ticket]:s.tickets){(void)token;finish_ticket(ticket);}
+            // Connection-scoped rate counters safely retired only after stop.
+            if(!limiter->retire_connection(s.context))throw std::runtime_error("quota retirement");
+            for(auto& [cid,ch]:channels){(void)cid;if(ch.session!=id)continue;ch.session=0;ch.held.clear();ch.stream.reset();ch.rpc.reset();
+                if(ch.stage==Stage::done||ch.consumers.empty()){ch.stage=Stage::done;continue;}
+                if(ch.last_failure==Status::ok)ch.last_failure=Status::unavailable;
+                if(ch.is_rpc||++ch.failures>options.max_reconnects||ch.epoch==UINT64_MAX){end(ch,ch.last_failure);continue;}
+                ++ch.epoch;ch.sequence=0;ch.stage=Stage::waiting;ch.stale_reported=false;ch.due=now+backoff(ch.failures);++stats.reconnects;++operations.at(ch.operation).reconnects;record(s,"reconnect_scheduled",&ch);
+                publish(ch,StreamState::reconnecting,ch.last_failure);}
+            sessions.erase(it);
+        }
+        bool send(Session& s,const cat::QuotaPlan& plan,std::uint64_t token,std::string message,Clock::time_point now,const Channel* ch=nullptr){
+            // Оставляем запас для автоматических protocol Ping/Pong Beast.
+            // Не подменяем ими биржевой application heartbeat.
+            auto rates=plan.rates;
+            if(s.exchange=="binance")rates.push_back({"local.binance.ws.application",cat::Scope::connection,2,1,1s});
+            auto decision=limiter->reserve_live(s.context,rates);
+            if(!decision)throw std::runtime_error("quota reservation");
+            if(!decision->admitted){++stats.quota_denials;if(ch)++operations.at(ch->operation).quota_denials;
+                if(!s.quota_blocked){record(s,"send_quota_denied",ch);s.quota_blocked=true;}return false;}
+            s.quota_blocked=false;
+            std::map<std::uint64_t,std::uint64_t>::iterator it;
+            try{auto result=s.tickets.emplace(token,decision->ticket);if(!result.second)throw std::runtime_error("duplicate send");it=result.first;}
+            catch(...){auto ticket=decision->ticket;finish_ticket(ticket);throw;}
+            if(!transport->send(s.id,token,std::move(message),now+options.ack_timeout)){finish_ticket(it->second);s.tickets.erase(it);close(s,"send_admission_rejected");return false;}
+            return true;
+        }
+        bool heartbeat(Session& s,Clock::time_point now){
+            using H=cat::Heartbeat;using QA=cat::QuotaAction;
+            if(s.pong_expected&&now>=s.pong_deadline){close(s,"heartbeat_timeout",Status::timeout);return false;}
+            if(s.pong_due){auto plan=cat::quota_plan(s.profile.quotas,QA::pong);if(!plan){close(s);return false;}
+                if(send(s,*plan,wire_id(),"Pong",now)){s.pong_due=false;++stats.heartbeat_sent;record(s,"heartbeat_send_admitted");}
+                else if(now>=s.pong_deadline)close(s,"heartbeat_quota_timeout",Status::rate_limited);
+                return !s.closing&&!s.pong_due;}
+            if((s.profile.heartbeat==H::client_text||s.profile.heartbeat==H::client_json)&&now>=s.next_ping&&!s.pong_expected){
+                auto plan=cat::quota_plan(s.profile.quotas,QA::ping);if(!plan){close(s);return false;}
+                if(send(s,*plan,wire_id(),s.profile.heartbeat==H::client_text?"ping":R"({"op":"ping"})",now)){
+                    ++stats.heartbeat_sent;record(s,"heartbeat_send_admitted");s.pong_expected=true;s.pong_deadline=now+10s;s.next_ping=now+(s.profile.heartbeat==H::client_text?30s:20s);}
+                else if(now>=s.next_ping+10s)close(s,"heartbeat_quota_timeout",Status::rate_limited);
+                return !s.closing&&s.pong_expected;
+            }return !s.closing;
+        }
+        void message(Session& s,WsTransportEvent event,Clock::time_point now){
+            if(!s.open||s.closing)return;
+            std::string raw;
+            if(s.profile.encoding==cat::FrameEncoding::gzip_json&&!event.text){auto decoded=gunzip_message(event.bytes,options.max_message_bytes);if(!decoded){close(s,"invalid_gzip",Status::protocol_error);return;}raw=std::move(*decoded);}
+            else if(event.text&&event.bytes.size()<=options.max_message_bytes)raw=std::move(event.bytes);
+            else{close(s,"invalid_frame_encoding",Status::protocol_error);return;}
+            if(s.profile.heartbeat==cat::Heartbeat::client_text&&raw=="pong"){++stats.heartbeat_received;record(s,"heartbeat_received");s.pong_expected=false;return;}
+            if(s.profile.heartbeat==cat::Heartbeat::server_text&&raw=="Ping"){++stats.heartbeat_received;record(s,"heartbeat_received");if(!s.pong_due){s.pong_due=true;s.pong_deadline=now+10s;}return;}
+            qxs::JsonLimits limits;limits.max_bytes=options.max_message_bytes;limits.max_depth=32;limits.max_nodes=65536;
+            const auto parsed=qxs::parse_json(raw,limits);
+            if(!parsed||!parsed->is_object()){close(s,"invalid_json",Status::protocol_error);return;}
+            if(s.profile.heartbeat==cat::Heartbeat::client_json&&is_pong(*parsed)){++stats.heartbeat_received;record(s,"heartbeat_received");s.pong_expected=false;return;}
+            for(auto& [id,ch]:channels){(void)id;if(ch.session!=s.id||ch.stage==Stage::done||ch.stage==Stage::waiting)continue;
+                if(ch.is_rpc){if(!ch.rpc)continue;const auto f=cat::classify_rpc_frame(*ch.rpc,*parsed);
+                    if(f==cat::RpcFrame::unrelated)continue;
+                    if(f==cat::RpcFrame::malformed){end(ch,Status::schema_mismatch);close(s);return;}
+                    if(f==cat::RpcFrame::error){const auto* v=field(*parsed,"status");if(v&&v->is_int64()&&(v->as_int64()==429||v->as_int64()==418)){
+                        // Unknown/ban response: conservative local cooldown.
+                        auto delay=v->as_int64()==418?std::chrono::milliseconds(24h):std::chrono::milliseconds(60s);
+                        const auto* error=field(*parsed,"error");const auto* data=error?field(*error,"data"):nullptr;
+                        const auto* retry=data?field(*data,"retryAfter"):nullptr;if(!retry)retry=field(*parsed,"retryAfter");
+                        const auto wall_ms=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+                        if(retry&&retry->is_int64()&&retry->as_int64()>wall_ms&&wall_ms>0){const auto diff=retry->as_int64()-wall_ms;
+                            // Далёкие даты ограничиваются безопасным представлением; в пределах горизонта не уменьшаем server delay.
+                            delay=std::max(delay,std::chrono::milliseconds(std::min<std::int64_t>(diff,3153600000000LL)));}
+                        if(!limiter->block_live(s.context,now+delay))throw std::runtime_error("quota block");}}
+                    deliver(ch,std::move(raw),f==cat::RpcFrame::success?Status::ok:Status::exchange_rejected,now);ch.stage=Stage::done;return;}
+                if(!ch.stream)continue;
+                const auto f=cat::classify_stream_frame(*ch.stream,*parsed);
+                if(f==cat::FrameKind::unrelated)continue;
+                if(f==cat::FrameKind::malformed){record(s,"malformed_stream_frame",&ch);close(s,"protocol_error",Status::schema_mismatch);return;}
+                if(f==cat::FrameKind::nack){++stats.nacks;++operations.at(ch.operation).nacks;record(s,"nack",&ch);end(ch,Status::exchange_rejected);close(s,"subscription_rejected",Status::exchange_rejected);return;}
+                if(f==cat::FrameKind::ack){
+                    if(ch.stage==Stage::removing){++stats.unsubscribe_acks;++operations.at(ch.operation).unsubscribe_acks;record(s,"unsubscribe_ack",&ch);ch.held.clear();ch.stream.reset();ch.session=0;ch.stage=ch.consumers.empty()?Stage::done:Stage::waiting;ch.due=now;
+                        if(ch.stage==Stage::waiting){if(ch.epoch==UINT64_MAX){end(ch,Status::resync_required);return;}++ch.epoch;ch.sequence=0;publish(ch,StreamState::syncing);}}
+                    else if(ch.stage==Stage::pending){++stats.subscribe_acks;++operations.at(ch.operation).subscribe_acks;record(s,"subscribe_ack",&ch);ch.stage=Stage::syncing;ch.deadline=now+options.snapshot_timeout;publish(ch,StreamState::syncing);}
+                    return;}
+                if(f==cat::FrameKind::snapshot&&(ch.stage==Stage::syncing||ch.stage==Stage::live)){
+                    if(ch.stage==Stage::syncing){++operations.at(ch.operation).snapshots;record(s,"first_snapshot",&ch);}
+                    ch.stage=Stage::live;ch.stale_reported=false;ch.last_failure=Status::ok;if(now-s.opened>=60s)ch.failures=0;deliver(ch,std::move(raw),Status::ok,now);return;}
+                // Data before ACK is deliberately not delivered. Event/delta
+                // channels are not enabled until integrity/bootstrap hooks exist.
+                return;
+            }
+            ++stats.unmatched_frames;
+            if(!s.unmatched_reported){record(s,"unmatched_frame");s.unmatched_reported=true;}
+        }
+        // Не выдаём ошибку TLS/DNS за успешное подключение. Stage —
+        // наблюдаемая стадия, не доказательство конкретной сетевой причины.
+        static Status transport_status(const WsTransportEvent& e)noexcept{
+            if(e.http_status==429||e.http_status==418)return Status::rate_limited;
+            if(e.error==std::errc::timed_out)return Status::timeout;
+            switch(e.stage){
+            case WsTransportStage::dns:return Status::dns_error;
+            case WsTransportStage::tls:return Status::tls_error;
+            case WsTransportStage::upgrade:return e.http_status>=400?Status::upstream_error:Status::protocol_error;
+            case WsTransportStage::tcp:case WsTransportStage::read:case WsTransportStage::write:case WsTransportStage::close:return Status::network_error;
+            case WsTransportStage::callback:return Status::internal_error;
+            case WsTransportStage::none:return Status::unavailable;
+            }
+            return Status::unavailable;
+        }
+        void event(WsTransportEvent e,Clock::time_point now){auto i=sessions.find(e.session);if(i==sessions.end())return;auto& s=i->second;
+            switch(e.kind){
+            case WsEventKind::connecting:
+                // Один transport handle на физическую попытку, automatic reconnect=0.
+                if(s.generation&&s.generation!=e.token)break;
+                if(!s.generation)s.generation=e.token;
+                record(s,"connecting",nullptr,&e);break;
+            case WsEventKind::opened:
+                if(!e.token||(s.generation&&s.generation!=e.token)||s.open)break;
+                s.generation=e.token;
+                finish_ticket(s.connect_ticket);if(s.closing){transport->abort(s.id);break;}
+                ++stats.opened;record(s,"opened",nullptr,&e);
+                s.open=true;s.opened=now;s.next_ping=now+(s.profile.heartbeat==cat::Heartbeat::client_text?30s:20s);s.idle_since=now;break;
+            case WsEventKind::sent:{auto t=s.tickets.find(e.token);if(t==s.tickets.end())break;finish_ticket(t->second);s.tickets.erase(t);
+                if(!e.success){record(s,"write_failed",nullptr,&e);close(s,"write_failed",transport_status(e));}break;}
+            case WsEventKind::message:
+                if(e.token==s.generation&&s.generation)message(s,std::move(e),now);
+                break;
+            case WsEventKind::disconnected:
+                if(s.generation&&e.token!=s.generation)break;
+                if(!s.generation)s.generation=e.token;
+                ++stats.disconnected;record(s,"disconnected",nullptr,&e);
+                if(e.http_status==429||e.http_status==418){if(!limiter->block_live(s.context,now+(e.http_status==418?24h:60s)))throw std::runtime_error("quota block");}
+                close(s,"transport_disconnected",transport_status(e));break;
+            case WsEventKind::stopped:
+                if(!s.generation||e.token==s.generation)stopped(e.session,now);
+                break;
+            }
+        }
+        std::size_t assigned(std::uint64_t sid)const{return static_cast<std::size_t>(std::ranges::count_if(channels,[sid](const auto& p){return p.second.session==sid;}));}
+        void attach(Channel& ch,Clock::time_point now){
+            if(ch.session||ch.due>now||ch.consumers.empty()||ch.stage!=Stage::waiting)return;
+            const auto& id=ch.revision->exchange();
+            auto channel_limit=options.max_channels_per_session;
+            if(!ch.is_rpc){auto plan=cat::quota_plan(ch.profile.quotas,cat::QuotaAction::subscribe);if(!plan){end(ch,Status::unsupported_operation);return;}
+                for(const auto& q:plan->acquire)if(q.scope==cat::Scope::connection)channel_limit=std::min(channel_limit,static_cast<std::size_t>(q.maximum/q.count));}
+            for(auto& [sid,s]:sessions){if(!s.closing&&s.exchange==id&&same_profile(s.profile,ch.profile)&&assigned(sid)<channel_limit){ch.session=sid;s.idle_since={};return;}}
+            if(sessions.size()>=options.max_sessions){++operations.at(ch.operation).capacity_denials;return;}
+            const auto plan=cat::quota_plan(ch.profile.quotas,cat::QuotaAction::connect);if(!plan){end(ch,Status::unsupported_operation);return;}
+            Session s;s.id=allocate_session();if(!s.id)throw std::runtime_error("session ID exhausted");
+            s.exchange=id;s.profile=ch.profile;s.context={id,"live",options.egress,{},{},{},"ws-"+std::to_string(s.id)};
+            if(!capacity(s,plan->acquire)){++operations.at(ch.operation).capacity_denials;return;}
+            auto decision=limiter->reserve_live(s.context,plan->rates);if(!decision)throw std::runtime_error("connect quota");
+            if(!decision->admitted){++stats.quota_denials;++operations.at(ch.operation).quota_denials;
+                if(!ch.connect_blocked){record(s,"connect_quota_denied",&ch);ch.connect_blocked=true;}ch.due=std::min(decision->next,now+1s);publish(ch,StreamState::rate_limited,Status::rate_limited);return;}
+            ch.connect_blocked=false;s.connect_ticket=decision->ticket;s.connect_deadline=now+20s;
+            const auto sid=s.id;
+            // Сохраняем ticket даже при ошибке выделения Session.
+            try{s.held=plan->acquire;sessions.emplace(sid,std::move(s));}
+            catch(...){auto ticket=decision->ticket;finish_ticket(ticket);throw;}
+            auto it=sessions.find(sid);
+            ch.session=sid;publish(ch,StreamState::connecting,ch.last_failure);
+            record(it->second,"connect_admission",&ch);
+            if(!transport->connect(sid,it->second.profile)){++stats.connect_rejected;record(it->second,"connect_rejected",&ch);stopped(sid,now);return;}++stats.connects;
+        }
+        void step(Clock::time_point now){
+            auto batch=transport->drain();if(batch.fatal)throw std::runtime_error("transport mailbox overflow");
+            for(auto& e:batch.events)event(std::move(e),now);
+            for(auto& [sid,s]:sessions){
+                if(s.closing)continue;
+                if(!s.open){if(now>=s.connect_deadline)close(s,"connect_deadline",Status::timeout);continue;}
+                if(s.exchange=="binance"&&now-s.opened>=std::chrono::hours(23)+50min){close(s,"scheduled_rollover");continue;}
+                if(!heartbeat(s,now))continue;
+                if(assigned(sid)==0){if(s.idle_since==Clock::time_point{})s.idle_since=now;if(now-s.idle_since>=options.idle_timeout)close(s,"idle_close");}
+            }
+            for(auto& [id,ch]:channels){(void)id;
+                if(ch.stage==Stage::done)continue;
+                if(ch.is_rpc&&now>=ch.deadline){end(ch,Status::timeout);continue;}
+                if(ch.consumers.empty()&&!ch.session){ch.stage=Stage::done;continue;}
+                if(ch.consumers.empty()&&ch.stage==Stage::waiting){ch.stage=Stage::done;continue;}
+                if(!ch.session)attach(ch,now);
+                auto it=sessions.find(ch.session);if(it==sessions.end()||!it->second.open||it->second.closing)continue;
+                auto& s=it->second;if(s.pong_due)continue;
+                if(!ch.is_rpc&&(ch.stage==Stage::pending||ch.stage==Stage::removing)&&now>=ch.deadline){record(s,ch.stage==Stage::pending?"subscribe_ack_timeout":"unsubscribe_ack_timeout",&ch);close(s,"ack_timeout",Status::timeout);continue;}
+                // Snapshot freshness != transport liveness. Изменяем статус,
+                // но не создаём reconnect storm в тихом рынке. Новый snapshot
+                // снова делает канал LIVE; heartbeat имеет отдельный таймер.
+                if(!ch.is_rpc&&!ch.consumers.empty()&&((ch.stage==Stage::syncing&&now>=ch.deadline)||
+                    (ch.stage==Stage::live&&now-ch.last_data>=options.snapshot_timeout))){
+                    if(!ch.stale_reported){record(s,ch.stage==Stage::syncing?"snapshot_timeout":"snapshot_stale",&ch);ch.stale_reported=true;}
+                    publish(ch,StreamState::stale,Status::unavailable);
+                }
+                if(ch.stage==Stage::waiting){
+                    if(ch.is_rpc){auto req=cat::prepare_rpc(ch.revision->protocols(),ch.operation,ch.params,wire_id());if(!req){end(ch,Status::unsupported_operation);continue;}
+                        if(send(s,req->quota,std::stoull(req->request_id),req->message,now,&ch)){ch.rpc=std::move(*req);ch.stage=Stage::pending;++stats.rpcs;publish(ch,StreamState::subscribing);}continue;}
+                    auto req=cat::prepare_stream(ch.revision->protocols(),ch.operation,ch.params,cat::StreamCommand::subscribe,{wire_id(),utc_seconds()});
+                    if(!req){end(ch,Status::unsupported_operation);continue;}
+                    if(!capacity(s,req->quota.acquire)){++operations.at(ch.operation).capacity_denials;publish(ch,StreamState::rate_limited,Status::rate_limited);continue;}
+                    if(send(s,req->quota,req->numeric_id,req->message,now,&ch)){ch.held=req->quota.acquire;ch.stream=std::move(*req);ch.stage=Stage::pending;ch.deadline=now+options.ack_timeout;++stats.subscribes;record(s,"subscribe_send_admitted",&ch);publish(ch,StreamState::subscribing);}
+                    else if(!s.closing)publish(ch,StreamState::rate_limited,Status::rate_limited);
+                }else if(!ch.is_rpc&&ch.consumers.empty()&&(ch.stage==Stage::live||ch.stage==Stage::syncing)&&now-ch.empty_since>=options.unsubscribe_grace){
+                    auto req=cat::prepare_stream(ch.revision->protocols(),ch.operation,ch.params,cat::StreamCommand::unsubscribe,{wire_id(),utc_seconds()});
+                    if(!req){close(s);continue;}
+                    if(send(s,req->quota,req->numeric_id,req->message,now,&ch)){ch.stream=std::move(*req);ch.stage=Stage::removing;ch.deadline=now+options.ack_timeout;++stats.unsubscribes;record(s,"unsubscribe_send_admitted",&ch);}
+                }
+            }
+            // Успешная RPC больше не держит канал. Failed subscribe с lease
+            // остаётся до stop; никакого преждевременного release.
+            std::erase_if(channels,[](const auto& p){return p.second.stage==Stage::done&&p.second.held.empty();});
+        }
+        void run(std::stop_token stop){std::unique_lock lock(mutex);
+            try{while(!stop.stop_requested()&&!closed){step(Clock::now());const auto delay=sessions.empty()&&channels.empty()?1s:25ms;
+                lock.unlock();try{transport->wait_for(delay);}catch(...){lock.lock();throw;}lock.lock();}}
+            catch(...){closed=true;for(auto& [id,c]:consumers){(void)id;if(!c.state.terminal){clear(c);c.state={StreamState::unavailable,c.state.epoch,Status::internal_error,true,0};}}}
+            closed=true;lock.unlock();transport->shutdown();lock.lock();
+            // Физический transport drain уже завершён; теперь можно release.
+            for(auto& [id,s]:sessions){(void)id;try{finish_ticket(s.connect_ticket);for(auto& [token,ticket]:s.tickets){(void)token;finish_ticket(ticket);} (void)limiter->retire_connection(s.context);}catch(...){}}
+            sessions.clear();channels.clear();for(auto& [id,c]:consumers){(void)id;if(!c.state.terminal){clear(c);c.state={StreamState::unavailable,c.state.epoch,Status::unavailable,true,0};}}
+        }
+        std::expected<std::uint64_t,Status> admit(std::string_view principal,std::string_view op,std::string_view raw,bool rpc,Clock::time_point deadline){
+            if(!valid_identifier(principal)||raw.size()>4096)return std::unexpected(Status::invalid_request);
+            if(!options.enabled_operations.contains(op))return std::unexpected(Status::access_denied);
+            qxs::JsonLimits limits;limits.max_bytes=4096;limits.max_depth=8;limits.max_nodes=128;
+            auto params=qxs::parse_json(raw,limits);if(!params)return std::unexpected(Status::invalid_request);
+            Channel ch;ch.operation=op;ch.params=std::move(*params);ch.is_rpc=rpc;ch.deadline=deadline;
+            if(rpc){auto r=snapshot->resolve_rpc(op);if(!r)return std::unexpected(Status::unsupported_operation);ch.revision=r->revision;
+                auto p=cat::prepare_rpc(ch.revision->protocols(),op,ch.params,1);if(!p)return std::unexpected(Status::invalid_request);ch.profile=p->profile;
+            }else{auto r=snapshot->resolve_stream(op);if(!r)return std::unexpected(Status::unsupported_operation);ch.revision=r->revision;
+                auto p=cat::prepare_stream(ch.revision->protocols(),op,ch.params,cat::StreamCommand::subscribe,{1,utc_seconds()});if(!p)return std::unexpected(Status::invalid_request);
+                if(p->rule.data!=cat::StreamData::snapshot)return std::unexpected(Status::unsupported_operation);
+                ch.symbol=p->symbol;ch.profile=p->profile;}
+            if(ch.profile.environment!=Environment::live||ch.profile.auth!=cat::SessionAuth::none||ch.profile.access!=Access::public_data||
+                (ch.profile.encoding!=cat::FrameEncoding::json&&ch.profile.encoding!=cat::FrameEncoding::gzip_json))return std::unexpected(Status::unsupported_operation);
+            std::lock_guard lock(mutex);if(closed)return std::unexpected(Status::unavailable);
+            if(rpc&&(deadline<=Clock::now()||deadline>Clock::now()+60s))return std::unexpected(Status::invalid_request);
+            if(consumers.size()>=options.max_consumers||static_cast<std::size_t>(std::ranges::count_if(consumers,[principal](const auto& p){return p.second.principal==principal;}))>=options.max_per_principal||next_id>=UINT64_MAX-2)return std::unexpected(Status::overloaded);
+            // Same snapshot stream shares exactly one upstream subscription;
+            // no reuse of terminal or removing channels until ACK received.
+            auto found=channels.end();if(!rpc)found=std::ranges::find_if(channels,[&](const auto& p){const auto& old=p.second;return !old.is_rpc&&old.operation==op&&old.symbol==ch.symbol&&old.stage!=Stage::done;});
+            if(found==channels.end()){
+                if(channels.size()>=options.max_consumers+options.max_sessions*options.max_channels_per_session)return std::unexpected(Status::overloaded);
+                ch.id=next_id++;found=channels.emplace(ch.id,std::move(ch)).first;
+            }
+            const auto id=next_id++;Consumer c;c.principal=principal;c.channel=found->first;c.state.epoch=found->second.epoch;
+            c.state.state=found->second.stage==Stage::live?StreamState::syncing:StreamState::connecting;
+            consumers.emplace(id,std::move(c));try{found->second.consumers.insert(id);}catch(...){consumers.erase(id);throw;}
+            transport->notify();return id;
+        }
+    };
+    WsEngine::WsEngine(std::unique_ptr<Impl> p):impl_(std::move(p)){}
+    std::expected<std::unique_ptr<WsEngine>,Status> WsEngine::create(cat::MultiRevision::Ptr s,WsOptions o,std::shared_ptr<RateLimiter> l,std::unique_ptr<WsTransport> t){
+        if(!s||!l||!t||!options_ok(o))return std::unexpected(Status::config_error);
+        try{auto p=std::make_unique<Impl>(std::move(s),std::move(o),std::move(l),std::move(t));auto result=std::unique_ptr<WsEngine>(new WsEngine(std::move(p)));
+            auto* self=result->impl_.get();self->worker=std::jthread([self](std::stop_token stop){self->run(stop);});return result;}
+        catch(...){return std::unexpected(Status::internal_error);}}
+    WsEngine::~WsEngine(){shutdown();}
+    std::expected<std::uint64_t,Status> WsEngine::subscribe(std::string_view principal,std::string_view op,std::string_view params){try{return impl_->admit(principal,op,params,false,{});}catch(...){return std::unexpected(Status::overloaded);}}
+    std::expected<std::uint64_t,Status> WsEngine::rpc(std::string_view principal,std::string_view op,std::string_view params,Clock::time_point deadline){try{return impl_->admit(principal,op,params,true,deadline);}catch(...){return std::unexpected(Status::overloaded);}}
+    std::optional<WsConsumerState> WsEngine::state(std::string_view principal,std::uint64_t id)const{auto& p=*impl_;std::lock_guard lock(p.mutex);auto i=p.consumers.find(id);if(i==p.consumers.end()||i->second.principal!=principal)return {};auto state=i->second.state;state.queued=i->second.queue.size();return state;}
+    std::optional<WsPacket> WsEngine::next(std::string_view principal,std::uint64_t id){auto& p=*impl_;std::lock_guard lock(p.mutex);auto i=p.consumers.find(id);if(i==p.consumers.end()||i->second.principal!=principal||i->second.queue.empty())return {};auto& c=i->second;auto packet=std::move(c.queue.front());c.queue.pop_front();c.bytes-=packet.raw->size();p.stats.queued_bytes-=packet.raw->size();return packet;}
+    bool WsEngine::unsubscribe(std::string_view principal,std::uint64_t id){auto& p=*impl_;std::lock_guard lock(p.mutex);auto i=p.consumers.find(id);if(i==p.consumers.end()||i->second.principal!=principal)return false;
+        if(auto ch=p.channels.find(i->second.channel);ch!=p.channels.end()){ch->second.consumers.erase(id);if(ch->second.consumers.empty())ch->second.empty_since=Clock::now();}p.clear(i->second);p.consumers.erase(i);p.transport->notify();return true;}
+    WsStats WsEngine::statistics()const{auto& p=*impl_;std::lock_guard lock(p.mutex);auto s=p.stats;s.sessions=p.sessions.size();s.channels=p.channels.size();s.consumers=p.consumers.size();return s;}
+    std::vector<WsDiagnostic> WsEngine::diagnostics()const{auto& p=*impl_;std::lock_guard lock(p.mutex);return {p.trace.begin(),p.trace.end()};}
+    std::map<std::string,WsOperationStats,std::less<>> WsEngine::operation_statistics()const{auto& p=*impl_;std::lock_guard lock(p.mutex);return p.operations;}
+    void WsEngine::shutdown()noexcept{auto& p=*impl_;std::lock_guard shutdown(p.shutdown_mutex);if(p.worker.joinable()){p.worker.request_stop();p.transport->notify();p.worker.join();}}
+}

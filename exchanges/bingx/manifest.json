@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "revision": "bingx-2026-12-11-r5",
+  "exchange": "bingx",
+  "profiles": "profiles.json",
+  "schemas": [
+    "empty-request.json",
+    "time-success.json",
+    "rest-error.json",
+    "contracts-request.json",
+    "contracts-success.json",
+    "ticker-request.json",
+    "ticker-success.json"
+  ],
+  "operations": [
+    "rest/swap-v2/market.json"
+  ],
+  "coverage": "coverage.json",
+  "errors": "errors.json",
+  "protocols": "protocols.json"
+}

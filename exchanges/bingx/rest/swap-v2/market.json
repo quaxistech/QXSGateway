@@ -1,0 +1,108 @@
+[
+  {
+    "id": "bingx.swap.market.time",
+    "profile": "swap-v2",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/server/time",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "empty-request.json",
+    "response_variants": {
+      "success": "time-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bingx.swap.time",
+        "scope": "ip",
+        "max": 60,
+        "weight": 1,
+        "window_ms": 60000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "bingx.swap.market.contracts",
+    "profile": "swap-v2",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/quote/contracts",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "contracts-request.json",
+    "response_variants": {
+      "success": "contracts-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.market-data-ip",
+        "scope": "ip",
+        "max": 500,
+        "weight": 1,
+        "window_ms": 10000
+      },
+      {
+        "group": "local.bingx.swap.market.contracts",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "bingx.swap.market.ticker",
+    "profile": "swap-v2",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/quote/ticker",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "ticker-request.json",
+    "response_variants": {
+      "success": "ticker-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.market-data-ip",
+        "scope": "ip",
+        "max": 500,
+        "weight": 1,
+        "window_ms": 10000
+      },
+      {
+        "group": "local.bingx.swap.market.ticker",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
+    "verified_at": "2026-12-10"
+  }
+]

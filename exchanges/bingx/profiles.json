@@ -1,0 +1,18 @@
+[
+  {
+    "id": "swap-v2",
+    "origin": "https://open-api.bingx.com",
+    "environment": "live",
+    "rate_limits": [
+      {
+        "group": "local.bingx.public.requests",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "source": "https://bingx.com/en/support/articles/18616918524175",
+    "verified_at": "2026-12-10"
+  }
+]

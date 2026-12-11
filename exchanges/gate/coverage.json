@@ -1,0 +1,30 @@
+[
+  {
+    "id": "gate.v4.spot.time",
+    "status": "DOCUMENTED",
+    "source": "https://www.gate.com/docs/developers/apiv4/en/spot/",
+    "verified_at": "2026-12-10",
+    "reason": "Public server time; offline contract candidate, not executable or live verified."
+  },
+  {
+    "id": "gate.v4.spot.currency-pairs",
+    "status": "DOCUMENTED",
+    "source": "https://www.gate.com/docs/developers/apiv4/en/spot/",
+    "verified_at": "2026-12-10",
+    "reason": "Public list of currency pairs. Per-endpoint IP 200/10s; documented fields may differ across products. Offline candidate; execution and live verification are not implemented."
+  },
+  {
+    "id": "gate.v4.spot.currency-pair",
+    "status": "DOCUMENTED",
+    "source": "https://www.gate.com/docs/developers/apiv4/en/spot/",
+    "verified_at": "2026-12-10",
+    "reason": "Public single currency pair path parameter. Path segment accepts only a safe literal identifier; encoded slash and dot-segment injection is rejected. Offline candidate; execution and live verification are not implemented."
+  },
+  {
+    "id": "gate.v4.spot.tickers",
+    "status": "DOCUMENTED",
+    "source": "https://www.gate.com/docs/developers/apiv4/en/spot/",
+    "verified_at": "2026-12-10",
+    "reason": "Public ticker response array even for single pair. Timezone enum comes from API reference. Offline candidate; execution and live verification are not implemented."
+  }
+]

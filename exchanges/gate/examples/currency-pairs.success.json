@@ -1,0 +1,10 @@
+[
+  {
+    "id": "BTC_USDT",
+    "base": "BTC",
+    "quote": "USDT",
+    "amount_precision": 6,
+    "precision": 2,
+    "trade_status": "tradable"
+  }
+]

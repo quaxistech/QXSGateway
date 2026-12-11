@@ -1,0 +1,16 @@
+{
+  "code": "00000",
+  "msg": "success",
+  "requestTime": 1770531248742,
+  "data": [
+    {
+      "symbol": "BTCUSDT",
+      "category": "SPOT",
+      "baseCoin": "BTC",
+      "quoteCoin": "USDT",
+      "minOrderQty": "0.000001",
+      "pricePrecision": "2",
+      "status": "online"
+    }
+  ]
+}

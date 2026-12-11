@@ -52,18 +52,43 @@ namespace quaxis::gateway::catalog
             }
             return false;
         }
-        // Только буквальные пути документированных REST endpoints.
-        // Никаких URI-escape, dot segments, query или фрагментов в path.
-        bool valid_path(std::string_view p) {
-            if (p.size() < 2 || p.size() > 512 || p.front() != '/') return false;
+        // В шаблоне разрешён только ЦЕЛЫЙ сегмент {name}. Отдельно строим
+        // каноническую форму маршрута для выявления aliases с другим именем
+        // placeholder. Никаких URI-escape, dot segments, query или fragment.
+        using Names = std::set<std::string,std::less<>>;
+        bool valid_path(std::string_view p, Names* placeholders = nullptr,
+                        std::string* shape = nullptr) {
+            if (p.size() < 2 || p.size() > 512 || p.front() != '/' || p.back() == '/') return false;
             p.remove_prefix(1);
             while (!p.empty()) {
-                auto slash = p.find('/'); auto part = p.substr(0,slash);
-                if (part.empty() || part == "." || part == ".." || !valid_identifier(part)) return false;
+                const auto slash = p.find('/'); auto part = p.substr(0,slash);
+                if (part.empty() || part == "." || part == "..") return false;
+                if (placeholders && part.size() >= 3 && part.front() == '{' && part.back() == '}') {
+                    part.remove_prefix(1); part.remove_suffix(1);
+                    if (!valid_identifier(part) || !placeholders->emplace(part).second) return false;
+                    if (shape) *shape += "/{}";
+                } else {
+                    if (!valid_identifier(part)) return false;
+                    if (shape) { *shape += '/'; shape->append(part); }
+                }
                 if (slash == p.npos) return true;
                 p.remove_prefix(slash+1);
             }
             return false;
+        }
+        // Два route templates перекрываются, если каждый сегмент равен
+        // соответствующему или является placeholder. Не разрешаем разный
+        // ID для совпадающего потенциального wire path, пока нет отдельной
+        // проверенной модели endpoint variants и общих квот.
+        bool overlapping_routes(std::string_view a,std::string_view b) noexcept {
+            a.remove_prefix(1); b.remove_prefix(1);
+            for (;;) {
+                const auto ai=a.find('/'), bi=b.find('/');
+                const auto as=a.substr(0,ai), bs=b.substr(0,bi);
+                if (as!=bs && as!="{}" && bs!="{}") return false;
+                if (ai==a.npos || bi==b.npos) return ai==a.npos && bi==b.npos;
+                a.remove_prefix(ai+1); b.remove_prefix(bi+1);
+            }
         }
         bool valid_origin(std::string_view s) {
             if (!s.starts_with("https://")) return false;
@@ -72,6 +97,27 @@ namespace quaxis::gateway::catalog
                 s.find("..") == s.npos && std::ranges::all_of(s,[](char c) {
                     return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '-';
                 });
+        }
+        // Служебные и auth headers принадлежат транспортному/подписывающему
+        // коду. Дополнительный header доступен только в policy конкретного
+        // профиля. Регистр нормализуется, чтобы нельзя было обойти allowlist.
+        std::string lower_header(std::string_view s) {
+            require(!s.empty() && s.size() <= 128);
+            std::string result;
+            for (char c : s) {
+                if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+                require((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-');
+                result += c;
+            }
+            return result;
+        }
+        bool forbidden_header(std::string_view s) {
+            constexpr std::array<std::string_view,20> forbidden{"host","authorization","proxy-authorization",
+                "cookie","set-cookie","content-length","content-type","transfer-encoding","connection",
+                "upgrade","te","trailer","expect","accept-encoding","user-agent","key","sign","timestamp",
+                "x-mbx-apikey","x-bx-apikey"};
+            return std::ranges::find(forbidden,s)!=forbidden.end() || s.starts_with("access-") ||
+                s.starts_with("x-bapi-") || s.starts_with("proxy-") || s.starts_with("sec-");
         }
         bool date_valid(std::string_view s) {
             if (s.size() != 10 || s[4] != '-' || s[7] != '-') return false;
@@ -86,7 +132,6 @@ namespace quaxis::gateway::catalog
                 std::chrono::month(m),std::chrono::day(d)}.ok();
         }
         void evidence(const std::string& source, const std::string& date, const Trust& trust) {
-            // Допускаются только явно заданные официальные URL-prefixes.
             const bool official = std::ranges::any_of(trust.documentation_prefixes,
                 [&](const std::string& prefix) {
                     return !prefix.empty() && prefix.ends_with('/') &&
@@ -104,8 +149,7 @@ namespace quaxis::gateway::catalog
                 require(valid_relative(name)); current = name;
                 require(files.size() < max_files && files.insert(name).second);
                 // Дерево каталога доверенное и неизменяемое на время load.
-                // symlink отклоняем даже внутри дерева. Это не openat sandbox
-                // для конкурентно изменяемого злоумышленником каталога.
+                // Это не openat sandbox для конкурентно изменяемого дерева.
                 auto path = root;
                 for (const auto& component : std::filesystem::path(name)) {
                     path /= component;
@@ -131,17 +175,30 @@ namespace quaxis::gateway::catalog
             using F=qxs::FieldType;
             const auto& list = array(value); require(list.size() <= 32);
             std::vector<RateLimit> result;
-            std::set<std::pair<std::string,Scope>> unique;
+            // Несколько окон одной группы — самостоятельные ограничения,
+            // но одинаковое окно нельзя зарегистрировать дважды.
+            std::set<std::tuple<std::string,Scope,std::chrono::milliseconds>> unique;
             for (const auto& item : list) {
                 const auto& o=object(item);
                 fields(o,{{"group",F::string},{"scope",F::string},{"max",F::integer},
-                    {"weight",F::integer},{"window_ms",F::integer}});
+                    {"weight",F::integer},{"window_ms",F::integer},{"when_present",F::object,false},{"by_count",F::object,false}});
                 RateLimit r{identifier(o,"group"),choice<Scope>(text(o,"scope"),{
                     {"ip",Scope::ip},{"uid",Scope::uid},{"account",Scope::account},
-                    {"api_key",Scope::api_key},{"connection",Scope::connection}}),
+                    {"api_key",Scope::api_key},{"connection",Scope::connection},{"master_account",Scope::master_account}}),
                     number(at(o,"max"),1,1000000000),number(at(o,"weight"),1,1000000000),
                     duration(at(o,"window_ms"))};
-                require(r.weight <= r.maximum && unique.emplace(r.group,r.scope).second);
+                require(r.weight <= r.maximum && unique.emplace(r.group,r.scope,r.window).second);
+                if (const auto* conditional=o.if_contains("when_present")) {
+                    const auto& rule=object(*conditional);
+                    fields(rule,{{"parameter",F::string},{"weight",F::integer}});
+                    r.when_present=PresenceWeight{identifier(rule,"parameter"),number(at(rule,"weight"),1,r.weight)};
+                }
+                if (const auto* count=o.if_contains("by_count")) {
+                    const auto& rule=object(*count);
+                    fields(rule,{{"parameter",F::string},{"per_item",F::integer}});
+                    r.by_count=CountWeight{identifier(rule,"parameter"),number(at(rule,"per_item"),1,r.weight)};
+                    require(!r.when_present || r.when_present->parameter!=r.by_count->parameter);
+                }
                 result.push_back(std::move(r));
             }
             return result;
@@ -152,7 +209,6 @@ namespace quaxis::gateway::catalog
                 {"NO_DOCUMENTED_API",Coverage::no_documented_api},{"DEPRECATED",Coverage::deprecated}});
         }
         Status error_status(std::string_view s) {
-            // Только закрытый перечень допустимых категорий upstream.
             return choice<Status>(s,{{"RATE_LIMITED",Status::rate_limited},{"AUTH_FAILED",Status::auth_failed},
                 {"ACCESS_DENIED",Status::access_denied},{"INVALID_REQUEST",Status::invalid_request},
                 {"UPSTREAM_ERROR",Status::upstream_error},{"EXCHANGE_REJECTED",Status::exchange_rejected},
@@ -180,12 +236,13 @@ namespace quaxis::gateway::catalog
         try {
             require(valid_identifier(trust.exchange) && !trust.rest_profiles.empty() &&
                 trust.rest_profiles.size() <= max_profiles && !trust.documentation_prefixes.empty());
-            // Prefix заканчивается слешем: /api/v3/ не совпадает с /api/v30/.
             for (const auto& [key,policy] : trust.rest_profiles) {
                 require(valid_identifier(key) && valid_origin(policy.origin) &&
                     policy.path_prefix.size() >= 3 && policy.path_prefix.ends_with('/') &&
                     valid_path(std::string_view(policy.path_prefix).substr(0,policy.path_prefix.size()-1)) &&
                     (policy.environment == Environment::live || policy.environment == Environment::demo));
+                for (const auto& header : policy.parameter_headers)
+                    require(lower_header(header)==header && !forbidden_header(header));
             }
             require(std::filesystem::is_directory(directory) &&
                 !std::filesystem::is_symlink(std::filesystem::symlink_status(directory)));
@@ -193,14 +250,24 @@ namespace quaxis::gateway::catalog
             const auto& manifest=object(manifest_document);
             fields(manifest,{{"schema_version",F::integer},{"revision",F::string},{"exchange",F::string},
                 {"profiles",F::string},{"schemas",F::array},{"operations",F::array},
-                {"coverage",F::string},{"errors",F::string}});
+                {"coverage",F::string},{"errors",F::string},{"protocols",F::string,false}});
             if (number(at(manifest,"schema_version"),1,1000) != 1) throw Unsupported{};
             auto id=identifier(manifest,"revision"); auto exchange=identifier(manifest,"exchange");
             require(exchange == trust.exchange);
             Documents documents;
+            std::map<std::string,Names,std::less<>> required_fields;
             for (const auto& value : array(at(manifest,"schemas"))) {
                 auto name=string(value); require(name.find('/') == name.npos && valid_relative(name));
-                auto doc=reader.read("schemas/"+name); require(documents.emplace(name,std::move(doc)).second);
+                auto doc=reader.read("schemas/"+name);
+                // Обязательность простого path параметра должна быть явной
+                // на root, а не зависеть от альтернатив схемы.
+                if (doc.is_object()) {
+                    const auto* req=doc.as_object().if_contains("required");
+                    if (req && req->is_array())
+                        for (const auto& entry : req->as_array())
+                            if (entry.is_string()) required_fields[name].insert(string(entry));
+                }
+                require(documents.emplace(name,std::move(doc)).second);
             }
             reader.current="manifest.json";
             auto schemas=Schemas::compile(std::move(documents));
@@ -220,8 +287,8 @@ namespace quaxis::gateway::catalog
                     policy->second.origin == profile.origin &&
                     policy->second.environment == profile.environment);
                 evidence(profile.source,profile.verified_at,trust);
-                // Локальные profile-level ограничения должны быть явными.
                 require(!profile.rate_limits.empty());
+                for (const auto& rate : profile.rate_limits) require(!rate.when_present && !rate.by_count);
                 auto key=profile.id; require(revision->profiles_.emplace(std::move(key),std::move(profile)).second);
             }
             auto coverage_doc=reader.read(text(manifest,"coverage"));
@@ -234,16 +301,14 @@ namespace quaxis::gateway::catalog
                 evidence(source,date,trust);
                 require(!reason.empty() && reason.size() <= 2048);
                 const auto status=coverage(text(o,"status"));
-                // Пока нет механизма подтверждения выполнения, запрещаем
-                // каталогу самостоятельно объявлять READY/LIVE_VERIFIED.
                 if (status != Coverage::documented && status != Coverage::deprecated &&
                     status != Coverage::no_documented_api) throw Unsupported{};
                 require(covered.size() < max_operations && covered.emplace(identifier(o,"id"),
                     CoverageRecord{status,std::move(source),std::move(date),std::move(reason)}).second);
             }
-            // Один внешний method/path в рамках профиля регистрируется
-            // ровно один раз. Алиасы источника разрешаются на этапе review,
-            // иначе два ID могли бы получить разные квоты и политики.
+            // Alias маршрутов с переименованными placeholder не создаёт
+            // второй quota budget. Явные варианты одного маршрута пока
+            // запрещены: отдельный контракт dispatch должен доказать отличие.
             std::set<std::tuple<std::string,Method,std::string>> endpoints;
             for (const auto& file : array(at(manifest,"operations"))) {
                 auto doc=reader.read(string(file));
@@ -254,8 +319,9 @@ namespace quaxis::gateway::catalog
                         {"path",F::string},{"auth",F::string},{"permissions",F::array},{"effect",F::string},
                         {"parameters",F::array},{"request_schema",F::string},{"response_variants",F::object},
                         {"rate_limits",F::array},{"retry",F::string},{"cache_ttl_ms",F::integer,false},
-                        {"timeout_ms",F::integer,false},{"pagination",F::string},{"source",F::string},{"verified_at",F::string}});
-                    if (text(o,"kind") != "rest" || text(o,"pagination") != "none") throw Unsupported{};
+                        {"timeout_ms",F::integer,false},{"pagination",F::any},{"source",F::string},{"verified_at",F::string},
+                        {"body_format",F::string,false}});
+                    if (text(o,"kind") != "rest") throw Unsupported{};
                     auto op_id=identifier(o,"id"); require(op_id.starts_with(revision->exchange_+"."));
                     const auto c=covered.find(op_id); require(c != covered.end() && c->second.status == Coverage::documented);
                     const auto profile_id=identifier(o,"profile"); const auto* profile=revision->profile(profile_id);
@@ -267,29 +333,98 @@ namespace quaxis::gateway::catalog
                     require(!public_data || effect == Effect::read);
                     const auto method=choice<Method>(text(o,"method"),{{"GET",Method::get},{"POST",Method::post},
                         {"PUT",Method::put},{"PATCH",Method::patch},{"DELETE",Method::delete_},{"HEAD",Method::head},{"OPTIONS",Method::options}});
-                    require(effect == Effect::read || (method != Method::get && method != Method::head && method != Method::options));
+                    const bool no_body=method==Method::get || method==Method::head || method==Method::options;
+                    require(effect == Effect::read || !no_body);
                     const auto path=text(o,"path");
-                    // Проверяем namespace после общей синтаксической проверки.
-                    // Даже валидный v2 path недопустим внутри UTA-профиля.
                     const auto& policy=trust.rest_profiles.at(profile_id);
-                    require(valid_path(path) && path.starts_with(policy.path_prefix));
-                    require(endpoints.emplace(profile_id,method,path).second);
+                    Names placeholders; std::string shape;
+                    require(path.starts_with(policy.path_prefix) && valid_path(path,&placeholders,&shape));
+                    // В Bitget corpus известны конфликты method/path; не
+                    // делаем обход дублирования под другим placeholder.
+                    for (const auto& [known_profile,known_method,known_path]:endpoints)
+                        if (known_profile==profile_id && known_method==method)
+                            require(!overlapping_routes(known_path,shape));
+                    require(endpoints.emplace(profile_id,method,std::move(shape)).second);
                     std::set<std::string,std::less<>> permissions;
                     for (const auto& v : array(at(o,"permissions"))) {
                         auto permission=string(v); require(valid_identifier(permission) && permissions.insert(std::move(permission)).second);
                     }
                     require(public_data ? permissions.empty() : !permissions.empty());
-                    std::set<std::string,std::less<>> mapped;
+                    BodyFormat body_format=BodyFormat::none;
+                    if (const auto* fmt=o.if_contains("body_format"))
+                        body_format=choice<BodyFormat>(string(*fmt),{{"none",BodyFormat::none},{"json",BodyFormat::json},{"form",BodyFormat::form}});
+                    require(!no_body || body_format==BodyFormat::none);
+                    Names mapped, mapped_paths, mapped_headers;
                     std::vector<Parameter> parameters;
-                    for (const auto& p : array(at(o,"parameters"))) {
-                        const auto& parameter=object(p); fields(parameter,{{"name",F::string},{"in",F::string}});
+                    const auto& raw_parameters=array(at(o,"parameters")); require(raw_parameters.size()<=256);
+                    bool has_body=false;
+                    for (const auto& p : raw_parameters) {
+                        const auto& parameter=object(p); fields(parameter,{{"name",F::string},{"in",F::string},{"serialization",F::string,false}});
                         auto name=identifier(parameter,"name");
-                        auto location=choice<Location>(text(parameter,"in"),{{"query",Location::query},{"body",Location::body}});
-                        require((method != Method::get && method != Method::head && method != Method::options) || location == Location::query);
-                        require(mapped.insert(name).second); parameters.push_back({std::move(name),location});
+                        auto location=choice<Location>(text(parameter,"in"),{{"query",Location::query},{"body",Location::body},
+                            {"path",Location::path},{"header",Location::header}});
+                        require(!no_body || location!=Location::body);
+                        if (location==Location::body) has_body=true;
+                        // Совместимость с v1: старый JSON body mapping был
+                        // неявным. Новый form должен быть указан явно.
+                        if (location==Location::body && !o.if_contains("body_format")) body_format=BodyFormat::json;
+                        auto serialization=location==Location::body && body_format==BodyFormat::json
+                            ? Serialization::json_value : Serialization::scalar;
+                        if (const auto* v=parameter.if_contains("serialization"))
+                            serialization=choice<Serialization>(string(*v),{{"scalar",Serialization::scalar},
+                                {"repeated",Serialization::repeated},{"comma_separated",Serialization::comma_separated},
+                                {"json_array",Serialization::json_array},{"scalar_or_json_array",Serialization::scalar_or_json_array},{"json_value",Serialization::json_value}});
+                        if (location==Location::path) {
+                            require(serialization==Serialization::scalar && placeholders.contains(name));
+                            mapped_paths.insert(name);
+                        } else if (location==Location::header) {
+                            const auto header=lower_header(name);
+                            require(serialization==Serialization::scalar && !forbidden_header(header) &&
+                                policy.parameter_headers.contains(header) && mapped_headers.insert(header).second);
+                        } else if (location==Location::body && body_format==BodyFormat::json) {
+                            require(serialization==Serialization::json_value);
+                        } else {
+                            require(serialization!=Serialization::json_value);
+                        }
+                        require(mapped.insert(name).second); parameters.push_back({std::move(name),location,serialization});
                     }
+                    require(mapped_paths==placeholders && (has_body ? body_format!=BodyFormat::none : body_format==BodyFormat::none));
                     auto request_schema=text(o,"request_schema");
                     require(revision->schemas_.matches_request_fields(request_schema,mapped));
+                    // Проверяем отдельно: path параметр обязан присутствовать
+                    // в required входной схемы, не только в properties.
+                    for (const auto& name : mapped_paths)
+                        require(required_fields.contains(request_schema) && required_fields.at(request_schema).contains(name));
+                    std::optional<CursorPagination> cursor;
+                    const auto& pagination=at(o,"pagination");
+                    if (pagination.is_string()) {
+                        if (string(pagination)!="none") throw Unsupported{};
+                    } else {
+                        const auto& pg=object(pagination);
+                        fields(pg,{{"kind",F::string},{"request_parameter",F::string},{"response_path",F::array},
+                            {"disabled_when",F::object,false}});
+                        if (text(pg,"kind")!="cursor") throw Unsupported{};
+                        CursorPagination value{identifier(pg,"request_parameter"),{}};
+                        const auto found=std::ranges::find_if(parameters,[&](const Parameter& p){
+                            return p.name==value.request_parameter && p.location==Location::query && p.serialization==Serialization::scalar;
+                        });
+                        require(found!=parameters.end());
+                        const auto& response=array(at(pg,"response_path"));
+                        require(!response.empty() && response.size()<=16);
+                        for (const auto& entry:response) {
+                            auto segment=string(entry); require(valid_identifier(segment));
+                            value.response_path.push_back(std::move(segment));
+                        }
+                        if (const auto* disabled=pg.if_contains("disabled_when")) {
+                            const auto& rule=object(*disabled);
+                            fields(rule,{{"parameter",F::string},{"value",F::string}});
+                            auto name=identifier(rule,"parameter"), disabled_value=text(rule,"value");
+                            require(mapped.contains(name) && name!=value.request_parameter && valid_identifier(disabled_value));
+                            value.disabled_when=std::pair{std::move(name),std::move(disabled_value)};
+                        }
+                        require(effect==Effect::read);
+                        cursor=std::move(value);
+                    }
                     std::map<std::string,std::string,std::less<>> variants;
                     for (const auto& v : object(at(o,"response_variants"))) {
                         auto key=std::string(v.key().data(),v.key().size()); auto schema=string(v.value());
@@ -307,8 +442,22 @@ namespace quaxis::gateway::catalog
                     auto limits=rates(at(o,"rate_limits")); require(!limits.empty());
                     for (const auto& rate : limits) {
                         if (public_data) require(rate.scope == Scope::ip || rate.scope == Scope::connection);
+                        if (rate.when_present) {
+                            const auto rule=std::ranges::find_if(parameters,[&](const Parameter& param){
+                                return param.name==rate.when_present->parameter;
+                            });
+                            require(rule!=parameters.end() && rule->location==Location::query && rule->serialization==Serialization::scalar);
+                        }
+                        if (rate.by_count) {
+                            const auto rule=std::ranges::find_if(parameters,[&](const Parameter& param){
+                                return param.name==rate.by_count->parameter;
+                            });
+                            require(rule!=parameters.end() && rule->location==Location::query &&
+                                (rule->serialization==Serialization::json_array || rule->serialization==Serialization::repeated ||
+                                 rule->serialization==Serialization::comma_separated));
+                        }
                         for (const auto& common : profile->rate_limits)
-                            require(rate.group != common.group || rate.scope != common.scope);
+                            require(rate.group != common.group || rate.scope != common.scope || rate.window!=common.window);
                     }
                     auto source=text(o,"source"), date=text(o,"verified_at"); evidence(source,date,trust);
                     require(source == c->second.source && date == c->second.verified_at);
@@ -316,21 +465,21 @@ namespace quaxis::gateway::catalog
                         public_data?Access::public_data:Access::private_account,effect,ttl.has_value()},method,path,std::move(auth),
                         std::move(source),std::move(date),std::move(request_schema),
                         {permissions.begin(),permissions.end()},std::move(parameters),std::move(variants),
-                        std::move(limits),retry=="safe_read",ttl,timeout,c->second.status};
+                        std::move(limits),retry=="safe_read",ttl,timeout,c->second.status,body_format,std::move(cursor)};
                     require(revision->operations_.emplace(op_id,std::move(op)).second);
                 }
             }
             require(!revision->operations_.empty());
             for (const auto& [key,record] : covered)
                 require((record.status == Coverage::documented) == revision->operations_.contains(key));
-            // Одна quota group не может означать разные окна/пределы:
-            // иначе будущий coordinator мог бы раздвоить общий бюджет.
-            std::map<std::pair<std::string,Scope>,std::pair<std::uint64_t,std::chrono::milliseconds>> groups;
+            // Один group/scope/window имеет единый предел. Разные окна той
+            // же группы не заменяют друг друга; coordinator обязан взять все.
+            QuotaDefinitions groups;
             const auto register_rates=[&](const std::vector<RateLimit>& limits) {
                 for (const auto& rate : limits) {
-                    const auto definition=std::pair{rate.maximum,rate.window};
-                    const auto [it,inserted]=groups.emplace(std::pair{rate.group,rate.scope},definition);
-                    require(inserted || it->second == definition);
+                    const auto registered=groups.add(QuotaCharge{rate.group,rate.scope,rate.maximum,rate.weight,rate.window});
+                    if (!registered && registered.error()==QuotaIssue::memory_limit) throw std::bad_alloc{};
+                    require(registered.has_value());
                 }
             };
             for (const auto& [key,profile] : revision->profiles_) { (void)key; register_rates(profile.rate_limits); }
@@ -346,6 +495,26 @@ namespace quaxis::gateway::catalog
                 auto source=text(o,"source"),date=text(o,"verified_at"); evidence(source,date,trust);
                 require(revision->errors_[profile].emplace(std::move(code),ErrorRule{status,retry,std::move(source),std::move(date)}).second);
             }
+            // Протокольные контракты входят в тот же immutable snapshot:
+            // ошибка любого из них отклоняет весь REST+WS кандидат.
+            if (const auto* protocol_file=manifest.if_contains("protocols")) {
+                auto protocol_doc=reader.read(string(*protocol_file));
+                auto protocols=ProtocolCatalog::compile(revision->exchange_,revision->id_,trust.protocol_trust,protocol_doc);
+                if (!protocols) throw LoadError{protocols.error()==ProtocolIssue::resource_limit?Issue::memory_limit:Issue::invalid_document,reader.current};
+                for (const auto& [key,rule]:trust.protocol_trust.streams) {
+                    (void)rule; require(!revision->operations_.contains(key) && !revision->coverage_.contains(key));
+                }
+                for (const auto& [key,rule]:trust.protocol_trust.rpcs) {
+                    (void)rule; require(!revision->operations_.contains(key) && !revision->coverage_.contains(key));
+                }
+                for (const auto& [key,profile]:trust.protocol_trust.profiles) {
+                    (void)key;
+                    const auto registered=groups.add(profile.quotas);
+                    if (!registered && registered.error()==QuotaIssue::memory_limit) throw std::bad_alloc{};
+                    require(registered.has_value());
+                }
+                revision->protocols_=std::move(*protocols);
+            } else require(trust.protocol_trust.profiles.empty() && trust.protocol_trust.streams.empty() && trust.protocol_trust.rpcs.empty());
             return Ptr(std::move(revision));
         } catch (const LoadError& e) { return std::unexpected(e); }
         catch (const Invalid&) { return std::unexpected(LoadError{Issue::invalid_document,std::move(reader.current)}); }
@@ -378,15 +547,14 @@ namespace quaxis::gateway::catalog
         return s==op->response_variants.end()?Verdict::indeterminate:schemas_.validate(s->second,value);
     }
     bool Revision::compatible_with(const Revision& previous) const {
-        if (exchange_ != previous.exchange_ || id_ == previous.id_) return false;
+        if (exchange_ != previous.exchange_ || id_ == previous.id_ || !protocols_.compatible_with(previous.protocols_)) return false;
         for (const auto& [key,old] : previous.operations_) {
             const auto* current=find(key); if (!current) continue;
             const auto& a=old.identity; const auto& b=current->identity;
-            // Один ID не меняет профиль, окружение, эффект, класс доступа
-            // или auth. Семантическую совместимость схем проверяют review и tests.
             if (a.profile!=b.profile || a.environment!=b.environment || a.effect!=b.effect ||
                 a.access!=b.access || a.kind!=b.kind || old.auth!=current->auth ||
-                old.permissions!=current->permissions || old.method!=current->method) return false;
+                old.permissions!=current->permissions || old.method!=current->method ||
+                old.body_format!=current->body_format) return false;
         }
         return true;
     }

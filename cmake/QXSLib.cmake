@@ -20,15 +20,17 @@ foreach(component IN ITEMS CONCURRENCY METRICS HEALTH RUNTIME)
     set(QXSLIB_BUILD_${component} ON)
 endforeach()
 if(NOT GATEWAY_SANITIZER STREQUAL "thread")
-    foreach(component IN ITEMS JSON LOG CLI PROCESS)
+    # HTTP transport уже принят в QXSLib; включаем без дублирования сетевого стека.
+    foreach(component IN ITEMS JSON LOG CLI PROCESS ENCODING NET HTTP WEBSOCKET)
         set(QXSLIB_BUILD_${component} ON)
     endforeach()
 endif()
+if(TARGET QXS::core)
+    message(FATAL_ERROR "QXSGateway currently owns its pinned QXSLib checkout; add Gateway before using QXS targets in the parent project")
+endif()
 add_subdirectory("${_qxslib_root}" "${CMAKE_CURRENT_BINARY_DIR}/qxslib" EXCLUDE_FROM_ALL)
-# Каждый реально выбранный архив зависит от проверки. Никаких изменений
-# исходников QXSLib: это только зависимость в родительской системе сборки.
 foreach(target IN ITEMS qxs_core qxs_json qxs_config qxs_log qxs_concurrency
-    qxs_process qxs_metrics qxs_health qxs_cli qxs_runtime)
+    qxs_process qxs_metrics qxs_health qxs_cli qxs_runtime qxs_encoding qxs_net qxs_http qxs_websocket)
     if(TARGET ${target})
         add_dependencies(${target} gateway_verify_qxslib)
     endif()

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "v5",
+    "origin": "https://api.bybit.com",
+    "environment": "live",
+    "rate_limits": [
+      {
+        "group": "bybit.common-ip",
+        "scope": "ip",
+        "max": 600,
+        "weight": 1,
+        "window_ms": 5000
+      }
+    ],
+    "source": "https://bybit-exchange.github.io/docs/v5/rate-limit",
+    "verified_at": "2026-12-10"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "profiles": [
+    "uta-ws-public",
+    "uta-ws-private",
+    "uta-sbe",
+    "uta-agent-hub"
+  ],
+  "streams": [
+    {
+      "id": "bitget.uta.ws.ticker",
+      "profile": "uta-ws-public",
+      "channel": "ticker"
+    }
+  ],
+  "rpcs": []
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "base": {
+      "type": "string"
+    },
+    "base_name": {
+      "type": "string"
+    },
+    "quote": {
+      "type": "string"
+    },
+    "quote_name": {
+      "type": "string"
+    },
+    "fee": {
+      "type": "string"
+    },
+    "trade_status": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "up_rate": {
+      "type": "string"
+    },
+    "down_rate": {
+      "type": "string"
+    },
+    "slippage": {
+      "type": "string"
+    },
+    "min_base_amount": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "min_quote_amount": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "max_base_amount": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "max_quote_amount": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "market_order_max_stock": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "market_order_max_money": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "amount_precision": {
+      "type": "integer"
+    },
+    "precision": {
+      "type": "integer"
+    },
+    "sell_start": {
+      "type": "integer"
+    },
+    "buy_start": {
+      "type": "integer"
+    },
+    "delisting_time": {
+      "type": "integer"
+    },
+    "st_tag": {
+      "type": "boolean"
+    },
+    "trade_bases": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "trade_quotes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "base",
+    "quote"
+  ],
+  "additionalProperties": true
+}

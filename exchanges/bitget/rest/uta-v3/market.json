@@ -94,5 +94,43 @@
     "pagination": "none",
     "source": "https://www.bitget.com/docs/catalog/market/market-data",
     "verified_at": "2026-12-10"
+  },
+  {
+    "id": "bitget.uta.market.instruments",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/instruments",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "instruments-request.json",
+    "response_variants": {
+      "success": "instruments-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.instruments",
+        "scope": "ip",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market-market-data/market-instruments",
+    "verified_at": "2026-12-10"
   }
 ]

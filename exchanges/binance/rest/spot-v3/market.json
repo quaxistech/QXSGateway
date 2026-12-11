@@ -1,0 +1,228 @@
+[
+  {
+    "id": "binance.spot.market.time",
+    "profile": "spot-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/time",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "empty-request.json",
+    "response_variants": {
+      "success": "time-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.binance.spot.time",
+        "scope": "ip",
+        "max": 60,
+        "weight": 1,
+        "window_ms": 60000
+      },
+      {
+        "group": "local.binance.spot.request-weight",
+        "scope": "ip",
+        "max": 100,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.binance.spot.request-weight",
+        "scope": "ip",
+        "max": 1200,
+        "weight": 1,
+        "window_ms": 60000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/general",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "binance.spot.market.price-ticker",
+    "profile": "spot-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/ticker/price",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "symbols",
+        "in": "query",
+        "serialization": "json_array"
+      },
+      {
+        "name": "symbolStatus",
+        "in": "query"
+      }
+    ],
+    "request_schema": "price-ticker-request.json",
+    "response_variants": {
+      "success": "price-ticker-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.binance.spot.request-weight",
+        "scope": "ip",
+        "max": 100,
+        "weight": 4,
+        "window_ms": 1000,
+        "when_present": {
+          "parameter": "symbol",
+          "weight": 2
+        }
+      },
+      {
+        "group": "local.binance.spot.request-weight",
+        "scope": "ip",
+        "max": 1200,
+        "weight": 4,
+        "window_ms": 60000,
+        "when_present": {
+          "parameter": "symbol",
+          "weight": 2
+        }
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "binance.spot.market.exchange-info",
+    "profile": "spot-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/exchangeInfo",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "symbols",
+        "in": "query",
+        "serialization": "json_array"
+      },
+      {
+        "name": "permissions",
+        "in": "query",
+        "serialization": "scalar_or_json_array"
+      },
+      {
+        "name": "showPermissionSets",
+        "in": "query"
+      },
+      {
+        "name": "symbolStatus",
+        "in": "query"
+      }
+    ],
+    "request_schema": "exchange-info-request.json",
+    "response_variants": {
+      "success": "exchange-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.binance.spot.request-weight",
+        "scope": "ip",
+        "max": 100,
+        "weight": 20,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.binance.spot.request-weight",
+        "scope": "ip",
+        "max": 1200,
+        "weight": 20,
+        "window_ms": 60000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/general",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "binance.spot.market.execution-rules",
+    "profile": "spot-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/executionRules",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "symbols",
+        "in": "query",
+        "serialization": "json_array"
+      },
+      {
+        "name": "symbolStatus",
+        "in": "query"
+      }
+    ],
+    "request_schema": "execution-rules-request.json",
+    "response_variants": {
+      "success": "execution-rules-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.binance.spot.request-weight",
+        "scope": "ip",
+        "max": 100,
+        "weight": 40,
+        "window_ms": 1000,
+        "when_present": {
+          "parameter": "symbol",
+          "weight": 2
+        },
+        "by_count": {
+          "parameter": "symbols",
+          "per_item": 2
+        }
+      },
+      {
+        "group": "local.binance.spot.request-weight",
+        "scope": "ip",
+        "max": 1200,
+        "weight": 40,
+        "window_ms": 60000,
+        "when_present": {
+          "parameter": "symbol",
+          "weight": 2
+        },
+        "by_count": {
+          "parameter": "symbols",
+          "per_item": 2
+        }
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/general",
+    "verified_at": "2026-12-10"
+  }
+]

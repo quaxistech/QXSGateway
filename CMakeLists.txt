@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.28)
 project(QXSGateway VERSION 0.1.0
     DESCRIPTION "Cryptocurrency Exchange Connectivity Gateway" LANGUAGES CXX)
 
+option(QXSGATEWAY_BUILD_DAEMON "Build the standalone Gateway daemon" ${PROJECT_IS_TOP_LEVEL})
+option(QXSGATEWAY_BUILD_TESTS "Build Gateway tests" ${PROJECT_IS_TOP_LEVEL})
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -34,6 +37,12 @@ add_compile_options(-Werror)
 # ResourceBudget использует std::mutex/std::jthread; общий Threads target
 # виден и QXSLib в дочерней директории.
 find_package(Threads REQUIRED)
+if(NOT GATEWAY_SANITIZER STREQUAL "thread")
+    # CURL::libcurl нужен HTTP adapter только для типизированных CURLcode.
+    # Сам сетевой transport остаётся в QXS::http.
+    find_package(CURL 8.10 REQUIRED)
+    find_package(ZLIB REQUIRED)
+endif()
 include(cmake/QXSLib.cmake)
 
 add_library(gateway_build_options INTERFACE)
@@ -42,12 +51,25 @@ target_compile_options(gateway_build_options INTERFACE
 
 # Модуль без JSON отделён для настоящего TSan-теста, а не для заглушек.
 add_library(gateway_domain STATIC src/core/contracts.cpp src/core/resources.cpp)
-target_include_directories(gateway_domain PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(gateway_domain PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_compile_features(gateway_domain PUBLIC cxx_std_23)
+add_library(QXSGateway::domain ALIAS gateway_domain)
 target_link_libraries(gateway_domain PUBLIC QXS::core Threads::Threads PRIVATE gateway_build_options)
 
 add_library(gateway_runtime STATIC src/core/application.cpp)
 target_link_libraries(gateway_runtime PUBLIC gateway_domain QXS::runtime
     PRIVATE gateway_build_options)
+
+add_library(QXSGateway::runtime ALIAS gateway_runtime)
+
+# Общий rate limiter не зависит от JSON или transport; отдельная TSan
+# регрессия, доступен будущему HTTP и WS dispatcher.
+add_library(gateway_rate STATIC src/execution/rate_limiter.cpp)
+target_include_directories(gateway_rate PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_features(gateway_rate PUBLIC cxx_std_23)
+target_link_libraries(gateway_rate PUBLIC Threads::Threads PRIVATE gateway_build_options)
+add_library(QXSGateway::rate ALIAS gateway_rate)
 
 if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     add_library(gateway_config STATIC src/core/config.cpp src/core/request.cpp)
@@ -56,17 +78,36 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     # Каталог использует строгий JSON QXSLib, поэтому следует тому же
     # ограничению TSan, что и config. Не создаём подмену реализации.
     add_library(gateway_catalog STATIC src/catalog/schema.cpp src/catalog/catalog.cpp
+        src/catalog/registry.cpp src/catalog/http_contract.cpp src/catalog/protocol_contract.cpp
+        src/catalog/quota_contract.cpp src/catalog/advanced_contract.cpp
+        src/exchanges/registry.cpp src/exchanges/protocol_policy.cpp
         src/exchanges/bitget/catalog_policy.cpp)
-    target_link_libraries(gateway_catalog PUBLIC gateway_domain QXS::config
+    target_link_libraries(gateway_catalog PUBLIC gateway_domain QXS::config QXS::encoding
         PRIVATE gateway_build_options)
-    add_executable(gatewayd apps/gatewayd/main.cpp)
-    target_compile_definitions(gatewayd PRIVATE QXS_GATEWAY_VERSION="${PROJECT_VERSION}")
-    target_link_libraries(gatewayd PRIVATE gateway_runtime gateway_config gateway_catalog
-        QXS::process QXS::log QXS::cli gateway_build_options)
+    add_library(QXSGateway::catalog ALIAS gateway_catalog)
+    add_library(QXSGateway::config ALIAS gateway_config)
+    add_library(gateway_http_execution STATIC src/execution/http_engine.cpp
+        src/execution/http_response.cpp src/execution/qxs_http_transport.cpp src/exchanges/http_policy.cpp)
+    target_link_libraries(gateway_http_execution PUBLIC gateway_catalog gateway_rate QXS::http
+        PRIVATE CURL::libcurl gateway_build_options)
+    add_library(QXSGateway::http ALIAS gateway_http_execution)
+    add_library(gateway_ws_execution STATIC src/execution/ws_engine.cpp
+        src/execution/ws_codec.cpp src/execution/qxs_ws_transport.cpp)
+    target_link_libraries(gateway_ws_execution PUBLIC gateway_catalog gateway_rate QXS::websocket
+        PRIVATE ZLIB::ZLIB gateway_build_options)
+    add_library(QXSGateway::websocket ALIAS gateway_ws_execution)
+    if(QXSGATEWAY_BUILD_DAEMON)
+        add_executable(gatewayd apps/gatewayd/main.cpp)
+        target_compile_definitions(gatewayd PRIVATE QXS_GATEWAY_VERSION="${PROJECT_VERSION}")
+        target_link_libraries(gatewayd PRIVATE gateway_runtime gateway_config gateway_catalog gateway_http_execution gateway_ws_execution
+            QXS::process QXS::log QXS::cli gateway_build_options)
+    endif()
 endif()
 
-include(CTest)
-if(BUILD_TESTING)
+if(QXSGATEWAY_BUILD_TESTS)
+    include(CTest)
+endif()
+if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
     add_executable(qxs_dependency_test tests/unit/dependency_test.cpp)
     target_link_libraries(qxs_dependency_test PRIVATE gateway_runtime gateway_build_options)
     add_test(NAME gateway.dependencies COMMAND qxs_dependency_test)
@@ -76,8 +117,11 @@ if(BUILD_TESTING)
     add_executable(gateway_application_test tests/unit/application_test.cpp)
     target_link_libraries(gateway_application_test PRIVATE gateway_runtime gateway_build_options)
     add_test(NAME gateway.application COMMAND gateway_application_test)
-    set_tests_properties(gateway.dependencies gateway.domain gateway.application PROPERTIES TIMEOUT 30)
-    if(TARGET gatewayd)
+    add_executable(gateway_rate_limiter_test tests/unit/rate_limiter_test.cpp)
+    target_link_libraries(gateway_rate_limiter_test PRIVATE QXSGateway::rate gateway_build_options)
+    add_test(NAME gateway.rate_limiter COMMAND gateway_rate_limiter_test)
+    set_tests_properties(gateway.dependencies gateway.domain gateway.application gateway.rate_limiter PROPERTIES TIMEOUT 30)
+    if(TARGET gateway_catalog)
         add_executable(gateway_config_test tests/unit/config_test.cpp)
         target_link_libraries(gateway_config_test PRIVATE gateway_config gateway_build_options)
         add_test(NAME gateway.config COMMAND gateway_config_test)
@@ -87,7 +131,27 @@ if(BUILD_TESTING)
         add_executable(gateway_catalog_test tests/unit/catalog_test.cpp)
         target_link_libraries(gateway_catalog_test PRIVATE gateway_catalog gateway_build_options)
         add_test(NAME gateway.catalog COMMAND gateway_catalog_test
-            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget")
+                "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget")
+        add_executable(gateway_multi_catalog_test tests/unit/multi_catalog_test.cpp)
+        target_link_libraries(gateway_multi_catalog_test PRIVATE gateway_catalog gateway_build_options)
+        add_test(NAME gateway.multi_catalog COMMAND gateway_multi_catalog_test
+            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        add_executable(gateway_http_contract_test tests/unit/http_contract_test.cpp)
+        target_link_libraries(gateway_http_contract_test PRIVATE gateway_catalog gateway_build_options)
+        add_test(NAME gateway.http_contract COMMAND gateway_http_contract_test
+            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        add_executable(gateway_protocol_contract_test tests/unit/protocol_contract_test.cpp)
+        target_link_libraries(gateway_protocol_contract_test PRIVATE gateway_catalog gateway_build_options)
+        add_test(NAME gateway.protocol_contract COMMAND gateway_protocol_contract_test
+            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        # Проверяем именно публичный build-tree target как потребитель библиотеки.
+        add_executable(gateway_quota_contract_test tests/unit/quota_contract_test.cpp)
+        target_link_libraries(gateway_quota_contract_test PRIVATE QXSGateway::catalog gateway_build_options)
+        add_test(NAME gateway.quota_contract COMMAND gateway_quota_contract_test
+            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        add_executable(gateway_advanced_contract_test tests/unit/advanced_contract_test.cpp)
+        target_link_libraries(gateway_advanced_contract_test PRIVATE QXSGateway::catalog gateway_build_options)
+        add_test(NAME gateway.advanced_contract COMMAND gateway_advanced_contract_test)
         # Реальные структурные схемы производителя как offline regression
         # fixtures. Исследовательский corpus не активируется в runtime.
         add_executable(gateway_source_contracts_test tests/unit/source_contracts_test.cpp)
@@ -95,13 +159,51 @@ if(BUILD_TESTING)
         add_test(NAME gateway.source_contracts COMMAND gateway_source_contracts_test
             "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget/research/contracts")
         find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        find_program(GATEWAY_OPENSSL_EXECUTABLE NAMES openssl REQUIRED)
+        add_executable(gateway_http_engine_test tests/unit/http_engine_test.cpp)
+        target_link_libraries(gateway_http_engine_test PRIVATE QXSGateway::http gateway_build_options)
+        add_test(NAME gateway.http_engine COMMAND gateway_http_engine_test "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        add_executable(gateway_http_pool_test tests/integration/http_pool_test.cpp)
+        target_link_libraries(gateway_http_pool_test PRIVATE QXSGateway::http gateway_build_options)
+        add_test(NAME gateway.http_pool COMMAND ${Python3_EXECUTABLE}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/http_pool_fixture.py"
+            "$<TARGET_FILE:gateway_http_pool_test>" "${GATEWAY_OPENSSL_EXECUTABLE}")
+        set_tests_properties(gateway.http_engine gateway.http_pool PROPERTIES TIMEOUT 90)
+        add_executable(gateway_ws_codec_test tests/unit/ws_codec_test.cpp)
+        target_link_libraries(gateway_ws_codec_test PRIVATE QXSGateway::websocket ZLIB::ZLIB gateway_build_options)
+        add_test(NAME gateway.ws_codec COMMAND gateway_ws_codec_test)
+        add_executable(gateway_ws_engine_test tests/unit/ws_engine_test.cpp)
+        target_link_libraries(gateway_ws_engine_test PRIVATE QXSGateway::websocket gateway_build_options)
+        add_test(NAME gateway.ws_engine COMMAND gateway_ws_engine_test "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        # Отдельная регрессия всего пути BingX: controlled stop, gzip,
+        # heartbeat, matching ACK, generation и независимость Binance.
+        add_executable(gateway_ws_bingx_test tests/unit/ws_bingx_test.cpp)
+        target_link_libraries(gateway_ws_bingx_test PRIVATE QXSGateway::websocket ZLIB::ZLIB gateway_build_options)
+        add_test(NAME gateway.ws_bingx COMMAND gateway_ws_bingx_test "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        add_executable(gateway_ws_transport_test tests/integration/ws_transport_test.cpp)
+        target_link_libraries(gateway_ws_transport_test PRIVATE QXSGateway::websocket gateway_build_options)
+        add_test(NAME gateway.ws_transport COMMAND ${Python3_EXECUTABLE}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/ws_transport_fixture.py"
+            "$<TARGET_FILE:gateway_ws_transport_test>" "${GATEWAY_OPENSSL_EXECUTABLE}")
+        set_tests_properties(gateway.ws_codec gateway.ws_engine gateway.ws_bingx gateway.ws_transport PROPERTIES TIMEOUT 90)
         add_test(NAME gateway.source_inventory COMMAND ${Python3_EXECUTABLE}
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/source_inventory_test.py")
         set_tests_properties(gateway.source_contracts gateway.source_inventory PROPERTIES TIMEOUT 120)
-        add_test(NAME gateway.lifecycle COMMAND ${Python3_EXECUTABLE}
+        add_test(NAME gateway.sbe_schema COMMAND ${Python3_EXECUTABLE}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/sbe_schema_test.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget/schemas/sbe/bitget-v5.xml")
+        if(TARGET gatewayd)
+            add_test(NAME gateway.lifecycle COMMAND ${Python3_EXECUTABLE}
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/lifecycle.py"
-            "$<TARGET_FILE:gatewayd>" "${CMAKE_CURRENT_SOURCE_DIR}/config/gateway.example.json"
-            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget")
-        set_tests_properties(gateway.config gateway.lifecycle gateway.schema gateway.catalog PROPERTIES TIMEOUT 60)
+                "$<TARGET_FILE:gatewayd>" "${CMAKE_CURRENT_SOURCE_DIR}/config/gateway.example.json"
+                "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget")
+            add_test(NAME gateway.catalog_cli COMMAND ${Python3_EXECUTABLE}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/catalog_cli.py"
+            "$<TARGET_FILE:gatewayd>" "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+            set_tests_properties(gateway.lifecycle gateway.catalog_cli PROPERTIES TIMEOUT 60)
+        endif()
+        set_tests_properties(gateway.config gateway.schema gateway.catalog gateway.multi_catalog
+            gateway.http_contract gateway.protocol_contract gateway.quota_contract gateway.advanced_contract
+            gateway.sbe_schema PROPERTIES TIMEOUT 60)
     endif()
 endif()

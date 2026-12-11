@@ -1,0 +1,132 @@
+[
+  {
+    "id": "gate.v4.spot.time",
+    "profile": "v4",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v4/spot/time",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "empty-request.json",
+    "response_variants": {
+      "success": "time-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "gate.v4.spot.time",
+        "scope": "ip",
+        "max": 200,
+        "weight": 1,
+        "window_ms": 10000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.gate.com/docs/developers/apiv4/en/spot/",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "gate.v4.spot.currency-pairs",
+    "profile": "v4",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v4/spot/currency_pairs",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "currency-pairs-request.json",
+    "response_variants": {
+      "success": "currency-pairs-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "gate.v4.spot.currency-pairs",
+        "scope": "ip",
+        "max": 200,
+        "weight": 1,
+        "window_ms": 10000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.gate.com/docs/developers/apiv4/en/spot/",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "gate.v4.spot.currency-pair",
+    "profile": "v4",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v4/spot/currency_pairs/{currency_pair}",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "currency_pair",
+        "in": "path"
+      }
+    ],
+    "request_schema": "currency-pair-request.json",
+    "response_variants": {
+      "success": "currency-pair-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "gate.v4.spot.currency-pair",
+        "scope": "ip",
+        "max": 200,
+        "weight": 1,
+        "window_ms": 10000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.gate.com/docs/developers/apiv4/en/spot/",
+    "verified_at": "2026-12-10"
+  },
+  {
+    "id": "gate.v4.spot.tickers",
+    "profile": "v4",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v4/spot/tickers",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "currency_pair",
+        "in": "query"
+      },
+      {
+        "name": "timezone",
+        "in": "query"
+      }
+    ],
+    "request_schema": "tickers-request.json",
+    "response_variants": {
+      "success": "tickers-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "gate.v4.spot.tickers",
+        "scope": "ip",
+        "max": 200,
+        "weight": 1,
+        "window_ms": 10000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.gate.com/docs/developers/apiv4/en/spot/",
+    "verified_at": "2026-12-10"
+  }
+]

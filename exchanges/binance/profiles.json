@@ -1,0 +1,18 @@
+[
+  {
+    "id": "spot-v3",
+    "origin": "https://api.binance.com",
+    "environment": "live",
+    "rate_limits": [
+      {
+        "group": "local.binance.spot.requests",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "source": "https://developers.binance.com/en/docs/products/spot/rest-api",
+    "verified_at": "2026-12-10"
+  }
+]

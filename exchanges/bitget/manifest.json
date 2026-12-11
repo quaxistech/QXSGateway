@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "bitget-2026-12-10-r2",
+  "revision": "bitget-2026-12-11-r5",
   "exchange": "bitget",
   "profiles": "profiles.json",
   "schemas": [
@@ -9,11 +9,14 @@
     "uta-rpi-symbols-success.json",
     "uta-tickers-request.json",
     "uta-tickers-success.json",
-    "uta-time-success.json"
+    "uta-time-success.json",
+    "instruments-request.json",
+    "instruments-success.json"
   ],
   "operations": [
     "rest/uta-v3/market.json"
   ],
   "coverage": "coverage.json",
-  "errors": "errors.json"
+  "errors": "errors.json",
+  "protocols": "protocols.json"
 }

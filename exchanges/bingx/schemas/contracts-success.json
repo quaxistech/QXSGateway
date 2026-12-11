@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "contractId": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string"
+          },
+          "quantityPrecision": {
+            "type": "integer"
+          },
+          "pricePrecision": {
+            "type": "integer"
+          },
+          "feeRate": {
+            "type": "number"
+          },
+          "tradeMinLimit": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "asset": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "maxLongLeverage": {
+            "type": "integer"
+          },
+          "maxShortLeverage": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "code",
+    "msg",
+    "data"
+  ],
+  "additionalProperties": true
+}

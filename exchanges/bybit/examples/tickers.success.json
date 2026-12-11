@@ -1,0 +1,14 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "category": "spot",
+    "list": [
+      {
+        "symbol": "BTCUSDT",
+        "lastPrice": "67000.25"
+      }
+    ]
+  },
+  "time": 1770000000000
+}

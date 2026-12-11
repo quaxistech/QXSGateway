@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "timeSecond": {
+          "type": "string"
+        },
+        "timeNano": {
+          "type": "string"
+        },
+        "timeMicro": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "timeSecond",
+        "timeNano"
+      ],
+      "additionalProperties": true
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "time"
+  ],
+  "additionalProperties": true
+}

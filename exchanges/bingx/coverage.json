@@ -1,0 +1,23 @@
+[
+  {
+    "id": "bingx.swap.market.time",
+    "status": "DOCUMENTED",
+    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
+    "verified_at": "2026-12-10",
+    "reason": "Public server time; offline contract candidate, not executable or live verified."
+  },
+  {
+    "id": "bingx.swap.market.contracts",
+    "status": "DOCUMENTED",
+    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
+    "verified_at": "2026-12-10",
+    "reason": "Parameterless contract list from primary documentation. Official skills additionally describes optional symbol; conflicting documentation is not silently resolved. Shared 500/10s IP market quota and a stricter local 1/s per endpoint. Offline candidate; execution and live verification are not implemented."
+  },
+  {
+    "id": "bingx.swap.market.ticker",
+    "status": "DOCUMENTED",
+    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
+    "verified_at": "2026-12-10",
+    "reason": "Optional symbol, object or array data per official skills and published docs. Shared 500/10s IP market quota; stricter local 1/s. Symbol format remains checked by upstream. Offline candidate; execution and live verification are not implemented."
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "profiles": [
+    "v5-ws-spot",
+    "v5-ws-linear",
+    "v5-ws-inverse",
+    "v5-ws-option",
+    "v5-ws-rfq",
+    "v5-ws-event",
+    "v5-ws-private",
+    "v5-ws-trade",
+    "v5-sbe-spot",
+    "v5-sbe-linear",
+    "v5-sbe-inverse",
+    "v5-sbe-trade",
+    "v5-sbe-private",
+    "spot-fix-oe",
+    "spot-fix-oe-testnet"
+  ],
+  "streams": [
+    {
+      "id": "bybit.spot.ws.ticker",
+      "profile": "v5-ws-spot",
+      "channel": "tickers"
+    }
+  ],
+  "rpcs": []
+}

@@ -1,0 +1,14 @@
+{
+  "profiles": [
+    "swap-ws-public",
+    "swap-ws-private"
+  ],
+  "streams": [
+    {
+      "id": "bingx.swap.ws.depth5",
+      "profile": "swap-ws-public",
+      "channel": "depth5@500ms"
+    }
+  ],
+  "rpcs": []
+}

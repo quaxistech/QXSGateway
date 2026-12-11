@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "minItems": 1,
+      "maxItems": 1000
+    },
+    "symbolStatus": {
+      "type": "string",
+      "enum": [
+        "TRADING",
+        "HALT",
+        "BREAK",
+        "CANCEL_ONLY"
+      ]
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "symbol",
+          "symbols"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "symbol",
+          "symbolStatus"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "symbols",
+          "symbolStatus"
+        ]
+      }
+    }
+  ]
+}
