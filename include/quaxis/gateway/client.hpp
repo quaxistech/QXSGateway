@@ -5,24 +5,29 @@
 #include <expected>
 #include <future>
 #include <memory>
+#include <optional>
 #include <stop_token>
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <vector>
 
 namespace quaxis::gateway::client {
-    // SDK знает только маршруты gatewayd. Ни URL биржи, ни её секреты,
+    // Только доверенная IPC-конфигурация. Ни URL биржи, ни её секреты,
     // ни каталог/адаптеры не входят в этот публичный интерфейс.
     struct Options {
         std::string unix_socket;
-        // Взаимоисключающий remote transport. origin — только HTTPS origin,
-        // без target/query/userinfo. CA, cert и key принадлежат клиенту IPC.
         std::string https_origin,ca_file,certificate_file,key_file;
-        // Не сам bearer token, а защищённый файл; никогда не передавать
-        // его содержимое в argv. Для обычного local UID оставляется пустым.
         std::string token_file;
         std::size_t queue_limit=16;
         std::size_t response_limit=32U*1024U*1024U;
+        // По умолчанию ожидаем UID приложения. Для group IPC UID сервера
+        // указывает оператор; GID опционально фиксирует дополнительную границу.
+        // Значения не вычисляются по pathname существующего сокета.
+        std::optional<std::uint32_t> unix_server_uid{},unix_server_gid{};
+        // Для remote DNS names с непубличными адресами — точный allowlist.
+        // Literal IP в доверенном https_origin разрешён непосредственно.
+        std::vector<std::string> allowed_nonpublic_ips{};
     };
     enum class Route { health,status,capabilities,call,reload,recovery,reconcile };
     enum class FailureKind { invalid_options, invalid_request, overloaded, canceled, timeout, transport, protocol, unsupported, rejected, resync_required };
@@ -33,9 +38,9 @@ namespace quaxis::gateway::client {
     public:
         [[nodiscard]] static std::expected<std::unique_ptr<Client>,Failure> create(Options);
         ~Client();Client(const Client&)=delete;Client& operator=(const Client&)=delete;
-        // Один worker и один переиспользуемый libcurl easy connection cache.
-        // Future не означает, что запрос исполнен. Ошибка admission — future
-        // не создаётся. Никаких автоматических повторов side effects.
+        // QXS::http::Client владеет единственным Multi worker и бюджетом.
+        // Future не означает, что запрос исполнен. При отказе admission
+        // future не выдаётся. Никаких автоматических повторов side effects.
         [[nodiscard]] std::expected<std::future<Outcome>,Failure> request(Route,std::string json={},
             std::chrono::milliseconds timeout=std::chrono::milliseconds(20000),std::stop_token={});
         void request_stop() noexcept;
@@ -46,7 +51,6 @@ namespace quaxis::gateway::client {
     // синхронные с абсолютным deadline, вызываются одним владельцем вне event
     // loop. Отдельная сессия не повторяет команды и не скрывает разрывы.
     struct StreamFrame {
-        // Точный JSON envelope (для binary — metadata) и неизменённый payload.
         std::string json;
         std::string payload;
         bool binary=false;
@@ -62,9 +66,9 @@ namespace quaxis::gateway::client {
     private:
         struct Impl;explicit Stream(std::unique_ptr<Impl>);std::unique_ptr<Impl> impl_;
     };
-    // Асинхронный SDK: один IPC socket и один worker на все подписки.
-    // Logical subscription ID остаётся стабильным при смене socket/epoch.
-    // Wire subscription_id из JSON — только диагностика, не handle SDK.
+    // Асинхронный SDK: один IPC socket и один прикладной worker на все
+    // подписки; нативный QXS WS обслуживается своим executor. Logical ID
+    // стабилен при смене socket/epoch. Wire subscription_id — диагностика.
     enum class StreamEventKind { subscribed, unsubscribed, status, data, error, disconnected };
     struct StreamEvent {
         StreamEventKind kind=StreamEventKind::error;
@@ -94,5 +98,4 @@ namespace quaxis::gateway::client {
         explicit AsyncStream(std::unique_ptr<detail::StreamWorker>);
         std::unique_ptr<detail::StreamWorker> worker_;
     };
-
 }

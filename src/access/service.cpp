@@ -1,4 +1,5 @@
 #include "access/service.hpp"
+#include <qxs/net/unix.hpp>
 #include "access/policy.hpp"
 #include "core/request.hpp"
 #include "core/application.hpp"
@@ -48,24 +49,13 @@ namespace quaxis::gateway::access {
         constexpr std::size_t max_pending=64,max_subscriptions=256,max_per_client=32,max_http_body=2U*1024U*1024U;
         constexpr std::size_t max_response=32U*1024U*1024U,max_stream_frame=8U*1024U*1024U;
         std::size_t response_limit(const Limits& l){return std::min(l.response_bytes,std::size_t{16U*1024U*1024U});}
-        struct Fd{int fd=-1;~Fd(){if(fd>=0)::close(fd);}Fd()=default;Fd(const Fd&)=delete;Fd& operator=(const Fd&)=delete;};
-        bool prepare_socket(const std::filesystem::path& path,Fd& lock){
-            // Один процесс владеет lock до полного drain. Не удаляем чужой
-            // inode, symlink или сокет, который отвечает на connect.
-            if(!path.is_absolute()||path.filename().empty()||path.string().size()>=sizeof(sockaddr_un::sun_path))return false;
-            const auto parent=path.parent_path();
-            if(::mkdir(parent.c_str(),0700)!=0&&errno!=EEXIST)return false;
-            Fd dir;dir.fd=::open(parent.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);struct stat st{};
-            if(dir.fd<0||::fstat(dir.fd,&st)!=0||st.st_uid!=::geteuid()||(st.st_mode&0777)!=0700)return false;
-            lock.fd=::openat(dir.fd,"gateway.lock",O_CREAT|O_RDWR|O_CLOEXEC|O_NOFOLLOW,0600);
-            if(lock.fd<0||::fstat(lock.fd,&st)!=0||!S_ISREG(st.st_mode)||st.st_nlink!=1||st.st_uid!=::geteuid()||(st.st_mode&0777)!=0600||::flock(lock.fd,LOCK_EX|LOCK_NB)!=0)return false;
-            const auto name=path.filename().string();struct stat old{};
-            if(::fstatat(dir.fd,name.c_str(),&old,AT_SYMLINK_NOFOLLOW)!=0)return errno==ENOENT;
-            if(!S_ISSOCK(old.st_mode)||old.st_uid!=::geteuid()||(old.st_mode&0777)!=0600)return false;
-            Fd probe;probe.fd=::socket(AF_UNIX,SOCK_STREAM|SOCK_NONBLOCK|SOCK_CLOEXEC,0);if(probe.fd<0)return false;
-            sockaddr_un address{};address.sun_family=AF_UNIX;const auto s=path.string();std::memcpy(address.sun_path,s.c_str(),s.size()+1);
-            if(::connect(probe.fd,reinterpret_cast<const sockaddr*>(&address),sizeof(address))==0||errno!=ECONNREFUSED)return false;
-            struct stat again{};return ::fstatat(dir.fd,name.c_str(),&again,AT_SYMLINK_NOFOLLOW)==0&&again.st_dev==old.st_dev&&again.st_ino==old.st_ino&&::unlinkat(dir.fd,name.c_str(),0)==0;
+        // Не создаём собственный lock и не удаляем stale socket. Это
+        // атомарный контракт QXS::server::listen. Group mode требует заранее
+        // подготовленного каталога; private mode может создать 0700 parent.
+        bool prepare_socket_directory(const std::filesystem::path& path,bool group){
+            if(!qxs::net::valid_unix_path(path.string()))return false;
+            if(group)return true;
+            return ::mkdir(path.parent_path().c_str(),0700)==0||errno==EEXIST;
         }
         std::string_view text(const bj::value* v){return v&&v->is_string()?std::string_view(v->as_string()):std::string_view{};}
         std::int64_t now_ms(){return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();}
@@ -520,11 +510,13 @@ namespace quaxis::gateway::access {
         try{
             auto policy=Policy::load(path);if(!policy){std::cerr<<"Access policy rejected\n";return 1;}
             auto socket=configured_socket;if(socket.empty()){const auto* xdg=std::getenv("XDG_RUNTIME_DIR");if(!xdg||!*xdg){std::cerr<<"XDG_RUNTIME_DIR required\n";return 1;}socket=std::filesystem::path(xdg)/"quaxis-gateway/gateway.sock";}
-            Fd lock;if(!prepare_socket(socket,lock)){std::cerr<<"Socket path or owner rejected\n";return 1;}
+            if(!prepare_socket_directory(socket,policy->local_group().has_value())){std::cerr<<"Socket path or owner rejected\n";return 1;}
             boost::asio::io_context io;boost::asio::signal_set signals(io,SIGINT,SIGTERM);bool stop=false;signals.async_wait([&](boost::system::error_code e,int){if(!e)stop=true;});
             auto limiter=std::make_shared<ex::RateLimiter>();auto snapshot=load_snapshot(root,{},&factories);if(!snapshot){std::cerr<<"Catalog rejected\n";return 1;}if(!factories.http||!factories.websocket)return 1;auto bundle=build(*snapshot,limiter,factories);if(!bundle){std::cerr<<"Execution initialization failed\n";return 1;}
-            auto remote=policy->remote();Service service(std::move(*policy),std::move(*bundle),limiter,root,path,std::move(factories));
-            auto local_options=server_options();local_options.unix_path=socket.string();local_options.allowed_hosts={"gateway.local"};auto local=srv::Server::listen(io.get_executor(),std::move(local_options),service.handlers(false));if(!local){std::cerr<<"Unix listener failed\n";return 1;}
+            auto group=policy->local_group();auto remote=policy->remote();Service service(std::move(*policy),std::move(*bundle),limiter,root,path,std::move(factories));
+            auto local_options=server_options();local_options.unix_path=socket.string();local_options.allowed_hosts={"localhost"};local_options.unix_recover_stale=true;
+            if(group){local_options.unix_group=group->gid;local_options.unix_allowed_uids=group->uids;}
+            auto local=srv::Server::listen(io.get_executor(),std::move(local_options),service.handlers(false));if(!local){std::cerr<<"Unix listener failed\n";return 1;}
             std::unique_ptr<srv::Server> tls;
             if(remote){auto key=qxs::read_secret_file(remote->key);if(!key){(void)(*local)->request_stop(srv::StopMode::abort);signals.cancel();io.run();return 1;}OPENSSL_cleanse(key->data(),key->size());
                 auto options=server_options();options.address=remote->address;options.port=remote->port;options.allowed_hosts={remote->host};options.tls=srv::TlsOptions{remote->certificate,remote->key,remote->ca};auto server=srv::Server::listen(io.get_executor(),std::move(options),service.handlers(true));

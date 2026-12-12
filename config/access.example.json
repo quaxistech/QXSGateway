@@ -3,5 +3,6 @@
   "account_refs": [],
   "credentials": [],
   "principals": [],
+  "local_group": null,
   "remote": null
 }

@@ -71,7 +71,7 @@ namespace quaxis::gateway::access {
         try {
             qxs::JsonLimits limits;limits.max_bytes=2U*1024U*1024U;
             auto root=qxs::parse_json(text,limits);require(root&&root->is_object());const auto& o=root->as_object();
-            fields(o,{"accounts","account_refs","credentials","principals","remote"});Policy p;
+            fields(o,{"accounts","account_refs","credentials","principals","local_group","remote"});Policy p;
             for(const auto& item:array(o,"accounts",4096)){
                 const auto& a=item.as_object();fields(a,{"id","master","exchange","uid","profile","environment"});
                 Account v{identifier(a,"id"),identifier(a,"master"),identifier(a,"exchange"),identifier(a,"uid"),identifier(a,"profile"),env(get(a,"environment"))};
@@ -94,7 +94,7 @@ namespace quaxis::gateway::access {
             for(const auto& item:array(o,"principals",256)){
                 const auto& a=item.as_object();fields(a,{"id","uid","token_sha256","certificate_sha256","admin","grants"});
                 Identity id;id.id=identifier(a,"id");id.token_hash=optional(a,"token_sha256");id.certificate=optional(a,"certificate_sha256");
-                if(const auto* v=a.if_contains("uid"))id.uid=static_cast<std::uint32_t>(number(*v,UINT32_MAX));
+                if(const auto* v=a.if_contains("uid"))id.uid=static_cast<std::uint32_t>(number(*v,UINT32_MAX-1));
                 require(id.uid.has_value()!=!id.certificate.empty());
                 if(!id.certificate.empty())require(hex(id.certificate)&&id.token_hash.empty()&&certificates.insert(id.certificate).second);
                 if(!id.token_hash.empty()){require(id.uid&&hex(id.token_hash)&&tokens.insert(id.token_hash).second&&!default_uids.contains(*id.uid));token_uids.insert(*id.uid);}
@@ -108,6 +108,17 @@ namespace quaxis::gateway::access {
                     require(std::none_of(id.grants.begin(),id.grants.end(),[&](const Grant& old){return old.operation==v.operation&&old.account_ref==v.account_ref&&old.effect==v.effect;}));id.grants.push_back(std::move(v));
                 }
                 require(p.principals_.emplace(id.id,id).second);
+            }
+            if(const auto* v=o.if_contains("local_group");v&&!v->is_null()){
+                const auto& a=v->as_object();fields(a,{"gid","allowed_uids"});LocalGroup g;
+                g.gid=static_cast<std::uint32_t>(number(a.at("gid"),UINT32_MAX-1));
+                const auto& entries=array(a,"allowed_uids",1024);require(!entries.empty());
+                std::set<std::uint32_t> unique;
+                for(const auto& item:entries){
+                    const auto uid=static_cast<std::uint32_t>(number(item,UINT32_MAX-1));
+                    require(unique.insert(uid).second);
+                }
+                g.uids.assign(unique.begin(),unique.end());p.local_group_=std::move(g);
             }
             if(const auto* v=o.if_contains("remote");v&&!v->is_null()){
                 const auto& a=v->as_object();fields(a,{"address","port","host","certificate","key","ca"});Remote r;
@@ -144,7 +155,7 @@ namespace quaxis::gateway::access {
         const auto* a=principal(id);const auto* b=next.principal(id);return a&&b&&a->uid==b->uid&&a->token_hash==b->token_hash&&a->certificate==b->certificate;
     }
     bool Policy::reload_compatible(const Policy& next)const{
-        if(remote_!=next.remote_)return false;
+        if(remote_!=next.remote_||local_group_!=next.local_group_)return false;
         // Reload не повышает права. Новые grants/principals вводятся через
         // явный контролируемый restart, отзыв и rotation — через reload.
         for(const auto& [id,p]:next.principals_){

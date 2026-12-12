@@ -23,7 +23,7 @@ def check(condition, message):
 
 class UnixHTTP(http.client.HTTPConnection):
     def __init__(self, path):
-        super().__init__('gateway.local', timeout=5)
+        super().__init__('localhost', timeout=5)
         self.path = str(path)
     def connect(self):
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -55,7 +55,7 @@ def ws_connect(path, auth=None):
     s.settimeout(5)
     s.connect(str(path))
     key = base64.b64encode(os.urandom(16)).decode()
-    request = ('GET /v1/stream HTTP/1.1\r\nHost: gateway.local\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
+    request = ('GET /v1/stream HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
                f'Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n' + (f'Authorization: {auth}\r\n' if auth else '') + '\r\n')
     s.sendall(request.encode())
     response = bytearray()

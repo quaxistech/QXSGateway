@@ -36,5 +36,14 @@ int main(){
     check(!ac::Policy::parse(R"({"accounts":[],"accounts":[],"account_refs":[],"credentials":[],"principals":[]})"),"duplicate JSON keys rejected");
     auto raw=ac::raw_member(R"({"request_id":"x\"}","\u0070arams": { "amount": 0.000000000000000001, "array":[{"x":"}\""}] }, "operation":"op"})","params");
     check(raw&&*raw==R"({ "amount": 0.000000000000000001, "array":[{"x":"}\""}] })","exact raw lexical extraction");
+    changed=fixture;
+    changed["local_group"]=bj::object{{"gid",static_cast<std::uint32_t>(::getegid())},{"allowed_uids",bj::array{uid}}};
+    auto group=ac::Policy::parse(bj::serialize(changed));
+    check(group&&group->local_group()&&group->local_group()->uids==std::vector<std::uint32_t>{uid},"explicit group allowlist");
+    check(group&&!p->reload_compatible(*group)&&!group->reload_compatible(*p),"listener identity immutable on reload");
+    changed.at("local_group").as_object()["allowed_uids"]=bj::array{uid,uid};
+    check(!ac::Policy::parse(bj::serialize(changed)),"duplicate group UID denied");
+    changed.at("local_group").as_object()["allowed_uids"]=bj::array{};
+    check(!ac::Policy::parse(bj::serialize(changed)),"empty group UID allowlist denied");
     return failures?1:0;
 }

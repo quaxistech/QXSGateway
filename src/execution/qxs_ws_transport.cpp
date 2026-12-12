@@ -17,6 +17,8 @@ namespace quaxis::gateway::execution {
             case ws::Stage::none:return WsTransportStage::none;
             case ws::Stage::dns:return WsTransportStage::dns;
             case ws::Stage::tcp:return WsTransportStage::tcp;
+            // Exchange transport допускает WSS, local сюда не маршрутизируется.
+            case ws::Stage::local:return WsTransportStage::none;
             case ws::Stage::tls:return WsTransportStage::tls;
             case ws::Stage::upgrade:return WsTransportStage::upgrade;
             case ws::Stage::read:return WsTransportStage::read;

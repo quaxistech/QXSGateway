@@ -32,6 +32,13 @@ namespace quaxis::gateway::access {
         bool admin=false;
         std::vector<Grant> grants;
     };
+    // Transport-level allowlist дополняет, а не заменяет principal ACL.
+    // Каталог сокета заранее создаётся оператором (0750/0710, нужный GID).
+    struct LocalGroup {
+        std::uint32_t gid=0;
+        std::vector<std::uint32_t> uids;
+        bool operator==(const LocalGroup&) const=default;
+    };
     struct Remote {
         std::string address, host, certificate, key, ca;
         std::uint16_t port=0;
@@ -76,12 +83,14 @@ namespace quaxis::gateway::access {
         [[nodiscard]] bool same_authentication(std::string_view id,const Policy& next) const;
         [[nodiscard]] bool reload_compatible(const Policy& next) const;
         [[nodiscard]] std::expected<qxs::crypto::Secret,Status> secret(const Credential&) const;
+        [[nodiscard]] const std::optional<LocalGroup>& local_group() const noexcept {return local_group_;}
         [[nodiscard]] const std::optional<Remote>& remote() const noexcept {return remote_;}
         [[nodiscard]] const std::map<std::string,Identity,std::less<>>& principals() const noexcept {return principals_;}
     private:
         AccountRegistry accounts_;
         CredentialStore credentials_;
         std::map<std::string,Identity,std::less<>> principals_;
+        std::optional<LocalGroup> local_group_;
         std::optional<Remote> remote_;
     };
     [[nodiscard]] std::expected<std::string,Status> digest(std::string_view);

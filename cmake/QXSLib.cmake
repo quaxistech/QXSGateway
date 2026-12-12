@@ -1,6 +1,6 @@
 # Только локальный checkout принятой ревизии, без FetchContent/network.
 set(QXSLIB_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../QXSLib" CACHE PATH
-    "Local checkout of QXSLib v0.1.0")
+    "Local checkout of QXSLib v0.2.0")
 include("${CMAKE_CURRENT_LIST_DIR}/VerifyQXSLib.cmake")
 # Не допускаем успешную incremental build после изменения checkout между
 # конфигурациями. Git status не заменяет доверенную цепочку поставки.
@@ -20,7 +20,7 @@ foreach(component IN ITEMS CONCURRENCY METRICS HEALTH RUNTIME)
     set(QXSLIB_BUILD_${component} ON)
 endforeach()
 if(NOT GATEWAY_SANITIZER STREQUAL "thread")
-    # HTTP transport уже принят в QXSLib; включаем без дублирования сетевого стека.
+    # Нативные transport profiles и durable Journal QXSLib v0.2.0.
     foreach(component IN ITEMS JSON LOG CLI PROCESS ENCODING NET HTTP WEBSOCKET SERVER SQLITE JOURNAL CRYPTO)
         set(QXSLIB_BUILD_${component} ON)
     endforeach()
