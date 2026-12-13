@@ -1,0 +1,109 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "fiatDetailList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "adMaxLimit": {
+                "type": "string"
+              },
+              "adMinLimit": {
+                "type": "string"
+              },
+              "fiat": {
+                "type": "string"
+              },
+              "fixedRateMax": {
+                "type": "string"
+              },
+              "fixedRateMin": {
+                "type": "string"
+              },
+              "floatRateMax": {
+                "type": "string"
+              },
+              "floatRateMin": {
+                "type": "string"
+              },
+              "payMethods": {
+                "type": "object",
+                "properties": {
+                  "iconUrl": {
+                    "type": "string"
+                  },
+                  "payMethodId": {
+                    "type": "string"
+                  },
+                  "payMethodName": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "payTimeLimit": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "precision": {
+                "type": "string"
+              },
+              "withdrawalLimit": {
+                "type": "object",
+                "properties": {
+                  "withdrawLimitKey": {
+                    "type": "string"
+                  },
+                  "withdrawLimitValue": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "tokenDetailList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "precision": {
+                "type": "string"
+              },
+              "token": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

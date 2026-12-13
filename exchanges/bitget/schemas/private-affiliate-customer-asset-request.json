@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "pageNo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "pageSize": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "uid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "showSub": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

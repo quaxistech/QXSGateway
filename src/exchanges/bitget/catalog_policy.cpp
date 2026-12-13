@@ -223,6 +223,124 @@ namespace quaxis::gateway::bitget
             if(path=="/api/v3/ins-loan/max-transferable")return !text_field(params,"fromUserId").empty();
             return true;
         }
+        // r12: специализированное чтение. Все числовые лимиты и timestamps
+        // проверяются точно; право доступа не выводится из значения фильтра.
+        struct SpecializedReadRule {
+            std::string_view path;
+            std::uint64_t limit,page_size,days;
+            bool paired;
+        };
+        constexpr SpecializedReadRule r12_reads[]{
+            {"/api/v3/affiliate/customer-asset",0ULL,500ULL,0ULL,false},
+            {"/api/v3/affiliate/customer-commission",1000ULL,0ULL,30ULL,true},
+            {"/api/v3/affiliate/customer-deposit",0ULL,1000ULL,30ULL,true},
+            {"/api/v3/affiliate/customer-kyc-result",1000ULL,0ULL,90ULL,true},
+            {"/api/v3/affiliate/customer-list",0ULL,1000ULL,30ULL,true},
+            {"/api/v3/affiliate/customer-trade-volume",0ULL,1000ULL,30ULL,true},
+            {"/api/v3/affiliate/sub-affiliate-commission",100ULL,0ULL,7ULL,true},
+            {"/api/v3/affiliate/sub-affiliate-info",100ULL,0ULL,30ULL,false},
+            {"/api/v3/affiliate/sub-customer-list",100ULL,0ULL,30ULL,true},
+            {"/api/v3/broker/all-sub-deposit-withdrawal",100ULL,0ULL,7ULL,true},
+            {"/api/v3/broker/commission",0ULL,1000ULL,30ULL,true},
+            {"/api/v3/broker/order-commission",500ULL,0ULL,30ULL,true},
+            {"/api/v3/broker/rebate-info",0ULL,0ULL,0ULL,false},
+            {"/api/v3/broker/subaccount-email",0ULL,0ULL,0ULL,false},
+            {"/api/v3/broker/sub-list",100ULL,0ULL,0ULL,false},
+            {"/api/v3/broker/total-commission",0ULL,0ULL,180ULL,true},
+            {"/api/v3/broker/trade-volume",0ULL,1000ULL,30ULL,true},
+            {"/api/v3/p2p/balance",0ULL,0ULL,0ULL,false},
+            {"/api/v3/p2p/ad-info",0ULL,0ULL,0ULL,false},
+            {"/api/v3/p2p/ad-limit",0ULL,0ULL,0ULL,false},
+            {"/api/v3/p2p/ad-list",10ULL,0ULL,0ULL,false},
+            {"/api/v3/p2p/exchange-rate",0ULL,0ULL,0ULL,false},
+            {"/api/v3/p2p/my-ads",10ULL,0ULL,30ULL,false},
+            {"/api/v3/p2p/all-orders",10ULL,0ULL,30ULL,false},
+            {"/api/v3/p2p/order-info",0ULL,0ULL,0ULL,false},
+            {"/api/v3/p2p/pending-orders",10ULL,0ULL,0ULL,false},
+            {"/api/v3/p2p/currencies",0ULL,0ULL,0ULL,false},
+            {"/api/v3/p2p/pay-method",0ULL,0ULL,0ULL,false},
+            {"/api/v3/p2p/user-info",0ULL,0ULL,0ULL,false},
+        };
+        bool validate_specialized_read(const SpecializedReadRule& rule,const bj::object& params) noexcept {
+            constexpr auto uint_max=std::uint64_t{18446744073709551615ULL};
+            if((rule.limit&&!bounded(params,"limit",rule.limit))||
+               (rule.page_size&&!bounded(params,"pageSize",rule.page_size))||
+               !bounded(params,"pageNo",uint_max)||!bounded(params,"pageNum",uint_max))return false;
+            const auto* start=params.if_contains("startTime"),*end=params.if_contains("endTime");
+            if(rule.paired&&bool(start)!=bool(end))return false;
+            std::uint64_t a=0,b=0;
+            if((start&&!unsigned_decimal(start,a))||(end&&!unsigned_decimal(end,b)))return false;
+            if(start&&end&&(b<a||(rule.days&&b-a>rule.days*86400000ULL)))return false;
+            if(rule.path=="/api/v3/broker/commission"&&params.if_contains("subBizType")){
+                const auto type=text_field(params,"bizType"),sub=text_field(params,"subBizType");
+                if(type=="spot")return sub=="spot_trade"||sub=="spot_margin";
+                if(type=="futures")return sub=="usdt_futures"||sub=="usdc_futures"||sub=="coin_futures";
+                return false;
+            }
+            if(rule.path=="/api/v3/p2p/ad-list"&&params.if_contains("amount"))
+                return positive_decimal(text_field(params,"amount"));
+            return true;
+        }
+        // Сравнение положительных decimal strings без double, преобразования
+        // в integer или зависимости от locale. Ведущие/замыкающие нули не
+        // меняют числовой порядок. Вызывается после positive_decimal.
+        bool decimal_less(std::string_view a,std::string_view b) noexcept {
+            const auto split=[](std::string_view v){
+                const auto dot=v.find('.');auto integer=v.substr(0,dot);
+                auto fraction=dot==v.npos?std::string_view{}:v.substr(dot+1);
+                const auto first=integer.find_first_not_of('0');
+                integer=first==integer.npos?std::string_view{}:integer.substr(first);
+                return std::pair{integer,fraction};
+            };
+            const auto [ai,af]=split(a);const auto [bi,bf]=split(b);
+            if(ai.size()!=bi.size())return ai.size()<bi.size();
+            if(ai!=bi)return ai<bi;
+            for(std::size_t n=0;n<std::max(af.size(),bf.size());++n){
+                const char ac=n<af.size()?af[n]:'0',bc=n<bf.size()?bf[n]:'0';
+                if(ac!=bc)return ac<bc;
+            }
+            return false;
+        }
+        bool validate_read_post(std::string_view path,const bj::object& params) noexcept {
+            const auto present=[&](std::string_view key){return params.if_contains(key)!=nullptr;};
+            const auto str=[&](std::string_view key){return text_field(params,key);};
+            if(path=="/api/v3/account/max-open-available"){
+                const bool limit=str("orderType")=="limit";
+                if(limit!=present("price"))return false;
+                if(present("price")&&!positive_decimal(str("price")))return false;
+                if(present("size")&&!positive_decimal(str("size")))return false;
+                if(present("autoBorrow")&&str("category")!="SPOT")return false;
+                return true;
+            }
+            const bool neutral=path=="/api/v3/trade/grid/validate-neutral";
+            if(!neutral&&path!="/api/v3/trade/grid/validate")return false;
+            if(!positive_decimal(str("minPrice"))||!positive_decimal(str("maxPrice"))||
+               !decimal_less(str("minPrice"),str("maxPrice"))||!bounded(params,"gridNum",10000ULL))return false;
+            for(const auto* key:{"leverage","reservedMargin","stopLoss","takeProfit","stopUpwardPrice","triggerPrice"})
+                if(present(key)&&!positive_decimal(str(key)))return false;
+            const bool spot=str("category")=="SPOT";
+            if(!neutral){
+                if(!spot&&!present("gridType"))return false;
+                if(!spot&&present("hodlMode"))return false;
+                if(spot&&(present("leverage")||present("reservedMargin")||present("lossReserve")||present("marketOpen")))return false;
+                const auto trigger=str("triggerCondition");
+                if(trigger=="price"&&!present("triggerPrice"))return false;
+                if((trigger=="rsi"||trigger=="boll")&&!present("triggerParams"))return false;
+                if(present("terminationCondition")&&!present("terminationParams"))return false;
+            }
+            if(const auto* investments=params.if_contains("investmentAmount")){
+                const auto* items=investments->if_array();if(!items||items->empty())return false;
+                // No allocation in noexcept request check; arrays bounded by schema.
+                for(std::size_t n=0;n<items->size();++n){
+                    const auto* row=(*items)[n].if_object();if(!row)return false;
+                    const auto coin=text_field(*row,"coin");
+                    if(coin.empty()||!positive_decimal(text_field(*row,"amount")))return false;
+                    if(neutral&&coin!=(str("category")=="USDT-FUTURES"?"USDT":"USDC"))return false;
+                    for(std::size_t j=0;j<n;++j){const auto* earlier=(*items)[j].if_object();if(!earlier||text_field(*earlier,"coin")==coin)return false;}
+                }
+            }
+            return true;
+        }
     }
 
     bool validate_market_request(const catalog::Operation& op,const bj::object& params) noexcept {
@@ -231,8 +349,12 @@ namespace quaxis::gateway::bitget
         // операции сохраняют действующие правила и не получают разрешения.
         if(op.identity.profile!="uta-v3")return true;
         const std::string_view path=op.path;
-        if(op.method==catalog::Method::post)return validate_order_write(path,params);
+        if(op.method==catalog::Method::post){
+            if(op.identity.effect==Effect::read)return validate_read_post(path,params);
+            return validate_order_write(path,params);
+        }
         if(op.method!=catalog::Method::get)return true;
+        for(const auto& rule:r12_reads)if(path==rule.path)return validate_specialized_read(rule,params);
         if(!validate_r11_read(path,params))return false;
         for(const auto& rule:r10_reads)if(path==rule.path)return validate_r10(rule,params);
         // Дополнительные reviewed GET. Все даты — unsigned decimal ms;

@@ -1,0 +1,77 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "commissionlist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "bizType": {
+                "type": "string"
+              },
+              "clientOid": {
+                "type": "string"
+              },
+              "fee": {
+                "type": "string"
+              },
+              "fillId": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "pureFee": {
+                "type": "string"
+              },
+              "rebateAmount": {
+                "type": "string"
+              },
+              "subBizType": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "ts": {
+                "type": "string"
+              },
+              "volume": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "endId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "endId",
+        "commissionlist"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

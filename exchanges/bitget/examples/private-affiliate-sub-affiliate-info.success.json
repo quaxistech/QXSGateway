@@ -1,0 +1,32 @@
+{
+  "code": "00000",
+  "data": {
+    "endId": "123456789",
+    "list": [
+      {
+        "deposit": "5000",
+        "directReferrals": "10",
+        "rebate": "150",
+        "rebateRateList": [
+          {
+            "rebateRate": "5",
+            "rebateType": "futures"
+          },
+          {
+            "rebateRate": "5",
+            "rebateType": "spot"
+          }
+        ],
+        "subAffiliateDirectReferrals": "20",
+        "subAffiliates": "2",
+        "transactionFee": "300",
+        "uid": "123456789",
+        "uplineName": "agentUser001",
+        "verificationStatus": "verified",
+        "volume": "100000"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1758512000000
+}

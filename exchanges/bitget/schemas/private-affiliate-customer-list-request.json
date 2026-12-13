@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "pageNo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "pageSize": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "uid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "referralCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

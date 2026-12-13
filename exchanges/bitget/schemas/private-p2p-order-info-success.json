@@ -1,0 +1,133 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "advId": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string"
+        },
+        "buyUserInfo": {
+          "type": "object",
+          "properties": {
+            "nickName": {
+              "type": "string"
+            },
+            "realName": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "createdTime": {
+          "type": "string"
+        },
+        "fee": {
+          "type": "string"
+        },
+        "fiat": {
+          "type": "string"
+        },
+        "orderCancelCountdown": {
+          "type": "string"
+        },
+        "orderId": {
+          "type": "string"
+        },
+        "payMethodDetail": {
+          "type": "object",
+          "properties": {
+            "payMethodId": {
+              "type": "string"
+            },
+            "payMethodInfo": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "payMethodName": {
+              "type": "string"
+            },
+            "payMethodUserName": {
+              "type": "string"
+            },
+            "postscript": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "price": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "remark": {
+          "type": "string"
+        },
+        "sellUserInfo": {
+          "type": "object",
+          "properties": {
+            "nickName": {
+              "type": "string"
+            },
+            "realName": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "side": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "updatedTime": {
+          "type": "string"
+        },
+        "verifyCapital": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,109 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "advId": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string"
+        },
+        "avgTime": {
+          "type": "string"
+        },
+        "createdTime": {
+          "type": "string"
+        },
+        "fiat": {
+          "type": "string"
+        },
+        "fiatPrecision": {
+          "type": "string"
+        },
+        "lastAmount": {
+          "type": "string"
+        },
+        "market": {
+          "type": "string"
+        },
+        "maxAmount": {
+          "type": "string"
+        },
+        "minAmount": {
+          "type": "string"
+        },
+        "payDuration": {
+          "type": "string"
+        },
+        "payMethodIds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "payMethodId": {
+                "type": "string"
+              },
+              "userPayMethodId": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "premium": {
+          "type": "string"
+        },
+        "price": {
+          "type": "string"
+        },
+        "priceType": {
+          "type": "string"
+        },
+        "remark": {
+          "type": "string"
+        },
+        "side": {
+          "type": "string"
+        },
+        "soldAmount": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "tokenPrecision": {
+          "type": "string"
+        },
+        "tradeTerm": {
+          "type": "string"
+        },
+        "turnover": {
+          "type": "string"
+        },
+        "updatedTime": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

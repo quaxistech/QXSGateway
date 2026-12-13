@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "available": {
+          "type": "string"
+        },
+        "buyOpenCost": {
+          "type": "string"
+        },
+        "maxBuyAvailable": {
+          "type": "string"
+        },
+        "maxBuyOpen": {
+          "type": "string"
+        },
+        "maxOpen": {
+          "type": "string"
+        },
+        "maxSellAvailable": {
+          "type": "string"
+        },
+        "maxSellOpen": {
+          "type": "string"
+        },
+        "sellOpenCost": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "available"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

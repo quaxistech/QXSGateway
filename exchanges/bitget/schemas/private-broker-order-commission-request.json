@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "limit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "uid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "orderid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "idLessThan": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

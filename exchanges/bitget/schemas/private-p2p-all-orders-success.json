@@ -1,0 +1,80 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "counterparty": {
+                "type": "string"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "fee": {
+                "type": "string"
+              },
+              "fiat": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "token": {
+                "type": "string"
+              },
+              "updatedTime": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "nextId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "nextId",
+        "items"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

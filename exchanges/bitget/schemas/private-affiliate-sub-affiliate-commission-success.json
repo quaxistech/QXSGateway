@@ -1,0 +1,110 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "commissionList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "activityBonusDeduct": {
+                "type": "string"
+              },
+              "apiType": {
+                "type": "string"
+              },
+              "bizType": {
+                "type": "string"
+              },
+              "coin": {
+                "type": "string"
+              },
+              "directCommission": {
+                "type": "string"
+              },
+              "endCalculationTime": {
+                "type": "string"
+              },
+              "fee": {
+                "type": "string"
+              },
+              "feePaid": {
+                "type": "string"
+              },
+              "futuresCouponDeduct": {
+                "type": "string"
+              },
+              "negativeMakerFeeDeduct": {
+                "type": "string"
+              },
+              "partnerActualCommission": {
+                "type": "string"
+              },
+              "partnerCommission": {
+                "type": "string"
+              },
+              "spotCouponDeduct": {
+                "type": "string"
+              },
+              "spotFeeDiscountDeduct": {
+                "type": "string"
+              },
+              "startCalculationTime": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "subBizType": {
+                "type": "string"
+              },
+              "subCommission": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "traderType": {
+                "type": "string"
+              },
+              "uid": {
+                "type": "string"
+              },
+              "volume": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "endId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "endId",
+        "commissionList"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

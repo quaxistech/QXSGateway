@@ -1,0 +1,14 @@
+{
+  "code": "00000",
+  "data": {
+    "endId": "435435345",
+    "userList": [
+      {
+        "kycResult": "passed",
+        "uid": "435435345"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 163123213132
+}

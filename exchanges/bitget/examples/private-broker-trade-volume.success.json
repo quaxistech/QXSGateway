@@ -1,0 +1,13 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "futureVolume": "99012",
+      "spotVolume": "310.66476",
+      "uid": "5647948008",
+      "volume": "99322.66476"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1720841112418
+}

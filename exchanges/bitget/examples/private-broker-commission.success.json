@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "coin": "BTC",
+      "dealtAmount": "84.346065",
+      "deductedFee": "0",
+      "markUpFee": "0",
+      "paidFee": "0.0000005",
+      "symbol": "BTC/USDT",
+      "totalCommission": "0.00000002",
+      "totalFee": "0.0000005",
+      "uid": "1359901376"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1767677788472
+}

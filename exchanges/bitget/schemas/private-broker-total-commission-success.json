@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "futures": {
+            "type": "object",
+            "properties": {
+              "futuresCommission": {
+                "type": "string"
+              },
+              "futuresPureTradingFee": {
+                "type": "string"
+              },
+              "futuresTradingFee": {
+                "type": "string"
+              },
+              "futuresTradingVolume": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "spot": {
+            "type": "object",
+            "properties": {
+              "spotCommission": {
+                "type": "string"
+              },
+              "spotPureTradingFee": {
+                "type": "string"
+              },
+              "spotTradingFee": {
+                "type": "string"
+              },
+              "spotTradingVolume": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "totalActiveTraders": {
+            "type": "string"
+          },
+          "totalCommission": {
+            "type": "string"
+          },
+          "totalTradingVolume": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "uid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "idLessThan": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "limit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "includeDownLine": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

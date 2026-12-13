@@ -1,0 +1,517 @@
+{
+  "revision": "bitget-2026-12-13-r12",
+  "activated": false,
+  "review_complete": false,
+  "records": [
+    {
+      "id": "bitget.uta.affiliate.customer-asset",
+      "group": "affiliate",
+      "source_id": "affiliateGetCustomerAsset",
+      "source_sha256": "08b35dfd653b242f731a226fc8a7cfd48975e611dde878cc2a0913050d76da2a",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-affiliate-customer-asset",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.affiliate.customer-commission",
+      "group": "affiliate",
+      "source_id": "affiliateGetCustomerCommission",
+      "source_sha256": "c37912144503afe204e3c7118766528581698f89fd50d2eeaec8413a9357fba1",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-affiliate-customer-commission",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.affiliate.customer-deposit",
+      "group": "affiliate",
+      "source_id": "affiliateGetCustomerDeposit",
+      "source_sha256": "2abb292a8bdb2ad3420beddd82012bf95cc3044daa476272f9aedcd8cc1d1539",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-affiliate-customer-deposit",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.affiliate.customer-kyc-result",
+      "group": "affiliate",
+      "source_id": "affiliateGetCustomerKycResult",
+      "source_sha256": "ce5b20fc14a350b976360b9a3c84a42d609e03bdbf7379568332c722af375e28",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-affiliate-customer-kyc-result",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status.",
+        "Source schema flat uid/kycResult vs official userList; both variants explicit and endId required."
+      ]
+    },
+    {
+      "id": "bitget.uta.affiliate.customer-list",
+      "group": "affiliate",
+      "source_id": "affiliateGetCustomerList",
+      "source_sha256": "c6d6a21a6dfae06f8bd3890fe78916fabc5e0fde22aae4f62d06d5aa7734a65e",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-affiliate-customer-list",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status.",
+        "Source schema UID string vs official example integer; both retained without floating conversion."
+      ]
+    },
+    {
+      "id": "bitget.uta.affiliate.customer-trade-volume",
+      "group": "affiliate",
+      "source_id": "affiliateGetCustomerTradeVolume",
+      "source_sha256": "469d906b5dee9de5cbb055de82ebd1046b9562226e5872cec1c7d972bce027ac",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-affiliate-customer-trade-volume",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.affiliate.sub-affiliate-commission",
+      "group": "affiliate",
+      "source_id": "affiliateGetSubAffiliateCommission",
+      "source_sha256": "364f7c592448605c0f2631d8a5e81b373ed4be1a639195d25137fc0186a2662a",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-affiliate-sub-affiliate-commission",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.affiliate.sub-affiliate-info",
+      "group": "affiliate",
+      "source_id": "affiliateGetSubAffiliateInfo",
+      "source_sha256": "1172ad73bad1151f2a7607eccf84a988f289b94912716fe4f1930cfc7da7ebd8",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-affiliate-sub-affiliate-info",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.affiliate.sub-customer-list",
+      "group": "affiliate",
+      "source_id": "affiliateGetSubCustomerList",
+      "source_sha256": "1b4bd81ad3cc6f1fc1d8c9aeaf57f774e2b8d8526b90a1dc493bc639ab1bce25",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-affiliate-sub-customer-list",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status.",
+        "Local limit <=100, upstream max unspecified.",
+        "Source flat schema conflicts with example list/minId and numeric UID; explicit variants. Flat form has no pagination evidence; cursor extraction fails closed."
+      ]
+    },
+    {
+      "id": "bitget.uta.broker.all-sub-deposit-withdrawal",
+      "group": "broker",
+      "source_id": "brokerGetAllSubaccountDepositWithdrawal",
+      "source_sha256": "1abc5fb16109df7055a09f191f2a14bb3e4c9ebb4c7703f5bbce4b1ba4c8bbe5",
+      "permission": "signed-key-master",
+      "documented_rate": 20,
+      "local_rate": 20,
+      "fixture": "private-broker-all-sub-deposit-withdrawal",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.broker.commission",
+      "group": "broker",
+      "source_id": "brokerGetBrokerCommission",
+      "source_sha256": "995cb8da6df3e2076dde461d356d876cb587f1aeb8ab6b5e7615506ddb6d43c1",
+      "permission": "signed-key-master",
+      "documented_rate": 20,
+      "local_rate": 20,
+      "fixture": "private-broker-commission",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.broker.order-commission",
+      "group": "broker",
+      "source_id": "brokerGetOrderCommission",
+      "source_sha256": "2eb7726a64d01697198f1c3676298545eaa8e3c133e4d499323d6746d48ac4c6",
+      "permission": "signed-key-master",
+      "documented_rate": 20,
+      "local_rate": 20,
+      "fixture": "private-broker-order-commission",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status.",
+        "Order commission: source description max 30d vs parameter 180d; enforce 30d. Total commission: 180d parameter limit; retention 365d not request window."
+      ]
+    },
+    {
+      "id": "bitget.uta.broker.rebate-info",
+      "group": "broker",
+      "source_id": "brokerGetRebateInfo",
+      "source_sha256": "56b86796668afc5ce697b5ae67a24700894c29be7d838643429e4e8cefc898f5",
+      "permission": "signed-key-master",
+      "documented_rate": 20,
+      "local_rate": 20,
+      "fixture": "private-broker-rebate-info",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.broker.subaccount-email",
+      "group": "broker",
+      "source_id": "brokerGetSubaccountEmail",
+      "source_sha256": "833a086ba7feae2d88e394f0c81a5762cf4459adbe5f156ad0dd4a93c017d304",
+      "permission": "signed-key-master",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-broker-subaccount-email",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.broker.sub-list",
+      "group": "broker",
+      "source_id": "brokerGetSubaccountList",
+      "source_sha256": "8ff4927ae3ba99f447e15d509f14d3e392ccdb34d6068110db2c37b7a449cda7",
+      "permission": "signed-key-master",
+      "documented_rate": 20,
+      "local_rate": 20,
+      "fixture": "private-broker-sub-list",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status.",
+        "Official example subaccountEmail null; nullable only here. Last subUid is documented cursor."
+      ]
+    },
+    {
+      "id": "bitget.uta.broker.total-commission",
+      "group": "broker",
+      "source_id": "brokerGetTotalCommission",
+      "source_sha256": "7aaec685e3a3bdb2c3d9e05b078df2d418c773d3708b65191dc6f37047706c15",
+      "permission": "signed-key-master",
+      "documented_rate": 20,
+      "local_rate": 20,
+      "fixture": "private-broker-total-commission",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status.",
+        "180d maximum single query according to parameter description; 365d retention not request window."
+      ]
+    },
+    {
+      "id": "bitget.uta.broker.trade-volume",
+      "group": "broker",
+      "source_id": "brokerGetTradeVolume",
+      "source_sha256": "9bbf1f296b28acba9640528049b008af9decd238060969a4f2a68e856bbde2f4",
+      "permission": "signed-key-master",
+      "documented_rate": 5,
+      "local_rate": 5,
+      "fixture": "private-broker-trade-volume",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local master-only restriction (ND Broker master where documented). Does not attest affiliate/broker status."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.balance",
+      "group": "p2p",
+      "source_id": "getP2pBalance",
+      "source_sha256": "ab06f7c84cfcdb60974a177f68c6038e3e9460065cbaaa76ae143cfedabe6065",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-balance",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.ad-info",
+      "group": "p2p",
+      "source_id": "p2pAdManagementGetAdInfo",
+      "source_sha256": "bcb274e17ee4e1352f1f62da9e970a763e7d43131e09c5695fc12f5507d7c5d2",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-ad-info",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.ad-limit",
+      "group": "p2p",
+      "source_id": "p2pAdManagementGetAdLimit",
+      "source_sha256": "7c3ac3161f02e27448c71e9dcbd3b97290cb5e411b67fc4bcd89a8b340dd28e6",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-ad-limit",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.ad-list",
+      "group": "p2p",
+      "source_id": "p2pAdManagementGetAdList",
+      "source_sha256": "1806e4875c42e0715d33a259f53587da35cf8f00ca92c4c4fe7b2e35f8984efe",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-ad-list",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.exchange-rate",
+      "group": "p2p",
+      "source_id": "p2pAdManagementGetExchangeRate",
+      "source_sha256": "d5eee4c073aa6e160767109bca8daa5eea52853564413450b5a917f313ecd674",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-exchange-rate",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.my-ads",
+      "group": "p2p",
+      "source_id": "p2pAdManagementGetMyAds",
+      "source_sha256": "0f209bd284a047845652485edf0209300f8550675d075fe75df4a3e1be4e98ad",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-my-ads",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local limit <=10 (documented default, no max specified)."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.all-orders",
+      "group": "p2p",
+      "source_id": "p2pOrderManagementGetAllOrders",
+      "source_sha256": "2252e00a8cb5309cb82117dcf51897d39f43dd0411d823a996b60fc8fc735456",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-all-orders",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback.",
+        "Local limit <=10 (documented default, no max specified)."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.order-info",
+      "group": "p2p",
+      "source_id": "p2pOrderManagementGetOrderInfo",
+      "source_sha256": "130c46c6f6045a27c77e04a0fbf3e01175a0a69ad45a2092d806ccbfc2df16d6",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-order-info",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.pending-orders",
+      "group": "p2p",
+      "source_id": "p2pOrderManagementGetPendingOrders",
+      "source_sha256": "ab03731cc2d49b8fadb1529f99d577b528278b211d6bf31f48fd242897f70e04",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-pending-orders",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.currencies",
+      "group": "p2p",
+      "source_id": "p2pUserInfoGetCurrencies",
+      "source_sha256": "d4d4014fdaeaa52494b3cf434edf14c022dda9768eb1725d21159ecf27771d73",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-currencies",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.pay-method",
+      "group": "p2p",
+      "source_id": "p2pUserInfoGetPayMethods",
+      "source_sha256": "d4c7d27c8a12156b613b6e2ab8a69bfefaadbb73453249102f30f20dd532086b",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-pay-method",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.p2p.user-info",
+      "group": "p2p",
+      "source_id": "p2pUserInfoGetUserInfo",
+      "source_sha256": "e4e782d377f8d7f6e6f76c548a6ac6c02fc7467723e129fb02ff3b30af44bb8b",
+      "permission": "signed-key",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-p2p-user-info",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Local identity and exact per-operation ACL only; no undocumented provider permission claim. Provider must authorize specialized entitlement; account.info with same credential must succeed. No master fallback."
+      ]
+    },
+    {
+      "id": "bitget.uta.trade.grid.validate",
+      "group": "trading",
+      "source_id": "utaGridValidate",
+      "source_sha256": "a4b05472c84ef7a28fde422e9de52993f90339cc542f38a5a82b4db4187139c5",
+      "permission": "uta_trade_write",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-trade-grid-validate",
+      "review_complete": false,
+      "official_response_example": false,
+      "notes": [
+        "Documented calculation/validation without order or strategy creation; effect=read but no automatic POST retry, no command_id, no durable write reservation.",
+        "Provider requires read-and-write UTA trade key; local operation remains read-only. Limits on gridNum and arrays are conservative local resource constraints, not claimed exchange maxima.",
+        "Synthetic success fixture (documented field types; no official response example). No assertion of upstream value semantics."
+      ]
+    },
+    {
+      "id": "bitget.uta.trade.grid.validate-neutral",
+      "group": "trading",
+      "source_id": "utaGridValidateNeutral",
+      "source_sha256": "78f4cefe693f0b385137cc2dcea0bebab803a62397779514a0cd1c6533b9414d",
+      "permission": "uta_trade_write",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-trade-grid-validate-neutral",
+      "review_complete": false,
+      "official_response_example": false,
+      "notes": [
+        "Documented calculation/validation without order or strategy creation; effect=read but no automatic POST retry, no command_id, no durable write reservation.",
+        "Provider requires read-and-write UTA trade key; local operation remains read-only. Limits on gridNum and arrays are conservative local resource constraints, not claimed exchange maxima.",
+        "Synthetic success fixture (documented field types; no official response example). No assertion of upstream value semantics."
+      ]
+    },
+    {
+      "id": "bitget.uta.account.max-open-available",
+      "group": "trading",
+      "source_id": "utaTradePositionGetMaxOpenAvailable",
+      "source_sha256": "8ddbaef5deae402f8d5a607122ba883a450991b41b504705e6c13b054016b136",
+      "permission": "uta_trade",
+      "documented_rate": 5,
+      "local_rate": 5,
+      "fixture": "private-account-max-open-available",
+      "review_complete": false,
+      "official_response_example": true,
+      "notes": [
+        "Documented calculation/validation without order or strategy creation; effect=read but no automatic POST retry, no command_id, no durable write reservation."
+      ]
+    }
+  ]
+}

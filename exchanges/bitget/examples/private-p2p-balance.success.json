@@ -1,0 +1,11 @@
+{
+  "code": "00000",
+  "data": {
+    "availableBalance": "9500",
+    "frozenBalance": "500",
+    "token": "USDT",
+    "totalBalance": "10000"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

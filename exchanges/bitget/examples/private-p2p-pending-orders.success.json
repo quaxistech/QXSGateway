@@ -1,0 +1,24 @@
+{
+  "code": "00000",
+  "data": {
+    "items": [
+      {
+        "amount": "728",
+        "counterparty": "UserA",
+        "createdTime": "1740000000000",
+        "fee": "0",
+        "fiat": "CNY",
+        "orderId": "ORD123456",
+        "price": "7.28",
+        "quantity": "100",
+        "side": "sell",
+        "status": "pending_release",
+        "token": "USDT",
+        "updatedTime": "1740000001000"
+      }
+    ],
+    "nextId": "ORD123455"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

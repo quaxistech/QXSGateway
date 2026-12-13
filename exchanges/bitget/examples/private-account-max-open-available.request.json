@@ -1,0 +1,7 @@
+{
+  "category": "SPOT",
+  "symbol": "BTCUSDT",
+  "orderType": "limit",
+  "side": "buy",
+  "price": "10000"
+}

@@ -1,0 +1,11 @@
+{
+  "code": "00000",
+  "data": {
+    "affiliationType": "affiliate",
+    "clientFuturesRebateRatio": "0.08",
+    "clientSpotRebateRatio": "0.07",
+    "userLevel": "VIP7"
+  },
+  "msg": "success",
+  "requestTime": 1695786824200
+}

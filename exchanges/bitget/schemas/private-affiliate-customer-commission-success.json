@@ -1,0 +1,98 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "commissionList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "activityBonusDeduct": {
+                "type": "string"
+              },
+              "coin": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "dayTotalRebateAmount": {
+                "type": "string"
+              },
+              "dealAmount": {
+                "type": "string"
+              },
+              "fee": {
+                "type": "string"
+              },
+              "feeDeduction": {
+                "type": "string"
+              },
+              "feePaid": {
+                "type": "string"
+              },
+              "futuresCouponDeduct": {
+                "type": "string"
+              },
+              "negativeMakerFeeDeduct": {
+                "type": "string"
+              },
+              "productType": {
+                "type": "string"
+              },
+              "rebateAmount": {
+                "type": "string"
+              },
+              "spotCouponDeduct": {
+                "type": "string"
+              },
+              "spotFeeDiscountDeduct": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "totalRebateAmount": {
+                "type": "string"
+              },
+              "uid": {
+                "type": "string"
+              },
+              "userTotalRebateAmount": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "endId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "endId",
+        "commissionList"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

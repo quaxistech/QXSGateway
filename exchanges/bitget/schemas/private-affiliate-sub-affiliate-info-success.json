@@ -1,0 +1,89 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "endId": {
+          "type": "string"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "deposit": {
+                "type": "string"
+              },
+              "directReferrals": {
+                "type": "string"
+              },
+              "rebate": {
+                "type": "string"
+              },
+              "rebateRateList": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rebateRate": {
+                      "type": "string"
+                    },
+                    "rebateType": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "subAffiliateDirectReferrals": {
+                "type": "string"
+              },
+              "subAffiliates": {
+                "type": "string"
+              },
+              "transactionFee": {
+                "type": "string"
+              },
+              "uid": {
+                "type": "string"
+              },
+              "uplineName": {
+                "type": "string"
+              },
+              "verificationStatus": {
+                "type": "string"
+              },
+              "volume": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "endId",
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

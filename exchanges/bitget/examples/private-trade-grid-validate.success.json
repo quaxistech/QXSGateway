@@ -1,0 +1,10 @@
+{
+  "code": "00000",
+  "msg": "success",
+  "requestTime": 1797004800000,
+  "data": {
+    "valid": "true",
+    "minInvestment": "10",
+    "reason": ""
+  }
+}

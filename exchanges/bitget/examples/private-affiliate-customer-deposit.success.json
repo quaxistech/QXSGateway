@@ -1,0 +1,14 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "depositAmount": "500",
+      "depositCoin": "USDT",
+      "depositTime": "11234342343",
+      "orderId": "3423423",
+      "uid": "234342343"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 163123213132
+}

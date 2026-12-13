@@ -1,0 +1,28 @@
+{
+  "code": "00000",
+  "data": {
+    "subList": [
+      {
+        "cTime": "1767148977593",
+        "label": "hunterusersub21523121",
+        "language": "zh_CN",
+        "permList": [
+          "read",
+          "uta_spot_trade",
+          "uta_margin_trade",
+          "uta_contract_trade",
+          "transfer",
+          "withdraw",
+          "deposit"
+        ],
+        "status": "normal",
+        "subUid": "12345678910",
+        "subaccountEmail": null,
+        "subaccountName": "hun****@broker_8383826362",
+        "uTime": "1767148977593"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1767149918448
+}

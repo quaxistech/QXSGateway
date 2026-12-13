@@ -1,0 +1,253 @@
+{
+  "type": "object",
+  "required": [
+    "category",
+    "symbol",
+    "maxPrice",
+    "minPrice",
+    "gridNum",
+    "gridOrderMode",
+    "investmentAmount",
+    "autoTransferProfits"
+  ],
+  "properties": {
+    "autoTransferProfits": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "SPOT",
+        "USDT-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "gridNum": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "gridOrderMode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "arithmetic",
+        "geometric"
+      ]
+    },
+    "gridType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "long",
+        "short",
+        "neutral"
+      ]
+    },
+    "hodlMode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "investmentAmount": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "coin",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "coin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "leverage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "lossReserve": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "marketOpen": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "maxPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "minPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "movingAverageGains": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "reservedMargin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "stopLoss": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "stopUpwardPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "takeProfit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "terminationCondition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "rsi",
+        "boll"
+      ]
+    },
+    "terminationParams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "indicatorLength": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "interval": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "multiplier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "threshold": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "trailingGrid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "triggerCondition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "instant",
+        "price",
+        "rsi",
+        "boll"
+      ]
+    },
+    "triggerParams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "indicatorLength": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "interval": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "multiplier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "threshold": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "triggerPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

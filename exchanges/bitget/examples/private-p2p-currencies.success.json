@@ -1,0 +1,38 @@
+{
+  "code": "00000",
+  "data": {
+    "fiatDetailList": [
+      {
+        "adMaxLimit": "1000000",
+        "adMinLimit": "100",
+        "fiat": "CNY",
+        "fixedRateMax": "8.5",
+        "fixedRateMin": "6.5",
+        "floatRateMax": "1.2",
+        "floatRateMin": "0.8",
+        "payMethods": {
+          "iconUrl": "https://example.com/icon.png",
+          "payMethodId": "1",
+          "payMethodName": "Alipay"
+        },
+        "payTimeLimit": [
+          10,
+          20
+        ],
+        "precision": "2",
+        "withdrawalLimit": {
+          "withdrawLimitKey": "T+1",
+          "withdrawLimitValue": "1"
+        }
+      }
+    ],
+    "tokenDetailList": [
+      {
+        "precision": "2",
+        "token": "USDT"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

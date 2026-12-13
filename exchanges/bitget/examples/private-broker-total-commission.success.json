@@ -1,0 +1,25 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "date": "17609760000000",
+      "futures": {
+        "futuresCommission": "0",
+        "futuresPureTradingFee": "15.5999965399983",
+        "futuresTradingFee": "15.5999965399983",
+        "futuresTradingVolume": "24260.0003"
+      },
+      "spot": {
+        "spotCommission": "0",
+        "spotPureTradingFee": "0.34999881",
+        "spotTradingFee": "0.34999881",
+        "spotTradingVolume": "419.847925"
+      },
+      "totalActiveTraders": "1",
+      "totalCommission": "0",
+      "totalTradingVolume": "24679.848225"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 17609760000000
+}

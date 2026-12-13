@@ -1,0 +1,43 @@
+{
+  "code": "00000",
+  "data": {
+    "advId": "1234567890",
+    "amount": "728",
+    "buyUserInfo": {
+      "nickName": "UserA",
+      "realName": "B"
+    },
+    "createdTime": "1740000000000",
+    "fee": "0",
+    "fiat": "CNY",
+    "orderCancelCountdown": "600",
+    "orderId": "ORD123456",
+    "payMethodDetail": {
+      "payMethodId": "1",
+      "payMethodInfo": [
+        {
+          "name": "Account",
+          "type": "txt",
+          "value": "13800138000"
+        }
+      ],
+      "payMethodName": "Alipay",
+      "payMethodUserName": "UserA",
+      "postscript": ""
+    },
+    "price": "7.28",
+    "quantity": "100",
+    "remark": "Fast release",
+    "sellUserInfo": {
+      "nickName": "MerchantA",
+      "realName": "A"
+    },
+    "side": "sell",
+    "status": "pending_release",
+    "token": "USDT",
+    "updatedTime": "1740000001000",
+    "verifyCapital": "no"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

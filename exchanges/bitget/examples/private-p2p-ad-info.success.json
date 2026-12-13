@@ -1,0 +1,35 @@
+{
+  "code": "00000",
+  "data": {
+    "advId": "1234567890",
+    "amount": "1000",
+    "avgTime": "5",
+    "createdTime": "1740000000000",
+    "fiat": "CNY",
+    "fiatPrecision": "2",
+    "lastAmount": "700",
+    "market": "public",
+    "maxAmount": "10000",
+    "minAmount": "100",
+    "payDuration": "15",
+    "payMethodIds": [
+      {
+        "payMethodId": "1",
+        "userPayMethodId": "101"
+      }
+    ],
+    "premium": "",
+    "price": "7.28",
+    "priceType": "fixed",
+    "remark": "Fast release",
+    "side": "sell",
+    "soldAmount": "300",
+    "token": "USDT",
+    "tokenPrecision": "2",
+    "tradeTerm": "",
+    "turnover": "2184",
+    "updatedTime": "1740000001000"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

@@ -18,11 +18,11 @@ class R11(unittest.TestCase):
     def schema(self,n):
         schema=load(EX/'schemas'/n);Validator.check_schema(schema);return Validator(schema)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r11')
-        self.assertEqual(len(self.ops),183);self.assertEqual(len(self.new),32)
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),183)
-        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):181,('POST','write'):2})
-        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':130})
+        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r12')
+        self.assertEqual(len(self.ops),215);self.assertEqual(len(self.new),32)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),215)
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):210,('POST','read'):3,('POST','write'):2})
+        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':162})
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
         self.assertEqual({o['id'] for o in self.ops.values() if o['effect']!='read'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order'})
         registry=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text()
@@ -48,7 +48,7 @@ class R11(unittest.TestCase):
         for r in responses:self.assertFalse(self.schema(self.ops[r['id']]['response_variants']['success']).is_valid(r['payload']),r['id'])
     def test_boundaries(self):
         for o in self.ops.values():
-            if o['method']=='POST':self.assertEqual((o['permissions'],o['pagination'],o['retry']),(['uta_trade_write'],'none','none'))
+            if o['effect']=='write':self.assertEqual((o['permissions'],o['pagination'],o['retry']),(['uta_trade_write'],'none','none'))
         lead=[o for o in self.ops.values() if o['id'].startswith('bitget.uta.copy.futures.')];self.assertEqual(len(lead),9)
         self.assertEqual(Counter(o['permissions'][0] for o in lead),{'copy_futures_order':8,'copy_futures_position':1})
         self.assertEqual(self.ops['bitget.uta.cfd.account.financial-records']['pagination'],'none')

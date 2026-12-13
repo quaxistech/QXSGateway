@@ -1,0 +1,20 @@
+{
+  "code": "00000",
+  "data": {
+    "endId": "1390096439417995264",
+    "list": [
+      {
+        "amount": "10.000000000",
+        "coin": "USDT",
+        "status": "fail",
+        "subType": "internal",
+        "ts": "1767150805032",
+        "txId": "1390096439417995264",
+        "type": "withdrawal",
+        "uid": "12345678910"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1767151164765
+}

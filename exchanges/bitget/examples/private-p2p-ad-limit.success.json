@@ -1,0 +1,11 @@
+{
+  "code": "00000",
+  "data": {
+    "buyMaxTokenAmount": "100000",
+    "buyMinTokenAmount": "10",
+    "sellMaxTokenAmount": "100000",
+    "sellMinTokenAmount": "10"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

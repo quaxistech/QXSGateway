@@ -15,7 +15,7 @@ namespace quaxis::gateway::bitget {
         using access::CommandScope;
         namespace bj=boost::json;
         using Claims=std::set<std::string,std::less<>>;
-        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-13-r11";
+        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-13-r12";
         constexpr std::string_view info_id="bitget.uta.account.info", info_path="/api/v3/account/info";
         struct Credentials {std::string_view algorithm,key,passphrase,secret;};
         std::optional<std::string_view> line(std::string_view& input) noexcept {
@@ -87,6 +87,8 @@ namespace quaxis::gateway::bitget {
                 (account.id==master.id?!view(*parent).empty():view(*parent)!=master.uid))return std::unexpected(Status::access_denied);
             if(view(*type)!="read-only"&&view(*type)!="read-and-write")return std::unexpected(Status::auth_failed);
             Claims claims{"signed-key"};
+            // Локальное подтверждение master identity, НЕ provider entitlement.
+            if(account.id==master.id)claims.emplace("signed-key-master");
             for(const auto& item:perms->as_array()){
                 if(!item.is_string()||item.as_string().size()>128U)return std::unexpected(Status::auth_failed);
                 const auto permission=view(item);
@@ -339,6 +341,40 @@ namespace quaxis::gateway::bitget {
             {"bitget.uta.ins-loan.ltv-convert","/api/v3/ins-loan/ltv-convert","uta_mgt_master"},
             {"bitget.uta.ins-loan.max-transferable","/api/v3/ins-loan/max-transferable","uta_mgt_master"},
             {"bitget.uta.ins-loan.transfered","/api/v3/ins-loan/transfered","uta_mgt_master"},
+            {"bitget.uta.affiliate.customer-asset","/api/v3/affiliate/customer-asset","signed-key-master"},
+            {"bitget.uta.affiliate.customer-commission","/api/v3/affiliate/customer-commission","signed-key-master"},
+            {"bitget.uta.affiliate.customer-deposit","/api/v3/affiliate/customer-deposit","signed-key-master"},
+            {"bitget.uta.affiliate.customer-kyc-result","/api/v3/affiliate/customer-kyc-result","signed-key-master"},
+            {"bitget.uta.affiliate.customer-list","/api/v3/affiliate/customer-list","signed-key-master"},
+            {"bitget.uta.affiliate.customer-trade-volume","/api/v3/affiliate/customer-trade-volume","signed-key-master"},
+            {"bitget.uta.affiliate.sub-affiliate-commission","/api/v3/affiliate/sub-affiliate-commission","signed-key-master"},
+            {"bitget.uta.affiliate.sub-affiliate-info","/api/v3/affiliate/sub-affiliate-info","signed-key-master"},
+            {"bitget.uta.affiliate.sub-customer-list","/api/v3/affiliate/sub-customer-list","signed-key-master"},
+            {"bitget.uta.broker.all-sub-deposit-withdrawal","/api/v3/broker/all-sub-deposit-withdrawal","signed-key-master"},
+            {"bitget.uta.broker.commission","/api/v3/broker/commission","signed-key-master"},
+            {"bitget.uta.broker.order-commission","/api/v3/broker/order-commission","signed-key-master"},
+            {"bitget.uta.broker.rebate-info","/api/v3/broker/rebate-info","signed-key-master"},
+            {"bitget.uta.broker.subaccount-email","/api/v3/broker/subaccount-email","signed-key-master"},
+            {"bitget.uta.broker.sub-list","/api/v3/broker/sub-list","signed-key-master"},
+            {"bitget.uta.broker.total-commission","/api/v3/broker/total-commission","signed-key-master"},
+            {"bitget.uta.broker.trade-volume","/api/v3/broker/trade-volume","signed-key-master"},
+            {"bitget.uta.p2p.balance","/api/v3/p2p/balance","signed-key"},
+            {"bitget.uta.p2p.ad-info","/api/v3/p2p/ad-info","signed-key"},
+            {"bitget.uta.p2p.ad-limit","/api/v3/p2p/ad-limit","signed-key"},
+            {"bitget.uta.p2p.ad-list","/api/v3/p2p/ad-list","signed-key"},
+            {"bitget.uta.p2p.exchange-rate","/api/v3/p2p/exchange-rate","signed-key"},
+            {"bitget.uta.p2p.my-ads","/api/v3/p2p/my-ads","signed-key"},
+            {"bitget.uta.p2p.all-orders","/api/v3/p2p/all-orders","signed-key"},
+            {"bitget.uta.p2p.order-info","/api/v3/p2p/order-info","signed-key"},
+            {"bitget.uta.p2p.pending-orders","/api/v3/p2p/pending-orders","signed-key"},
+            {"bitget.uta.p2p.currencies","/api/v3/p2p/currencies","signed-key"},
+            {"bitget.uta.p2p.pay-method","/api/v3/p2p/pay-method","signed-key"},
+            {"bitget.uta.p2p.user-info","/api/v3/p2p/user-info","signed-key"},
+        };
+        constexpr Reviewed post_reads[]{
+            {"bitget.uta.trade.grid.validate","/api/v3/trade/grid/validate","uta_trade_write"},
+            {"bitget.uta.trade.grid.validate-neutral","/api/v3/trade/grid/validate-neutral","uta_trade_write"},
+            {"bitget.uta.account.max-open-available","/api/v3/account/max-open-available","uta_trade"},
         };
         constexpr Reviewed writes[]{
             {"bitget.uta.trade.cancel-order","/api/v3/trade/cancel-order","uta_trade_write"},
@@ -348,18 +384,21 @@ namespace quaxis::gateway::bitget {
     std::expected<SignedFields,Status> sign_rest(const catalog::PreparedHttp& p,qxs::crypto::ByteView material,access::SigningTime time){
         try{
             const bool read=p.identity.effect==Effect::read&&p.method==catalog::Method::get&&p.body.empty()&&p.content_type.empty();
+            const bool post_read=p.identity.effect==Effect::read&&p.method==catalog::Method::post&&p.query.empty()&&
+                !p.body.empty()&&p.content_type=="application/json"&&
+                std::ranges::any_of(post_reads,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;});
             const bool write=p.identity.effect==Effect::write&&p.method==catalog::Method::post&&p.query.empty()&&
                 !p.body.empty()&&p.content_type=="application/json"&&
                 std::ranges::any_of(writes,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;});
             if(p.identity.exchange!="bitget"||p.identity.profile!="uta-v3"||p.identity.environment!=Environment::live||
-                p.identity.access!=Access::private_account||(!read&&!write)||
+                p.identity.access!=Access::private_account||(!read&&!write&&!post_read)||
                 p.origin!="https://api.bitget.com"||!p.path.starts_with("/api/v3/")||!p.headers.empty()||
                 time.timestamp_ms<946684800000LL||time.timestamp_ms>4102444800000LL||time.uncertainty<0ms||time.uncertainty>2s)
                 return std::unexpected(Status::config_error);
             const auto key=parse(material);if(!key)return std::unexpected(Status::auth_failed);
             auto query=ordered_query(p.query);if(!query)return std::unexpected(Status::invalid_request);
             const auto ts=std::to_string(time.timestamp_ms);
-            const auto preimage=ts+(read?"GET":"POST")+p.path+(query->empty()?std::string{}:"?"+*query)+p.body;
+            const auto preimage=ts+(p.method==catalog::Method::get?"GET":"POST")+p.path+(query->empty()?std::string{}:"?"+*query)+p.body;
             qxs::Result<qxs::crypto::Bytes> signature=std::unexpected(std::make_error_code(std::errc::invalid_argument));
             if(key->algorithm=="HMAC-SHA256")signature=qxs::crypto::hmac(qxs::crypto::Mac::hmac_sha256,qxs::encoding::bytes(key->secret),qxs::encoding::bytes(preimage));
             else {
@@ -392,6 +431,15 @@ namespace quaxis::gateway::bitget {
             c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
             out->emplace(c.operation,std::move(c));
         }
+        for(const auto& row:post_reads){
+            access::PrivateContract c;c.operation=row.id;c.exchange="bitget";c.profile="uta-v3";
+            c.revision=revision;c.auth=auth;c.time_profile="uta-v3";c.path=row.path;c.time_operation="bitget.uta.market.time";
+            // POST calculation is a read: no journal reservation, no retry.
+            c.method=catalog::Method::post;c.effect=Effect::read;c.environment=Environment::live;
+            c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
+            c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
+            out->emplace(c.operation,std::move(c));
+        }
         for(const auto& row:writes){
             access::PrivateContract c;c.operation=row.id;c.exchange="bitget";c.profile="uta-v3";
             c.revision=revision;c.auth=auth;c.time_profile="uta-v3";c.path=row.path;c.time_operation="bitget.uta.market.time";
@@ -401,7 +449,7 @@ namespace quaxis::gateway::bitget {
             c.bind_write=bind_order;
             // ACK, ambiguous errors and even "not found" are never terminal.
             c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
-            c.reconciliation=access::ReconciliationRule{"bitget.uta.trade.order-info",order_query,order_evidence,{std::string(revision)}};
+            c.reconciliation=access::ReconciliationRule{"bitget.uta.trade.order-info",order_query,order_evidence,{"bitget-2026-12-13-r11",std::string(revision)}};
             out->emplace(c.operation,std::move(c));
         }
         return out;

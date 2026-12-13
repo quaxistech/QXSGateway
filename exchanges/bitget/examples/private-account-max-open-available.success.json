@@ -1,0 +1,15 @@
+{
+  "code": "00000",
+  "data": {
+    "available": "52.008255",
+    "buyOpenCost": "",
+    "maxBuyAvailable": "",
+    "maxBuyOpen": "",
+    "maxOpen": "",
+    "maxSellAvailable": "",
+    "maxSellOpen": "",
+    "sellOpenCost": ""
+  },
+  "msg": "success",
+  "requestTime": 1741851607871
+}

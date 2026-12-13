@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "required": [
+    "category",
+    "symbol",
+    "orderType",
+    "side"
+  ],
+  "properties": {
+    "autoBorrow": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "SPOT",
+        "MARGIN",
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "marginMode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "crossed",
+        "isolated"
+      ]
+    },
+    "orderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "market",
+        "limit"
+      ]
+    },
+    "price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "side": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "size": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,103 @@
+{
+  "type": "object",
+  "required": [
+    "category",
+    "symbol",
+    "maxPrice",
+    "minPrice",
+    "gridNum",
+    "gridOrderMode"
+  ],
+  "properties": {
+    "autoTransferProfits": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "USDT-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "gridNum": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "gridOrderMode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "arithmetic",
+        "geometric"
+      ]
+    },
+    "investmentAmount": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "coin",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "coin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "leverage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "maxPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "minPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "stopLoss": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "takeProfit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "triggerPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

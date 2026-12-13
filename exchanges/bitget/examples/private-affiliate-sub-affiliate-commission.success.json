@@ -1,0 +1,34 @@
+{
+  "code": "00000",
+  "data": {
+    "commissionList": [
+      {
+        "activityBonusDeduct": "0.00001",
+        "apiType": "non_api",
+        "bizType": "futures",
+        "coin": "BTC",
+        "directCommission": "0.00001",
+        "endCalculationTime": "1728635651441",
+        "fee": "0.0000111",
+        "feePaid": "0.00005",
+        "futuresCouponDeduct": "0.00001",
+        "negativeMakerFeeDeduct": "0.00001",
+        "partnerActualCommission": "0.00001",
+        "partnerCommission": "0.000001",
+        "spotCouponDeduct": "0.00001",
+        "spotFeeDiscountDeduct": "0.00001",
+        "startCalculationTime": "1728635651441",
+        "status": "settled",
+        "subBizType": "usdt_futures",
+        "subCommission": "0.00001",
+        "symbol": "BTCUSDT",
+        "traderType": "trader",
+        "uid": "3125195374",
+        "volume": "2.2"
+      }
+    ],
+    "endId": "6624"
+  },
+  "msg": "success",
+  "requestTime": 1694593273026
+}

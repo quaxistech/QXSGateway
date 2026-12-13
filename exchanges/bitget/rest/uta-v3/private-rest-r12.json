@@ -1,0 +1,1740 @@
+[
+  {
+    "id": "bitget.uta.affiliate.customer-asset",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/affiliate/customer-asset",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "pageNo",
+        "in": "query"
+      },
+      {
+        "name": "pageSize",
+        "in": "query"
+      },
+      {
+        "name": "uid",
+        "in": "query"
+      },
+      {
+        "name": "showSub",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-affiliate-customer-asset-request.json",
+    "response_variants": {
+      "success": "private-affiliate-customer-asset-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.affiliate.customer-asset",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "page",
+    "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-commission",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/affiliate/customer-commission",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "uid",
+        "in": "query"
+      },
+      {
+        "name": "coin",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "showSub",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-affiliate-customer-commission-request.json",
+    "response_variants": {
+      "success": "private-affiliate-customer-commission-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.affiliate.customer-commission",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "endId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-deposit",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/affiliate/customer-deposit",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "pageNo",
+        "in": "query"
+      },
+      {
+        "name": "pageSize",
+        "in": "query"
+      },
+      {
+        "name": "uid",
+        "in": "query"
+      },
+      {
+        "name": "showSub",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-affiliate-customer-deposit-request.json",
+    "response_variants": {
+      "success": "private-affiliate-customer-deposit-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.affiliate.customer-deposit",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "page",
+    "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-kyc-result",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/affiliate/customer-kyc-result",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "uid",
+        "in": "query"
+      },
+      {
+        "name": "showSub",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-affiliate-customer-kyc-result-request.json",
+    "response_variants": {
+      "success": "private-affiliate-customer-kyc-result-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.affiliate.customer-kyc-result",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "endId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-list",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/affiliate/customer-list",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "pageNo",
+        "in": "query"
+      },
+      {
+        "name": "pageSize",
+        "in": "query"
+      },
+      {
+        "name": "uid",
+        "in": "query"
+      },
+      {
+        "name": "referralCode",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-affiliate-customer-list-request.json",
+    "response_variants": {
+      "success": "private-affiliate-customer-list-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.affiliate.customer-list",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "page",
+    "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-trade-volume",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/affiliate/customer-trade-volume",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "pageNo",
+        "in": "query"
+      },
+      {
+        "name": "pageSize",
+        "in": "query"
+      },
+      {
+        "name": "uid",
+        "in": "query"
+      },
+      {
+        "name": "showSub",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-affiliate-customer-trade-volume-request.json",
+    "response_variants": {
+      "success": "private-affiliate-customer-trade-volume-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.affiliate.customer-trade-volume",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "page",
+    "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-commission",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/affiliate/sub-affiliate-commission",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-affiliate-sub-affiliate-commission-request.json",
+    "response_variants": {
+      "success": "private-affiliate-sub-affiliate-commission-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.affiliate.sub-affiliate-commission",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "endId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/affiliate/sub-affiliate-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "uid",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "idLessThan",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "includeDownLine",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-affiliate-sub-affiliate-info-request.json",
+    "response_variants": {
+      "success": "private-affiliate-sub-affiliate-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.affiliate.sub-affiliate-info",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "idLessThan",
+      "response_path": [
+        "data",
+        "endId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-customer-list",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/affiliate/sub-customer-list",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "uid",
+        "in": "query"
+      },
+      {
+        "name": "showSub",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-affiliate-sub-customer-list-request.json",
+    "response_variants": {
+      "success": "private-affiliate-sub-customer-list-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.affiliate.sub-customer-list",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "minId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.broker.all-sub-deposit-withdrawal",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/broker/all-sub-deposit-withdrawal",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-broker-all-sub-deposit-withdrawal-request.json",
+    "response_variants": {
+      "success": "private-broker-all-sub-deposit-withdrawal-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.all-sub-deposit-withdrawal",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "endId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.broker.commission",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/broker/commission",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "pageSize",
+        "in": "query"
+      },
+      {
+        "name": "pageNo",
+        "in": "query"
+      },
+      {
+        "name": "bizType",
+        "in": "query"
+      },
+      {
+        "name": "subBizType",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-broker-commission-request.json",
+    "response_variants": {
+      "success": "private-broker-commission-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.commission",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "page",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.broker.order-commission",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/broker/order-commission",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "uid",
+        "in": "query"
+      },
+      {
+        "name": "orderid",
+        "in": "query"
+      },
+      {
+        "name": "idLessThan",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-broker-order-commission-request.json",
+    "response_variants": {
+      "success": "private-broker-order-commission-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.order-commission",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "idLessThan",
+      "response_path": [
+        "data",
+        "endId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.broker.rebate-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/broker/rebate-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "uid",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-broker-rebate-info-request.json",
+    "response_variants": {
+      "success": "private-broker-rebate-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.rebate-info",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.broker.subaccount-email",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/broker/subaccount-email",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "subUid",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-broker-subaccount-email-request.json",
+    "response_variants": {
+      "success": "private-broker-subaccount-email-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.subaccount-email",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.broker.sub-list",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/broker/sub-list",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-broker-sub-list-request.json",
+    "response_variants": {
+      "success": "private-broker-sub-list-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.sub-list",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "last_item_cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "subList",
+        "subUid"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.broker.total-commission",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/broker/total-commission",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-broker-total-commission-request.json",
+    "response_variants": {
+      "success": "private-broker-total-commission-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.total-commission",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.broker.trade-volume",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/broker/trade-volume",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-master"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "pageSize",
+        "in": "query"
+      },
+      {
+        "name": "pageNo",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-broker-trade-volume-request.json",
+    "response_variants": {
+      "success": "private-broker-trade-volume-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.trade-volume",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "page",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.balance",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/balance",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "token",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-p2p-balance-request.json",
+    "response_variants": {
+      "success": "private-p2p-balance-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.balance",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/p2p/common",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.ad-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/ad-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "advId",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-p2p-ad-info-request.json",
+    "response_variants": {
+      "success": "private-p2p-ad-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.ad-info",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.ad-limit",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/ad-limit",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "token",
+        "in": "query"
+      },
+      {
+        "name": "fiat",
+        "in": "query"
+      },
+      {
+        "name": "side",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-p2p-ad-limit-request.json",
+    "response_variants": {
+      "success": "private-p2p-ad-limit-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.ad-limit",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.ad-list",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/ad-list",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "token",
+        "in": "query"
+      },
+      {
+        "name": "fiat",
+        "in": "query"
+      },
+      {
+        "name": "side",
+        "in": "query"
+      },
+      {
+        "name": "amount",
+        "in": "query"
+      },
+      {
+        "name": "pageNum",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-p2p-ad-list-request.json",
+    "response_variants": {
+      "success": "private-p2p-ad-list-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.ad-list",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "page",
+    "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.exchange-rate",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/exchange-rate",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "token",
+        "in": "query"
+      },
+      {
+        "name": "fiat",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-p2p-exchange-rate-request.json",
+    "response_variants": {
+      "success": "private-p2p-exchange-rate-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.exchange-rate",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.my-ads",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/my-ads",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      },
+      {
+        "name": "advId",
+        "in": "query"
+      },
+      {
+        "name": "token",
+        "in": "query"
+      },
+      {
+        "name": "fiat",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-p2p-my-ads-request.json",
+    "response_variants": {
+      "success": "private-p2p-my-ads-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.my-ads",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "nextId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.all-orders",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/all-orders",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      },
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "side",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-p2p-all-orders-request.json",
+    "response_variants": {
+      "success": "private-p2p-all-orders-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.all-orders",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "nextId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.order-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/order-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "orderId",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-p2p-order-info-request.json",
+    "response_variants": {
+      "success": "private-p2p-order-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.order-info",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.pending-orders",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/pending-orders",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "side",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-p2p-pending-orders-request.json",
+    "response_variants": {
+      "success": "private-p2p-pending-orders-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.pending-orders",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "nextId"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.currencies",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/currencies",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-p2p-currencies-request.json",
+    "response_variants": {
+      "success": "private-p2p-currencies-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.currencies",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/p2p/user-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.pay-method",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/pay-method",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-p2p-pay-method-request.json",
+    "response_variants": {
+      "success": "private-p2p-pay-method-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.pay-method",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/p2p/user-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.p2p.user-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/p2p/user-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-p2p-user-info-request.json",
+    "response_variants": {
+      "success": "private-p2p-user-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.user-info",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/p2p/user-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/trade/grid/validate",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "autoTransferProfits",
+        "in": "body"
+      },
+      {
+        "name": "category",
+        "in": "body"
+      },
+      {
+        "name": "gridNum",
+        "in": "body"
+      },
+      {
+        "name": "gridOrderMode",
+        "in": "body"
+      },
+      {
+        "name": "gridType",
+        "in": "body"
+      },
+      {
+        "name": "hodlMode",
+        "in": "body"
+      },
+      {
+        "name": "investmentAmount",
+        "in": "body"
+      },
+      {
+        "name": "leverage",
+        "in": "body"
+      },
+      {
+        "name": "lossReserve",
+        "in": "body"
+      },
+      {
+        "name": "marketOpen",
+        "in": "body"
+      },
+      {
+        "name": "maxPrice",
+        "in": "body"
+      },
+      {
+        "name": "minPrice",
+        "in": "body"
+      },
+      {
+        "name": "movingAverageGains",
+        "in": "body"
+      },
+      {
+        "name": "reservedMargin",
+        "in": "body"
+      },
+      {
+        "name": "stopLoss",
+        "in": "body"
+      },
+      {
+        "name": "stopUpwardPrice",
+        "in": "body"
+      },
+      {
+        "name": "symbol",
+        "in": "body"
+      },
+      {
+        "name": "takeProfit",
+        "in": "body"
+      },
+      {
+        "name": "terminationCondition",
+        "in": "body"
+      },
+      {
+        "name": "terminationParams",
+        "in": "body"
+      },
+      {
+        "name": "trailingGrid",
+        "in": "body"
+      },
+      {
+        "name": "triggerCondition",
+        "in": "body"
+      },
+      {
+        "name": "triggerParams",
+        "in": "body"
+      },
+      {
+        "name": "triggerPrice",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-trade-grid-validate-request.json",
+    "response_variants": {
+      "success": "private-trade-grid-validate-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.grid.validate",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-13",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate-neutral",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/trade/grid/validate-neutral",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "autoTransferProfits",
+        "in": "body"
+      },
+      {
+        "name": "category",
+        "in": "body"
+      },
+      {
+        "name": "gridNum",
+        "in": "body"
+      },
+      {
+        "name": "gridOrderMode",
+        "in": "body"
+      },
+      {
+        "name": "investmentAmount",
+        "in": "body"
+      },
+      {
+        "name": "leverage",
+        "in": "body"
+      },
+      {
+        "name": "maxPrice",
+        "in": "body"
+      },
+      {
+        "name": "minPrice",
+        "in": "body"
+      },
+      {
+        "name": "stopLoss",
+        "in": "body"
+      },
+      {
+        "name": "symbol",
+        "in": "body"
+      },
+      {
+        "name": "takeProfit",
+        "in": "body"
+      },
+      {
+        "name": "triggerPrice",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-trade-grid-validate-neutral-request.json",
+    "response_variants": {
+      "success": "private-trade-grid-validate-neutral-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.grid.validate-neutral",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-13",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.account.max-open-available",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/account/max-open-available",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "autoBorrow",
+        "in": "body"
+      },
+      {
+        "name": "category",
+        "in": "body"
+      },
+      {
+        "name": "marginMode",
+        "in": "body"
+      },
+      {
+        "name": "orderType",
+        "in": "body"
+      },
+      {
+        "name": "price",
+        "in": "body"
+      },
+      {
+        "name": "side",
+        "in": "body"
+      },
+      {
+        "name": "size",
+        "in": "body"
+      },
+      {
+        "name": "symbol",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-account-max-open-available-request.json",
+    "response_variants": {
+      "success": "private-account-max-open-available-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.max-open-available",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+    "verified_at": "2026-12-13",
+    "body_format": "json"
+  }
+]

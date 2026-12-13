@@ -1,0 +1,28 @@
+{
+  "code": "00000",
+  "data": {
+    "items": [
+      {
+        "advId": "1234567890",
+        "createdTime": "1740000000000",
+        "fiat": "CNY",
+        "lastAmount": "700",
+        "payMethods": [
+          {
+            "payMethodId": "1"
+          }
+        ],
+        "price": "7.28",
+        "priceType": "fixed",
+        "side": "sell",
+        "soldAmount": "300",
+        "status": "publish",
+        "token": "USDT",
+        "updatedTime": "1740000001000"
+      }
+    ],
+    "nextId": "1234567889"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

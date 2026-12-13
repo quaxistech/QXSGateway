@@ -1,0 +1,29 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "advId": "1234567890",
+      "avgReleaseTime": "5",
+      "completedOrderNum": "1200",
+      "completedRate": "0.99",
+      "createdTime": "1740000000000",
+      "fiat": "CNY",
+      "maxAmount": "10000",
+      "merchantId": "9876543210",
+      "merchantName": "MerchantA",
+      "minAmount": "100",
+      "payMethods": [
+        {
+          "payMethodId": "1",
+          "payMethodName": "Alipay"
+        }
+      ],
+      "price": "7.28",
+      "quantity": "500",
+      "side": "buy",
+      "token": "USDT"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

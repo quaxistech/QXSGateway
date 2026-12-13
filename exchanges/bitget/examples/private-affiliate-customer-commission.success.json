@@ -1,0 +1,30 @@
+{
+  "code": "00000",
+  "data": {
+    "commissionList": [
+      {
+        "activityBonusDeduct": "0.00001",
+        "coin": "BTC",
+        "date": "1694275200000",
+        "dayTotalRebateAmount": "0.00000388",
+        "dealAmount": "222",
+        "fee": "0.0000111",
+        "feeDeduction": "0.00000333",
+        "feePaid": "0.00000777",
+        "futuresCouponDeduct": "0.00001",
+        "negativeMakerFeeDeduct": "0.00001",
+        "productType": "SPOT",
+        "rebateAmount": "0.00000388",
+        "spotCouponDeduct": "0.00001",
+        "spotFeeDiscountDeduct": "0.00001",
+        "symbol": "BTCUSDT_SPBL",
+        "totalRebateAmount": "0.00000388",
+        "uid": "3125195374",
+        "userTotalRebateAmount": "0"
+      }
+    ],
+    "endId": "6624"
+  },
+  "msg": "success",
+  "requestTime": 1694593273026
+}

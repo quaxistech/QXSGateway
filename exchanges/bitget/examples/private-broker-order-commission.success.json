@@ -1,0 +1,23 @@
+{
+  "code": "00000",
+  "data": {
+    "commissionlist": [
+      {
+        "bizType": "spot",
+        "clientOid": "121211212122",
+        "fee": "1",
+        "fillId": "121211212122",
+        "orderId": "121211212122",
+        "pureFee": "1",
+        "rebateAmount": "0.5",
+        "subBizType": "spot_trade",
+        "symbol": "BTCUSDT",
+        "ts": "1689833233282",
+        "volume": "1000"
+      }
+    ],
+    "endId": "12345"
+  },
+  "msg": "success",
+  "requestTime": 1695786824200
+}

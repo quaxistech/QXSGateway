@@ -1,0 +1,3727 @@
+[
+  {
+    "id": "bitget.uta.affiliate.customer-asset",
+    "payload": {
+      "data": [
+        {
+          "balance": "1234",
+          "remark": "sub account exceed 5",
+          "uTime": "23423423423",
+          "uid": "23423432"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-asset",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-asset",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "balance": "1234",
+          "remark": "sub account exceed 5",
+          "uTime": "23423423423",
+          "uid": "23423432"
+        }
+      ],
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-asset",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "balance": "1234",
+          "remark": "sub account exceed 5",
+          "uTime": "23423423423",
+          "uid": "23423432"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-asset",
+    "payload": {
+      "code": "40000",
+      "data": [
+        {
+          "balance": "1234",
+          "remark": "sub account exceed 5",
+          "uTime": "23423423423",
+          "uid": "23423432"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-commission",
+    "payload": {
+      "data": {
+        "commissionList": [
+          {
+            "activityBonusDeduct": "0.00001",
+            "coin": "BTC",
+            "date": "1694275200000",
+            "dayTotalRebateAmount": "0.00000388",
+            "dealAmount": "222",
+            "fee": "0.0000111",
+            "feeDeduction": "0.00000333",
+            "feePaid": "0.00000777",
+            "futuresCouponDeduct": "0.00001",
+            "negativeMakerFeeDeduct": "0.00001",
+            "productType": "SPOT",
+            "rebateAmount": "0.00000388",
+            "spotCouponDeduct": "0.00001",
+            "spotFeeDiscountDeduct": "0.00001",
+            "symbol": "BTCUSDT_SPBL",
+            "totalRebateAmount": "0.00000388",
+            "uid": "3125195374",
+            "userTotalRebateAmount": "0"
+          }
+        ],
+        "endId": "6624"
+      },
+      "msg": "success",
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-commission",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-commission",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "commissionList": [
+          {
+            "activityBonusDeduct": "0.00001",
+            "coin": "BTC",
+            "date": "1694275200000",
+            "dayTotalRebateAmount": "0.00000388",
+            "dealAmount": "222",
+            "fee": "0.0000111",
+            "feeDeduction": "0.00000333",
+            "feePaid": "0.00000777",
+            "futuresCouponDeduct": "0.00001",
+            "negativeMakerFeeDeduct": "0.00001",
+            "productType": "SPOT",
+            "rebateAmount": "0.00000388",
+            "spotCouponDeduct": "0.00001",
+            "spotFeeDiscountDeduct": "0.00001",
+            "symbol": "BTCUSDT_SPBL",
+            "totalRebateAmount": "0.00000388",
+            "uid": "3125195374",
+            "userTotalRebateAmount": "0"
+          }
+        ],
+        "endId": "6624"
+      },
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-commission",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "commissionList": [
+          {
+            "activityBonusDeduct": "0.00001",
+            "coin": "BTC",
+            "date": "1694275200000",
+            "dayTotalRebateAmount": "0.00000388",
+            "dealAmount": "222",
+            "fee": "0.0000111",
+            "feeDeduction": "0.00000333",
+            "feePaid": "0.00000777",
+            "futuresCouponDeduct": "0.00001",
+            "negativeMakerFeeDeduct": "0.00001",
+            "productType": "SPOT",
+            "rebateAmount": "0.00000388",
+            "spotCouponDeduct": "0.00001",
+            "spotFeeDiscountDeduct": "0.00001",
+            "symbol": "BTCUSDT_SPBL",
+            "totalRebateAmount": "0.00000388",
+            "uid": "3125195374",
+            "userTotalRebateAmount": "0"
+          }
+        ],
+        "endId": "6624"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-commission",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "commissionList": [
+          {
+            "activityBonusDeduct": "0.00001",
+            "coin": "BTC",
+            "date": "1694275200000",
+            "dayTotalRebateAmount": "0.00000388",
+            "dealAmount": "222",
+            "fee": "0.0000111",
+            "feeDeduction": "0.00000333",
+            "feePaid": "0.00000777",
+            "futuresCouponDeduct": "0.00001",
+            "negativeMakerFeeDeduct": "0.00001",
+            "productType": "SPOT",
+            "rebateAmount": "0.00000388",
+            "spotCouponDeduct": "0.00001",
+            "spotFeeDiscountDeduct": "0.00001",
+            "symbol": "BTCUSDT_SPBL",
+            "totalRebateAmount": "0.00000388",
+            "uid": "3125195374",
+            "userTotalRebateAmount": "0"
+          }
+        ],
+        "endId": "6624"
+      },
+      "msg": "success",
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-deposit",
+    "payload": {
+      "data": [
+        {
+          "depositAmount": "500",
+          "depositCoin": "USDT",
+          "depositTime": "11234342343",
+          "orderId": "3423423",
+          "uid": "234342343"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-deposit",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-deposit",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "depositAmount": "500",
+          "depositCoin": "USDT",
+          "depositTime": "11234342343",
+          "orderId": "3423423",
+          "uid": "234342343"
+        }
+      ],
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-deposit",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "depositAmount": "500",
+          "depositCoin": "USDT",
+          "depositTime": "11234342343",
+          "orderId": "3423423",
+          "uid": "234342343"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-deposit",
+    "payload": {
+      "code": "40000",
+      "data": [
+        {
+          "depositAmount": "500",
+          "depositCoin": "USDT",
+          "depositTime": "11234342343",
+          "orderId": "3423423",
+          "uid": "234342343"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-kyc-result",
+    "payload": {
+      "data": {
+        "endId": "435435345",
+        "userList": [
+          {
+            "kycResult": "passed",
+            "uid": "435435345"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-kyc-result",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-kyc-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "435435345",
+        "userList": [
+          {
+            "kycResult": "passed",
+            "uid": "435435345"
+          }
+        ]
+      },
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-kyc-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "435435345",
+        "userList": [
+          {
+            "kycResult": "passed",
+            "uid": "435435345"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-kyc-result",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "endId": "435435345",
+        "userList": [
+          {
+            "kycResult": "passed",
+            "uid": "435435345"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-list",
+    "payload": {
+      "data": [
+        {
+          "registerTime": "1679991960110",
+          "uid": 1235665663
+        },
+        {
+          "registerTime": "1679991960110",
+          "uid": 1235665663
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-list",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-list",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "registerTime": "1679991960110",
+          "uid": 1235665663
+        },
+        {
+          "registerTime": "1679991960110",
+          "uid": 1235665663
+        }
+      ],
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-list",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "registerTime": "1679991960110",
+          "uid": 1235665663
+        },
+        {
+          "registerTime": "1679991960110",
+          "uid": 1235665663
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-list",
+    "payload": {
+      "code": "40000",
+      "data": [
+        {
+          "registerTime": "1679991960110",
+          "uid": 1235665663
+        },
+        {
+          "registerTime": "1679991960110",
+          "uid": 1235665663
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-trade-volume",
+    "payload": {
+      "data": [
+        {
+          "futuresVolume": "22234.4",
+          "spotVolume": "12000.0",
+          "time": "1679991960110",
+          "uid": "435435345",
+          "volumn": "34234.4"
+        },
+        {
+          "futuresVolume": "22234.4",
+          "spotVolume": "12000.0",
+          "time": "1679991960110",
+          "uid": "435435345",
+          "volumn": "34234.4"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-trade-volume",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-trade-volume",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "futuresVolume": "22234.4",
+          "spotVolume": "12000.0",
+          "time": "1679991960110",
+          "uid": "435435345",
+          "volumn": "34234.4"
+        },
+        {
+          "futuresVolume": "22234.4",
+          "spotVolume": "12000.0",
+          "time": "1679991960110",
+          "uid": "435435345",
+          "volumn": "34234.4"
+        }
+      ],
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-trade-volume",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "futuresVolume": "22234.4",
+          "spotVolume": "12000.0",
+          "time": "1679991960110",
+          "uid": "435435345",
+          "volumn": "34234.4"
+        },
+        {
+          "futuresVolume": "22234.4",
+          "spotVolume": "12000.0",
+          "time": "1679991960110",
+          "uid": "435435345",
+          "volumn": "34234.4"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-trade-volume",
+    "payload": {
+      "code": "40000",
+      "data": [
+        {
+          "futuresVolume": "22234.4",
+          "spotVolume": "12000.0",
+          "time": "1679991960110",
+          "uid": "435435345",
+          "volumn": "34234.4"
+        },
+        {
+          "futuresVolume": "22234.4",
+          "spotVolume": "12000.0",
+          "time": "1679991960110",
+          "uid": "435435345",
+          "volumn": "34234.4"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-commission",
+    "payload": {
+      "data": {
+        "commissionList": [
+          {
+            "activityBonusDeduct": "0.00001",
+            "apiType": "non_api",
+            "bizType": "futures",
+            "coin": "BTC",
+            "directCommission": "0.00001",
+            "endCalculationTime": "1728635651441",
+            "fee": "0.0000111",
+            "feePaid": "0.00005",
+            "futuresCouponDeduct": "0.00001",
+            "negativeMakerFeeDeduct": "0.00001",
+            "partnerActualCommission": "0.00001",
+            "partnerCommission": "0.000001",
+            "spotCouponDeduct": "0.00001",
+            "spotFeeDiscountDeduct": "0.00001",
+            "startCalculationTime": "1728635651441",
+            "status": "settled",
+            "subBizType": "usdt_futures",
+            "subCommission": "0.00001",
+            "symbol": "BTCUSDT",
+            "traderType": "trader",
+            "uid": "3125195374",
+            "volume": "2.2"
+          }
+        ],
+        "endId": "6624"
+      },
+      "msg": "success",
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-commission",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-commission",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "commissionList": [
+          {
+            "activityBonusDeduct": "0.00001",
+            "apiType": "non_api",
+            "bizType": "futures",
+            "coin": "BTC",
+            "directCommission": "0.00001",
+            "endCalculationTime": "1728635651441",
+            "fee": "0.0000111",
+            "feePaid": "0.00005",
+            "futuresCouponDeduct": "0.00001",
+            "negativeMakerFeeDeduct": "0.00001",
+            "partnerActualCommission": "0.00001",
+            "partnerCommission": "0.000001",
+            "spotCouponDeduct": "0.00001",
+            "spotFeeDiscountDeduct": "0.00001",
+            "startCalculationTime": "1728635651441",
+            "status": "settled",
+            "subBizType": "usdt_futures",
+            "subCommission": "0.00001",
+            "symbol": "BTCUSDT",
+            "traderType": "trader",
+            "uid": "3125195374",
+            "volume": "2.2"
+          }
+        ],
+        "endId": "6624"
+      },
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-commission",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "commissionList": [
+          {
+            "activityBonusDeduct": "0.00001",
+            "apiType": "non_api",
+            "bizType": "futures",
+            "coin": "BTC",
+            "directCommission": "0.00001",
+            "endCalculationTime": "1728635651441",
+            "fee": "0.0000111",
+            "feePaid": "0.00005",
+            "futuresCouponDeduct": "0.00001",
+            "negativeMakerFeeDeduct": "0.00001",
+            "partnerActualCommission": "0.00001",
+            "partnerCommission": "0.000001",
+            "spotCouponDeduct": "0.00001",
+            "spotFeeDiscountDeduct": "0.00001",
+            "startCalculationTime": "1728635651441",
+            "status": "settled",
+            "subBizType": "usdt_futures",
+            "subCommission": "0.00001",
+            "symbol": "BTCUSDT",
+            "traderType": "trader",
+            "uid": "3125195374",
+            "volume": "2.2"
+          }
+        ],
+        "endId": "6624"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-commission",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "commissionList": [
+          {
+            "activityBonusDeduct": "0.00001",
+            "apiType": "non_api",
+            "bizType": "futures",
+            "coin": "BTC",
+            "directCommission": "0.00001",
+            "endCalculationTime": "1728635651441",
+            "fee": "0.0000111",
+            "feePaid": "0.00005",
+            "futuresCouponDeduct": "0.00001",
+            "negativeMakerFeeDeduct": "0.00001",
+            "partnerActualCommission": "0.00001",
+            "partnerCommission": "0.000001",
+            "spotCouponDeduct": "0.00001",
+            "spotFeeDiscountDeduct": "0.00001",
+            "startCalculationTime": "1728635651441",
+            "status": "settled",
+            "subBizType": "usdt_futures",
+            "subCommission": "0.00001",
+            "symbol": "BTCUSDT",
+            "traderType": "trader",
+            "uid": "3125195374",
+            "volume": "2.2"
+          }
+        ],
+        "endId": "6624"
+      },
+      "msg": "success",
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-info",
+    "payload": {
+      "data": {
+        "endId": "123456789",
+        "list": [
+          {
+            "deposit": "5000",
+            "directReferrals": "10",
+            "rebate": "150",
+            "rebateRateList": [
+              {
+                "rebateRate": "5",
+                "rebateType": "futures"
+              },
+              {
+                "rebateRate": "5",
+                "rebateType": "spot"
+              }
+            ],
+            "subAffiliateDirectReferrals": "20",
+            "subAffiliates": "2",
+            "transactionFee": "300",
+            "uid": "123456789",
+            "uplineName": "agentUser001",
+            "verificationStatus": "verified",
+            "volume": "100000"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1758512000000
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-info",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1758512000000
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "123456789",
+        "list": [
+          {
+            "deposit": "5000",
+            "directReferrals": "10",
+            "rebate": "150",
+            "rebateRateList": [
+              {
+                "rebateRate": "5",
+                "rebateType": "futures"
+              },
+              {
+                "rebateRate": "5",
+                "rebateType": "spot"
+              }
+            ],
+            "subAffiliateDirectReferrals": "20",
+            "subAffiliates": "2",
+            "transactionFee": "300",
+            "uid": "123456789",
+            "uplineName": "agentUser001",
+            "verificationStatus": "verified",
+            "volume": "100000"
+          }
+        ]
+      },
+      "requestTime": 1758512000000
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "123456789",
+        "list": [
+          {
+            "deposit": "5000",
+            "directReferrals": "10",
+            "rebate": "150",
+            "rebateRateList": [
+              {
+                "rebateRate": "5",
+                "rebateType": "futures"
+              },
+              {
+                "rebateRate": "5",
+                "rebateType": "spot"
+              }
+            ],
+            "subAffiliateDirectReferrals": "20",
+            "subAffiliates": "2",
+            "transactionFee": "300",
+            "uid": "123456789",
+            "uplineName": "agentUser001",
+            "verificationStatus": "verified",
+            "volume": "100000"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-info",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "endId": "123456789",
+        "list": [
+          {
+            "deposit": "5000",
+            "directReferrals": "10",
+            "rebate": "150",
+            "rebateRateList": [
+              {
+                "rebateRate": "5",
+                "rebateType": "futures"
+              },
+              {
+                "rebateRate": "5",
+                "rebateType": "spot"
+              }
+            ],
+            "subAffiliateDirectReferrals": "20",
+            "subAffiliates": "2",
+            "transactionFee": "300",
+            "uid": "123456789",
+            "uplineName": "agentUser001",
+            "verificationStatus": "verified",
+            "volume": "100000"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1758512000000
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-customer-list",
+    "payload": {
+      "data": {
+        "list": [
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          },
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          }
+        ],
+        "minId": "123456"
+      },
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-customer-list",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-customer-list",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          },
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          }
+        ],
+        "minId": "123456"
+      },
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-customer-list",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          },
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          }
+        ],
+        "minId": "123456"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-customer-list",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "list": [
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          },
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          }
+        ],
+        "minId": "123456"
+      },
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.broker.all-sub-deposit-withdrawal",
+    "payload": {
+      "data": {
+        "endId": "1390096439417995264",
+        "list": [
+          {
+            "amount": "10.000000000",
+            "coin": "USDT",
+            "status": "fail",
+            "subType": "internal",
+            "ts": "1767150805032",
+            "txId": "1390096439417995264",
+            "type": "withdrawal",
+            "uid": "12345678910"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1767151164765
+    }
+  },
+  {
+    "id": "bitget.uta.broker.all-sub-deposit-withdrawal",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1767151164765
+    }
+  },
+  {
+    "id": "bitget.uta.broker.all-sub-deposit-withdrawal",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "1390096439417995264",
+        "list": [
+          {
+            "amount": "10.000000000",
+            "coin": "USDT",
+            "status": "fail",
+            "subType": "internal",
+            "ts": "1767150805032",
+            "txId": "1390096439417995264",
+            "type": "withdrawal",
+            "uid": "12345678910"
+          }
+        ]
+      },
+      "requestTime": 1767151164765
+    }
+  },
+  {
+    "id": "bitget.uta.broker.all-sub-deposit-withdrawal",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "1390096439417995264",
+        "list": [
+          {
+            "amount": "10.000000000",
+            "coin": "USDT",
+            "status": "fail",
+            "subType": "internal",
+            "ts": "1767150805032",
+            "txId": "1390096439417995264",
+            "type": "withdrawal",
+            "uid": "12345678910"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.broker.all-sub-deposit-withdrawal",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "endId": "1390096439417995264",
+        "list": [
+          {
+            "amount": "10.000000000",
+            "coin": "USDT",
+            "status": "fail",
+            "subType": "internal",
+            "ts": "1767150805032",
+            "txId": "1390096439417995264",
+            "type": "withdrawal",
+            "uid": "12345678910"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1767151164765
+    }
+  },
+  {
+    "id": "bitget.uta.broker.commission",
+    "payload": {
+      "data": [
+        {
+          "coin": "BTC",
+          "dealtAmount": "84.346065",
+          "deductedFee": "0",
+          "markUpFee": "0",
+          "paidFee": "0.0000005",
+          "symbol": "BTC/USDT",
+          "totalCommission": "0.00000002",
+          "totalFee": "0.0000005",
+          "uid": "1359901376"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1767677788472
+    }
+  },
+  {
+    "id": "bitget.uta.broker.commission",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1767677788472
+    }
+  },
+  {
+    "id": "bitget.uta.broker.commission",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "coin": "BTC",
+          "dealtAmount": "84.346065",
+          "deductedFee": "0",
+          "markUpFee": "0",
+          "paidFee": "0.0000005",
+          "symbol": "BTC/USDT",
+          "totalCommission": "0.00000002",
+          "totalFee": "0.0000005",
+          "uid": "1359901376"
+        }
+      ],
+      "requestTime": 1767677788472
+    }
+  },
+  {
+    "id": "bitget.uta.broker.commission",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "coin": "BTC",
+          "dealtAmount": "84.346065",
+          "deductedFee": "0",
+          "markUpFee": "0",
+          "paidFee": "0.0000005",
+          "symbol": "BTC/USDT",
+          "totalCommission": "0.00000002",
+          "totalFee": "0.0000005",
+          "uid": "1359901376"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.broker.commission",
+    "payload": {
+      "code": "40000",
+      "data": [
+        {
+          "coin": "BTC",
+          "dealtAmount": "84.346065",
+          "deductedFee": "0",
+          "markUpFee": "0",
+          "paidFee": "0.0000005",
+          "symbol": "BTC/USDT",
+          "totalCommission": "0.00000002",
+          "totalFee": "0.0000005",
+          "uid": "1359901376"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1767677788472
+    }
+  },
+  {
+    "id": "bitget.uta.broker.order-commission",
+    "payload": {
+      "data": {
+        "commissionlist": [
+          {
+            "bizType": "spot",
+            "clientOid": "121211212122",
+            "fee": "1",
+            "fillId": "121211212122",
+            "orderId": "121211212122",
+            "pureFee": "1",
+            "rebateAmount": "0.5",
+            "subBizType": "spot_trade",
+            "symbol": "BTCUSDT",
+            "ts": "1689833233282",
+            "volume": "1000"
+          }
+        ],
+        "endId": "12345"
+      },
+      "msg": "success",
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.order-commission",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.order-commission",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "commissionlist": [
+          {
+            "bizType": "spot",
+            "clientOid": "121211212122",
+            "fee": "1",
+            "fillId": "121211212122",
+            "orderId": "121211212122",
+            "pureFee": "1",
+            "rebateAmount": "0.5",
+            "subBizType": "spot_trade",
+            "symbol": "BTCUSDT",
+            "ts": "1689833233282",
+            "volume": "1000"
+          }
+        ],
+        "endId": "12345"
+      },
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.order-commission",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "commissionlist": [
+          {
+            "bizType": "spot",
+            "clientOid": "121211212122",
+            "fee": "1",
+            "fillId": "121211212122",
+            "orderId": "121211212122",
+            "pureFee": "1",
+            "rebateAmount": "0.5",
+            "subBizType": "spot_trade",
+            "symbol": "BTCUSDT",
+            "ts": "1689833233282",
+            "volume": "1000"
+          }
+        ],
+        "endId": "12345"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.broker.order-commission",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "commissionlist": [
+          {
+            "bizType": "spot",
+            "clientOid": "121211212122",
+            "fee": "1",
+            "fillId": "121211212122",
+            "orderId": "121211212122",
+            "pureFee": "1",
+            "rebateAmount": "0.5",
+            "subBizType": "spot_trade",
+            "symbol": "BTCUSDT",
+            "ts": "1689833233282",
+            "volume": "1000"
+          }
+        ],
+        "endId": "12345"
+      },
+      "msg": "success",
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.rebate-info",
+    "payload": {
+      "data": {
+        "affiliationType": "affiliate",
+        "clientFuturesRebateRatio": "0.08",
+        "clientSpotRebateRatio": "0.07",
+        "userLevel": "VIP7"
+      },
+      "msg": "success",
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.rebate-info",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.rebate-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "affiliationType": "affiliate",
+        "clientFuturesRebateRatio": "0.08",
+        "clientSpotRebateRatio": "0.07",
+        "userLevel": "VIP7"
+      },
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.rebate-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "affiliationType": "affiliate",
+        "clientFuturesRebateRatio": "0.08",
+        "clientSpotRebateRatio": "0.07",
+        "userLevel": "VIP7"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.broker.rebate-info",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "affiliationType": "affiliate",
+        "clientFuturesRebateRatio": "0.08",
+        "clientSpotRebateRatio": "0.07",
+        "userLevel": "VIP7"
+      },
+      "msg": "success",
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.subaccount-email",
+    "payload": {
+      "data": {
+        "cTime": "1692008679000",
+        "subUid": "********",
+        "subaccountEmail": "<EMAIL_ADDRESS>",
+        "subaccountName": "<EMAIL_ADDRESS>",
+        "uTime": "1695784930000"
+      },
+      "msg": "success",
+      "requestTime": 1695784982805
+    }
+  },
+  {
+    "id": "bitget.uta.broker.subaccount-email",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1695784982805
+    }
+  },
+  {
+    "id": "bitget.uta.broker.subaccount-email",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "cTime": "1692008679000",
+        "subUid": "********",
+        "subaccountEmail": "<EMAIL_ADDRESS>",
+        "subaccountName": "<EMAIL_ADDRESS>",
+        "uTime": "1695784930000"
+      },
+      "requestTime": 1695784982805
+    }
+  },
+  {
+    "id": "bitget.uta.broker.subaccount-email",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "cTime": "1692008679000",
+        "subUid": "********",
+        "subaccountEmail": "<EMAIL_ADDRESS>",
+        "subaccountName": "<EMAIL_ADDRESS>",
+        "uTime": "1695784930000"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.broker.subaccount-email",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "cTime": "1692008679000",
+        "subUid": "********",
+        "subaccountEmail": "<EMAIL_ADDRESS>",
+        "subaccountName": "<EMAIL_ADDRESS>",
+        "uTime": "1695784930000"
+      },
+      "msg": "success",
+      "requestTime": 1695784982805
+    }
+  },
+  {
+    "id": "bitget.uta.broker.sub-list",
+    "payload": {
+      "data": {
+        "subList": [
+          {
+            "cTime": "1767148977593",
+            "label": "hunterusersub21523121",
+            "language": "zh_CN",
+            "permList": [
+              "read",
+              "uta_spot_trade",
+              "uta_margin_trade",
+              "uta_contract_trade",
+              "transfer",
+              "withdraw",
+              "deposit"
+            ],
+            "status": "normal",
+            "subUid": "12345678910",
+            "subaccountEmail": null,
+            "subaccountName": "hun****@broker_8383826362",
+            "uTime": "1767148977593"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1767149918448
+    }
+  },
+  {
+    "id": "bitget.uta.broker.sub-list",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1767149918448
+    }
+  },
+  {
+    "id": "bitget.uta.broker.sub-list",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "subList": [
+          {
+            "cTime": "1767148977593",
+            "label": "hunterusersub21523121",
+            "language": "zh_CN",
+            "permList": [
+              "read",
+              "uta_spot_trade",
+              "uta_margin_trade",
+              "uta_contract_trade",
+              "transfer",
+              "withdraw",
+              "deposit"
+            ],
+            "status": "normal",
+            "subUid": "12345678910",
+            "subaccountEmail": null,
+            "subaccountName": "hun****@broker_8383826362",
+            "uTime": "1767148977593"
+          }
+        ]
+      },
+      "requestTime": 1767149918448
+    }
+  },
+  {
+    "id": "bitget.uta.broker.sub-list",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "subList": [
+          {
+            "cTime": "1767148977593",
+            "label": "hunterusersub21523121",
+            "language": "zh_CN",
+            "permList": [
+              "read",
+              "uta_spot_trade",
+              "uta_margin_trade",
+              "uta_contract_trade",
+              "transfer",
+              "withdraw",
+              "deposit"
+            ],
+            "status": "normal",
+            "subUid": "12345678910",
+            "subaccountEmail": null,
+            "subaccountName": "hun****@broker_8383826362",
+            "uTime": "1767148977593"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.broker.sub-list",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "subList": [
+          {
+            "cTime": "1767148977593",
+            "label": "hunterusersub21523121",
+            "language": "zh_CN",
+            "permList": [
+              "read",
+              "uta_spot_trade",
+              "uta_margin_trade",
+              "uta_contract_trade",
+              "transfer",
+              "withdraw",
+              "deposit"
+            ],
+            "status": "normal",
+            "subUid": "12345678910",
+            "subaccountEmail": null,
+            "subaccountName": "hun****@broker_8383826362",
+            "uTime": "1767148977593"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1767149918448
+    }
+  },
+  {
+    "id": "bitget.uta.broker.total-commission",
+    "payload": {
+      "data": [
+        {
+          "date": "17609760000000",
+          "futures": {
+            "futuresCommission": "0",
+            "futuresPureTradingFee": "15.5999965399983",
+            "futuresTradingFee": "15.5999965399983",
+            "futuresTradingVolume": "24260.0003"
+          },
+          "spot": {
+            "spotCommission": "0",
+            "spotPureTradingFee": "0.34999881",
+            "spotTradingFee": "0.34999881",
+            "spotTradingVolume": "419.847925"
+          },
+          "totalActiveTraders": "1",
+          "totalCommission": "0",
+          "totalTradingVolume": "24679.848225"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 17609760000000
+    }
+  },
+  {
+    "id": "bitget.uta.broker.total-commission",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 17609760000000
+    }
+  },
+  {
+    "id": "bitget.uta.broker.total-commission",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "date": "17609760000000",
+          "futures": {
+            "futuresCommission": "0",
+            "futuresPureTradingFee": "15.5999965399983",
+            "futuresTradingFee": "15.5999965399983",
+            "futuresTradingVolume": "24260.0003"
+          },
+          "spot": {
+            "spotCommission": "0",
+            "spotPureTradingFee": "0.34999881",
+            "spotTradingFee": "0.34999881",
+            "spotTradingVolume": "419.847925"
+          },
+          "totalActiveTraders": "1",
+          "totalCommission": "0",
+          "totalTradingVolume": "24679.848225"
+        }
+      ],
+      "requestTime": 17609760000000
+    }
+  },
+  {
+    "id": "bitget.uta.broker.total-commission",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "date": "17609760000000",
+          "futures": {
+            "futuresCommission": "0",
+            "futuresPureTradingFee": "15.5999965399983",
+            "futuresTradingFee": "15.5999965399983",
+            "futuresTradingVolume": "24260.0003"
+          },
+          "spot": {
+            "spotCommission": "0",
+            "spotPureTradingFee": "0.34999881",
+            "spotTradingFee": "0.34999881",
+            "spotTradingVolume": "419.847925"
+          },
+          "totalActiveTraders": "1",
+          "totalCommission": "0",
+          "totalTradingVolume": "24679.848225"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.broker.total-commission",
+    "payload": {
+      "code": "40000",
+      "data": [
+        {
+          "date": "17609760000000",
+          "futures": {
+            "futuresCommission": "0",
+            "futuresPureTradingFee": "15.5999965399983",
+            "futuresTradingFee": "15.5999965399983",
+            "futuresTradingVolume": "24260.0003"
+          },
+          "spot": {
+            "spotCommission": "0",
+            "spotPureTradingFee": "0.34999881",
+            "spotTradingFee": "0.34999881",
+            "spotTradingVolume": "419.847925"
+          },
+          "totalActiveTraders": "1",
+          "totalCommission": "0",
+          "totalTradingVolume": "24679.848225"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 17609760000000
+    }
+  },
+  {
+    "id": "bitget.uta.broker.trade-volume",
+    "payload": {
+      "data": [
+        {
+          "futureVolume": "99012",
+          "spotVolume": "310.66476",
+          "uid": "5647948008",
+          "volume": "99322.66476"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1720841112418
+    }
+  },
+  {
+    "id": "bitget.uta.broker.trade-volume",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1720841112418
+    }
+  },
+  {
+    "id": "bitget.uta.broker.trade-volume",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "futureVolume": "99012",
+          "spotVolume": "310.66476",
+          "uid": "5647948008",
+          "volume": "99322.66476"
+        }
+      ],
+      "requestTime": 1720841112418
+    }
+  },
+  {
+    "id": "bitget.uta.broker.trade-volume",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "futureVolume": "99012",
+          "spotVolume": "310.66476",
+          "uid": "5647948008",
+          "volume": "99322.66476"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.broker.trade-volume",
+    "payload": {
+      "code": "40000",
+      "data": [
+        {
+          "futureVolume": "99012",
+          "spotVolume": "310.66476",
+          "uid": "5647948008",
+          "volume": "99322.66476"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1720841112418
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.balance",
+    "payload": {
+      "data": {
+        "availableBalance": "9500",
+        "frozenBalance": "500",
+        "token": "USDT",
+        "totalBalance": "10000"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.balance",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.balance",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "availableBalance": "9500",
+        "frozenBalance": "500",
+        "token": "USDT",
+        "totalBalance": "10000"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.balance",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "availableBalance": "9500",
+        "frozenBalance": "500",
+        "token": "USDT",
+        "totalBalance": "10000"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.balance",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "availableBalance": "9500",
+        "frozenBalance": "500",
+        "token": "USDT",
+        "totalBalance": "10000"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-info",
+    "payload": {
+      "data": {
+        "advId": "1234567890",
+        "amount": "1000",
+        "avgTime": "5",
+        "createdTime": "1740000000000",
+        "fiat": "CNY",
+        "fiatPrecision": "2",
+        "lastAmount": "700",
+        "market": "public",
+        "maxAmount": "10000",
+        "minAmount": "100",
+        "payDuration": "15",
+        "payMethodIds": [
+          {
+            "payMethodId": "1",
+            "userPayMethodId": "101"
+          }
+        ],
+        "premium": "",
+        "price": "7.28",
+        "priceType": "fixed",
+        "remark": "Fast release",
+        "side": "sell",
+        "soldAmount": "300",
+        "token": "USDT",
+        "tokenPrecision": "2",
+        "tradeTerm": "",
+        "turnover": "2184",
+        "updatedTime": "1740000001000"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-info",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "advId": "1234567890",
+        "amount": "1000",
+        "avgTime": "5",
+        "createdTime": "1740000000000",
+        "fiat": "CNY",
+        "fiatPrecision": "2",
+        "lastAmount": "700",
+        "market": "public",
+        "maxAmount": "10000",
+        "minAmount": "100",
+        "payDuration": "15",
+        "payMethodIds": [
+          {
+            "payMethodId": "1",
+            "userPayMethodId": "101"
+          }
+        ],
+        "premium": "",
+        "price": "7.28",
+        "priceType": "fixed",
+        "remark": "Fast release",
+        "side": "sell",
+        "soldAmount": "300",
+        "token": "USDT",
+        "tokenPrecision": "2",
+        "tradeTerm": "",
+        "turnover": "2184",
+        "updatedTime": "1740000001000"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "advId": "1234567890",
+        "amount": "1000",
+        "avgTime": "5",
+        "createdTime": "1740000000000",
+        "fiat": "CNY",
+        "fiatPrecision": "2",
+        "lastAmount": "700",
+        "market": "public",
+        "maxAmount": "10000",
+        "minAmount": "100",
+        "payDuration": "15",
+        "payMethodIds": [
+          {
+            "payMethodId": "1",
+            "userPayMethodId": "101"
+          }
+        ],
+        "premium": "",
+        "price": "7.28",
+        "priceType": "fixed",
+        "remark": "Fast release",
+        "side": "sell",
+        "soldAmount": "300",
+        "token": "USDT",
+        "tokenPrecision": "2",
+        "tradeTerm": "",
+        "turnover": "2184",
+        "updatedTime": "1740000001000"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-info",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "advId": "1234567890",
+        "amount": "1000",
+        "avgTime": "5",
+        "createdTime": "1740000000000",
+        "fiat": "CNY",
+        "fiatPrecision": "2",
+        "lastAmount": "700",
+        "market": "public",
+        "maxAmount": "10000",
+        "minAmount": "100",
+        "payDuration": "15",
+        "payMethodIds": [
+          {
+            "payMethodId": "1",
+            "userPayMethodId": "101"
+          }
+        ],
+        "premium": "",
+        "price": "7.28",
+        "priceType": "fixed",
+        "remark": "Fast release",
+        "side": "sell",
+        "soldAmount": "300",
+        "token": "USDT",
+        "tokenPrecision": "2",
+        "tradeTerm": "",
+        "turnover": "2184",
+        "updatedTime": "1740000001000"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-limit",
+    "payload": {
+      "data": {
+        "buyMaxTokenAmount": "100000",
+        "buyMinTokenAmount": "10",
+        "sellMaxTokenAmount": "100000",
+        "sellMinTokenAmount": "10"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-limit",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-limit",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "buyMaxTokenAmount": "100000",
+        "buyMinTokenAmount": "10",
+        "sellMaxTokenAmount": "100000",
+        "sellMinTokenAmount": "10"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-limit",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "buyMaxTokenAmount": "100000",
+        "buyMinTokenAmount": "10",
+        "sellMaxTokenAmount": "100000",
+        "sellMinTokenAmount": "10"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-limit",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "buyMaxTokenAmount": "100000",
+        "buyMinTokenAmount": "10",
+        "sellMaxTokenAmount": "100000",
+        "sellMinTokenAmount": "10"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-list",
+    "payload": {
+      "data": [
+        {
+          "advId": "1234567890",
+          "avgReleaseTime": "5",
+          "completedOrderNum": "1200",
+          "completedRate": "0.99",
+          "createdTime": "1740000000000",
+          "fiat": "CNY",
+          "maxAmount": "10000",
+          "merchantId": "9876543210",
+          "merchantName": "MerchantA",
+          "minAmount": "100",
+          "payMethods": [
+            {
+              "payMethodId": "1",
+              "payMethodName": "Alipay"
+            }
+          ],
+          "price": "7.28",
+          "quantity": "500",
+          "side": "buy",
+          "token": "USDT"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-list",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-list",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "advId": "1234567890",
+          "avgReleaseTime": "5",
+          "completedOrderNum": "1200",
+          "completedRate": "0.99",
+          "createdTime": "1740000000000",
+          "fiat": "CNY",
+          "maxAmount": "10000",
+          "merchantId": "9876543210",
+          "merchantName": "MerchantA",
+          "minAmount": "100",
+          "payMethods": [
+            {
+              "payMethodId": "1",
+              "payMethodName": "Alipay"
+            }
+          ],
+          "price": "7.28",
+          "quantity": "500",
+          "side": "buy",
+          "token": "USDT"
+        }
+      ],
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-list",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "advId": "1234567890",
+          "avgReleaseTime": "5",
+          "completedOrderNum": "1200",
+          "completedRate": "0.99",
+          "createdTime": "1740000000000",
+          "fiat": "CNY",
+          "maxAmount": "10000",
+          "merchantId": "9876543210",
+          "merchantName": "MerchantA",
+          "minAmount": "100",
+          "payMethods": [
+            {
+              "payMethodId": "1",
+              "payMethodName": "Alipay"
+            }
+          ],
+          "price": "7.28",
+          "quantity": "500",
+          "side": "buy",
+          "token": "USDT"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-list",
+    "payload": {
+      "code": "40000",
+      "data": [
+        {
+          "advId": "1234567890",
+          "avgReleaseTime": "5",
+          "completedOrderNum": "1200",
+          "completedRate": "0.99",
+          "createdTime": "1740000000000",
+          "fiat": "CNY",
+          "maxAmount": "10000",
+          "merchantId": "9876543210",
+          "merchantName": "MerchantA",
+          "minAmount": "100",
+          "payMethods": [
+            {
+              "payMethodId": "1",
+              "payMethodName": "Alipay"
+            }
+          ],
+          "price": "7.28",
+          "quantity": "500",
+          "side": "buy",
+          "token": "USDT"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.exchange-rate",
+    "payload": {
+      "data": {
+        "rate": "7.28"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.exchange-rate",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.exchange-rate",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "rate": "7.28"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.exchange-rate",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "rate": "7.28"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.exchange-rate",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "rate": "7.28"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.my-ads",
+    "payload": {
+      "data": {
+        "items": [
+          {
+            "advId": "1234567890",
+            "createdTime": "1740000000000",
+            "fiat": "CNY",
+            "lastAmount": "700",
+            "payMethods": [
+              {
+                "payMethodId": "1"
+              }
+            ],
+            "price": "7.28",
+            "priceType": "fixed",
+            "side": "sell",
+            "soldAmount": "300",
+            "status": "publish",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "1234567889"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.my-ads",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.my-ads",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "items": [
+          {
+            "advId": "1234567890",
+            "createdTime": "1740000000000",
+            "fiat": "CNY",
+            "lastAmount": "700",
+            "payMethods": [
+              {
+                "payMethodId": "1"
+              }
+            ],
+            "price": "7.28",
+            "priceType": "fixed",
+            "side": "sell",
+            "soldAmount": "300",
+            "status": "publish",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "1234567889"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.my-ads",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "items": [
+          {
+            "advId": "1234567890",
+            "createdTime": "1740000000000",
+            "fiat": "CNY",
+            "lastAmount": "700",
+            "payMethods": [
+              {
+                "payMethodId": "1"
+              }
+            ],
+            "price": "7.28",
+            "priceType": "fixed",
+            "side": "sell",
+            "soldAmount": "300",
+            "status": "publish",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "1234567889"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.my-ads",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "items": [
+          {
+            "advId": "1234567890",
+            "createdTime": "1740000000000",
+            "fiat": "CNY",
+            "lastAmount": "700",
+            "payMethods": [
+              {
+                "payMethodId": "1"
+              }
+            ],
+            "price": "7.28",
+            "priceType": "fixed",
+            "side": "sell",
+            "soldAmount": "300",
+            "status": "publish",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "1234567889"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.all-orders",
+    "payload": {
+      "data": {
+        "items": [
+          {
+            "amount": "728",
+            "counterparty": "UserA",
+            "createdTime": "1740000000000",
+            "fee": "0",
+            "fiat": "CNY",
+            "orderId": "ORD123456",
+            "price": "7.28",
+            "quantity": "100",
+            "side": "sell",
+            "status": "completed",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "ORD123455"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.all-orders",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.all-orders",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "items": [
+          {
+            "amount": "728",
+            "counterparty": "UserA",
+            "createdTime": "1740000000000",
+            "fee": "0",
+            "fiat": "CNY",
+            "orderId": "ORD123456",
+            "price": "7.28",
+            "quantity": "100",
+            "side": "sell",
+            "status": "completed",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "ORD123455"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.all-orders",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "items": [
+          {
+            "amount": "728",
+            "counterparty": "UserA",
+            "createdTime": "1740000000000",
+            "fee": "0",
+            "fiat": "CNY",
+            "orderId": "ORD123456",
+            "price": "7.28",
+            "quantity": "100",
+            "side": "sell",
+            "status": "completed",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "ORD123455"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.all-orders",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "items": [
+          {
+            "amount": "728",
+            "counterparty": "UserA",
+            "createdTime": "1740000000000",
+            "fee": "0",
+            "fiat": "CNY",
+            "orderId": "ORD123456",
+            "price": "7.28",
+            "quantity": "100",
+            "side": "sell",
+            "status": "completed",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "ORD123455"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.order-info",
+    "payload": {
+      "data": {
+        "advId": "1234567890",
+        "amount": "728",
+        "buyUserInfo": {
+          "nickName": "UserA",
+          "realName": "B"
+        },
+        "createdTime": "1740000000000",
+        "fee": "0",
+        "fiat": "CNY",
+        "orderCancelCountdown": "600",
+        "orderId": "ORD123456",
+        "payMethodDetail": {
+          "payMethodId": "1",
+          "payMethodInfo": [
+            {
+              "name": "Account",
+              "type": "txt",
+              "value": "13800138000"
+            }
+          ],
+          "payMethodName": "Alipay",
+          "payMethodUserName": "UserA",
+          "postscript": ""
+        },
+        "price": "7.28",
+        "quantity": "100",
+        "remark": "Fast release",
+        "sellUserInfo": {
+          "nickName": "MerchantA",
+          "realName": "A"
+        },
+        "side": "sell",
+        "status": "pending_release",
+        "token": "USDT",
+        "updatedTime": "1740000001000",
+        "verifyCapital": "no"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.order-info",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.order-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "advId": "1234567890",
+        "amount": "728",
+        "buyUserInfo": {
+          "nickName": "UserA",
+          "realName": "B"
+        },
+        "createdTime": "1740000000000",
+        "fee": "0",
+        "fiat": "CNY",
+        "orderCancelCountdown": "600",
+        "orderId": "ORD123456",
+        "payMethodDetail": {
+          "payMethodId": "1",
+          "payMethodInfo": [
+            {
+              "name": "Account",
+              "type": "txt",
+              "value": "13800138000"
+            }
+          ],
+          "payMethodName": "Alipay",
+          "payMethodUserName": "UserA",
+          "postscript": ""
+        },
+        "price": "7.28",
+        "quantity": "100",
+        "remark": "Fast release",
+        "sellUserInfo": {
+          "nickName": "MerchantA",
+          "realName": "A"
+        },
+        "side": "sell",
+        "status": "pending_release",
+        "token": "USDT",
+        "updatedTime": "1740000001000",
+        "verifyCapital": "no"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.order-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "advId": "1234567890",
+        "amount": "728",
+        "buyUserInfo": {
+          "nickName": "UserA",
+          "realName": "B"
+        },
+        "createdTime": "1740000000000",
+        "fee": "0",
+        "fiat": "CNY",
+        "orderCancelCountdown": "600",
+        "orderId": "ORD123456",
+        "payMethodDetail": {
+          "payMethodId": "1",
+          "payMethodInfo": [
+            {
+              "name": "Account",
+              "type": "txt",
+              "value": "13800138000"
+            }
+          ],
+          "payMethodName": "Alipay",
+          "payMethodUserName": "UserA",
+          "postscript": ""
+        },
+        "price": "7.28",
+        "quantity": "100",
+        "remark": "Fast release",
+        "sellUserInfo": {
+          "nickName": "MerchantA",
+          "realName": "A"
+        },
+        "side": "sell",
+        "status": "pending_release",
+        "token": "USDT",
+        "updatedTime": "1740000001000",
+        "verifyCapital": "no"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.order-info",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "advId": "1234567890",
+        "amount": "728",
+        "buyUserInfo": {
+          "nickName": "UserA",
+          "realName": "B"
+        },
+        "createdTime": "1740000000000",
+        "fee": "0",
+        "fiat": "CNY",
+        "orderCancelCountdown": "600",
+        "orderId": "ORD123456",
+        "payMethodDetail": {
+          "payMethodId": "1",
+          "payMethodInfo": [
+            {
+              "name": "Account",
+              "type": "txt",
+              "value": "13800138000"
+            }
+          ],
+          "payMethodName": "Alipay",
+          "payMethodUserName": "UserA",
+          "postscript": ""
+        },
+        "price": "7.28",
+        "quantity": "100",
+        "remark": "Fast release",
+        "sellUserInfo": {
+          "nickName": "MerchantA",
+          "realName": "A"
+        },
+        "side": "sell",
+        "status": "pending_release",
+        "token": "USDT",
+        "updatedTime": "1740000001000",
+        "verifyCapital": "no"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pending-orders",
+    "payload": {
+      "data": {
+        "items": [
+          {
+            "amount": "728",
+            "counterparty": "UserA",
+            "createdTime": "1740000000000",
+            "fee": "0",
+            "fiat": "CNY",
+            "orderId": "ORD123456",
+            "price": "7.28",
+            "quantity": "100",
+            "side": "sell",
+            "status": "pending_release",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "ORD123455"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pending-orders",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pending-orders",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "items": [
+          {
+            "amount": "728",
+            "counterparty": "UserA",
+            "createdTime": "1740000000000",
+            "fee": "0",
+            "fiat": "CNY",
+            "orderId": "ORD123456",
+            "price": "7.28",
+            "quantity": "100",
+            "side": "sell",
+            "status": "pending_release",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "ORD123455"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pending-orders",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "items": [
+          {
+            "amount": "728",
+            "counterparty": "UserA",
+            "createdTime": "1740000000000",
+            "fee": "0",
+            "fiat": "CNY",
+            "orderId": "ORD123456",
+            "price": "7.28",
+            "quantity": "100",
+            "side": "sell",
+            "status": "pending_release",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "ORD123455"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pending-orders",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "items": [
+          {
+            "amount": "728",
+            "counterparty": "UserA",
+            "createdTime": "1740000000000",
+            "fee": "0",
+            "fiat": "CNY",
+            "orderId": "ORD123456",
+            "price": "7.28",
+            "quantity": "100",
+            "side": "sell",
+            "status": "pending_release",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": "ORD123455"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.currencies",
+    "payload": {
+      "data": {
+        "fiatDetailList": [
+          {
+            "adMaxLimit": "1000000",
+            "adMinLimit": "100",
+            "fiat": "CNY",
+            "fixedRateMax": "8.5",
+            "fixedRateMin": "6.5",
+            "floatRateMax": "1.2",
+            "floatRateMin": "0.8",
+            "payMethods": {
+              "iconUrl": "https://example.com/icon.png",
+              "payMethodId": "1",
+              "payMethodName": "Alipay"
+            },
+            "payTimeLimit": [
+              10,
+              20
+            ],
+            "precision": "2",
+            "withdrawalLimit": {
+              "withdrawLimitKey": "T+1",
+              "withdrawLimitValue": "1"
+            }
+          }
+        ],
+        "tokenDetailList": [
+          {
+            "precision": "2",
+            "token": "USDT"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.currencies",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.currencies",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "fiatDetailList": [
+          {
+            "adMaxLimit": "1000000",
+            "adMinLimit": "100",
+            "fiat": "CNY",
+            "fixedRateMax": "8.5",
+            "fixedRateMin": "6.5",
+            "floatRateMax": "1.2",
+            "floatRateMin": "0.8",
+            "payMethods": {
+              "iconUrl": "https://example.com/icon.png",
+              "payMethodId": "1",
+              "payMethodName": "Alipay"
+            },
+            "payTimeLimit": [
+              10,
+              20
+            ],
+            "precision": "2",
+            "withdrawalLimit": {
+              "withdrawLimitKey": "T+1",
+              "withdrawLimitValue": "1"
+            }
+          }
+        ],
+        "tokenDetailList": [
+          {
+            "precision": "2",
+            "token": "USDT"
+          }
+        ]
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.currencies",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "fiatDetailList": [
+          {
+            "adMaxLimit": "1000000",
+            "adMinLimit": "100",
+            "fiat": "CNY",
+            "fixedRateMax": "8.5",
+            "fixedRateMin": "6.5",
+            "floatRateMax": "1.2",
+            "floatRateMin": "0.8",
+            "payMethods": {
+              "iconUrl": "https://example.com/icon.png",
+              "payMethodId": "1",
+              "payMethodName": "Alipay"
+            },
+            "payTimeLimit": [
+              10,
+              20
+            ],
+            "precision": "2",
+            "withdrawalLimit": {
+              "withdrawLimitKey": "T+1",
+              "withdrawLimitValue": "1"
+            }
+          }
+        ],
+        "tokenDetailList": [
+          {
+            "precision": "2",
+            "token": "USDT"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.currencies",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "fiatDetailList": [
+          {
+            "adMaxLimit": "1000000",
+            "adMinLimit": "100",
+            "fiat": "CNY",
+            "fixedRateMax": "8.5",
+            "fixedRateMin": "6.5",
+            "floatRateMax": "1.2",
+            "floatRateMin": "0.8",
+            "payMethods": {
+              "iconUrl": "https://example.com/icon.png",
+              "payMethodId": "1",
+              "payMethodName": "Alipay"
+            },
+            "payTimeLimit": [
+              10,
+              20
+            ],
+            "precision": "2",
+            "withdrawalLimit": {
+              "withdrawLimitKey": "T+1",
+              "withdrawLimitValue": "1"
+            }
+          }
+        ],
+        "tokenDetailList": [
+          {
+            "precision": "2",
+            "token": "USDT"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pay-method",
+    "payload": {
+      "data": [
+        {
+          "payMethodId": "1",
+          "payMethodInfo": [
+            {
+              "name": "Account",
+              "type": "txt",
+              "value": "13800138000"
+            }
+          ],
+          "payMethodName": "Alipay",
+          "payMethodUserName": "UserA",
+          "userPayMethodId": "101"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pay-method",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pay-method",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "payMethodId": "1",
+          "payMethodInfo": [
+            {
+              "name": "Account",
+              "type": "txt",
+              "value": "13800138000"
+            }
+          ],
+          "payMethodName": "Alipay",
+          "payMethodUserName": "UserA",
+          "userPayMethodId": "101"
+        }
+      ],
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pay-method",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "payMethodId": "1",
+          "payMethodInfo": [
+            {
+              "name": "Account",
+              "type": "txt",
+              "value": "13800138000"
+            }
+          ],
+          "payMethodName": "Alipay",
+          "payMethodUserName": "UserA",
+          "userPayMethodId": "101"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pay-method",
+    "payload": {
+      "code": "40000",
+      "data": [
+        {
+          "payMethodId": "1",
+          "payMethodInfo": [
+            {
+              "name": "Account",
+              "type": "txt",
+              "value": "13800138000"
+            }
+          ],
+          "payMethodName": "Alipay",
+          "payMethodUserName": "UserA",
+          "userPayMethodId": "101"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.user-info",
+    "payload": {
+      "data": {
+        "accountLevel": "advanced",
+        "avgPayTime30D": "3",
+        "avgReleaseTime30D": "5",
+        "completedOrderNum": "500",
+        "completedOrderNum30D": "50",
+        "completedRate30D": "0.98",
+        "equityDetail": {
+          "advMaxPendingOrder": "5",
+          "maxAdvBuyLimit": "100000",
+          "maxAdvBuyNum": "5",
+          "maxAdvSellLimit": "100000",
+          "maxAdvSellNum": "5",
+          "totalMaxPendingOrder": "20"
+        },
+        "nickName": "MerchantA",
+        "positiveRate": "0.99",
+        "registerTime": "1600000000000",
+        "uid": "1234567890"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.user-info",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.user-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "accountLevel": "advanced",
+        "avgPayTime30D": "3",
+        "avgReleaseTime30D": "5",
+        "completedOrderNum": "500",
+        "completedOrderNum30D": "50",
+        "completedRate30D": "0.98",
+        "equityDetail": {
+          "advMaxPendingOrder": "5",
+          "maxAdvBuyLimit": "100000",
+          "maxAdvBuyNum": "5",
+          "maxAdvSellLimit": "100000",
+          "maxAdvSellNum": "5",
+          "totalMaxPendingOrder": "20"
+        },
+        "nickName": "MerchantA",
+        "positiveRate": "0.99",
+        "registerTime": "1600000000000",
+        "uid": "1234567890"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.user-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "accountLevel": "advanced",
+        "avgPayTime30D": "3",
+        "avgReleaseTime30D": "5",
+        "completedOrderNum": "500",
+        "completedOrderNum30D": "50",
+        "completedRate30D": "0.98",
+        "equityDetail": {
+          "advMaxPendingOrder": "5",
+          "maxAdvBuyLimit": "100000",
+          "maxAdvBuyNum": "5",
+          "maxAdvSellLimit": "100000",
+          "maxAdvSellNum": "5",
+          "totalMaxPendingOrder": "20"
+        },
+        "nickName": "MerchantA",
+        "positiveRate": "0.99",
+        "registerTime": "1600000000000",
+        "uid": "1234567890"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.user-info",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "accountLevel": "advanced",
+        "avgPayTime30D": "3",
+        "avgReleaseTime30D": "5",
+        "completedOrderNum": "500",
+        "completedOrderNum30D": "50",
+        "completedRate30D": "0.98",
+        "equityDetail": {
+          "advMaxPendingOrder": "5",
+          "maxAdvBuyLimit": "100000",
+          "maxAdvBuyNum": "5",
+          "maxAdvSellLimit": "100000",
+          "maxAdvSellNum": "5",
+          "totalMaxPendingOrder": "20"
+        },
+        "nickName": "MerchantA",
+        "positiveRate": "0.99",
+        "registerTime": "1600000000000",
+        "uid": "1234567890"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate",
+    "payload": {
+      "msg": "success",
+      "requestTime": 1797004800000,
+      "data": {
+        "valid": "true",
+        "minInvestment": "10",
+        "reason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797004800000
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate",
+    "payload": {
+      "code": "00000",
+      "requestTime": 1797004800000,
+      "data": {
+        "valid": "true",
+        "minInvestment": "10",
+        "reason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "data": {
+        "valid": "true",
+        "minInvestment": "10",
+        "reason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate",
+    "payload": {
+      "code": "40000",
+      "msg": "success",
+      "requestTime": 1797004800000,
+      "data": {
+        "valid": "true",
+        "minInvestment": "10",
+        "reason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate-neutral",
+    "payload": {
+      "msg": "success",
+      "requestTime": 1797004800000,
+      "data": {
+        "valid": "true",
+        "minInvestment": "10",
+        "reason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate-neutral",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797004800000
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate-neutral",
+    "payload": {
+      "code": "00000",
+      "requestTime": 1797004800000,
+      "data": {
+        "valid": "true",
+        "minInvestment": "10",
+        "reason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate-neutral",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "data": {
+        "valid": "true",
+        "minInvestment": "10",
+        "reason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate-neutral",
+    "payload": {
+      "code": "40000",
+      "msg": "success",
+      "requestTime": 1797004800000,
+      "data": {
+        "valid": "true",
+        "minInvestment": "10",
+        "reason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.account.max-open-available",
+    "payload": {
+      "data": {
+        "available": "52.008255",
+        "buyOpenCost": "",
+        "maxBuyAvailable": "",
+        "maxBuyOpen": "",
+        "maxOpen": "",
+        "maxSellAvailable": "",
+        "maxSellOpen": "",
+        "sellOpenCost": ""
+      },
+      "msg": "success",
+      "requestTime": 1741851607871
+    }
+  },
+  {
+    "id": "bitget.uta.account.max-open-available",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1741851607871
+    }
+  },
+  {
+    "id": "bitget.uta.account.max-open-available",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "available": "52.008255",
+        "buyOpenCost": "",
+        "maxBuyAvailable": "",
+        "maxBuyOpen": "",
+        "maxOpen": "",
+        "maxSellAvailable": "",
+        "maxSellOpen": "",
+        "sellOpenCost": ""
+      },
+      "requestTime": 1741851607871
+    }
+  },
+  {
+    "id": "bitget.uta.account.max-open-available",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "available": "52.008255",
+        "buyOpenCost": "",
+        "maxBuyAvailable": "",
+        "maxBuyOpen": "",
+        "maxOpen": "",
+        "maxSellAvailable": "",
+        "maxSellOpen": "",
+        "sellOpenCost": ""
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.account.max-open-available",
+    "payload": {
+      "code": "40000",
+      "data": {
+        "available": "52.008255",
+        "buyOpenCost": "",
+        "maxBuyAvailable": "",
+        "maxBuyOpen": "",
+        "maxOpen": "",
+        "maxSellAvailable": "",
+        "maxSellOpen": "",
+        "sellOpenCost": ""
+      },
+      "msg": "success",
+      "requestTime": 1741851607871
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-asset",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-commission",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-deposit",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-kyc-result",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-list",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-trade-volume",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-commission",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1694593273026
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-affiliate-info",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1758512000000
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-customer-list",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.broker.all-sub-deposit-withdrawal",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1767151164765
+    }
+  },
+  {
+    "id": "bitget.uta.broker.commission",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1767677788472
+    }
+  },
+  {
+    "id": "bitget.uta.broker.order-commission",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.rebate-info",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1695786824200
+    }
+  },
+  {
+    "id": "bitget.uta.broker.subaccount-email",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1695784982805
+    }
+  },
+  {
+    "id": "bitget.uta.broker.sub-list",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1767149918448
+    }
+  },
+  {
+    "id": "bitget.uta.broker.total-commission",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 17609760000000
+    }
+  },
+  {
+    "id": "bitget.uta.broker.trade-volume",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1720841112418
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.balance",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-info",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-limit",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.ad-list",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.exchange-rate",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.my-ads",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.all-orders",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.order-info",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pending-orders",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.currencies",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.pay-method",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.user-info",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797004800000,
+      "data": null
+    }
+  },
+  {
+    "id": "bitget.uta.trade.grid.validate-neutral",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797004800000,
+      "data": null
+    }
+  },
+  {
+    "id": "bitget.uta.account.max-open-available",
+    "payload": {
+      "code": "00000",
+      "data": null,
+      "msg": "success",
+      "requestTime": 1741851607871
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-list",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "registerTime": "1679991960110",
+          "uid": true
+        },
+        {
+          "registerTime": "1679991960110",
+          "uid": 1235665663
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-kyc-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "userList": [
+          {
+            "kycResult": "passed",
+            "uid": "435435345"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.customer-kyc-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "435435345",
+        "userList": [
+          {
+            "kycResult": "passed",
+            "uid": 1
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 163123213132
+    }
+  },
+  {
+    "id": "bitget.uta.affiliate.sub-customer-list",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          },
+          {
+            "registerTime": "1679991960110",
+            "uid": 1235665663
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1695785738672
+    }
+  },
+  {
+    "id": "bitget.uta.broker.sub-list",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "subList": [
+          {
+            "cTime": "1767148977593",
+            "label": "hunterusersub21523121",
+            "language": "zh_CN",
+            "permList": [
+              "read",
+              "uta_spot_trade",
+              "uta_margin_trade",
+              "uta_contract_trade",
+              "transfer",
+              "withdraw",
+              "deposit"
+            ],
+            "status": "normal",
+            "subaccountEmail": null,
+            "subaccountName": "hun****@broker_8383826362",
+            "uTime": "1767148977593"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1767149918448
+    }
+  },
+  {
+    "id": "bitget.uta.broker.sub-list",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "subList": [
+          {
+            "cTime": "1767148977593",
+            "label": "hunterusersub21523121",
+            "language": "zh_CN",
+            "permList": [
+              "read",
+              "uta_spot_trade",
+              "uta_margin_trade",
+              "uta_contract_trade",
+              "transfer",
+              "withdraw",
+              "deposit"
+            ],
+            "status": "normal",
+            "subUid": "12345678910",
+            "subaccountEmail": 17,
+            "subaccountName": "hun****@broker_8383826362",
+            "uTime": "1767148977593"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1767149918448
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.all-orders",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "items": [
+          {
+            "amount": "728",
+            "counterparty": "UserA",
+            "createdTime": "1740000000000",
+            "fee": "0",
+            "fiat": "CNY",
+            "orderId": "ORD123456",
+            "price": "7.28",
+            "quantity": "100",
+            "side": "sell",
+            "status": "completed",
+            "token": "USDT",
+            "updatedTime": "1740000001000"
+          }
+        ],
+        "nextId": 17
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.p2p.order-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "advId": "1234567890",
+        "amount": "728",
+        "buyUserInfo": {
+          "nickName": "UserA",
+          "realName": "B"
+        },
+        "createdTime": "1740000000000",
+        "fee": "0",
+        "fiat": "CNY",
+        "orderCancelCountdown": "600",
+        "orderId": "ORD123456",
+        "payMethodDetail": {
+          "payMethodId": "1",
+          "payMethodInfo": [
+            {
+              "name": "Account",
+              "type": "txt",
+              "value": 17
+            }
+          ],
+          "payMethodName": "Alipay",
+          "payMethodUserName": "UserA",
+          "postscript": ""
+        },
+        "price": "7.28",
+        "quantity": "100",
+        "remark": "Fast release",
+        "sellUserInfo": {
+          "nickName": "MerchantA",
+          "realName": "A"
+        },
+        "side": "sell",
+        "status": "pending_release",
+        "token": "USDT",
+        "updatedTime": "1740000001000",
+        "verifyCapital": "no"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  }
+]

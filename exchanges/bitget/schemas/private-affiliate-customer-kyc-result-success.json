@@ -1,0 +1,78 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "endId": {
+              "type": "string"
+            },
+            "userList": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "uid": {
+                    "type": "string"
+                  },
+                  "kycResult": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "uid",
+                  "kycResult"
+                ],
+                "additionalProperties": true
+              }
+            }
+          },
+          "required": [
+            "endId",
+            "userList"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "endId": {
+              "type": "string"
+            },
+            "kycResult": {
+              "type": "string"
+            },
+            "uid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "endId",
+            "uid",
+            "kycResult"
+          ]
+        }
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

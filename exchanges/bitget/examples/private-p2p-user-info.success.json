@@ -1,0 +1,25 @@
+{
+  "code": "00000",
+  "data": {
+    "accountLevel": "advanced",
+    "avgPayTime30D": "3",
+    "avgReleaseTime30D": "5",
+    "completedOrderNum": "500",
+    "completedOrderNum30D": "50",
+    "completedRate30D": "0.98",
+    "equityDetail": {
+      "advMaxPendingOrder": "5",
+      "maxAdvBuyLimit": "100000",
+      "maxAdvBuyNum": "5",
+      "maxAdvSellLimit": "100000",
+      "maxAdvSellNum": "5",
+      "totalMaxPendingOrder": "20"
+    },
+    "nickName": "MerchantA",
+    "positiveRate": "0.99",
+    "registerTime": "1600000000000",
+    "uid": "1234567890"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

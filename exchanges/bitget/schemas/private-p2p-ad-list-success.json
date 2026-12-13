@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "advId": {
+            "type": "string"
+          },
+          "avgReleaseTime": {
+            "type": "string"
+          },
+          "completedOrderNum": {
+            "type": "string"
+          },
+          "completedRate": {
+            "type": "string"
+          },
+          "createdTime": {
+            "type": "string"
+          },
+          "fiat": {
+            "type": "string"
+          },
+          "maxAmount": {
+            "type": "string"
+          },
+          "merchantId": {
+            "type": "string"
+          },
+          "merchantName": {
+            "type": "string"
+          },
+          "minAmount": {
+            "type": "string"
+          },
+          "payMethods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "payMethodId": {
+                  "type": "string"
+                },
+                "payMethodName": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "price": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

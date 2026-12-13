@@ -1,0 +1,82 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "accountLevel": {
+          "type": "string"
+        },
+        "avgPayTime30D": {
+          "type": "string"
+        },
+        "avgReleaseTime30D": {
+          "type": "string"
+        },
+        "completedOrderNum": {
+          "type": "string"
+        },
+        "completedOrderNum30D": {
+          "type": "string"
+        },
+        "completedRate30D": {
+          "type": "string"
+        },
+        "equityDetail": {
+          "type": "object",
+          "properties": {
+            "advMaxPendingOrder": {
+              "type": "string"
+            },
+            "maxAdvBuyLimit": {
+              "type": "string"
+            },
+            "maxAdvBuyNum": {
+              "type": "string"
+            },
+            "maxAdvSellLimit": {
+              "type": "string"
+            },
+            "maxAdvSellNum": {
+              "type": "string"
+            },
+            "totalMaxPendingOrder": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "nickName": {
+          "type": "string"
+        },
+        "positiveRate": {
+          "type": "string"
+        },
+        "registerTime": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

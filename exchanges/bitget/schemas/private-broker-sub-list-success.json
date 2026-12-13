@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "subList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "cTime": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "permList": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "status": {
+                "type": "string"
+              },
+              "subUid": {
+                "type": "string"
+              },
+              "subaccountEmail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subaccountName": {
+                "type": "string"
+              },
+              "uTime": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "subUid"
+            ]
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "subList"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

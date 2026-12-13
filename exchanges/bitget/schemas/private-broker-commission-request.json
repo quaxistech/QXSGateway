@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "properties": {
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "pageSize": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "pageNo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "bizType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "spot",
+        "futures"
+      ]
+    },
+    "subBizType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "spot_trade",
+        "spot_margin",
+        "usdt_futures",
+        "usdc_futures",
+        "coin_futures"
+      ]
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
