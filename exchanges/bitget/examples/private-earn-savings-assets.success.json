@@ -1,0 +1,33 @@
+{
+  "code": "00000",
+  "data": {
+    "endId": "123456789",
+    "resultList": [
+      {
+        "allowRedemption": "",
+        "apy": [
+          {
+            "currentApy": "6.00",
+            "maxApy": "200.000000",
+            "minApy": "0.000000",
+            "rateLevel": "1"
+          }
+        ],
+        "holdAmount": "100.000",
+        "holdDays": "",
+        "interestCoin": "BGB",
+        "lastProfit": "0.01643800",
+        "orderId": "xxxx",
+        "period": "",
+        "periodType": "flexible",
+        "productCoin": "BGB",
+        "productId": "123123123",
+        "productLevel": "normal",
+        "status": "in_holding",
+        "totalProfit": "1.25479000"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1696748867881
+}

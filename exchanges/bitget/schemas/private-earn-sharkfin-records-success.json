@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "endId": {
+          "type": "string"
+        },
+        "resultList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string"
+              },
+              "product": {
+                "type": "string"
+              },
+              "ts": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "endId",
+        "resultList"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

@@ -1,4 +1,5 @@
 #include "exchanges/bitget/private_rest.hpp"
+#include "access/digest.hpp"
 #include <qxs/encoding.hpp>
 #include <qxs/json.hpp>
 #include <openssl/crypto.h>
@@ -11,9 +12,10 @@ namespace quaxis::gateway::bitget {
     namespace {
         using namespace std::chrono_literals;
         using access::SignedFields;
+        using access::CommandScope;
         namespace bj=boost::json;
         using Claims=std::set<std::string,std::less<>>;
-        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-13-r10";
+        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-13-r11";
         constexpr std::string_view info_id="bitget.uta.account.info", info_path="/api/v3/account/info";
         struct Credentials {std::string_view algorithm,key,passphrase,secret;};
         std::optional<std::string_view> line(std::string_view& input) noexcept {
@@ -92,6 +94,8 @@ namespace quaxis::gateway::bitget {
                     claims.emplace(permission);
                     // Только подтверждённая принадлежность ключа master.
                     if(account.id==master.id)claims.emplace("uta_mgt_master");
+                }else if(permission=="copy_futures_order"||permission=="copy_futures_position"){
+                    claims.emplace(permission);
                 }else if(permission=="uta_trade"){
                     claims.emplace(permission);
                     if(account.id==master.id)claims.emplace("uta_trade_master");
@@ -101,6 +105,109 @@ namespace quaxis::gateway::bitget {
                 }
             }
             return claims;
+        }
+        // Восстановление только по durable reference. В нём нет payload,
+        // секретов или подписи. Hex нужен для допустимых в Bitget ':' и '/'.
+        constexpr std::string_view hex_digits="0123456789abcdef";
+        bool oid_valid(std::string_view id) noexcept {
+            return !id.empty()&&id.size()<=32U&&std::ranges::all_of(id,[](char c){
+                return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c==':'||c=='/'||c=='_'||c=='-';});
+        }
+        bool order_id_valid(std::string_view id) noexcept {
+            return !id.empty()&&id.size()<=64U&&std::ranges::all_of(id,[](char c){return c>='0'&&c<='9';});
+        }
+        bool category_valid(std::string_view category) noexcept {
+            return category=="SPOT"||category=="MARGIN"||category=="USDT-FUTURES"||category=="USDC-FUTURES"||category=="COIN-FUTURES";
+        }
+        std::string_view field(const bj::object& object,std::string_view name) noexcept {
+            const auto* v=object.if_contains(name);if(!v||!v->is_string())return {};
+            return {v->as_string().data(),v->as_string().size()};
+        }
+        std::string hex_id(std::string_view id){
+            std::string out;out.reserve(id.size()*2U);
+            for(char ch:id){const auto byte=static_cast<unsigned char>(ch);out+=hex_digits[byte>>4U];out+=hex_digits[byte&15U];}
+            return out;
+        }
+        std::optional<std::string> unhex_id(std::string_view id){
+            if(id.empty()||id.size()>64U||id.size()%2U!=0U)return {};
+            std::string out;out.reserve(id.size()/2U);
+            for(std::size_t n=0;n<id.size();n+=2U){const auto hi=hex_digits.find(id[n]),lo=hex_digits.find(id[n+1U]);
+                if(hi==hex_digits.npos||lo==hex_digits.npos)return {};
+                out+=static_cast<char>((hi<<4U)|lo);
+            }
+            if(!oid_valid(out))return {};
+            return out;
+        }
+        struct OrderReference {char kind;std::string category,id;};
+        std::optional<OrderReference> parse_order_ref(std::string_view ref){
+            if(ref.size()<4U||ref[1]!='.')return {};
+            const auto kind=ref.front();ref.remove_prefix(2);const auto dot=ref.find('.');
+            if(dot==ref.npos||!category_valid(ref.substr(0,dot)))return {};
+            std::string category(ref.substr(0,dot));ref.remove_prefix(dot+1U);
+            if(kind=='p'){
+                if(ref.size()!=32U||!std::ranges::all_of(ref,[](char c){return hex_digits.find(c)!=hex_digits.npos;}))return {};
+                return OrderReference{kind,std::move(category),std::string(ref)};
+            }
+            if(kind=='o'&&order_id_valid(ref))return OrderReference{kind,std::move(category),std::string(ref)};
+            if(kind=='c'){auto oid=unhex_id(ref);if(oid)return OrderReference{kind,std::move(category),std::move(*oid)};}
+            return {};
+        }
+        void append_scope(std::string& out,std::string_view field_value){out+=std::to_string(field_value.size());out+=':';out+=field_value;}
+        std::expected<std::string,Status> bind_order(catalog::PreparedHttp& p,const access::CommandScope& scope,std::string_view uid){
+            qxs::JsonLimits limits;limits.max_bytes=65536U;limits.max_depth=8;limits.max_nodes=256U;
+            auto doc=qxs::parse_json(p.body,limits);
+            if(!doc||!doc->is_object())return std::unexpected(Status::invalid_request);
+            auto& data=doc->as_object();const auto category=field(data,"category");
+            if(!category_valid(category)||!valid_identifier(scope.command_id)||!valid_identifier(uid))return std::unexpected(Status::invalid_request);
+            if(p.path=="/api/v3/trade/place-order"){
+                // Stable namespace: UID, account and principal, not the key
+                // generation or catalog revision. Same command cannot turn
+                // into a new upstream identifier after key rotation/reload.
+                std::string ns="QXG-BITGET-PLACE-1";
+                for(const std::string_view value:{std::string_view(scope.principal),std::string_view(scope.exchange),std::string_view(scope.profile),std::string_view(scope.account),std::string_view(scope.environment),uid,std::string_view(scope.command_id)})append_scope(ns,value);
+                auto digest=access::digest(ns);if(!digest||digest->size()!=64U)return std::unexpected(Status::internal_error);
+                const auto oid=digest->substr(0,32);
+                if(data.if_contains("clientOid")&&field(data,"clientOid")!=oid)return std::unexpected(Status::invalid_request);
+                // Копируем category до insert, который может инвалидировать
+                // string_view. Payload целиком участвует в journal fingerprint.
+                auto reference="p."+std::string(category)+"."+oid;
+                // stable_erase сохраняет порядок остальных полей,
+                // заданный компилятором HTTP-контракта. Обычный erase
+                // переносит последний элемент на место удалённого и меняет
+                // fingerprint при повторе с явно указанным clientOid.
+                data.stable_erase("clientOid");
+                data["clientOid"]=oid;
+                p.body=bj::serialize(data);return reference;
+            }
+            if(p.path!="/api/v3/trade/cancel-order")return std::unexpected(Status::unsupported_operation);
+            const auto order=field(data,"orderId"),client=field(data,"clientOid");
+            if(!order.empty()&&!client.empty())return std::unexpected(Status::invalid_request);
+            if(order_id_valid(order))return "o."+std::string(category)+"."+std::string(order);
+            if(oid_valid(client))return "c."+std::string(category)+"."+hex_id(client);
+            return std::unexpected(Status::invalid_request);
+        }
+        std::expected<std::string,Status> order_query(std::string_view token){
+            auto ref=parse_order_ref(token);if(!ref)return std::unexpected(Status::invalid_request);
+            return bj::serialize(bj::object{{ref->kind=='o'?"orderId":"clientOid",ref->id}});
+        }
+        CommandState order_evidence(const execution::HttpResult& result,std::string_view token){
+            auto ref=parse_order_ref(token);
+            if(!ref||result.status!=Status::ok||result.delivery!=DeliveryState::response_received||!result.payload||
+               !result.payload->json_valid||result.payload->exchange_code!=std::optional<std::string>{"00000"})return CommandState::unknown_outcome;
+            qxs::JsonLimits limits;limits.max_bytes=65536U;limits.max_depth=16;limits.max_nodes=4096U;
+            const auto parsed=qxs::parse_json(result.payload->raw,limits);
+            if(!parsed||!parsed->is_object())return CommandState::unknown_outcome;
+            const auto* data=parsed->as_object().if_contains("data");if(!data||!data->is_object())return CommandState::unknown_outcome;
+            const auto& d=data->as_object();
+            if(field(d,"category")!=ref->category||!order_id_valid(field(d,"orderId"))||
+                field(d,ref->kind=='o'?"orderId":"clientOid")!=ref->id)return CommandState::unknown_outcome;
+            const auto state=field(d,"orderStatus");
+            // Placement is confirmed as existence of the exact order, not as
+            // execution of its quantity. Cancel requires actual cancelled.
+            if(ref->kind=='p'){
+                if(state=="live"||state=="new"||state=="partially_filled"||state=="filled"||state=="cancelled")return CommandState::confirmed;
+            }else if(state=="cancelled")return CommandState::confirmed;
+            return CommandState::unknown_outcome;
         }
         struct Reviewed {const char* id;const char* path;const char* permission;};
         constexpr Reviewed reads[]{
@@ -202,19 +309,57 @@ namespace quaxis::gateway::bitget {
             {"bitget.uta.cfd.trade.current-positions","/api/v3/cfd/trade/current-positions","uta_trade_master"},
             {"bitget.uta.cfd.trade.history-order","/api/v3/cfd/trade/history-order","uta_trade_master"},
             {"bitget.uta.cfd.trade.unfilled-order","/api/v3/cfd/trade/unfilled-order","uta_trade_master"},
+            {"bitget.uta.account.switch-status","/api/v3/account/switch-status","uta_mgt_master"},
+            {"bitget.uta.account.open-interest-limit","/api/v3/account/open-interest-limit","uta_trade"},
+            {"bitget.uta.cfd.account.financial-records","/api/v3/cfd/account/financial-records","uta_mgt"},
+            {"bitget.uta.cfd.account.fund-detail","/api/v3/cfd/account/fund-detail","uta_mgt"},
+            {"bitget.uta.cfd.account.transfer-records","/api/v3/cfd/account/transfer-records","uta_mgt_master"},
+            {"bitget.uta.copy.futures.current-follower","/api/v3/copy/futures/current-follower","copy_futures_order"},
+            {"bitget.uta.copy.futures.history-follower","/api/v3/copy/futures/history-follower","copy_futures_order"},
+            {"bitget.uta.copy.futures.max-transferable","/api/v3/copy/futures/max-transferable","copy_futures_order"},
+            {"bitget.uta.copy.futures.portfolio-overview","/api/v3/copy/futures/portfolio-overview","copy_futures_order"},
+            {"bitget.uta.copy.futures.position-summary","/api/v3/copy/futures/position-summary","copy_futures_position"},
+            {"bitget.uta.copy.futures.profit-details","/api/v3/copy/futures/profit-details","copy_futures_order"},
+            {"bitget.uta.copy.futures.profit-summary","/api/v3/copy/futures/profit-summary","copy_futures_order"},
+            {"bitget.uta.copy.futures.trading-pairs","/api/v3/copy/futures/trading-pairs","copy_futures_order"},
+            {"bitget.uta.copy.futures.transfer-record","/api/v3/copy/futures/transfer-record","copy_futures_order"},
+            {"bitget.uta.earn.savings.account","/api/v3/earn/savings/account","uta_mgt"},
+            {"bitget.uta.earn.savings.assets","/api/v3/earn/savings/assets","uta_mgt"},
+            {"bitget.uta.earn.savings.product","/api/v3/earn/savings/product","uta_mgt"},
+            {"bitget.uta.earn.savings.records","/api/v3/earn/savings/records","uta_mgt"},
+            {"bitget.uta.earn.savings.redeem-result","/api/v3/earn/savings/redeem-result","uta_mgt"},
+            {"bitget.uta.earn.savings.subscribe-info","/api/v3/earn/savings/subscribe-info","uta_mgt"},
+            {"bitget.uta.earn.savings.subscribe-result","/api/v3/earn/savings/subscribe-result","uta_mgt"},
+            {"bitget.uta.earn.sharkfin.account","/api/v3/earn/sharkfin/account","uta_mgt"},
+            {"bitget.uta.earn.sharkfin.assets","/api/v3/earn/sharkfin/assets","uta_mgt"},
+            {"bitget.uta.earn.sharkfin.product","/api/v3/earn/sharkfin/product","uta_mgt"},
+            {"bitget.uta.earn.sharkfin.records","/api/v3/earn/sharkfin/records","uta_mgt"},
+            {"bitget.uta.earn.sharkfin.subscribe-info","/api/v3/earn/sharkfin/subscribe-info","uta_mgt"},
+            {"bitget.uta.earn.sharkfin.subscribe-result","/api/v3/earn/sharkfin/subscribe-result","uta_mgt"},
+            {"bitget.uta.ins-loan.ltv-convert","/api/v3/ins-loan/ltv-convert","uta_mgt_master"},
+            {"bitget.uta.ins-loan.max-transferable","/api/v3/ins-loan/max-transferable","uta_mgt_master"},
+            {"bitget.uta.ins-loan.transfered","/api/v3/ins-loan/transfered","uta_mgt_master"},
+        };
+        constexpr Reviewed writes[]{
+            {"bitget.uta.trade.cancel-order","/api/v3/trade/cancel-order","uta_trade_write"},
+            {"bitget.uta.trade.place-order","/api/v3/trade/place-order","uta_trade_write"},
         };
     }
-    std::expected<SignedFields,Status> sign_rest_read(const catalog::PreparedHttp& p,qxs::crypto::ByteView material,access::SigningTime time){
+    std::expected<SignedFields,Status> sign_rest(const catalog::PreparedHttp& p,qxs::crypto::ByteView material,access::SigningTime time){
         try{
+            const bool read=p.identity.effect==Effect::read&&p.method==catalog::Method::get&&p.body.empty()&&p.content_type.empty();
+            const bool write=p.identity.effect==Effect::write&&p.method==catalog::Method::post&&p.query.empty()&&
+                !p.body.empty()&&p.content_type=="application/json"&&
+                std::ranges::any_of(writes,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;});
             if(p.identity.exchange!="bitget"||p.identity.profile!="uta-v3"||p.identity.environment!=Environment::live||
-                p.identity.access!=Access::private_account||p.identity.effect!=Effect::read||p.method!=catalog::Method::get||
-                p.origin!="https://api.bitget.com"||!p.path.starts_with("/api/v3/")||!p.body.empty()||!p.content_type.empty()||!p.headers.empty()||
+                p.identity.access!=Access::private_account||(!read&&!write)||
+                p.origin!="https://api.bitget.com"||!p.path.starts_with("/api/v3/")||!p.headers.empty()||
                 time.timestamp_ms<946684800000LL||time.timestamp_ms>4102444800000LL||time.uncertainty<0ms||time.uncertainty>2s)
                 return std::unexpected(Status::config_error);
             const auto key=parse(material);if(!key)return std::unexpected(Status::auth_failed);
             auto query=ordered_query(p.query);if(!query)return std::unexpected(Status::invalid_request);
             const auto ts=std::to_string(time.timestamp_ms);
-            const auto preimage=ts+"GET"+p.path+(query->empty()?std::string{}:"?"+*query);
+            const auto preimage=ts+(read?"GET":"POST")+p.path+(query->empty()?std::string{}:"?"+*query)+p.body;
             qxs::Result<qxs::crypto::Bytes> signature=std::unexpected(std::make_error_code(std::errc::invalid_argument));
             if(key->algorithm=="HMAC-SHA256")signature=qxs::crypto::hmac(qxs::crypto::Mac::hmac_sha256,qxs::encoding::bytes(key->secret),qxs::encoding::bytes(preimage));
             else {
@@ -225,7 +370,7 @@ namespace quaxis::gateway::bitget {
             if(!signature)return std::unexpected(Status::auth_failed);
             WipeBytes wipe{*signature};auto encoded=qxs::encoding::base64_encode(*signature);
             if(!encoded)return std::unexpected(Status::auth_failed);
-            SignedFields out{std::move(*query),{}, {}};
+            SignedFields out{std::move(*query),p.body, {}};
             // Существующий PrivateExecutor очищает signed fields после
             // admission. Не логируем credential или signature ни в одном пути.
             out.headers.reserve(4);
@@ -237,14 +382,26 @@ namespace quaxis::gateway::bitget {
         }catch(const std::bad_alloc&){return std::unexpected(Status::overloaded);}
         catch(...){return std::unexpected(Status::auth_failed);}
     }
-    std::shared_ptr<const access::PrivateContracts> private_read_contracts(){
+    std::shared_ptr<const access::PrivateContracts> private_rest_contracts(){
         auto out=std::make_shared<access::PrivateContracts>();
         for(const auto& row:reads){
             access::PrivateContract c;c.operation=row.id;c.exchange="bitget";c.profile="uta-v3";
             c.revision=revision;c.auth=auth;c.time_profile="uta-v3";c.path=row.path;c.time_operation="bitget.uta.market.time";
             c.method=catalog::Method::get;c.effect=Effect::read;c.environment=Environment::live;
-            c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest_read;
+            c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
+            out->emplace(c.operation,std::move(c));
+        }
+        for(const auto& row:writes){
+            access::PrivateContract c;c.operation=row.id;c.exchange="bitget";c.profile="uta-v3";
+            c.revision=revision;c.auth=auth;c.time_profile="uta-v3";c.path=row.path;c.time_operation="bitget.uta.market.time";
+            c.method=catalog::Method::post;c.effect=Effect::write;c.environment=Environment::live;
+            c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
+            c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
+            c.bind_write=bind_order;
+            // ACK, ambiguous errors and even "not found" are never terminal.
+            c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
+            c.reconciliation=access::ReconciliationRule{"bitget.uta.trade.order-info",order_query,order_evidence,{std::string(revision)}};
             out->emplace(c.operation,std::move(c));
         }
         return out;

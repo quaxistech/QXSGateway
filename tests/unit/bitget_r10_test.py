@@ -18,10 +18,10 @@ class R10(unittest.TestCase):
     def schema(self,n):
         schema=load(EX/'schemas'/n);Validator.check_schema(schema);return Validator(schema)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r10');self.assertEqual(len(self.ops),151);self.assertEqual(len(self.new),56)
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),151)
-        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':98})
-        self.assertTrue(all(o['method']=='GET' and o['effect']=='read' for o in self.ops.values()))
+        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r11');self.assertEqual(len(self.ops),183);self.assertEqual(len(self.new),56)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),183)
+        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':130})
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):181,('POST','write'):2})
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
         registry=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text()
         self.assertEqual(set(re.findall(r'\{"(bitget\.uta\.[^"]+)","(/api/v3/[^"]+)","([^"]+)"\}',registry)),{(o['id'],o['path'],o['permissions'][0]) for o in self.ops.values() if o['auth']!='none'})

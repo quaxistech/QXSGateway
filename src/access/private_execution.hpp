@@ -63,6 +63,8 @@ namespace quaxis::gateway::access {
         // Никакого сохранения/восстановления торгового payload.
         std::function<std::expected<std::string,Status>(std::string_view)> parameters;
         std::function<CommandState(const execution::HttpResult&,std::string_view)> evidence;
+        // Только явно проверенные прежние ревизии правила восстановления.
+        std::set<std::string,std::less<>> compatible_revisions{};
     };
     struct AccountProofRule {
         std::string read_operation,read_path,permission;
@@ -88,6 +90,9 @@ namespace quaxis::gateway::access {
         // session broker, never directly from external /v1/call.
         bool session_only=false;
         std::optional<AccountProofRule> binding{};
+        // Доверенный адаптер может привязать stable upstream ID к scope ДО
+        // durable fingerprint и подписи. Никакого изменения origin/method.
+        std::function<std::expected<std::string,Status>(catalog::PreparedHttp&,const CommandScope&,std::string_view)> bind_write{};
         [[nodiscard]] bool matches(const catalog::ResolvedOperation&) const;
     };
     using PrivateContracts=std::map<std::string,PrivateContract,std::less<>>;

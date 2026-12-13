@@ -1,0 +1,95 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "endId": {
+          "type": "string"
+        },
+        "resultList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "defaultRate": {
+                "type": "string"
+              },
+              "endTime": {
+                "type": "string"
+              },
+              "farmingEndTime": {
+                "type": "string"
+              },
+              "farmingStartTime": {
+                "type": "string"
+              },
+              "interestStartTime": {
+                "type": "string"
+              },
+              "limitAmount": {
+                "type": "string"
+              },
+              "lowerRate": {
+                "type": "string"
+              },
+              "minAmount": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string"
+              },
+              "productCoin": {
+                "type": "string"
+              },
+              "productId": {
+                "type": "string"
+              },
+              "productName": {
+                "type": "string"
+              },
+              "soldAmount": {
+                "type": "string"
+              },
+              "startTime": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "subscribeCoin": {
+                "type": "string"
+              },
+              "upperRate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "endId",
+        "resultList"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

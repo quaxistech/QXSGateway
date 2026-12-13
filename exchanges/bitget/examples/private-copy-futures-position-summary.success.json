@@ -1,0 +1,22 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "avgPrice": "2039.49",
+      "holdSide": "long",
+      "holdSize": "0.01",
+      "leverage": "10",
+      "liqPrice": "0",
+      "margin": "2.04900984",
+      "marginMode": "crossed",
+      "markPrice": "2040.44",
+      "positionValue": "20.4044",
+      "realizedPnl": "-0.0085658580000000",
+      "roi": "0.0046363857202896",
+      "symbol": "ETHUSDT",
+      "unrealizedPnl": "0.0095"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1774957537393
+}

@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "apyList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "currentApy": {
+                "type": "string"
+              },
+              "maxStepVal": {
+                "type": "string"
+              },
+              "minStepVal": {
+                "type": "string"
+              },
+              "rateLevel": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "expireTime": {
+          "type": "string"
+        },
+        "interestTime": {
+          "type": "string"
+        },
+        "profitPrecision": {
+          "type": "string"
+        },
+        "redeemDelay": {
+          "type": "string"
+        },
+        "redeemTime": {
+          "type": "string"
+        },
+        "remainingAmount": {
+          "type": "string"
+        },
+        "settleMethod": {
+          "type": "string"
+        },
+        "settleTime": {
+          "type": "string"
+        },
+        "singleMaxAmount": {
+          "type": "string"
+        },
+        "singleMinAmount": {
+          "type": "string"
+        },
+        "subscribePrecision": {
+          "type": "string"
+        },
+        "subscribeTime": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

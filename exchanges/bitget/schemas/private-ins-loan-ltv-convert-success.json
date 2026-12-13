@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "balanceInfo": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "coin": {
+                "type": "string"
+              },
+              "convertedUsdtAmount": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "delta": {
+          "type": "string"
+        },
+        "leverageRatio": {
+          "type": "string"
+        },
+        "ltv": {
+          "type": "string"
+        },
+        "subAccountUids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unpaidInfo": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "coin": {
+                "type": "string"
+              },
+              "unpaidInterest": {
+                "type": "string"
+              },
+              "unpaidQty": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "unpaidUsdtAmount": {
+          "type": "string"
+        },
+        "usdtBalance": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

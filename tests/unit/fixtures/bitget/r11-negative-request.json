@@ -1,0 +1,1922 @@
+[
+  {
+    "id": "bitget.uta.account.open-interest-limit",
+    "params": {
+      "symbol": false,
+      "category": "USDT-FUTURES"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.account.open-interest-limit",
+    "params": {
+      "category": "USDT-FUTURES"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.account.open-interest-limit",
+    "params": {
+      "symbol": "BTCUSDT",
+      "category": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.account.open-interest-limit",
+    "params": {
+      "symbol": "BTCUSDT"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "params": {
+      "limit": "2",
+      "type": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "params": {
+      "limit": "2",
+      "startTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "params": {
+      "limit": "2",
+      "endTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "params": {
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "params": {
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "params": {
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "params": {
+      "limit": "51"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "params": {
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "params": {
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "2",
+      "transferId": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "2",
+      "subUid": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "2",
+      "startTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "2",
+      "endTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "2",
+      "direction": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "51"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "params": {
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "params": {
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "params": {
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "params": {
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "params": {
+      "limit": "101"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "params": {
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "params": {
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "params": {
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "params": {
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "params": {
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "params": {
+      "limit": "101"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "params": {
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "params": {
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.max-transferable",
+    "params": {
+      "coin": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.max-transferable",
+    "params": {},
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.portfolio-overview",
+    "params": {
+      "period": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.portfolio-overview",
+    "params": {},
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "params": {
+      "limit": "2",
+      "startTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "params": {
+      "limit": "2",
+      "endTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "params": {
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "params": {
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "params": {
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "params": {
+      "limit": "101"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "params": {
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "params": {
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "params": {
+      "limit": "2",
+      "startTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "params": {
+      "limit": "2",
+      "endTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "params": {
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "params": {
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "params": {
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "params": {
+      "limit": "101"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "params": {
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "params": {
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "periodType": false,
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "periodType": "flexible",
+      "limit": "2",
+      "startTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "periodType": "flexible",
+      "limit": "2",
+      "endTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "periodType": "flexible",
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "periodType": "flexible",
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "periodType": "flexible",
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "periodType": "flexible",
+      "limit": "101"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "periodType": "flexible",
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "params": {
+      "periodType": "flexible",
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.product",
+    "params": {
+      "coin": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.product",
+    "params": {
+      "filter": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": "2",
+      "coin": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": false,
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": "2",
+      "orderType": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": "2",
+      "startTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": "2",
+      "endTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": "101"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "params": {
+      "periodType": "flexible",
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.redeem-result",
+    "params": {
+      "orderId": false,
+      "periodType": "flexible"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.redeem-result",
+    "params": {
+      "periodType": "flexible"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.redeem-result",
+    "params": {
+      "orderId": "123",
+      "periodType": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.redeem-result",
+    "params": {
+      "orderId": "123"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-info",
+    "params": {
+      "productId": false,
+      "periodType": "flexible"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-info",
+    "params": {
+      "periodType": "flexible"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-info",
+    "params": {
+      "productId": "123",
+      "periodType": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-info",
+    "params": {
+      "productId": "123"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-result",
+    "params": {
+      "orderId": false,
+      "periodType": "flexible"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-result",
+    "params": {
+      "periodType": "flexible"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-result",
+    "params": {
+      "orderId": "123",
+      "periodType": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-result",
+    "params": {
+      "orderId": "123"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "status": false,
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "status": "subscribed",
+      "limit": "2",
+      "startTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "status": "subscribed",
+      "limit": "2",
+      "endTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "status": "subscribed",
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "status": "subscribed",
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "status": "subscribed",
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "status": "subscribed",
+      "limit": "101"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "status": "subscribed",
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "params": {
+      "status": "subscribed",
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "params": {
+      "coin": false,
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "params": {
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "params": {
+      "coin": "USDT",
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "params": {
+      "coin": "USDT",
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "params": {
+      "coin": "USDT",
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "params": {
+      "coin": "USDT",
+      "limit": "101"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "params": {
+      "coin": "USDT",
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "params": {
+      "coin": "USDT",
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": "subscription",
+      "limit": "2",
+      "coin": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": false,
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "limit": "2"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": "subscription",
+      "limit": "2",
+      "startTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": "subscription",
+      "limit": "2",
+      "endTime": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": "subscription",
+      "limit": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": "subscription",
+      "limit": "2",
+      "cursor": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": "subscription",
+      "limit": "0"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": "subscription",
+      "limit": "101"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": "subscription",
+      "limit": "-1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "params": {
+      "type": "subscription",
+      "limit": "1.1"
+    },
+    "semantic": true,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-info",
+    "params": {
+      "productId": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-info",
+    "params": {},
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-result",
+    "params": {
+      "orderId": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-result",
+    "params": {},
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.ltv-convert",
+    "params": {
+      "riskUnitId": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "params": {
+      "toUserId": "123",
+      "inAccountType": "spot",
+      "coin": "USDT",
+      "fromUserId": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "params": {
+      "toUserId": false,
+      "inAccountType": "spot",
+      "coin": "USDT",
+      "fromUserId": "101"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "params": {
+      "inAccountType": "spot",
+      "coin": "USDT",
+      "fromUserId": "101"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "params": {
+      "toUserId": "123",
+      "inAccountType": false,
+      "coin": "USDT",
+      "fromUserId": "101"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "params": {
+      "toUserId": "123",
+      "coin": "USDT",
+      "fromUserId": "101"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "params": {
+      "toUserId": "123",
+      "inAccountType": "spot",
+      "coin": false,
+      "fromUserId": "101"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "params": {
+      "toUserId": "123",
+      "inAccountType": "spot",
+      "fromUserId": "101"
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.transfered",
+    "params": {
+      "coin": "USDT",
+      "userId": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.transfered",
+    "params": {
+      "coin": false
+    },
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.ins-loan.transfered",
+    "params": {},
+    "semantic": false,
+    "method": "GET"
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "params": {
+      "category": false,
+      "orderId": "111111111111111111"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "params": {
+      "orderId": "111111111111111111"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "params": {
+      "category": "SPOT",
+      "orderId": "111111111111111111",
+      "clientOid": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "params": {
+      "category": "SPOT",
+      "orderId": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "autoBorrow": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "bboLevel": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": false,
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "clientOid": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "marginMode": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": false,
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "posSide": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "pxAmendType": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": false,
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "rTokenTimeInForce": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "receiveWindow": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "reduceOnly": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "requestTime": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": false,
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "slLimitPrice": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "slOrderType": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "slTriggerBy": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "slippageTolerance": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "stopLoss": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "stpMode": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": false,
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "takeProfit": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "timeInForce": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "tpLimitPrice": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "tpOrderType": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "tpTriggerBy": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "venue": false
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "1e3",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "-1",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "0"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "market",
+      "price": "10000"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "slippageTolerance": "0.02"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "marginMode": "crossed"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "receiveWindow": "100"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "requestTime": "1700000000000",
+      "receiveWindow": "9"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "takeProfit": "0"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "tpLimitPrice": "1"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "market",
+      "bboLevel": "queue1"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "COIN-FUTURES",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "takeProfit": "1"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "posSide": "long"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "params": {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "qty": "0.0001",
+      "side": "buy",
+      "orderType": "limit",
+      "price": "10000",
+      "reduceOnly": "yes"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "params": {
+      "category": "SPOT"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "params": {
+      "category": "SPOT",
+      "orderId": "1",
+      "clientOid": "abc"
+    },
+    "semantic": false,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "params": {
+      "category": "SPOT",
+      "orderId": "abc"
+    },
+    "semantic": true,
+    "method": "POST"
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "params": {
+      "category": "SPOT",
+      "clientOid": "x y"
+    },
+    "semantic": true,
+    "method": "POST"
+  }
+]

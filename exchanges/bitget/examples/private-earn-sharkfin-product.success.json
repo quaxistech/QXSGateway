@@ -1,0 +1,29 @@
+{
+  "code": "00000",
+  "data": {
+    "endId": "1",
+    "resultList": [
+      {
+        "defaultRate": "7",
+        "endTime": "1696831200000",
+        "farmingEndTime": "1696831200000",
+        "farmingStartTime": "1696744800000",
+        "interestStartTime": "1696838400000",
+        "limitAmount": "500001.0",
+        "lowerRate": "7.06",
+        "minAmount": "0.1",
+        "period": "7",
+        "productCoin": "ETH",
+        "productId": "1",
+        "productName": "USDT/ETH_20231009",
+        "soldAmount": "310187.2",
+        "startTime": "1696744800000",
+        "status": "in_progress",
+        "subscribeCoin": "USDT",
+        "upperRate": "8.8"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1696754489003
+}

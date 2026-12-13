@@ -1,0 +1,10 @@
+{
+  "code": "00000",
+  "data": {
+    "coin": "USDT",
+    "transfered": "1223",
+    "userId": "xxxxxxxxxx"
+  },
+  "msg": "success",
+  "requestTime": 1711697588556
+}

@@ -1,0 +1,20 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "111111111111111112",
+    "list": [
+      {
+        "accountType": "uta",
+        "amount": "100",
+        "coin": "USDT",
+        "createdTime": "1740000000000",
+        "direction": "in",
+        "status": "success",
+        "transferId": "111111111111111111",
+        "updatedTime": "1740000000000"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

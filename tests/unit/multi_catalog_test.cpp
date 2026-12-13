@@ -158,7 +158,7 @@ namespace
         check(!store.snapshot() && !store.initialize(tmp.path) && !store.snapshot(),"missing catalog set not published");
         for (const auto name : names) copy_fixture(source/std::string(name),tmp.path/std::string(name));
         auto loaded=store.initialize(tmp.path);
-        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==165,"all five loaded atomically");
+        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==197,"all five loaded atomically");
         const auto first=store.snapshot();
         check(first==*loaded && !store.initialize(tmp.path),"initial publication once");
         check_contracts(source,*first);

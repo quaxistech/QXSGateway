@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "periodType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "flexible",
+        "fixed"
+      ]
+    },
+    "orderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "subscribe",
+        "redeem",
+        "pay_interest",
+        "deduction"
+      ]
+    },
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "limit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [
+    "periodType"
+  ],
+  "additionalProperties": false
+}

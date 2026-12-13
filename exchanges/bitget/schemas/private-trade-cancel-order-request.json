@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "SPOT",
+        "MARGIN",
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "clientOid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "orderId"
+      ]
+    },
+    {
+      "required": [
+        "clientOid"
+      ]
+    }
+  ]
+}

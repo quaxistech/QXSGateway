@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "autoBorrow": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "bboLevel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "queue1",
+        "queue5",
+        "counterparty1",
+        "counterparty5"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "SPOT",
+        "MARGIN",
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "clientOid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "marginMode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "crossed",
+        "isolated"
+      ]
+    },
+    "orderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "posSide": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "long",
+        "short"
+      ]
+    },
+    "price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "pxAmendType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "qty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "rTokenTimeInForce": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "gtd",
+        "gtc"
+      ]
+    },
+    "receiveWindow": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "reduceOnly": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "requestTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "side": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "slLimitPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "slOrderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "slTriggerBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "market",
+        "mark"
+      ]
+    },
+    "slippageTolerance": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "stopLoss": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "stpMode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "none",
+        "cancel_taker",
+        "cancel_maker",
+        "cancel_both"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "takeProfit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "timeInForce": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "ioc",
+        "fok",
+        "gtc",
+        "post_only",
+        "rpi"
+      ]
+    },
+    "tpLimitPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "tpOrderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "tpTriggerBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "market",
+        "mark"
+      ]
+    },
+    "venue": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "enum": [
+        "internal_market",
+        "lit_market"
+      ]
+    }
+  },
+  "required": [
+    "category",
+    "symbol",
+    "qty",
+    "side",
+    "orderType"
+  ],
+  "additionalProperties": false
+}

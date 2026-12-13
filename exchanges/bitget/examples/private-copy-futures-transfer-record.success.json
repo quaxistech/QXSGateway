@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "amount": "100.00",
+        "coin": "USDT",
+        "createdTime": "1740000000000",
+        "fromType": "spot,uta",
+        "status": "Successful",
+        "toType": "lead",
+        "transferId": "1234567890"
+      }
+    ],
+    "nextCursor": "1234567890"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

@@ -1,0 +1,33 @@
+{
+  "code": "00000",
+  "data": {
+    "apyList": [
+      {
+        "currentApy": "6.00",
+        "maxStepVal": "200.000000",
+        "minStepVal": "0.000000",
+        "rateLevel": "0"
+      },
+      {
+        "currentApy": "50.00",
+        "maxStepVal": "5000.000000",
+        "minStepVal": "200.000000",
+        "rateLevel": "1"
+      }
+    ],
+    "expireTime": "",
+    "interestTime": "1696780800000",
+    "profitPrecision": "6",
+    "redeemDelay": "",
+    "redeemTime": "",
+    "remainingAmount": "4899.999990",
+    "settleMethod": "",
+    "settleTime": "1696867200000",
+    "singleMaxAmount": "2000.000000",
+    "singleMinAmount": "10.000000",
+    "subscribePrecision": "6",
+    "subscribeTime": "1696751519451"
+  },
+  "msg": "success",
+  "requestTime": 1696751519392
+}

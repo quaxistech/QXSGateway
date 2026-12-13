@@ -4,9 +4,9 @@
 namespace quaxis::gateway::bitget {
     // Формат credential file описан в docs/bitget-stage7-private-reads.md.
     // Секрет приходит из существующего CredentialStore, не из IPC params.
-    [[nodiscard]] std::expected<access::SignedFields,Status> sign_rest_read(
+    [[nodiscard]] std::expected<access::SignedFields,Status> sign_rest(
         const catalog::PreparedHttp&,qxs::crypto::ByteView,access::SigningTime);
-    // Статический перечень reviewed GET. Не активирует произвольные записи
+    // Статический перечень reviewed GET/POST. Не активирует произвольные записи
     // runtime-каталога. Для всех операций действует отдельная ACL.
-    [[nodiscard]] std::shared_ptr<const access::PrivateContracts> private_read_contracts();
+    [[nodiscard]] std::shared_ptr<const access::PrivateContracts> private_rest_contracts();
 }

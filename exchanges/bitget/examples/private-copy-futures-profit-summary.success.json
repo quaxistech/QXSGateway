@@ -1,0 +1,10 @@
+{
+  "code": "00000",
+  "data": {
+    "totalAllocatedProfit": "8000.00",
+    "totalPendingProfit": "2000.00",
+    "totalProfit": "10000.00"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

@@ -1,0 +1,13 @@
+{
+  "code": "00000",
+  "data": {
+    "asset": "10000.00",
+    "followerProfit": "1200.00",
+    "maxDrawdown": "0.05",
+    "projectId": "1234567890",
+    "roi": "0.15",
+    "totalProfit": "1500.00"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

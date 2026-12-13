@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "leverage": {
+            "type": "string"
+          },
+          "marginDetails": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "marginCoin": {
+                  "type": "string"
+                },
+                "maxLongCount": {
+                  "type": "string"
+                },
+                "maxShortCount": {
+                  "type": "string"
+                },
+                "remainingLongCount": {
+                  "type": "string"
+                },
+                "remainingShortCount": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "symbol": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

@@ -1,0 +1,440 @@
+{
+  "revision": "bitget-2026-12-13-r11",
+  "activated": false,
+  "review_complete": false,
+  "records": [
+    {
+      "id": "bitget.uta.account.switch-status",
+      "group": "account",
+      "source_id": "accountSettingsGetSwitchStatus",
+      "source_sha256": "dca98cd8c9d5680619424a07030de288961173582e2555474e87ee2c537782c8",
+      "permission": "uta_mgt_master",
+      "documented_rate": 5,
+      "local_rate": 5,
+      "fixture": "private-account-switch-status",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.account.open-interest-limit",
+      "group": "account",
+      "source_id": "riskPositionGetOiLimit",
+      "source_sha256": "aac709b01f6348f152a58c02b0ca6eb6dfa3be9b367ef972ece64f6a9d4e76ae",
+      "permission": "uta_trade",
+      "documented_rate": 5,
+      "local_rate": 5,
+      "fixture": "private-account-open-interest-limit",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.cfd.account.financial-records",
+      "group": "cfd-account",
+      "source_id": "cfdAccountGetFinancialRecords",
+      "source_sha256": "578a96e55aa3ac4839a440b1f2333704871244d92672a89feb98ec1712ca4e1a",
+      "permission": "uta_mgt",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-cfd-account-financial-records",
+      "review_complete": false,
+      "notes": [
+        "Source documents input cursor but gives no selection rule or response token; manual cursor only. No guessed pagination."
+      ]
+    },
+    {
+      "id": "bitget.uta.cfd.account.fund-detail",
+      "group": "cfd-account",
+      "source_id": "cfdAccountGetFundDetail",
+      "source_sha256": "254e3e4db435c740e76635a79ea5a8f74d1ba55e9aeca0601a4d38f90d38bada",
+      "permission": "uta_mgt",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-cfd-account-fund-detail",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.cfd.account.transfer-records",
+      "group": "cfd-account",
+      "source_id": "cfdAccountGetTransferRecords",
+      "source_sha256": "72f4c9646792440db82ceb12cf1f29206755da3a6446b6d319c8bb4093919eda",
+      "permission": "uta_mgt_master",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-cfd-account-transfer-records",
+      "review_complete": false,
+      "notes": [
+        "Local master-only restriction for cross-account/risk-unit query; explicit account grant; provider must verify product membership."
+      ]
+    },
+    {
+      "id": "bitget.uta.copy.futures.current-follower",
+      "group": "copy-trading",
+      "source_id": "copyTradingPublicPrivateGetCurrentFollowers",
+      "source_sha256": "f2140788d2ecaa7bbe1871f5fcc4f206aef4a4faf8c820a8bd8753f1fb4acd12",
+      "permission": "copy_futures_order",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-copy-futures-current-follower",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.copy.futures.history-follower",
+      "group": "copy-trading",
+      "source_id": "copyTradingPublicPrivateGetHistoryFollowers",
+      "source_sha256": "732cac9927f91ad863d4309225a85a81db5271b8bada0bdf628ed5d7e9feacee",
+      "permission": "copy_futures_order",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-copy-futures-history-follower",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.copy.futures.max-transferable",
+      "group": "copy-trading",
+      "source_id": "copyTradingPublicPrivateGetMaxTransferable",
+      "source_sha256": "32e283814e3804a05b1e327968411c29293a3ce59514f6ba7a527aa422cea6f0",
+      "permission": "copy_futures_order",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-copy-futures-max-transferable",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.copy.futures.portfolio-overview",
+      "group": "copy-trading",
+      "source_id": "copyTradingPublicPrivateGetPortfolioOverview",
+      "source_sha256": "dc17da5060982caf0939d9752bd1ece9085811d4bc61d3853af2a690410f4891",
+      "permission": "copy_futures_order",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-copy-futures-portfolio-overview",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.copy.futures.position-summary",
+      "group": "copy-trading",
+      "source_id": "copyTradingPublicPrivateGetPositionSummary",
+      "source_sha256": "0d82752bad9262d0e73bb8804190f1a80928250e4b8532638121c27194ec5b7a",
+      "permission": "copy_futures_position",
+      "documented_rate": 5,
+      "local_rate": 5,
+      "fixture": "private-copy-futures-position-summary",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.copy.futures.profit-details",
+      "group": "copy-trading",
+      "source_id": "copyTradingPublicPrivateGetProfitDetails",
+      "source_sha256": "b3f904db65310f81c3a2bcde9defa3b233a995d83c73d2629c7d47f970e1b4da",
+      "permission": "copy_futures_order",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-copy-futures-profit-details",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.copy.futures.profit-summary",
+      "group": "copy-trading",
+      "source_id": "copyTradingPublicPrivateGetProfitSummary",
+      "source_sha256": "62c2c8396d70dbb904f726eb30c0aec790948f9f3a2d47355bae16e1a0ebc1d2",
+      "permission": "copy_futures_order",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-copy-futures-profit-summary",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.copy.futures.trading-pairs",
+      "group": "copy-trading",
+      "source_id": "copyTradingPublicPrivateGetTradingPairs",
+      "source_sha256": "55643287dacae716f3881c0b2d037ba0848411927616b492bf9fbd1c1b129201",
+      "permission": "copy_futures_order",
+      "documented_rate": 5,
+      "local_rate": 5,
+      "fixture": "private-copy-futures-trading-pairs",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.copy.futures.transfer-record",
+      "group": "copy-trading",
+      "source_id": "copyTradingPublicPrivateGetTransferRecord",
+      "source_sha256": "01468a3776a9d6b505aa959163a1ded6516db34e24c59f9f6f1722bea1ac3cc3",
+      "permission": "copy_futures_order",
+      "documented_rate": 1,
+      "local_rate": 1,
+      "fixture": "private-copy-futures-transfer-record",
+      "review_complete": false,
+      "notes": []
+    },
+    {
+      "id": "bitget.uta.earn.savings.account",
+      "group": "earn",
+      "source_id": "getSavingsAccount",
+      "source_sha256": "3bfadef2d129f8b744c60ecc776e8c4f12a8134a866c9120ab77fcc52b163227",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-savings-account",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.savings.assets",
+      "group": "earn",
+      "source_id": "getSavingsAssets",
+      "source_sha256": "ab3cbd8d2203d39d9aa4814bfb47b2c3b3db72eabf056f223247be4a94114284",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-savings-assets",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.savings.product",
+      "group": "earn",
+      "source_id": "getSavingsProduct",
+      "source_sha256": "bf8cfdb57dc12d27f2e9f2b30b3c4013ceb814f77f8c8cc2cd3789c0a2113486",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-savings-product",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.savings.records",
+      "group": "earn",
+      "source_id": "getSavingsRecords",
+      "source_sha256": "a1a891eb5fed9b43fbf80f9504f9fe904e9736d1c40115c639fe4868b474bad3",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-savings-records",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.savings.redeem-result",
+      "group": "earn",
+      "source_id": "getSavingsRedeemResult",
+      "source_sha256": "1dde5a32e05720db83f4a843697afcee58396e45725ec3158b3be773c51de771",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-savings-redeem-result",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.savings.subscribe-info",
+      "group": "earn",
+      "source_id": "getSavingsSubscribeInfo",
+      "source_sha256": "d226770ea1adac81385a24ee0fb856f01d67fee277e6b386fa825d5a1ea613b7",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-savings-subscribe-info",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.savings.subscribe-result",
+      "group": "earn",
+      "source_id": "getSavingsSubscribeResult",
+      "source_sha256": "2415e11bc9622608a392cb10276b46d908ca8105cc8173ac9a5d46ae9ca99f89",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-savings-subscribe-result",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.sharkfin.account",
+      "group": "earn",
+      "source_id": "getSharkfinAccount",
+      "source_sha256": "936cf32f9fc8476fcc4745a52d958438e55c9cdacdefee4f1c856a67c14a0262",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-sharkfin-account",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.sharkfin.assets",
+      "group": "earn",
+      "source_id": "getSharkfinAssets",
+      "source_sha256": "756025ddbf3e307084ff53544325ac1b679a572651169fd56a360a375d3f940a",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-sharkfin-assets",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.sharkfin.product",
+      "group": "earn",
+      "source_id": "getSharkfinProduct",
+      "source_sha256": "a893f88b4061cc98abe232289a9b58665074b4725d510d2045b963c5e56453e5",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-sharkfin-product",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.sharkfin.records",
+      "group": "earn",
+      "source_id": "getSharkfinRecords",
+      "source_sha256": "ddddbc22a7803ad49cc094430110cbf9646f078f427b4f85e9a843e130f84db0",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-sharkfin-records",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.sharkfin.subscribe-info",
+      "group": "earn",
+      "source_id": "getSharkfinSubscribeInfo",
+      "source_sha256": "c372a817d1f5762a58e2806ec80b9fd264d14f8672796b431b5ec0b3846bf93a",
+      "permission": "uta_mgt",
+      "documented_rate": 10,
+      "local_rate": 10,
+      "fixture": "private-earn-sharkfin-subscribe-info",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.earn.sharkfin.subscribe-result",
+      "group": "earn",
+      "source_id": "getSharkfinSubscribeResult",
+      "source_sha256": "85fd737416a3331b25ba3570f3b329620cfc6916f7420b98742e5bff3b06c18c",
+      "permission": "uta_mgt",
+      "documented_rate": 5,
+      "local_rate": 5,
+      "fixture": "private-earn-sharkfin-subscribe-result",
+      "review_complete": false,
+      "notes": [
+        "Local additional scope restriction; exact endpoint permission is not specified in the stored source. Provider entitlement remains unverified."
+      ]
+    },
+    {
+      "id": "bitget.uta.ins-loan.ltv-convert",
+      "group": "institutional-loan",
+      "source_id": "institutionalLoanGetLTV",
+      "source_sha256": "8d118b1563dabb52fdefee04317a9d0e8401b82b283ba2f41b1229f05df94048",
+      "permission": "uta_mgt_master",
+      "documented_rate": 3,
+      "local_rate": 3,
+      "fixture": "private-ins-loan-ltv-convert",
+      "review_complete": false,
+      "notes": [
+        "Local master-only restriction for cross-account/risk-unit query; explicit account grant; provider must verify product membership."
+      ]
+    },
+    {
+      "id": "bitget.uta.ins-loan.max-transferable",
+      "group": "institutional-loan",
+      "source_id": "institutionalLoanGetMaxTransferable",
+      "source_sha256": "245ae693a3643ba9c159d89960cee30f1dadd9fb2d4d528b30ef910054360537",
+      "permission": "uta_mgt_master",
+      "documented_rate": 3,
+      "local_rate": 3,
+      "fixture": "private-ins-loan-max-transferable",
+      "review_complete": false,
+      "notes": [
+        "Local master-only restriction for cross-account/risk-unit query; explicit account grant; provider must verify product membership."
+      ]
+    },
+    {
+      "id": "bitget.uta.ins-loan.transfered",
+      "group": "institutional-loan",
+      "source_id": "institutionalLoanGetTransferredQuantity",
+      "source_sha256": "0aefab3778114fca4f9618746e9a8de632e288026b4acc1132b2b3dbe3c32227",
+      "permission": "uta_mgt_master",
+      "documented_rate": 3,
+      "local_rate": 3,
+      "fixture": "private-ins-loan-transfered",
+      "review_complete": false,
+      "notes": [
+        "Local master-only restriction for cross-account/risk-unit query; explicit account grant; provider must verify product membership."
+      ]
+    },
+    {
+      "id": "bitget.uta.trade.cancel-order",
+      "group": "trading",
+      "source_id": "utaTradeOrderCancelOrder",
+      "source_sha256": "b7042aa878ca0d7000dc621232a37801685c648b906f19a822aa32831fd9ae76",
+      "permission": "uta_trade_write",
+      "documented_rate": 5,
+      "local_rate": 5,
+      "fixture": "private-trade-cancel-order",
+      "review_complete": false,
+      "notes": [
+        "Exactly one order identifier required locally; category required from official legacy UTA. ACK not terminal; cancelled status needed for confirmation.",
+        "Conservative 5/s/UID covers both crypto and Reality."
+      ]
+    },
+    {
+      "id": "bitget.uta.trade.place-order",
+      "group": "trading",
+      "source_id": "utaTradeOrderPlaceOrder",
+      "source_sha256": "0d94a17ba1c522889734f5ead0074d34ebc903d86a6dbd914ed054d8ac8a5903",
+      "permission": "uta_trade_write",
+      "documented_rate": 10,
+      "local_rate": 5,
+      "fixture": "private-trade-place-order",
+      "review_complete": false,
+      "notes": [
+        "clientOid is generated deterministically by Gateway from verified UID, principal, account and command_id. Supplied clientOid must equal generated value.",
+        "ACK is not terminal; reconciliation reads order-info by generated clientOid and category.",
+        "Conservative per-UID quota 5/s covers rToken and crypto routes without inferring instrument type or whitelist.",
+        "Slippage conflict between current catalog (0.001..0.05, 3 decimals) and legacy UTA (0.01..0.05, 2 decimals): conservative intersection.",
+        "Documented reduce-only replacement can return null orderId."
+      ]
+    }
+  ]
+}

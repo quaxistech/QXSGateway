@@ -140,10 +140,11 @@ namespace quaxis::gateway::access {
             id.id==operation&&id.exchange==exchange&&id.profile==profile&&id.catalog_revision==revision&&id.environment==environment&&
             op.operation->method==method&&op.operation->path==path&&id.effect==effect&&op.operation->auth==auth&&auth!="none"&&!auth.empty()&&valid_identifier(time_profile)&&valid_identifier(time_operation)&&sign&&
             max_sample_age>0ms&&max_sample_age<=5min&&max_uncertainty>0ms&&max_uncertainty<=20s&&(id.effect==Effect::read||evidence)&&
-            (!binding||(id.effect==Effect::read&&binding->validate&&valid_identifier(binding->read_operation)&&!binding->read_path.empty()&&op.operation->permissions.size()==1&&op.operation->permissions.front()==binding->permission));
+            (!binding||((id.effect==Effect::read||bind_write)&&binding->validate&&valid_identifier(binding->read_operation)&&!binding->read_path.empty()&&op.operation->permissions.size()==1&&op.operation->permissions.front()==binding->permission))&&
+            (!bind_write||(id.effect!=Effect::read&&binding&&reconciliation&&reconciliation->parameters&&reconciliation->evidence));
     }
-    // Generic, opt-in adapter binding proof. Only read-only operations can
-    // use this rule. The account.info grant must use the SAME credential.
+    // Generic binding proof: reads and explicitly bound writes.
+    // Account proof and recovery read grants must use the SAME credential.
     PrivateResult PrivateExecutor::execute(const PrivateInvocation& call,const PrivateContract& contract,qxs::ops::Control control){
         if(!contract.binding)return execute_unchecked(call,contract,control);
         try{
@@ -161,12 +162,25 @@ namespace quaxis::gateway::access {
             const auto& guard=read->identity;
             const auto proof_auth=call.admitted->authorize(call.principal,guard,call.account_ref);
             if(!proof_auth||!same_binding(*auth,*proof_auth))return failure(Status::access_denied);
-            // No upstream call, not even account proof, for malformed input.
-            if(auto request=cat::prepare_private_http(*call.resolved.revision,id.id,call.params);!request)
-                return failure(preparation(request.error()));
-            if(!call.command_id.empty())return failure(Status::invalid_request);
+            // Проверяем команду и обе ACL до первого upstream вызова.
+            const bool write=id.effect!=Effect::read;
+            if(write?!valid_identifier(call.command_id):!call.command_id.empty())return failure(Status::invalid_request);
+            if(write&&!journal_)return failure(Status::unavailable);
+            auto request=cat::prepare_private_http(*call.resolved.revision,id.id,call.params);
+            if(!request)return failure(preparation(request.error()));
+            WipePrepared wipe_request{*request};
             auto checked=call;
             if(guard.id!=id.id)checked.session_guards.push_back(guard);
+            if(write){
+                if(!contract.bind_write||!contract.reconciliation)return failure(Status::config_error);
+                const auto* recovery=call.resolved.revision->find(contract.reconciliation->read_operation);
+                if(!recovery||recovery->identity.access!=Access::private_account||recovery->identity.effect!=Effect::read||recovery->auth!=contract.auth||recovery->identity.profile!=id.profile)return failure(Status::config_error);
+                checked.session_guards.push_back(recovery->identity);
+                const CommandScope scope{call.principal,auth->account->exchange,id.profile,auth->account->id,std::string(env(auth->account->environment)),call.command_id};
+                auto reference=contract.bind_write(*request,scope,auth->account->uid);
+                if(!reference)return failure(reference.error());
+                if(!valid_identifier(*reference))return failure(Status::config_error);
+            }
             if(!policies_.authorize_session_dispatch(*call.admitted,call.principal,id,checked.session_guards,call.account_ref,[]{return true;}))
                 return failure(Status::access_denied);
             const PolicySlot::ProofKey key{auth->account->id,auth->credential->id,auth->credential->generation};
@@ -192,7 +206,7 @@ namespace quaxis::gateway::access {
             bool cached=false;
             {
                 std::shared_lock lock(policies_.mutex_);
-                if(policies_.current_==call.admitted){
+                if(!write&&policies_.current_==call.admitted){
                     const auto entry=policies_.proofs_.find(key);
                     if(entry!=policies_.proofs_.end()&&entry->second.expires>ex::Clock::now()){
                         if(!entry->second.claims.contains(rule.permission))return failure(Status::access_denied);
@@ -204,8 +218,9 @@ namespace quaxis::gateway::access {
                 // No new transport, pool, key, time domain or quota engine.
                 // Proof is itself a trusted private read on the same account.
                 auto proof_contract=contract;proof_contract.operation=rule.read_operation;proof_contract.path=rule.read_path;
-                proof_contract.binding.reset();
-                PrivateInvocation proof{{call.resolved.revision,read,call.resolved.envelope},call.admitted,call.principal,call.account_ref,{},"{}",call.session_guards};
+                proof_contract.binding.reset();proof_contract.bind_write={};proof_contract.reconciliation.reset();
+                proof_contract.reconciliation_ref={};proof_contract.evidence={};proof_contract.method=cat::Method::get;proof_contract.effect=Effect::read;
+                PrivateInvocation proof{{call.resolved.revision,read,call.resolved.envelope},call.admitted,call.principal,call.account_ref,{},"{}",checked.session_guards};
                 proof.session_guards.push_back(id);
                 auto result=execute_unchecked(proof,proof_contract,control);
                 if(result.result.status!=Status::ok)return failure(result.result.status);
@@ -267,9 +282,11 @@ namespace quaxis::gateway::access {
             auto prepared=cat::prepare_private_http(*call.resolved.revision,identity.id,call.params);
             if(!prepared)return failure(preparation(prepared.error()));
             WipePrepared wipe_prepared{*prepared};
-            std::string ref;if(write&&contract.reconciliation_ref){auto r=contract.reconciliation_ref(*prepared,call.command_id);if(!r)return failure(r.error());ref=std::move(*r);if(!ref.empty()&&!valid_identifier(ref))return failure(Status::config_error);}
             const auto& a=*authorized->account;const auto& c=*authorized->credential;
             CommandScope scope{call.principal,a.exchange,identity.profile,a.id,std::string(env(a.environment)),call.command_id};
+            std::string ref;
+            if(write&&contract.bind_write){auto r=contract.bind_write(*prepared,scope,a.uid);if(!r)return failure(r.error());ref=std::move(*r);if(!valid_identifier(ref))return failure(Status::config_error);}
+            else if(write&&contract.reconciliation_ref){auto r=contract.reconciliation_ref(*prepared,call.command_id);if(!r)return failure(r.error());ref=std::move(*r);if(!ref.empty()&&!valid_identifier(ref))return failure(Status::config_error);}
             std::string unsigned_bytes;
             if(write){
                 if(!journal_)return failure(Status::unavailable);
@@ -377,7 +394,7 @@ namespace quaxis::gateway::access {
             if(!qxs::ops::check(control))return std::unexpected(stopped(control));
             auto scope=decode_scope(item.scope);if(!scope)return CommandState::unknown_outcome;
             if(id.id!=item.operation_id||id.access!=Access::private_account||
-                (id.kind!=OperationKind::rest&&id.kind!=OperationKind::websocket_rpc)||id.effect==Effect::unspecified||id.effect==Effect::read||id.exchange!=scope->exchange||id.profile!=scope->profile||id.catalog_revision!=item.revision||env(id.environment)!=scope->environment||!rec.parameters||!rec.evidence)return CommandState::unknown_outcome;
+                (id.kind!=OperationKind::rest&&id.kind!=OperationKind::websocket_rpc)||id.effect==Effect::unspecified||id.effect==Effect::read||id.exchange!=scope->exchange||id.profile!=scope->profile||(id.catalog_revision!=item.revision&&!rec.compatible_revisions.contains(item.revision))||env(id.environment)!=scope->environment||!rec.parameters||!rec.evidence)return CommandState::unknown_outcome;
             auto read=snapshot.resolve(rec.read_operation);auto read_contract=contracts.find(rec.read_operation);
             if(!read||read_contract==contracts.end()||!read_contract->second.matches(*read))return CommandState::unknown_outcome;
             const auto& ri=read->operation->identity;

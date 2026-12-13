@@ -1,0 +1,10 @@
+{
+  "code": "00000",
+  "data": {
+    "borrowMaxTransfer": "0",
+    "coin": "USDT",
+    "maxTransfer": "15000000"
+  },
+  "msg": "success",
+  "requestTime": 1764662400000
+}

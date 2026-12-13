@@ -1,0 +1,82 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "balanceAfter": {
+            "type": "number"
+          },
+          "balanceBefore": {
+            "type": "number"
+          },
+          "balanceChange": {
+            "type": "number"
+          },
+          "cashFlow": {
+            "type": "number"
+          },
+          "closePrice": {
+            "type": "number"
+          },
+          "creditAfter": {
+            "type": "number"
+          },
+          "creditBefore": {
+            "type": "number"
+          },
+          "creditChange": {
+            "type": "number"
+          },
+          "fee": {
+            "type": "number"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "openPrice": {
+            "type": "number"
+          },
+          "orderId": {
+            "type": "integer"
+          },
+          "qty": {
+            "type": "number"
+          },
+          "side": {
+            "type": "integer"
+          },
+          "swap": {
+            "type": "number"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

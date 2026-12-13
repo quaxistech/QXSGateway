@@ -1,0 +1,11 @@
+{
+  "code": "00000",
+  "data": {
+    "marketMakerLimit": "0",
+    "masterSubLimit": "9173.8782",
+    "singleUserLimit": "2766.30748",
+    "symbol": "BTCUSDT"
+  },
+  "msg": "success",
+  "requestTime": 1764170997805
+}

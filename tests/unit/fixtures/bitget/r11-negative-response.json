@@ -1,0 +1,2166 @@
+[
+  {
+    "id": "bitget.uta.account.switch-status",
+    "payload": {
+      "data": {
+        "reason": "upgrade_disabled",
+        "status": "fail"
+      },
+      "msg": "success",
+      "requestTime": 1746687063471
+    }
+  },
+  {
+    "id": "bitget.uta.account.switch-status",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "reason": "upgrade_disabled",
+        "status": "fail"
+      },
+      "requestTime": 1746687063471
+    }
+  },
+  {
+    "id": "bitget.uta.account.switch-status",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "reason": "upgrade_disabled",
+        "status": "fail"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.account.switch-status",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1746687063471
+    }
+  },
+  {
+    "id": "bitget.uta.account.open-interest-limit",
+    "payload": {
+      "data": {
+        "marketMakerLimit": "0",
+        "masterSubLimit": "9173.8782",
+        "singleUserLimit": "2766.30748",
+        "symbol": "BTCUSDT"
+      },
+      "msg": "success",
+      "requestTime": 1764170997805
+    }
+  },
+  {
+    "id": "bitget.uta.account.open-interest-limit",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "marketMakerLimit": "0",
+        "masterSubLimit": "9173.8782",
+        "singleUserLimit": "2766.30748",
+        "symbol": "BTCUSDT"
+      },
+      "requestTime": 1764170997805
+    }
+  },
+  {
+    "id": "bitget.uta.account.open-interest-limit",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "marketMakerLimit": "0",
+        "masterSubLimit": "9173.8782",
+        "singleUserLimit": "2766.30748",
+        "symbol": "BTCUSDT"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.account.open-interest-limit",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1764170997805
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "payload": {
+      "data": [
+        {
+          "balanceAfter": 9999.5,
+          "balanceBefore": 9989.5,
+          "balanceChange": 10,
+          "cashFlow": 10.5,
+          "closePrice": 2620,
+          "creditAfter": 0,
+          "creditBefore": 0,
+          "creditChange": 0,
+          "fee": 0.5,
+          "id": 1,
+          "openPrice": 2610,
+          "orderId": 111111111111111100,
+          "qty": 1,
+          "side": 1,
+          "swap": 0,
+          "symbol": "XAUUSD",
+          "ts": 1740000000000
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "balanceAfter": 9999.5,
+          "balanceBefore": 9989.5,
+          "balanceChange": 10,
+          "cashFlow": 10.5,
+          "closePrice": 2620,
+          "creditAfter": 0,
+          "creditBefore": 0,
+          "creditChange": 0,
+          "fee": 0.5,
+          "id": 1,
+          "openPrice": 2610,
+          "orderId": 111111111111111100,
+          "qty": 1,
+          "side": 1,
+          "swap": 0,
+          "symbol": "XAUUSD",
+          "ts": 1740000000000
+        }
+      ],
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "balanceAfter": 9999.5,
+          "balanceBefore": 9989.5,
+          "balanceChange": 10,
+          "cashFlow": 10.5,
+          "closePrice": 2620,
+          "creditAfter": 0,
+          "creditBefore": 0,
+          "creditChange": 0,
+          "fee": 0.5,
+          "id": 1,
+          "openPrice": 2610,
+          "orderId": 111111111111111100,
+          "qty": 1,
+          "side": 1,
+          "swap": 0,
+          "symbol": "XAUUSD",
+          "ts": 1740000000000
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.financial-records",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.fund-detail",
+    "payload": {
+      "data": {
+        "balance": "10000",
+        "credit": "0",
+        "currency": "USD",
+        "equity": "10010.5",
+        "frozen": "0",
+        "leverage": "500",
+        "marginCall": "100",
+        "marginFree": "9800",
+        "marginLevel": "5000",
+        "marginStopOut": "50",
+        "marginUsed": "200",
+        "pnl": "10.5",
+        "status": "normal",
+        "swap": "0"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.fund-detail",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "balance": "10000",
+        "credit": "0",
+        "currency": "USD",
+        "equity": "10010.5",
+        "frozen": "0",
+        "leverage": "500",
+        "marginCall": "100",
+        "marginFree": "9800",
+        "marginLevel": "5000",
+        "marginStopOut": "50",
+        "marginUsed": "200",
+        "pnl": "10.5",
+        "status": "normal",
+        "swap": "0"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.fund-detail",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "balance": "10000",
+        "credit": "0",
+        "currency": "USD",
+        "equity": "10010.5",
+        "frozen": "0",
+        "leverage": "500",
+        "marginCall": "100",
+        "marginFree": "9800",
+        "marginLevel": "5000",
+        "marginStopOut": "50",
+        "marginUsed": "200",
+        "pnl": "10.5",
+        "status": "normal",
+        "swap": "0"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.fund-detail",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "payload": {
+      "data": {
+        "cursor": "111111111111111112",
+        "list": [
+          {
+            "accountType": "uta",
+            "amount": "100",
+            "coin": "USDT",
+            "createdTime": "1740000000000",
+            "direction": "in",
+            "status": "success",
+            "transferId": "111111111111111111",
+            "updatedTime": "1740000000000"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "cursor": "111111111111111112",
+        "list": [
+          {
+            "accountType": "uta",
+            "amount": "100",
+            "coin": "USDT",
+            "createdTime": "1740000000000",
+            "direction": "in",
+            "status": "success",
+            "transferId": "111111111111111111",
+            "updatedTime": "1740000000000"
+          }
+        ]
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "cursor": "111111111111111112",
+        "list": [
+          {
+            "accountType": "uta",
+            "amount": "100",
+            "coin": "USDT",
+            "createdTime": "1740000000000",
+            "direction": "in",
+            "status": "success",
+            "transferId": "111111111111111111",
+            "updatedTime": "1740000000000"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer-records",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "payload": {
+      "data": {
+        "list": [
+          {
+            "canRemove": "no",
+            "estimateAssets": "10000.00",
+            "followDays": "30",
+            "followerName": "Alice",
+            "startTime": "1740000000000",
+            "totalAssets": "10500.00",
+            "totalInvestment": "9500.00",
+            "totalProfit": "500.00",
+            "totalShareProfit": "50.00"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "canRemove": "no",
+            "estimateAssets": "10000.00",
+            "followDays": "30",
+            "followerName": "Alice",
+            "startTime": "1740000000000",
+            "totalAssets": "10500.00",
+            "totalInvestment": "9500.00",
+            "totalProfit": "500.00",
+            "totalShareProfit": "50.00"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "canRemove": "no",
+            "estimateAssets": "10000.00",
+            "followDays": "30",
+            "followerName": "Alice",
+            "startTime": "1740000000000",
+            "totalAssets": "10500.00",
+            "totalInvestment": "9500.00",
+            "totalProfit": "500.00",
+            "totalShareProfit": "50.00"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.current-follower",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "payload": {
+      "data": {
+        "list": [
+          {
+            "endTime": "1740000000000",
+            "followerName": "Bob",
+            "startTime": "1730000000000",
+            "totalInvestment": "5000.00",
+            "totalProfit": "200.00",
+            "totalShareProfit": "20.00"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "endTime": "1740000000000",
+            "followerName": "Bob",
+            "startTime": "1730000000000",
+            "totalInvestment": "5000.00",
+            "totalProfit": "200.00",
+            "totalShareProfit": "20.00"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "endTime": "1740000000000",
+            "followerName": "Bob",
+            "startTime": "1730000000000",
+            "totalInvestment": "5000.00",
+            "totalProfit": "200.00",
+            "totalShareProfit": "20.00"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.history-follower",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.max-transferable",
+    "payload": {
+      "data": {
+        "available": "1200.00",
+        "maxTransferable": "1000.00"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.max-transferable",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "available": "1200.00",
+        "maxTransferable": "1000.00"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.max-transferable",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "available": "1200.00",
+        "maxTransferable": "1000.00"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.max-transferable",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.portfolio-overview",
+    "payload": {
+      "data": {
+        "asset": "10000.00",
+        "followerProfit": "1200.00",
+        "maxDrawdown": "0.05",
+        "projectId": "1234567890",
+        "roi": "0.15",
+        "totalProfit": "1500.00"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.portfolio-overview",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "asset": "10000.00",
+        "followerProfit": "1200.00",
+        "maxDrawdown": "0.05",
+        "projectId": "1234567890",
+        "roi": "0.15",
+        "totalProfit": "1500.00"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.portfolio-overview",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "asset": "10000.00",
+        "followerProfit": "1200.00",
+        "maxDrawdown": "0.05",
+        "projectId": "1234567890",
+        "roi": "0.15",
+        "totalProfit": "1500.00"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.portfolio-overview",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.position-summary",
+    "payload": {
+      "data": [
+        {
+          "avgPrice": "2039.49",
+          "holdSide": "long",
+          "holdSize": "0.01",
+          "leverage": "10",
+          "liqPrice": "0",
+          "margin": "2.04900984",
+          "marginMode": "crossed",
+          "markPrice": "2040.44",
+          "positionValue": "20.4044",
+          "realizedPnl": "-0.0085658580000000",
+          "roi": "0.0046363857202896",
+          "symbol": "ETHUSDT",
+          "unrealizedPnl": "0.0095"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1774957537393
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.position-summary",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "avgPrice": "2039.49",
+          "holdSide": "long",
+          "holdSize": "0.01",
+          "leverage": "10",
+          "liqPrice": "0",
+          "margin": "2.04900984",
+          "marginMode": "crossed",
+          "markPrice": "2040.44",
+          "positionValue": "20.4044",
+          "realizedPnl": "-0.0085658580000000",
+          "roi": "0.0046363857202896",
+          "symbol": "ETHUSDT",
+          "unrealizedPnl": "0.0095"
+        }
+      ],
+      "requestTime": 1774957537393
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.position-summary",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "avgPrice": "2039.49",
+          "holdSide": "long",
+          "holdSize": "0.01",
+          "leverage": "10",
+          "liqPrice": "0",
+          "margin": "2.04900984",
+          "marginMode": "crossed",
+          "markPrice": "2040.44",
+          "positionValue": "20.4044",
+          "realizedPnl": "-0.0085658580000000",
+          "roi": "0.0046363857202896",
+          "symbol": "ETHUSDT",
+          "unrealizedPnl": "0.0095"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.position-summary",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1774957537393
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "payload": {
+      "data": {
+        "list": [
+          {
+            "allocatedPnl": "400.00",
+            "followerName": "Alice",
+            "pendingPnl": "100.00",
+            "profit": "500.00",
+            "reason": "period",
+            "settleTime": "1740000000000",
+            "shareProfit": "50.00",
+            "shareRatio": "0.1"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "allocatedPnl": "400.00",
+            "followerName": "Alice",
+            "pendingPnl": "100.00",
+            "profit": "500.00",
+            "reason": "period",
+            "settleTime": "1740000000000",
+            "shareProfit": "50.00",
+            "shareRatio": "0.1"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "allocatedPnl": "400.00",
+            "followerName": "Alice",
+            "pendingPnl": "100.00",
+            "profit": "500.00",
+            "reason": "period",
+            "settleTime": "1740000000000",
+            "shareProfit": "50.00",
+            "shareRatio": "0.1"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-details",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-summary",
+    "payload": {
+      "data": {
+        "totalAllocatedProfit": "8000.00",
+        "totalPendingProfit": "2000.00",
+        "totalProfit": "10000.00"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-summary",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "totalAllocatedProfit": "8000.00",
+        "totalPendingProfit": "2000.00",
+        "totalProfit": "10000.00"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-summary",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "totalAllocatedProfit": "8000.00",
+        "totalPendingProfit": "2000.00",
+        "totalProfit": "10000.00"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.profit-summary",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.trading-pairs",
+    "payload": {
+      "data": [
+        {
+          "leverage": "50",
+          "marginDetails": [
+            {
+              "marginCoin": "USDT",
+              "maxLongCount": "9600000",
+              "maxShortCount": "9600000",
+              "remainingLongCount": "9600000",
+              "remainingShortCount": "9600000"
+            }
+          ],
+          "symbol": "ADAUSDT"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1774957070136
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.trading-pairs",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "leverage": "50",
+          "marginDetails": [
+            {
+              "marginCoin": "USDT",
+              "maxLongCount": "9600000",
+              "maxShortCount": "9600000",
+              "remainingLongCount": "9600000",
+              "remainingShortCount": "9600000"
+            }
+          ],
+          "symbol": "ADAUSDT"
+        }
+      ],
+      "requestTime": 1774957070136
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.trading-pairs",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "leverage": "50",
+          "marginDetails": [
+            {
+              "marginCoin": "USDT",
+              "maxLongCount": "9600000",
+              "maxShortCount": "9600000",
+              "remainingLongCount": "9600000",
+              "remainingShortCount": "9600000"
+            }
+          ],
+          "symbol": "ADAUSDT"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.trading-pairs",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1774957070136
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "payload": {
+      "data": {
+        "list": [
+          {
+            "amount": "100.00",
+            "coin": "USDT",
+            "createdTime": "1740000000000",
+            "fromType": "spot,uta",
+            "status": "Successful",
+            "toType": "lead",
+            "transferId": "1234567890"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "amount": "100.00",
+            "coin": "USDT",
+            "createdTime": "1740000000000",
+            "fromType": "spot,uta",
+            "status": "Successful",
+            "toType": "lead",
+            "transferId": "1234567890"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "list": [
+          {
+            "amount": "100.00",
+            "coin": "USDT",
+            "createdTime": "1740000000000",
+            "fromType": "spot,uta",
+            "status": "Successful",
+            "toType": "lead",
+            "transferId": "1234567890"
+          }
+        ],
+        "nextCursor": "1234567890"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer-record",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1740000000000
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.account",
+    "payload": {
+      "data": {
+        "btc24hEarning": "0.00000009",
+        "btcAmount": "0.35821314",
+        "btcTotalEarning": "0.00000761",
+        "usdt24hEarning": "0.00263912",
+        "usdtAmount": "9481.55500000",
+        "usdtTotalEarning": "0.20145653"
+      },
+      "msg": "success",
+      "requestTime": 1696748551073
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.account",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "btc24hEarning": "0.00000009",
+        "btcAmount": "0.35821314",
+        "btcTotalEarning": "0.00000761",
+        "usdt24hEarning": "0.00263912",
+        "usdtAmount": "9481.55500000",
+        "usdtTotalEarning": "0.20145653"
+      },
+      "requestTime": 1696748551073
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.account",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "btc24hEarning": "0.00000009",
+        "btcAmount": "0.35821314",
+        "btcTotalEarning": "0.00000761",
+        "usdt24hEarning": "0.00263912",
+        "usdtAmount": "9481.55500000",
+        "usdtTotalEarning": "0.20145653"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.account",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696748551073
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "payload": {
+      "data": {
+        "endId": "123456789",
+        "resultList": [
+          {
+            "allowRedemption": "",
+            "apy": [
+              {
+                "currentApy": "6.00",
+                "maxApy": "200.000000",
+                "minApy": "0.000000",
+                "rateLevel": "1"
+              }
+            ],
+            "holdAmount": "100.000",
+            "holdDays": "",
+            "interestCoin": "BGB",
+            "lastProfit": "0.01643800",
+            "orderId": "xxxx",
+            "period": "",
+            "periodType": "flexible",
+            "productCoin": "BGB",
+            "productId": "123123123",
+            "productLevel": "normal",
+            "status": "in_holding",
+            "totalProfit": "1.25479000"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1696748867881
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "123456789",
+        "resultList": [
+          {
+            "allowRedemption": "",
+            "apy": [
+              {
+                "currentApy": "6.00",
+                "maxApy": "200.000000",
+                "minApy": "0.000000",
+                "rateLevel": "1"
+              }
+            ],
+            "holdAmount": "100.000",
+            "holdDays": "",
+            "interestCoin": "BGB",
+            "lastProfit": "0.01643800",
+            "orderId": "xxxx",
+            "period": "",
+            "periodType": "flexible",
+            "productCoin": "BGB",
+            "productId": "123123123",
+            "productLevel": "normal",
+            "status": "in_holding",
+            "totalProfit": "1.25479000"
+          }
+        ]
+      },
+      "requestTime": 1696748867881
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "123456789",
+        "resultList": [
+          {
+            "allowRedemption": "",
+            "apy": [
+              {
+                "currentApy": "6.00",
+                "maxApy": "200.000000",
+                "minApy": "0.000000",
+                "rateLevel": "1"
+              }
+            ],
+            "holdAmount": "100.000",
+            "holdDays": "",
+            "interestCoin": "BGB",
+            "lastProfit": "0.01643800",
+            "orderId": "xxxx",
+            "period": "",
+            "periodType": "flexible",
+            "productCoin": "BGB",
+            "productId": "123123123",
+            "productLevel": "normal",
+            "status": "in_holding",
+            "totalProfit": "1.25479000"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.assets",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696748867881
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.product",
+    "payload": {
+      "data": [
+        {
+          "advanceRedeem": "",
+          "apyList": [
+            {
+              "currentApy": "6.00",
+              "maxStepVal": "200.000000",
+              "minStepVal": "0.000000",
+              "rateLevel": "0"
+            },
+            {
+              "currentApy": "50.00",
+              "maxStepVal": "5000.000000",
+              "minStepVal": "200.000000",
+              "rateLevel": "1"
+            }
+          ],
+          "apyType": "ladder",
+          "coin": "BGB",
+          "period": "",
+          "periodType": "flexible",
+          "productId": "12313123",
+          "productLevel": "normal",
+          "settleMethod": "",
+          "status": "in_progress"
+        }
+      ],
+      "msg": "success",
+      "requestTime": 1696747382760
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.product",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "advanceRedeem": "",
+          "apyList": [
+            {
+              "currentApy": "6.00",
+              "maxStepVal": "200.000000",
+              "minStepVal": "0.000000",
+              "rateLevel": "0"
+            },
+            {
+              "currentApy": "50.00",
+              "maxStepVal": "5000.000000",
+              "minStepVal": "200.000000",
+              "rateLevel": "1"
+            }
+          ],
+          "apyType": "ladder",
+          "coin": "BGB",
+          "period": "",
+          "periodType": "flexible",
+          "productId": "12313123",
+          "productLevel": "normal",
+          "settleMethod": "",
+          "status": "in_progress"
+        }
+      ],
+      "requestTime": 1696747382760
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.product",
+    "payload": {
+      "code": "00000",
+      "data": [
+        {
+          "advanceRedeem": "",
+          "apyList": [
+            {
+              "currentApy": "6.00",
+              "maxStepVal": "200.000000",
+              "minStepVal": "0.000000",
+              "rateLevel": "0"
+            },
+            {
+              "currentApy": "50.00",
+              "maxStepVal": "5000.000000",
+              "minStepVal": "200.000000",
+              "rateLevel": "1"
+            }
+          ],
+          "apyType": "ladder",
+          "coin": "BGB",
+          "period": "",
+          "periodType": "flexible",
+          "productId": "12313123",
+          "productLevel": "normal",
+          "settleMethod": "",
+          "status": "in_progress"
+        }
+      ],
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.product",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696747382760
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "payload": {
+      "data": {
+        "endId": "456456456456",
+        "resultList": [
+          {
+            "amount": "200.000000",
+            "coinName": "BGB",
+            "orderId": "123123123123",
+            "orderType": "redeem",
+            "period": "",
+            "productLevel": "normal",
+            "productType": "flexible",
+            "settleCoinName": "BGB",
+            "ts": "1695797014392"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1696749517654
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "456456456456",
+        "resultList": [
+          {
+            "amount": "200.000000",
+            "coinName": "BGB",
+            "orderId": "123123123123",
+            "orderType": "redeem",
+            "period": "",
+            "productLevel": "normal",
+            "productType": "flexible",
+            "settleCoinName": "BGB",
+            "ts": "1695797014392"
+          }
+        ]
+      },
+      "requestTime": 1696749517654
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "456456456456",
+        "resultList": [
+          {
+            "amount": "200.000000",
+            "coinName": "BGB",
+            "orderId": "123123123123",
+            "orderType": "redeem",
+            "period": "",
+            "productLevel": "normal",
+            "productType": "flexible",
+            "settleCoinName": "BGB",
+            "ts": "1695797014392"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.records",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696749517654
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.redeem-result",
+    "payload": {
+      "data": {
+        "msg": "",
+        "result": "success"
+      },
+      "msg": "success",
+      "requestTime": 1696752594890
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.redeem-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "msg": "",
+        "result": "success"
+      },
+      "requestTime": 1696752594890
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.redeem-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "msg": "",
+        "result": "success"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.redeem-result",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696752594890
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-info",
+    "payload": {
+      "data": {
+        "apyList": [
+          {
+            "currentApy": "6.00",
+            "maxStepVal": "200.000000",
+            "minStepVal": "0.000000",
+            "rateLevel": "0"
+          },
+          {
+            "currentApy": "50.00",
+            "maxStepVal": "5000.000000",
+            "minStepVal": "200.000000",
+            "rateLevel": "1"
+          }
+        ],
+        "expireTime": "",
+        "interestTime": "1696780800000",
+        "profitPrecision": "6",
+        "redeemDelay": "",
+        "redeemTime": "",
+        "remainingAmount": "4899.999990",
+        "settleMethod": "",
+        "settleTime": "1696867200000",
+        "singleMaxAmount": "2000.000000",
+        "singleMinAmount": "10.000000",
+        "subscribePrecision": "6",
+        "subscribeTime": "1696751519451"
+      },
+      "msg": "success",
+      "requestTime": 1696751519392
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "apyList": [
+          {
+            "currentApy": "6.00",
+            "maxStepVal": "200.000000",
+            "minStepVal": "0.000000",
+            "rateLevel": "0"
+          },
+          {
+            "currentApy": "50.00",
+            "maxStepVal": "5000.000000",
+            "minStepVal": "200.000000",
+            "rateLevel": "1"
+          }
+        ],
+        "expireTime": "",
+        "interestTime": "1696780800000",
+        "profitPrecision": "6",
+        "redeemDelay": "",
+        "redeemTime": "",
+        "remainingAmount": "4899.999990",
+        "settleMethod": "",
+        "settleTime": "1696867200000",
+        "singleMaxAmount": "2000.000000",
+        "singleMinAmount": "10.000000",
+        "subscribePrecision": "6",
+        "subscribeTime": "1696751519451"
+      },
+      "requestTime": 1696751519392
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "apyList": [
+          {
+            "currentApy": "6.00",
+            "maxStepVal": "200.000000",
+            "minStepVal": "0.000000",
+            "rateLevel": "0"
+          },
+          {
+            "currentApy": "50.00",
+            "maxStepVal": "5000.000000",
+            "minStepVal": "200.000000",
+            "rateLevel": "1"
+          }
+        ],
+        "expireTime": "",
+        "interestTime": "1696780800000",
+        "profitPrecision": "6",
+        "redeemDelay": "",
+        "redeemTime": "",
+        "remainingAmount": "4899.999990",
+        "settleMethod": "",
+        "settleTime": "1696867200000",
+        "singleMaxAmount": "2000.000000",
+        "singleMinAmount": "10.000000",
+        "subscribePrecision": "6",
+        "subscribeTime": "1696751519451"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-info",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696751519392
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-result",
+    "payload": {
+      "data": {
+        "msg": "",
+        "result": "success"
+      },
+      "msg": "success",
+      "requestTime": 1696752594890
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "msg": "",
+        "result": "success"
+      },
+      "requestTime": 1696752594890
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "msg": "",
+        "result": "success"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe-result",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696752594890
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.account",
+    "payload": {
+      "data": {
+        "btcHistoricalAmount": "0.00000000",
+        "btcSubscribeAmount": "0.00000000",
+        "btcTotalEarning": "0.00000000",
+        "usdtHistoricalAmount": "0.00000000",
+        "usdtSubscribeAmount": "0.00",
+        "usdtTotalEarning": "0.00000000"
+      },
+      "msg": "success",
+      "requestTime": 1696755312297
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.account",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "btcHistoricalAmount": "0.00000000",
+        "btcSubscribeAmount": "0.00000000",
+        "btcTotalEarning": "0.00000000",
+        "usdtHistoricalAmount": "0.00000000",
+        "usdtSubscribeAmount": "0.00",
+        "usdtTotalEarning": "0.00000000"
+      },
+      "requestTime": 1696755312297
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.account",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "btcHistoricalAmount": "0.00000000",
+        "btcSubscribeAmount": "0.00000000",
+        "btcTotalEarning": "0.00000000",
+        "usdtHistoricalAmount": "0.00000000",
+        "usdtSubscribeAmount": "0.00",
+        "usdtTotalEarning": "0.00000000"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.account",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696755312297
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "payload": {
+      "data": {
+        "endId": "456456456",
+        "resultList": [
+          {
+            "interestAmount": "",
+            "interestEndTime": "1697803980000",
+            "interestStartTime": "1697199180000",
+            "productCoin": "BTC",
+            "productId": "12312313",
+            "productStatus": "running",
+            "settleTime": "1697803980000",
+            "subscribeCoin": "USDT",
+            "trend": "up"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1696756316611
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "456456456",
+        "resultList": [
+          {
+            "interestAmount": "",
+            "interestEndTime": "1697803980000",
+            "interestStartTime": "1697199180000",
+            "productCoin": "BTC",
+            "productId": "12312313",
+            "productStatus": "running",
+            "settleTime": "1697803980000",
+            "subscribeCoin": "USDT",
+            "trend": "up"
+          }
+        ]
+      },
+      "requestTime": 1696756316611
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "456456456",
+        "resultList": [
+          {
+            "interestAmount": "",
+            "interestEndTime": "1697803980000",
+            "interestStartTime": "1697199180000",
+            "productCoin": "BTC",
+            "productId": "12312313",
+            "productStatus": "running",
+            "settleTime": "1697803980000",
+            "subscribeCoin": "USDT",
+            "trend": "up"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.assets",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696756316611
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "payload": {
+      "data": {
+        "endId": "1",
+        "resultList": [
+          {
+            "defaultRate": "7",
+            "endTime": "1696831200000",
+            "farmingEndTime": "1696831200000",
+            "farmingStartTime": "1696744800000",
+            "interestStartTime": "1696838400000",
+            "limitAmount": "500001.0",
+            "lowerRate": "7.06",
+            "minAmount": "0.1",
+            "period": "7",
+            "productCoin": "ETH",
+            "productId": "1",
+            "productName": "USDT/ETH_20231009",
+            "soldAmount": "310187.2",
+            "startTime": "1696744800000",
+            "status": "in_progress",
+            "subscribeCoin": "USDT",
+            "upperRate": "8.8"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1696754489003
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "1",
+        "resultList": [
+          {
+            "defaultRate": "7",
+            "endTime": "1696831200000",
+            "farmingEndTime": "1696831200000",
+            "farmingStartTime": "1696744800000",
+            "interestStartTime": "1696838400000",
+            "limitAmount": "500001.0",
+            "lowerRate": "7.06",
+            "minAmount": "0.1",
+            "period": "7",
+            "productCoin": "ETH",
+            "productId": "1",
+            "productName": "USDT/ETH_20231009",
+            "soldAmount": "310187.2",
+            "startTime": "1696744800000",
+            "status": "in_progress",
+            "subscribeCoin": "USDT",
+            "upperRate": "8.8"
+          }
+        ]
+      },
+      "requestTime": 1696754489003
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "1",
+        "resultList": [
+          {
+            "defaultRate": "7",
+            "endTime": "1696831200000",
+            "farmingEndTime": "1696831200000",
+            "farmingStartTime": "1696744800000",
+            "interestStartTime": "1696838400000",
+            "limitAmount": "500001.0",
+            "lowerRate": "7.06",
+            "minAmount": "0.1",
+            "period": "7",
+            "productCoin": "ETH",
+            "productId": "1",
+            "productName": "USDT/ETH_20231009",
+            "soldAmount": "310187.2",
+            "startTime": "1696744800000",
+            "status": "in_progress",
+            "subscribeCoin": "USDT",
+            "upperRate": "8.8"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.product",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696754489003
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "payload": {
+      "data": {
+        "endId": "1",
+        "resultList": [
+          {
+            "amount": "100.00000000",
+            "orderId": "1",
+            "period": "7",
+            "product": "USDT/BTC_20231013",
+            "ts": "1696756278760",
+            "type": "subscription"
+          }
+        ]
+      },
+      "msg": "success",
+      "requestTime": 1696757048457
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "1",
+        "resultList": [
+          {
+            "amount": "100.00000000",
+            "orderId": "1",
+            "period": "7",
+            "product": "USDT/BTC_20231013",
+            "ts": "1696756278760",
+            "type": "subscription"
+          }
+        ]
+      },
+      "requestTime": 1696757048457
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "endId": "1",
+        "resultList": [
+          {
+            "amount": "100.00000000",
+            "orderId": "1",
+            "period": "7",
+            "product": "USDT/BTC_20231013",
+            "ts": "1696756278760",
+            "type": "subscription"
+          }
+        ]
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.records",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696757048457
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-info",
+    "payload": {
+      "data": {
+        "availableBalance": "788",
+        "currentPrice": "30211.23",
+        "defaultRate": "1.00",
+        "expirationTime": "1697803980000",
+        "interestTime": "1697199180000",
+        "maxPrice": "32000.00",
+        "maxRate": "20.00",
+        "minPrice": "28000.00",
+        "minRate": "5.00",
+        "period": "7",
+        "productCoin": "BTC",
+        "productMinAmount": "0.00100000",
+        "profitPrecision": "8",
+        "remainingAmount": "400.00000000",
+        "subscribeCoin": "USDT",
+        "subscribePrecision": "8",
+        "userAmount": "500.00000000"
+      },
+      "msg": "success",
+      "requestTime": 1696757209022
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "availableBalance": "788",
+        "currentPrice": "30211.23",
+        "defaultRate": "1.00",
+        "expirationTime": "1697803980000",
+        "interestTime": "1697199180000",
+        "maxPrice": "32000.00",
+        "maxRate": "20.00",
+        "minPrice": "28000.00",
+        "minRate": "5.00",
+        "period": "7",
+        "productCoin": "BTC",
+        "productMinAmount": "0.00100000",
+        "profitPrecision": "8",
+        "remainingAmount": "400.00000000",
+        "subscribeCoin": "USDT",
+        "subscribePrecision": "8",
+        "userAmount": "500.00000000"
+      },
+      "requestTime": 1696757209022
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-info",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "availableBalance": "788",
+        "currentPrice": "30211.23",
+        "defaultRate": "1.00",
+        "expirationTime": "1697803980000",
+        "interestTime": "1697199180000",
+        "maxPrice": "32000.00",
+        "maxRate": "20.00",
+        "minPrice": "28000.00",
+        "minRate": "5.00",
+        "period": "7",
+        "productCoin": "BTC",
+        "productMinAmount": "0.00100000",
+        "profitPrecision": "8",
+        "remainingAmount": "400.00000000",
+        "subscribeCoin": "USDT",
+        "subscribePrecision": "8",
+        "userAmount": "500.00000000"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-info",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696757209022
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-result",
+    "payload": {
+      "data": {
+        "msg": "",
+        "result": "success"
+      },
+      "msg": "success",
+      "requestTime": 1696752594890
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "msg": "",
+        "result": "success"
+      },
+      "requestTime": 1696752594890
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-result",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "msg": "",
+        "result": "success"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe-result",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1696752594890
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.ltv-convert",
+    "payload": {
+      "data": {
+        "balanceInfo": [
+          {
+            "amount": "1.2",
+            "coin": "USDT",
+            "convertedUsdtAmount": "12",
+            "price": "12"
+          }
+        ],
+        "delta": "0.375",
+        "leverageRatio": "1.38",
+        "ltv": "0.6667",
+        "subAccountUids": [
+          "xxxxxxxxxx",
+          "xxxxxxxxxx"
+        ],
+        "unpaidInfo": [
+          {
+            "coin": "USDT",
+            "unpaidInterest": "1.2",
+            "unpaidQty": "12"
+          }
+        ],
+        "unpaidUsdtAmount": "1.12",
+        "usdtBalance": "1223"
+      },
+      "msg": "success",
+      "requestTime": 1711697588556
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.ltv-convert",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "balanceInfo": [
+          {
+            "amount": "1.2",
+            "coin": "USDT",
+            "convertedUsdtAmount": "12",
+            "price": "12"
+          }
+        ],
+        "delta": "0.375",
+        "leverageRatio": "1.38",
+        "ltv": "0.6667",
+        "subAccountUids": [
+          "xxxxxxxxxx",
+          "xxxxxxxxxx"
+        ],
+        "unpaidInfo": [
+          {
+            "coin": "USDT",
+            "unpaidInterest": "1.2",
+            "unpaidQty": "12"
+          }
+        ],
+        "unpaidUsdtAmount": "1.12",
+        "usdtBalance": "1223"
+      },
+      "requestTime": 1711697588556
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.ltv-convert",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "balanceInfo": [
+          {
+            "amount": "1.2",
+            "coin": "USDT",
+            "convertedUsdtAmount": "12",
+            "price": "12"
+          }
+        ],
+        "delta": "0.375",
+        "leverageRatio": "1.38",
+        "ltv": "0.6667",
+        "subAccountUids": [
+          "xxxxxxxxxx",
+          "xxxxxxxxxx"
+        ],
+        "unpaidInfo": [
+          {
+            "coin": "USDT",
+            "unpaidInterest": "1.2",
+            "unpaidQty": "12"
+          }
+        ],
+        "unpaidUsdtAmount": "1.12",
+        "usdtBalance": "1223"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.ltv-convert",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1711697588556
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "payload": {
+      "data": {
+        "borrowMaxTransfer": "0",
+        "coin": "USDT",
+        "maxTransfer": "15000000"
+      },
+      "msg": "success",
+      "requestTime": 1764662400000
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "borrowMaxTransfer": "0",
+        "coin": "USDT",
+        "maxTransfer": "15000000"
+      },
+      "requestTime": 1764662400000
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "borrowMaxTransfer": "0",
+        "coin": "USDT",
+        "maxTransfer": "15000000"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.max-transferable",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1764662400000
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.transfered",
+    "payload": {
+      "data": {
+        "coin": "USDT",
+        "transfered": "1223",
+        "userId": "xxxxxxxxxx"
+      },
+      "msg": "success",
+      "requestTime": 1711697588556
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.transfered",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "coin": "USDT",
+        "transfered": "1223",
+        "userId": "xxxxxxxxxx"
+      },
+      "requestTime": 1711697588556
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.transfered",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "coin": "USDT",
+        "transfered": "1223",
+        "userId": "xxxxxxxxxx"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.ins-loan.transfered",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1711697588556
+    }
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "payload": {
+      "data": {
+        "clientOid": "121211212122",
+        "orderId": "111111111111111111"
+      },
+      "msg": "success",
+      "requestTime": 1695806875837
+    }
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "clientOid": "121211212122",
+        "orderId": "111111111111111111"
+      },
+      "requestTime": 1695806875837
+    }
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "clientOid": "121211212122",
+        "orderId": "111111111111111111"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.trade.cancel-order",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1695806875837
+    }
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "payload": {
+      "data": {
+        "clientOid": "121211212122",
+        "orderId": "121211212122"
+      },
+      "msg": "success",
+      "requestTime": 1695806875837
+    }
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "clientOid": "121211212122",
+        "orderId": "121211212122"
+      },
+      "requestTime": 1695806875837
+    }
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "payload": {
+      "code": "00000",
+      "data": {
+        "clientOid": "121211212122",
+        "orderId": "121211212122"
+      },
+      "msg": "success"
+    }
+  },
+  {
+    "id": "bitget.uta.trade.place-order",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1695806875837
+    }
+  }
+]

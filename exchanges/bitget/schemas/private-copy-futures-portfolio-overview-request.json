@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "period": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "7D",
+        "30D",
+        "90D",
+        "180D"
+      ]
+    }
+  },
+  "required": [
+    "period"
+  ],
+  "additionalProperties": false
+}

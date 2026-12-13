@@ -1,0 +1,9 @@
+{
+  "code": "00000",
+  "data": {
+    "reason": "upgrade_disabled",
+    "status": "fail"
+  },
+  "msg": "success",
+  "requestTime": 1746687063471
+}

@@ -1,0 +1,20 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "leverage": "50",
+      "marginDetails": [
+        {
+          "marginCoin": "USDT",
+          "maxLongCount": "9600000",
+          "maxShortCount": "9600000",
+          "remainingLongCount": "9600000",
+          "remainingShortCount": "9600000"
+        }
+      ],
+      "symbol": "ADAUSDT"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1774957070136
+}

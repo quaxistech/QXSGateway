@@ -1,0 +1,104 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "endId": {
+          "type": "string"
+        },
+        "resultList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "allowRedemption": {
+                "type": "string"
+              },
+              "apy": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "currentApy": {
+                      "type": "string"
+                    },
+                    "maxApy": {
+                      "type": "string"
+                    },
+                    "minApy": {
+                      "type": "string"
+                    },
+                    "rateLevel": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "holdAmount": {
+                "type": "string"
+              },
+              "holdDays": {
+                "type": "string"
+              },
+              "interestCoin": {
+                "type": "string"
+              },
+              "lastProfit": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string"
+              },
+              "periodType": {
+                "type": "string"
+              },
+              "productCoin": {
+                "type": "string"
+              },
+              "productId": {
+                "type": "string"
+              },
+              "productLevel": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "totalProfit": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "endId",
+        "resultList"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

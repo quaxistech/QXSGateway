@@ -1,0 +1,21 @@
+{
+  "code": "00000",
+  "data": {
+    "endId": "456456456456",
+    "resultList": [
+      {
+        "amount": "200.000000",
+        "coinName": "BGB",
+        "orderId": "123123123123",
+        "orderType": "redeem",
+        "period": "",
+        "productLevel": "normal",
+        "productType": "flexible",
+        "settleCoinName": "BGB",
+        "ts": "1695797014392"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1696749517654
+}

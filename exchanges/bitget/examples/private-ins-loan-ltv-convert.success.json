@@ -1,0 +1,31 @@
+{
+  "code": "00000",
+  "data": {
+    "balanceInfo": [
+      {
+        "amount": "1.2",
+        "coin": "USDT",
+        "convertedUsdtAmount": "12",
+        "price": "12"
+      }
+    ],
+    "delta": "0.375",
+    "leverageRatio": "1.38",
+    "ltv": "0.6667",
+    "subAccountUids": [
+      "xxxxxxxxxx",
+      "xxxxxxxxxx"
+    ],
+    "unpaidInfo": [
+      {
+        "coin": "USDT",
+        "unpaidInterest": "1.2",
+        "unpaidQty": "12"
+      }
+    ],
+    "unpaidUsdtAmount": "1.12",
+    "usdtBalance": "1223"
+  },
+  "msg": "success",
+  "requestTime": 1711697588556
+}

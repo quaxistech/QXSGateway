@@ -1,0 +1,65 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "coin": {
+                "type": "string"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "fromType": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "toType": {
+                "type": "string"
+              },
+              "transferId": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "nextCursor": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "nextCursor",
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

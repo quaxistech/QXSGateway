@@ -1,5 +1,7 @@
 # QXSGateway — единая дорожная карта
 
+> r11 candidate: r10 checkpoint 4ddb207 accepted (112 offline, 64 HTTP, 5 WS, 1 RPC); 30 signed GET and 2 journal-bound POST; 183/338 REST. No real financial operations in acceptance. Stage 7 open. See `docs/bitget-stage7-r11.md`.
+
 > r10 candidate: r9 checkpoint 4e55522 accepted (109 offline, 64 HTTP, 5 WS, 1 RPC); 56 new signed GET, 151/338 REST. Stage 7 remains open. See `docs/bitget-stage7-r10.md`.
 
 > r9 candidate: r8 106/106 offline; 54/65 HTTP, 5/5 WS, 1/1 RPC. 10 public schema conflicts corrected from exact RAW; collateral remains disabled, 1d rejected. Added 17 signed GET (95/338 REST), not stage acceptance. See `docs/bitget-stage7-r9.md`.

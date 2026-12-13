@@ -1,0 +1,21 @@
+{
+  "code": "00000",
+  "data": {
+    "endId": "456456456",
+    "resultList": [
+      {
+        "interestAmount": "",
+        "interestEndTime": "1697803980000",
+        "interestStartTime": "1697199180000",
+        "productCoin": "BTC",
+        "productId": "12312313",
+        "productStatus": "running",
+        "settleTime": "1697803980000",
+        "subscribeCoin": "USDT",
+        "trend": "up"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1696756316611
+}

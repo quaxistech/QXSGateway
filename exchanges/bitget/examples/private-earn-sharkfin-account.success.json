@@ -1,0 +1,13 @@
+{
+  "code": "00000",
+  "data": {
+    "btcHistoricalAmount": "0.00000000",
+    "btcSubscribeAmount": "0.00000000",
+    "btcTotalEarning": "0.00000000",
+    "usdtHistoricalAmount": "0.00000000",
+    "usdtSubscribeAmount": "0.00",
+    "usdtTotalEarning": "0.00000000"
+  },
+  "msg": "success",
+  "requestTime": 1696755312297
+}

@@ -1,0 +1,13 @@
+{
+  "code": "00000",
+  "data": {
+    "btc24hEarning": "0.00000009",
+    "btcAmount": "0.35821314",
+    "btcTotalEarning": "0.00000761",
+    "usdt24hEarning": "0.00263912",
+    "usdtAmount": "9481.55500000",
+    "usdtTotalEarning": "0.20145653"
+  },
+  "msg": "success",
+  "requestTime": 1696748551073
+}

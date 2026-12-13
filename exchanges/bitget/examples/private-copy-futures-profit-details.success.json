@@ -1,0 +1,20 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "allocatedPnl": "400.00",
+        "followerName": "Alice",
+        "pendingPnl": "100.00",
+        "profit": "500.00",
+        "reason": "period",
+        "settleTime": "1740000000000",
+        "shareProfit": "50.00",
+        "shareRatio": "0.1"
+      }
+    ],
+    "nextCursor": "1234567890"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

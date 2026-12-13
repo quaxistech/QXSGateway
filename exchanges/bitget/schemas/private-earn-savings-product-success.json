@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "advanceRedeem": {
+            "type": "string"
+          },
+          "apyList": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currentApy": {
+                  "type": "string"
+                },
+                "maxStepVal": {
+                  "type": "string"
+                },
+                "minStepVal": {
+                  "type": "string"
+                },
+                "rateLevel": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "apyType": {
+            "type": "string"
+          },
+          "coin": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "periodType": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "productLevel": {
+            "type": "string"
+          },
+          "settleMethod": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

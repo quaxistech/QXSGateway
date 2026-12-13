@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "endTime": "1740000000000",
+        "followerName": "Bob",
+        "startTime": "1730000000000",
+        "totalInvestment": "5000.00",
+        "totalProfit": "200.00",
+        "totalShareProfit": "20.00"
+      }
+    ],
+    "nextCursor": "1234567890"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

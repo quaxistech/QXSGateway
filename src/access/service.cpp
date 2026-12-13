@@ -567,7 +567,13 @@ namespace quaxis::gateway::access {
                 if(it==factories_.private_contracts->end()||!it->second.binding)return true;
                 const auto proof=bundle_.snapshot->resolve(it->second.binding->read_operation);
                 if(!proof||proof->operation->identity.catalog_revision!=p.identity.catalog_revision)return false;
-                const std::array guards{proof->operation->identity};
+                std::vector<OperationIdentity> guards{proof->operation->identity};
+                if(it->second.bind_write){
+                    if(!it->second.reconciliation)return false;
+                    const auto recovery=bundle_.snapshot->resolve(it->second.reconciliation->read_operation);
+                    if(!recovery||recovery->operation->identity.catalog_revision!=p.identity.catalog_revision)return false;
+                    guards.push_back(recovery->operation->identity);
+                }
                 return policies_->authorize_session_dispatch(*p.admitted,p.principal,p.identity,guards,p.account_ref,[]{return true;});
             }
             void deliver_private(const Pending& p,const PrivateResult& result){
@@ -788,7 +794,7 @@ namespace quaxis::gateway::access {
     int serve(const std::filesystem::path& root,const std::filesystem::path& path,const std::filesystem::path& socket,Settings settings){
         return serve_with_transports(root,path,socket,ServiceTransports{
             [limits=settings.limits]{ex::PoolOptions pool;pool.response_bytes=response_limit(limits);pool.request_bytes=std::min(pool.request_bytes,limits.request_bytes);pool.connect_timeout=std::min(limits.connect_timeout,60000ms);pool.host_connections=static_cast<long>(std::min(limits.http_per_origin,std::size_t{4}));return ex::make_public_transport(pool);},
-            []{return ex::make_ws_transport();},bitget::private_read_contracts(),{},std::move(settings)});
+            []{return ex::make_ws_transport();},bitget::private_rest_contracts(),{},std::move(settings)});
     }
 
 }

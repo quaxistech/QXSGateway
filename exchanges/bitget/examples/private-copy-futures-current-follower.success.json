@@ -1,0 +1,21 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "canRemove": "no",
+        "estimateAssets": "10000.00",
+        "followDays": "30",
+        "followerName": "Alice",
+        "startTime": "1740000000000",
+        "totalAssets": "10500.00",
+        "totalInvestment": "9500.00",
+        "totalProfit": "500.00",
+        "totalShareProfit": "50.00"
+      }
+    ],
+    "nextCursor": "1234567890"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

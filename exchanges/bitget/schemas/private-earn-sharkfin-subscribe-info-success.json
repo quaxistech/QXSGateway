@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "availableBalance": {
+          "type": "string"
+        },
+        "currentPrice": {
+          "type": "string"
+        },
+        "defaultRate": {
+          "type": "string"
+        },
+        "expirationTime": {
+          "type": "string"
+        },
+        "interestTime": {
+          "type": "string"
+        },
+        "maxPrice": {
+          "type": "string"
+        },
+        "maxRate": {
+          "type": "string"
+        },
+        "minPrice": {
+          "type": "string"
+        },
+        "minRate": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "productCoin": {
+          "type": "string"
+        },
+        "productMinAmount": {
+          "type": "string"
+        },
+        "profitPrecision": {
+          "type": "string"
+        },
+        "remainingAmount": {
+          "type": "string"
+        },
+        "subscribeCoin": {
+          "type": "string"
+        },
+        "subscribePrecision": {
+          "type": "string"
+        },
+        "userAmount": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "balanceAfter": 9999.5,
+      "balanceBefore": 9989.5,
+      "balanceChange": 10,
+      "cashFlow": 10.5,
+      "closePrice": 2620,
+      "creditAfter": 0,
+      "creditBefore": 0,
+      "creditChange": 0,
+      "fee": 0.5,
+      "id": 1,
+      "openPrice": 2610,
+      "orderId": 111111111111111100,
+      "qty": 1,
+      "side": 1,
+      "swap": 0,
+      "symbol": "XAUUSD",
+      "ts": 1740000000000
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

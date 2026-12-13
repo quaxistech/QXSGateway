@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "filter": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "available",
+        "held",
+        "available_and_held",
+        "all"
+      ]
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

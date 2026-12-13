@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "btc24hEarning": {
+          "type": "string"
+        },
+        "btcAmount": {
+          "type": "string"
+        },
+        "btcTotalEarning": {
+          "type": "string"
+        },
+        "usdt24hEarning": {
+          "type": "string"
+        },
+        "usdtAmount": {
+          "type": "string"
+        },
+        "usdtTotalEarning": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

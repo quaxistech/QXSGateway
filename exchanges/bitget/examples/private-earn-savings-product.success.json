@@ -1,0 +1,32 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "advanceRedeem": "",
+      "apyList": [
+        {
+          "currentApy": "6.00",
+          "maxStepVal": "200.000000",
+          "minStepVal": "0.000000",
+          "rateLevel": "0"
+        },
+        {
+          "currentApy": "50.00",
+          "maxStepVal": "5000.000000",
+          "minStepVal": "200.000000",
+          "rateLevel": "1"
+        }
+      ],
+      "apyType": "ladder",
+      "coin": "BGB",
+      "period": "",
+      "periodType": "flexible",
+      "productId": "12313123",
+      "productLevel": "normal",
+      "settleMethod": "",
+      "status": "in_progress"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1696747382760
+}

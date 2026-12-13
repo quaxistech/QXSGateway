@@ -155,14 +155,85 @@ namespace quaxis::gateway::bitget
                 if(field&&(!unsigned_decimal(field,page)||(page>1&&text_field(params,"cursor").empty())))return false;}
             return true;
         }
+        // Входные правила одиночных торговых команд UTA V3. Проверка
+        // инструмента, minQty/priceMultiplier и режима позиции остаётся
+        // за биржей: здесь не угадываем их из названия символа.
+        bool client_oid(std::string_view id) noexcept {
+            return !id.empty()&&id.size()<=32U&&std::ranges::all_of(id,[](char c){
+                return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c==':'||c=='/'||c=='_'||c=='-';});
+        }
+        bool order_id(std::string_view id) noexcept {
+            return !id.empty()&&id.size()<=64U&&std::ranges::all_of(id,[](char c){return c>='0'&&c<='9';});
+        }
+        bool validate_order_write(std::string_view path,const bj::object& params) noexcept {
+            const auto present=[&](std::string_view field){return params.if_contains(field)!=nullptr;};
+            const auto str=[&](std::string_view field){return text_field(params,field);};
+            if(path=="/api/v3/trade/cancel-order"){
+                if(present("clientOid")==present("orderId"))return false;
+                return present("orderId")?order_id(str("orderId")):client_oid(str("clientOid"));
+            }
+            if(path!="/api/v3/trade/place-order")return true;
+            const bool limit=str("orderType")=="limit",spot=str("category")=="SPOT";
+            const bool future=!spot&&str("category")!="MARGIN";
+            if(!positive_decimal(str("qty"))||limit!=present("price"))return false;
+            for(const auto* field:{"price","takeProfit","stopLoss","tpLimitPrice","slLimitPrice"})
+                if(present(field)&&!positive_decimal(str(field)))return false;
+            if(present("clientOid")&&!client_oid(str("clientOid")))return false;
+            if(!spot&&present("autoBorrow"))return false;
+            if(!future&&(present("marginMode")||present("posSide")||present("reduceOnly")||present("tpTriggerBy")||present("slTriggerBy")))return false;
+            if(present("posSide")&&present("reduceOnly"))return false;
+            if(!limit&&(present("pxAmendType")||present("bboLevel")||(present("timeInForce")&&str("timeInForce")!="ioc")))return false;
+            if((present("venue")||present("rTokenTimeInForce"))&&!spot)return false;
+            if(present("rTokenTimeInForce")&&!limit)return false;
+            if(present("slippageTolerance")){
+                // Пересечение двух официальных редакций: 0.01..0.05,
+                // до двух знаков после точки. Никакого floating point.
+                const auto s=str("slippageTolerance");
+                if(limit||s.size()!=4U||!s.starts_with("0.0")||s[3]<'1'||s[3]>'5')return false;
+            }
+            if(present("requestTime")!=present("receiveWindow"))return false;
+            if(present("requestTime")){
+                std::uint64_t time=0,window=0;
+                if(!unsigned_decimal(params.if_contains("requestTime"),time)||time==0||
+                   !unsigned_decimal(params.if_contains("receiveWindow"),window)||window<10U||window>60000U)return false;
+            }
+            const auto protection=[&](const char* trigger,const char* type,const char* price,const char* by){
+                if(!present(trigger))return !present(type)&&!present(price)&&!present(by);
+                if(str("category")=="COIN-FUTURES")return false;
+                return (str(type)=="limit")==present(price);
+            };
+            return protection("takeProfit","tpOrderType","tpLimitPrice","tpTriggerBy")&&
+                protection("stopLoss","slOrderType","slLimitPrice","slTriggerBy");
+        }
+        // Только документированные ограничения новых GET. Для CFD
+        // financial-records отсутствует правило вычисления next cursor;
+        // его не выводим из произвольного id ответа.
+        bool validate_r11_read(std::string_view path,const bj::object& params) noexcept {
+            if(path.starts_with("/api/v3/earn/savings/")||path.starts_with("/api/v3/earn/sharkfin/"))
+                return bounded(params,"limit",100U)&&time_window(params,true);
+            if(path.starts_with("/api/v3/copy/futures/"))
+                return bounded(params,"limit",100U)&&time_window(params,false);
+            if(path.starts_with("/api/v3/cfd/account/")){
+                if(!bounded(params,"limit",50U)||!time_window(params,false))return false;
+                const auto* start=params.if_contains("startTime"),*end=params.if_contains("endTime");
+                std::uint64_t a=0,b=0;
+                return !start||!end||(unsigned_decimal(start,a)&&unsigned_decimal(end,b)&&b>=a&&b-a<=30ULL*86400000ULL);
+            }
+            if(path=="/api/v3/ins-loan/ltv-convert")return !text_field(params,"riskUnitId").empty();
+            if(path=="/api/v3/ins-loan/max-transferable")return !text_field(params,"fromUserId").empty();
+            return true;
+        }
     }
 
     bool validate_market_request(const catalog::Operation& op,const bj::object& params) noexcept {
         // Точка расширения доверенного адаптера, а не hook из JSON. Вызов
         // после проверки схемы. Только рассмотренные GET UTA V3; остальные
         // операции сохраняют действующие правила и не получают разрешения.
-        if(op.identity.profile!="uta-v3" || op.method!=catalog::Method::get)return true;
+        if(op.identity.profile!="uta-v3")return true;
         const std::string_view path=op.path;
+        if(op.method==catalog::Method::post)return validate_order_write(path,params);
+        if(op.method!=catalog::Method::get)return true;
+        if(!validate_r11_read(path,params))return false;
         for(const auto& rule:r10_reads)if(path==rule.path)return validate_r10(rule,params);
         // Дополнительные reviewed GET. Все даты — unsigned decimal ms;
         // сравнение и ограничения без floating point. Для выписок/истории
@@ -222,7 +293,7 @@ namespace quaxis::gateway::bitget
     catalog::Trust catalog_trust()
     {
         // Единственный live UTA V3 профиль; private auth разрешён только
-        // для статически зарегистрированных read-контрактов.
+        // для статически зарегистрированных read/write-контрактов.
         return {"bitget", {{"uta-v3", {"https://api.bitget.com", "/api/v3/", Environment::live}}},
             {"bitget-rest-v1"}, {"https://www.bitget.com/docs/uta/", "https://www.bitget.com/docs/catalog/",
                 "https://www.bitget.com/legacy-docs/uta/"}, exchanges::bitget_protocols(), &validate_market_request};

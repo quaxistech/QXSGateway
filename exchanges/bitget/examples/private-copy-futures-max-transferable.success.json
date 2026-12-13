@@ -1,0 +1,9 @@
+{
+  "code": "00000",
+  "data": {
+    "available": "1200.00",
+    "maxTransferable": "1000.00"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

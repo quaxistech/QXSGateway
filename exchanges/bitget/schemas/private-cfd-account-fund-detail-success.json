@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "balance": {
+          "type": "string"
+        },
+        "credit": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "equity": {
+          "type": "string"
+        },
+        "frozen": {
+          "type": "string"
+        },
+        "leverage": {
+          "type": "string"
+        },
+        "marginCall": {
+          "type": "string"
+        },
+        "marginFree": {
+          "type": "string"
+        },
+        "marginLevel": {
+          "type": "string"
+        },
+        "marginStopOut": {
+          "type": "string"
+        },
+        "marginUsed": {
+          "type": "string"
+        },
+        "pnl": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "swap": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

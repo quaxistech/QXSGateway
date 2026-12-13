@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "endTime": {
+                "type": "string"
+              },
+              "followerName": {
+                "type": "string"
+              },
+              "startTime": {
+                "type": "string"
+              },
+              "totalInvestment": {
+                "type": "string"
+              },
+              "totalProfit": {
+                "type": "string"
+              },
+              "totalShareProfit": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "nextCursor": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "nextCursor",
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": {
+    "endId": "1",
+    "resultList": [
+      {
+        "amount": "100.00000000",
+        "orderId": "1",
+        "period": "7",
+        "product": "USDT/BTC_20231013",
+        "ts": "1696756278760",
+        "type": "subscription"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1696757048457
+}

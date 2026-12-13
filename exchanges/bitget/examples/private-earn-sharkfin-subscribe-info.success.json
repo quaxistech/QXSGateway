@@ -1,0 +1,24 @@
+{
+  "code": "00000",
+  "data": {
+    "availableBalance": "788",
+    "currentPrice": "30211.23",
+    "defaultRate": "1.00",
+    "expirationTime": "1697803980000",
+    "interestTime": "1697199180000",
+    "maxPrice": "32000.00",
+    "maxRate": "20.00",
+    "minPrice": "28000.00",
+    "minRate": "5.00",
+    "period": "7",
+    "productCoin": "BTC",
+    "productMinAmount": "0.00100000",
+    "profitPrecision": "8",
+    "remainingAmount": "400.00000000",
+    "subscribeCoin": "USDT",
+    "subscribePrecision": "8",
+    "userAmount": "500.00000000"
+  },
+  "msg": "success",
+  "requestTime": 1696757209022
+}
