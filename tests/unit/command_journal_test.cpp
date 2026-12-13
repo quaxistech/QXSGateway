@@ -123,6 +123,16 @@ int main(){
     auto by_id=(*j)->recovery_item(page->front().operation.id);check(by_id&&bool(*by_id)&&(**by_id).operation.id==page->front().operation.id,"exact recovery lookup");
     const auto decoded=ac::decode_scope(page->front().scope);check(decoded&&decoded->account=="sub2"&&decoded->environment=="live","scope metadata exact");
     check(!ac::decode_scope("999:x")&&!ac::decode_scope(page->front().scope+"trailing"),"invalid scope rejected");
+    // Cancellation before durable COMMIT cannot issue a ticket. The same
+    // command can be admitted later only if no intent ever existed.
+    scope.command_id="cancel-before-intent";std::stop_source cancel;cancel.request_stop();
+    auto denied=(*j)->begin(scope,"canonical",{db::Control::Clock::now()+std::chrono::seconds(2),cancel.get_token()});
+    check(!denied,"canceled journal admission");
+    auto missing=(*j)->lookup(scope,"canonical");check(missing&&!(*missing),"no canceled intent");
+    auto admitted_after=(*j)->begin(scope,"canonical");check(admitted_after&&admitted_after->dispatch,"fresh intent after cancellation");
+    auto finished_after=(*j)->finish(admitted_after->ticket,CommandState::not_sent);check(finished_after&&*finished_after==CommandState::not_sent,"finish fresh intent");
+    scope.command_id="metadata-limit";
+    auto oversize=(*j)->begin(scope,"canonical",{},"fixture.write",std::string(129,'x'));check(!oversize,"invalid metadata rejected");
     auto too_early=(*j)->prune_terminal(INT64_MAX,1);check(!too_early,"retention cutoff too early denied");
     auto impossible=ac::CommandJournal::open(cleanup.path/"absent"/"commands.sqlite");check(!impossible,"absent journal parent rejected");
     std::cout<<"Native durable command journal / deduplication / crash / conflict / reconciliation OK\n";return 0;

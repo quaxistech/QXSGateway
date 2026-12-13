@@ -1,5 +1,6 @@
 #include "access/command_journal.hpp"
-#include "access/policy.hpp"
+#include "access/digest.hpp"
+#include <algorithm>
 #include <qxs/db/sqlite.hpp>
 #include <charconv>
 #include <fcntl.h>

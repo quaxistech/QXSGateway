@@ -1,4 +1,5 @@
 #include "access/policy.hpp"
+#include "access/digest.hpp"
 #include <qxs/json.hpp>
 #include <qxs/encoding.hpp>
 #include <qxs/secrets.hpp>
@@ -30,11 +31,7 @@ namespace quaxis::gateway::access {
         bool equal_secret(std::string_view a,std::string_view b){return qxs::crypto::constant_time_equal(qxs::encoding::bytes(a),qxs::encoding::bytes(b));}
         bool same_account(const Account& a,const Account& b){return a.id==b.id&&a.master==b.master&&a.exchange==b.exchange&&a.uid==b.uid&&a.profile==b.profile&&a.environment==b.environment&&a.additional_profiles==b.additional_profiles;}
     }
-    std::expected<std::string,Status> digest(std::string_view bytes){
-        auto h=qxs::crypto::hash(qxs::crypto::Digest::sha256,qxs::encoding::bytes(bytes));
-        if(!h)return std::unexpected(Status::internal_error);
-        auto s=qxs::encoding::hex_encode(*h);if(!s)return std::unexpected(Status::internal_error);return std::move(*s);
-    }
+
     std::expected<Policy,Status> Policy::load(const std::filesystem::path& file){
         auto text=qxs::read_secret_file(file,2U*1024U*1024U);
         if(!text)return std::unexpected(Status::config_error);

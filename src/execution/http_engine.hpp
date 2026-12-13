@@ -32,6 +32,9 @@ namespace quaxis::gateway::execution {
         // inline; перед вызовом состояние Job уже полностью опубликовано.
         [[nodiscard]] virtual std::expected<void,WireFailure> send(const catalog::PreparedHttp&,
             Clock::time_point deadline,std::stop_token,Completion)=0;
+        // Internal control lane; same physical transport, no extra pool.
+        virtual std::expected<void,WireFailure> send_control(const catalog::PreparedHttp& p,
+            Clock::time_point deadline,std::stop_token stop,Completion done){return send(p,deadline,stop,std::move(done));}
         virtual void request_stop() noexcept=0;
     };
     struct HttpOptions {
@@ -41,6 +44,7 @@ namespace quaxis::gateway::execution {
         std::size_t max_cache_entries=256;
         std::chrono::milliseconds max_timeout{60000};
         std::size_t retries=2;
+        bool control_reserve=false;
         // Один консервативный network scope на процесс. Не вычисляется из
         // IP DNS назначения; не выбирается входящим клиентом.
         std::string egress="default-egress";
@@ -80,6 +84,7 @@ namespace quaxis::gateway::execution {
         Clock::time_point deadline;
         std::stop_token stop{};
         std::optional<std::chrono::milliseconds> max_age{};
+        bool control=false; // only internal signing-clock admission
     };
     struct HttpStats {
         std::uint64_t accepted=0, rejected=0, completed=0, coalesced=0, cache_hits=0,

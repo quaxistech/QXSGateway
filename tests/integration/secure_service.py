@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Настоящие Unix/TLS соединения к production server. Без обращения к биржам."""
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import http.client
 import json
@@ -21,9 +22,17 @@ def check(condition, message):
     if not condition:
         raise RuntimeError(message)
 
+def summary(obj):
+    if not isinstance(obj,dict):return {'type':type(obj).__name__}
+    return {key:obj[key] for key in ('request_id','operation','status','delivery','command_state','attempts') if key in obj}
+
+def field(obj,key):
+    check(isinstance(obj,dict) and key in obj,f'missing {key}: {summary(obj)}')
+    return obj[key]
+
 class UnixHTTP(http.client.HTTPConnection):
-    def __init__(self, path):
-        super().__init__('localhost', timeout=5)
+    def __init__(self, path, timeout=5):
+        super().__init__('localhost', timeout=timeout)
         self.path = str(path)
     def connect(self):
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -32,13 +41,15 @@ class UnixHTTP(http.client.HTTPConnection):
 
 OWNER = "c" * 64
 
-def req(path, method, route, body=None, headers=None):
-    c = UnixHTTP(path)
+def req(path, method, route, body=None, headers=None, timeout=5):
+    c = UnixHTTP(path,timeout)
     try:
         h={"Authorization":"Bearer "+OWNER};h.update(headers or {})
         c.request(method, route, body=body, headers=h)
         response = c.getresponse()
-        return response.status, json.loads(response.read())
+        obj=json.loads(response.read())
+        print(f'IPC {method} {route} HTTP {response.status}: {summary(obj)}',file=sys.stderr,flush=True)
+        return response.status,obj
     finally:
         c.close()
 
@@ -96,7 +107,9 @@ def run_cli(path, *args, input_text=None, expected=0):
     auth = [] if '--token-file' in args else ['--token-file',str(path.parent/'owner-token')]
     p = subprocess.run([CLI,'--socket',str(path),*auth,*args],input=input_text,text=True,capture_output=True,timeout=10)
     check(p.returncode == expected, f'CLI {args}: {p.returncode} {p.stderr}')
-    return json.loads(p.stdout)
+    obj=json.loads(p.stdout)
+    print(f'CLI response: {summary(obj)}',file=sys.stderr,flush=True)
+    return obj
 
 def start(path, config, fake=False, root=ROOT):
     command=[FIXTURE,str(root),str(config),str(path)] if fake else [DAEMON,'--serve',str(config),'--catalog-root',str(root),'--socket',str(path)]
@@ -151,6 +164,10 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         {'id':'owner','uid':os.geteuid(),'token_sha256':hashlib.sha256(OWNER.encode()).hexdigest(),'admin':True,'grants':[{'operation':'bitget.uta.market.time','effect':'read'}]},
         {'id':'limited','uid':os.geteuid(),'token_sha256':hashlib.sha256(token.encode()).hexdigest(),'grants':[]}], 'remote':None}
     write_policy(config,policy)
+    checked=subprocess.run([CLI,'config','validate','--access',str(config),'--catalog',str(ROOT)],capture_output=True,text=True,timeout=20)
+    check(checked.returncode==0,'offline config validation: '+checked.stderr)
+    invalid=subprocess.run([CLI,'config','validate','--access',str(directory/'absent.json')],capture_output=True,text=True,timeout=20)
+    check(invalid.returncode!=0,'offline invalid config rejected')
     p=start(sock,config)
     try:
         check((sock.stat().st_mode & 0o777)==0o600,'socket mode')
@@ -234,9 +251,24 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
             stats=run_cli(sock,'status');check(stats['ws_channels']==1 and stats['ws_consumers']==1,'revocation isolates other consumer')
             check(stats['budget_clients']==1,'revocation releases client lease')
             ws_send(a,{'type':'unsubscribe','request_id':'u','subscription_id':id_a})
-            for _ in range(32):
-                if ws_read(a)['type']=='unsubscribed':break
-            else:raise RuntimeError('unsubscribe missing')
+            deadline=time.monotonic()+8
+            drained=0
+            while time.monotonic()<deadline:
+                a.settimeout(max(.001,deadline-time.monotonic()))
+                frame=ws_read(a);drained+=1
+                check(drained<=4096,'unbounded data backlog before unsubscribe ACK')
+                if frame['type']=='error':raise RuntimeError(f'unsubscribe error: {frame}')
+                if frame['type']=='unsubscribed':
+                    check(frame.get('request_id')=='u' and frame.get('subscription_id')==id_a,'unsubscribe correlation')
+                    break
+                check(frame.get('subscription_id')==id_a and frame['type'] in ('data','status'),'unexpected frame before unsubscribe ACK')
+            else:raise RuntimeError(f'unsubscribe missing; drained={drained}')
+            # FIFO barrier: после локального ACK не допускаются новые data
+            # для удалённого consumer. Ping подтверждает живой IPC channel.
+            a.settimeout(5)
+            ws_send(a,{'type':'ping','request_id':'after-unsub'})
+            barrier=ws_read(a)
+            check(barrier.get('type')=='pong' and barrier.get('request_id')=='after-unsub','data after unsubscribe ACK or missing pong')
     finally:
         stop(p,sock)
     # Synthetic private contract, only in the temporary test directory and
@@ -262,13 +294,27 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     entries.append({'id':read_op,'profile':'spot-v3','kind':'rest','method':'GET','path':'/api/v3/qxg-fixture-reconcile','auth':'fixture-hmac','permissions':['fixture-read'],'effect':'read',
         'parameters':[{'name':'clientId','in':'query'}],'request_schema':'fixture-reconcile-request.json','response_variants':{'success':'fixture-reconcile-success.json','exchange_error':'rest-error.json'},
         'rate_limits':[{'group':'local.fixture.reconcile','scope':'account','max':8,'weight':1,'window_ms':60000}],'retry':'safe_read','pagination':'none','source':source,'verified_at':date});save(ops,entries)
-    cv=load(coverage);cv.extend({'id':oid,'status':'DOCUMENTED','source':source,'verified_at':date,'reason':'Synthetic test only, never a real Binance operation.'} for oid in (op,read_op));save(coverage,cv)
+    session_op='binance.fixture.session'
+    entries=load(ops)
+    entries.append({'id':session_op,'profile':'spot-v3','kind':'rest','method':'GET','path':'/api/v3/qxg-fixture-session','auth':'fixture-hmac','permissions':['fixture-session'],'effect':'read',
+        'parameters':[{'name':'clientId','in':'query'}],'request_schema':'fixture-reconcile-request.json','response_variants':{'success':'fixture-session-success.json','exchange_error':'rest-error.json'},
+        'rate_limits':[{'group':'local.fixture.session','scope':'account','max':100,'weight':1,'window_ms':1000}],
+        'retry':'none','pagination':'none','source':source,'verified_at':date});save(ops,entries)
+    m=load(manifest);m['schemas'].append('fixture-session-success.json');save(manifest,m)
+    save(bd/'schemas/fixture-session-success.json',{'type':'object','properties':{'grant':{'type':'string'}},'required':['grant'],'additionalProperties':False})
+    session_issue='binance.fixture.session.issue'
+    entries=load(ops)
+    entries.append({'id':session_issue,'profile':'spot-v3','kind':'rest','method':'POST','path':'/api/v3/qxg-fixture-session-issue','auth':'fixture-hmac','permissions':['fixture-session-issue'],'effect':'credential','body_format':'json',
+        'parameters':[{'name':'clientId','in':'body'}],'request_schema':'fixture-reconcile-request.json','response_variants':{'success':'time-success.json','exchange_error':'rest-error.json'},
+        'rate_limits':[{'group':'local.fixture.session.issue','scope':'account','max':100,'weight':1,'window_ms':1000}],
+        'retry':'none','pagination':'none','source':source,'verified_at':date});save(ops,entries)
+    cv=load(coverage);cv.extend({'id':oid,'status':'DOCUMENTED','source':source,'verified_at':date,'reason':'Synthetic test only, never a real Binance operation.'} for oid in (op,read_op,session_op,session_issue));save(coverage,cv)
     def key(name,value):
         file=directory/name;file.write_text(value);file.chmod(0o600);return str(file)
     policy['accounts']=[{'id':i,'master':'master','exchange':'binance','uid':uid,'profile':'spot-v3','environment':'live'} for i,uid in [('master','100'),('sub-a','101'),('sub-b','102')]]
     for account in policy['accounts']:account['additional_profiles']=['fixture-ws-rpc','fixture-ws-stream']
     policy['account_refs']=[{'ref':'a','account':'sub-a'},{'ref':'b','account':'sub-b'}]
-    policy['credentials']=[{'id':i,'account':a,'generation':1,'file':key(i,'fixture-key-'+k),'effects':['read','trade']} for i,a,k in [('key-a','sub-a','A'),('key-b','sub-a','B'),('key-c','sub-b','C')]]
+    policy['credentials']=[{'id':i,'account':a,'generation':1,'file':key(i,'fixture-key-'+k),'effects':['read','trade','credential']} for i,a,k in [('key-a','sub-a','A'),('key-b','sub-a','B'),('key-c','sub-b','C')]]
     policy['principals'][0]['grants']=[{'operation':public_ops[0],'effect':'read'},{'operation':op,'account_ref':'a','credential':'key-a','effect':'trade'},{'operation':op,'account_ref':'b','credential':'key-c','effect':'trade'}]
     policy['principals'][0]['grants'].extend([{'operation':read_op,'account_ref':'a','credential':'key-a','effect':'read'},{'operation':read_op,'account_ref':'b','credential':'key-c','effect':'read'}])
     policy['principals'][1]['grants']=[{'operation':op,'account_ref':'a','credential':'key-b','effect':'trade'},{'operation':read_op,'account_ref':'a','credential':'key-b','effect':'read'}]
@@ -276,7 +322,9 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     ws_op='binance.fixture.ws.write';ws_stream='binance.fixture.ws.stream'
     for principal,ref,cred in [(0,'a','key-a'),(0,'b','key-c'),(1,'a','key-b')]:
         policy['principals'][principal]['grants'].extend([{'operation':ws_op,'account_ref':ref,'credential':cred,'effect':'trade'},
-            {'operation':ws_stream,'account_ref':ref,'credential':cred,'effect':'read'}])
+            {'operation':ws_stream,'account_ref':ref,'credential':cred,'effect':'read'},
+            {'operation':session_op,'account_ref':ref,'credential':cred,'effect':'read'},
+            {'operation':session_issue,'account_ref':ref,'credential':cred,'effect':'credential'}])
     write_policy(config,policy)
     def ws_command(cid,account='a',mode='ok',auth=OWNER):
         body=json.dumps({'request_id':'req-'+cid,'operation':ws_op,'account_ref':account,'command_id':cid,'params':{'clientId':cid,'mode':mode}})
@@ -295,6 +343,42 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     def command(cid,account='a',mode='ok',amount='0.00000000000000000001',auth=OWNER):
         body=json.dumps({'request_id':'req-'+cid,'operation':op,'account_ref':account,'command_id':cid,'params':{'clientId':cid,'amount':amount,'mode':mode}})
         return req(sock,'POST','/v1/call',body,{'Authorization':'Bearer '+auth})[1]
+    # Отдельный fixture lifetime: нагрузочный тест не должен расходовать
+    # IP quota сценариев durable write ниже (общий профиль 10 requests/1s).
+    # Warmup получает валидный sample до запуска трёх конкурентных workers.
+    p=start(sock,config,fake=True,root=root)
+    try:
+        warm=json.dumps({'request_id':'warm-stress','operation':read_op,
+            'account_ref':'a','params':{'clientId':'warm-stress'}})
+        warmed=req(sock,'POST','/v1/call',warm)[1]
+        check(warmed.get('status')=='OK',f'stress clock warmup: {summary(warmed)}')
+        # Three ordinary workers are held in real async private transport.
+        # Fourth worker remains available for local admin recovery. Requests
+        # waiting in fair admission retain deadlines and resource leases.
+        hold=directory/'hold-private';hold.touch()
+        def fair_read(cid,auth=OWNER,timeout_ms=15000):
+            body=json.dumps({'request_id':cid,'operation':read_op,'account_ref':'a','timeout_ms':timeout_ms,'params':{'clientId':cid}})
+            return req(sock,'POST','/v1/call',body,{'Authorization':'Bearer '+auth},timeout=20)[1]
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            jobs=[]
+            try:
+                for i in range(3):jobs.append(pool.submit(fair_read,f'fair-active-{i}'))
+                until=time.monotonic()+8
+                while time.monotonic()<until and not all((directory/f'started-fair-active-{i}').exists() for i in range(3)):time.sleep(.02)
+                check(all((directory/f'started-fair-active-{i}').exists() for i in range(3)),'three ordinary transport slots active')
+                jobs.append(pool.submit(fair_read,'fair-owner-queued'))
+                jobs.append(pool.submit(fair_read,'fair-limited-queued',token))
+                expired=pool.submit(fair_read,'fair-expired',OWNER,250)
+                result=expired.result(timeout=5)
+                check(result['status']=='TIMEOUT' and result['delivery']=='NOT_SENT','queued timeout without dispatch')
+                check(not (directory/'started-fair-expired').exists(),'expired request never reaches transport')
+                listing=run_cli(sock,'recovery',input_text=json.dumps({'after':'','limit':100}))
+                check(listing['status']=='OK' and hold.exists(),'reserved admin worker available under saturation')
+                check(not any((directory/name).exists() for name in ('started-fair-owner-queued','started-fair-limited-queued')),'ordinary workers cannot consume control reserve')
+            finally:hold.unlink(missing_ok=True)
+            for future in jobs:check(future.result(timeout=15)['status']=='OK','fair queued call completes')
+    finally:stop(p,sock)
+
     disabled=directory/'clock-disabled'
     disabled.touch()
     p=start(sock,config,fake=True,root=root)
@@ -302,29 +386,29 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         cold=command('cold');check(cold['status']=='UNAVAILABLE',f'no wall-clock fallback: {cold}')
         disabled.unlink()
         # Первый write сам синхронизирует время через общий public engine.
-        first=command('one');check(first['command_state']=='CONFIRMED' and json.loads(first['raw_json'])['key']=='A','durable signed write')
+        first=command('one');check(field(first,'command_state')=='CONFIRMED' and json.loads(first['raw_json'])['key']=='A','durable signed write')
         read=json.dumps({'request_id':'retry-read','operation':read_op,'account_ref':'a','params':{'clientId':'retry'}})
         retry=req(sock,'POST','/v1/call',read,{'Authorization':'Bearer '+OWNER})[1]
-        check(retry['status']=='OK' and retry['attempts']==2,f'safe private retry: {retry}')
-        duplicate=command('one');check(duplicate['command_state']=='CONFIRMED' and duplicate['attempts']==0,'no duplicate send')
+        check(retry['status']=='OK' and field(retry,'attempts')==2,f'safe private retry: {retry}')
+        duplicate=command('one');check(field(duplicate,'command_state')=='CONFIRMED' and field(duplicate,'attempts')==0,'no duplicate send')
         check(command('one',amount='0.00000000000000000002')['status']=='COMMAND_CONFLICT','different canonical bytes rejected')
         check(command('deny',account='b',auth=token)['status']=='ACCESS_DENIED','other subaccount denied')
-        check(command('two',mode='not-sent',auth=token)['command_state']=='NOT_SENT','durable not sent')
-        check(command('three',mode='unknown',auth=token)['command_state']=='UNKNOWN_OUTCOME','ambiguous result')
-        check(command('three',mode='unknown',auth=token)['attempts']==0,'ambiguous write never replayed')
+        check(field(command('two',mode='not-sent',auth=token),'command_state')=='NOT_SENT','durable not sent')
+        check(field(command('three',mode='unknown',auth=token),'command_state')=='UNKNOWN_OUTCOME','ambiguous result')
+        check(field(command('three',mode='unknown',auth=token),'attempts')==0,'ambiguous write never replayed')
         # New credential generation, same account quota. No fallback to master.
         policy['credentials'][0]['file']=key('key-a-v2','fixture-key-D');policy['credentials'][0]['generation']=2
         write_policy(config,policy);check(run_cli(sock,'reload')['status']=='OK','credential rotation')
-        check(command('one')['command_state']=='CONFIRMED','dedup stable across rotation')
+        check(field(command('one'),'command_state')=='CONFIRMED','dedup stable across rotation')
         check(command('four')['status']=='RATE_LIMITED','account quota shared across two keys and rotation')
-        other=command('other',account='b');check(other['command_state']=='CONFIRMED' and json.loads(other['raw_json'])['key']=='C','subaccount isolation')
+        other=command('other',account='b');check(field(other,'command_state')=='CONFIRMED' and json.loads(other['raw_json'])['key']=='C','subaccount isolation')
     finally: stop(p,sock)
     p=start(sock,config,fake=True,root=root)
     try:
         # Duplicates are resolved before clock/quota, including after restart.
-        check(command('one')['attempts']==0 and command('one')['command_state']=='CONFIRMED','confirmed after restart')
-        check(command('two',mode='not-sent',auth=token)['command_state']=='NOT_SENT','NOT_SENT after restart')
-        check(command('three',mode='unknown',auth=token)['command_state']=='UNKNOWN_OUTCOME','unknown after restart')
+        check(field(command('one'),'attempts')==0 and field(command('one'),'command_state')=='CONFIRMED','confirmed after restart')
+        check(field(command('two',mode='not-sent',auth=token),'command_state')=='NOT_SENT','NOT_SENT after restart')
+        check(field(command('three',mode='unknown',auth=token),'command_state')=='UNKNOWN_OUTCOME','unknown after restart')
         listing=run_cli(sock,'recovery',input_text=json.dumps({'after':'','limit':100}))
         check(listing['status']=='OK' and len(listing['commands'])==1,f'recovery list: {listing}')
         item=listing['commands'][0];check(item['reference']=='three' and item['principal']=='limited','stored recovery binding')
@@ -332,8 +416,8 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         check(req(sock,'POST','/v1/admin/reconcile',json.dumps({'id':item['id'],'outcome':'CONFIRMED'}))[0]==400,'no caller-supplied evidence')
         rec=run_cli(sock,'reconcile',input_text=json.dumps({'id':item['id']}))
         check(rec.get('command_state')=='CONFIRMED',f'read-only reconcile: {rec}')
-        reconciled=command('three',mode='unknown',auth=token);check(reconciled['command_state']=='CONFIRMED' and reconciled['attempts']==0,'reconciled duplicate never sent')
-        rotated=command('new-key');check(rotated['command_state']=='CONFIRMED' and json.loads(rotated['raw_json'])['key']=='D','new generation used')
+        reconciled=command('three',mode='unknown',auth=token);check(field(reconciled,'command_state')=='CONFIRMED' and field(reconciled,'attempts')==0,'reconciled duplicate never sent')
+        rotated=command('new-key');check(field(rotated,'command_state')=='CONFIRMED' and json.loads(rotated['raw_json'])['key']=='D','new generation used')
         policy['principals'][0]['grants']=[g for g in policy['principals'][0]['grants'] if g.get('account_ref')!='a']
         write_policy(config,policy);check(run_cli(sock,'reload')['status']=='OK','private revoke')
         check(command('new-key')['status']=='ACCESS_DENIED','revoked principal gets no old private result')
@@ -342,17 +426,35 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     p=start(sock,config,fake=True,root=root)
     try:
         check(ws_command('ws-deny',account='a')['status']=='ACCESS_DENIED','RPC revoked account')
-        first=ws_command('ws-ok',account='b');check(first['command_state']=='CONFIRMED' and json.loads(first['raw_json'])['key']=='C','authenticated durable WS RPC')
-        check(ws_command('ws-ok',account='b')['attempts']==0,'WS duplicate not sent')
+        first=ws_command('ws-ok',account='b');check(field(first,'command_state')=='CONFIRMED' and json.loads(first['raw_json'])['key']=='C','authenticated durable WS RPC')
+        check(field(ws_command('ws-ok',account='b'),'attempts')==0,'WS duplicate not sent')
         check(ws_command('ws-ok',account='b',mode='reject')['status']=='COMMAND_CONFLICT','WS conflicting command')
-        rejected=ws_command('ws-reject',account='b',mode='reject');check(rejected['command_state']=='REJECTED','WS rejection evidence')
-        lost=ws_command('ws-recover',account='b',mode='unknown');check(lost['command_state']=='UNKNOWN_OUTCOME','WS ambiguous result')
-        check(ws_command('ws-recover',account='b',mode='unknown')['attempts']==0,'ambiguous WS not replayed')
+        rejected=ws_command('ws-reject',account='b',mode='reject');check(field(rejected,'command_state')=='REJECTED','WS rejection evidence')
+        lost=ws_command('ws-recover',account='b',mode='unknown');check(field(lost,'command_state')=='UNKNOWN_OUTCOME','WS ambiguous result')
+        check(field(ws_command('ws-recover',account='b',mode='unknown'),'attempts')==0,'ambiguous WS not replayed')
+        # A lifecycle-only contract cannot be invoked by external IPC,
+        # even by a principal holding the exact lifecycle credential grant.
+        direct=json.dumps({'request_id':'direct-issue','operation':session_issue,'account_ref':'b','command_id':'direct-issue','params':{'clientId':'direct-issue'}})
+        check(req(sock,'POST','/v1/call',direct)[1]['status']=='UNSUPPORTED_OPERATION','internal lifecycle call denied')
         native=subprocess.run([NATIVE,str(sock),str(owner_file),'b','C'],capture_output=True,text=True,timeout=40)
         check(native.returncode==0,'native Unix SDK: '+native.stderr)
         with ws_connect(sock,'Bearer '+OWNER) as a, ws_connect(sock,'Bearer '+token) as b:
             check(ws_sub(a,'b')==b'\x00\xffC','binary upstream bytes account b')
             check(ws_sub(b,'a')==b'\x00\xffB','private key isolation')
+            # Expiring upgrade grant must renew via a new physical session;
+            # logical IPC subscription survives and old epoch bytes are lost.
+            def renewed(conn,key_byte):
+                first_epoch=None;deadline=time.monotonic()+12
+                while time.monotonic()<deadline:
+                    frame=ws_read(conn)
+                    if frame['type']=='data':
+                        check(frame['payload']==b'\x00\xff'+key_byte,'renewal isolates account bytes')
+                        if first_epoch is None:first_epoch=frame['epoch']
+                        elif frame['epoch']>first_epoch:return
+                raise RuntimeError('upgrade renewal missing')
+            before_clock=run_cli(sock,'status')['http_dispatches']
+            renewed(a,b'C')
+            check(run_cli(sock,'status')['http_dispatches']>before_clock,'expired per-message signing time refreshed')
             # Rotate one credential without exposing payload from other account.
             policy['credentials'][2]['file']=key('key-c-v2','fixture-key-D');policy['credentials'][2]['generation']=2
             write_policy(config,policy);check(run_cli(sock,'reload')['status']=='OK','WS credential rotation')
@@ -365,17 +467,105 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     finally:stop(p,sock)
     policy['remote']={'address':'127.0.0.1','port':port,'host':f'127.0.0.1:{port}','certificate':str(server_cert),'key':str(server_key),'ca':str(ca)}
     policy['principals'].append({'id':'remote-good','certificate_sha256':fingerprint,'grants':[
-        {'operation':ws_stream,'account_ref':'b','credential':'key-c','effect':'read'}]})
+        {'operation':ws_stream,'account_ref':'b','credential':'key-c','effect':'read'},
+        {'operation':session_op,'account_ref':'b','credential':'key-c','effect':'read'},
+        {'operation':session_issue,'account_ref':'b','credential':'key-c','effect':'credential'},
+        {'operation':read_op,'account_ref':'b','credential':'key-c','effect':'read'}]})
     write_policy(config,policy)
     p=start(sock,config,fake=True,root=root)
     try:
         native=subprocess.run([NATIVE,f'https://127.0.0.1:{port}',str(ca),str(good_cert),str(good_key),'b','D'],capture_output=True,text=True,timeout=40)
         check(native.returncode==0,'native WSS mTLS SDK: '+native.stderr)
-        check(ws_command('ws-ok',account='b')['attempts']==0,'WS dedup after restart')
+        check(field(ws_command('ws-ok',account='b'),'attempts')==0,'WS dedup after restart')
         listing=run_cli(sock,'recovery',input_text=json.dumps({'after':'','limit':100}))
         item=next(x for x in listing['commands'] if x['reference']=='ws-recover')
         result=run_cli(sock,'reconcile',input_text=json.dumps({'id':item['id']}))
         check(result.get('command_state')=='CONFIRMED','WS independent REST read reconciliation')
-        check(ws_command('ws-recover',account='b',mode='unknown')['attempts']==0,'reconciled WS no replay')
+        check(field(ws_command('ws-recover',account='b',mode='unknown'),'attempts')==0,'reconciled WS no replay')
     finally:stop(p,sock)
+    # New physical signed-login session with explicit NACK and absent ACK.
+    # Journal may record a durable NOT_SENT, never CONFIRMED or UNKNOWN
+    # when the actual business command could not have reached transport.
+    policy['remote']=None;policy['principals'].pop();write_policy(config,policy)
+    for marker in ('login-nack','login-drop'):
+        (directory/marker).touch();p=start(sock,config,fake=True,root=root)
+        try:
+            body=json.dumps({'request_id':marker,'operation':ws_op,'account_ref':'b','command_id':marker,
+                'timeout_ms':3000,'params':{'clientId':marker,'mode':'ok'}})
+            result=req(sock,'POST','/v1/call',body)[1]
+            # HTTP timeout may win the reply race. Durable dedup result after
+            # drain must still be NOT_SENT; reissue the exact command ID.
+            until=time.monotonic()+5
+            while True:
+                again=ws_command(marker,account='b')
+                if again.get('command_state')=='NOT_SENT' or time.monotonic()>=until:break
+                time.sleep(.05)
+            check(again.get('command_state')=='NOT_SENT',f'no write before authenticated ACK: {result}, {again}')
+            check(again.get('attempts')==0,'no automatic replay after login failure')
+        finally:stop(p,sock);(directory/marker).unlink()
+    # Lost response of an actual credential lifecycle side effect: durable
+    # UNKNOWN_OUTCOME survives, no read-grant or Upgrade follows it.
+    (directory/'session-drop').touch();p=start(sock,config,fake=True,root=root)
+    try:
+        with ws_connect(sock,'Bearer '+OWNER) as conn:
+            ws_send(conn,{'type':'subscribe','request_id':'lost-session','operation':ws_stream,'account_ref':'b','params':{'topic':'binary'}})
+            end=time.monotonic()+15
+            while time.monotonic()<end:
+                frame=ws_read(conn)
+                check(frame['type'] not in ('subscribed','data'),'never upgrade after unknown issuance')
+                if frame['type']=='error':break
+            else:raise RuntimeError('missing credential issuance error')
+        listing=run_cli(sock,'recovery',input_text=json.dumps({'after':'','limit':100}))
+        unknown=[x for x in listing['commands'] if x['operation']==session_issue]
+        check(len(unknown)==1 and field(unknown[0],'command_state')=='UNKNOWN_OUTCOME','one durable unknown credential issuance; no replay')
+        check(run_cli(sock,'status')['ws_connects']==0,'no physical Upgrade after lost credential reply')
+    finally:stop(p,sock);(directory/'session-drop').unlink()
+    # Admission occurred, but provider never completes before the physical
+    # connect deadline. Cancellation may leave UNKNOWN_OUTCOME in the journal.
+    # The stream must terminate rather than provisioning a fresh command ID.
+    (directory/'session-stall').touch();p=start(sock,config,fake=True,root=root)
+    try:
+        with ws_connect(sock,'Bearer '+OWNER) as conn:
+            ws_send(conn,{'type':'subscribe','request_id':'stall-session','operation':ws_stream,'account_ref':'b','params':{'topic':'binary'}})
+            deadline=time.monotonic()+30
+            while time.monotonic()<deadline:
+                conn.settimeout(max(.001,deadline-time.monotonic()))
+                frame=ws_read(conn)
+                check(frame['type'] not in ('subscribed','data'),'never upgrade after canceled issuance')
+                if frame['type']=='error':
+                    check(frame.get('request_id')=='stall-session','terminal provision correlation')
+                    break
+            else:raise RuntimeError('missing terminal timeout for credential issuance')
+            # Worker records durable outcome independently of client timeout.
+            deadline=time.monotonic()+8
+            while True:
+                listing=req(sock,'POST','/v1/admin/recovery',json.dumps({'after':'','limit':100}))[1]
+                if listing.get('status')=='OK':
+                    unknown=[x for x in listing['commands'] if x['operation']==session_issue]
+                    if len(unknown)==2 and all(field(x,'command_state')=='UNKNOWN_OUTCOME' for x in unknown):break
+                    check(len(unknown)<=2,'duplicate credential issuance: '+str([summary(x) for x in unknown]))
+                else:
+                    check(listing.get('status') in ('OVERLOADED','UNAVAILABLE'),'unexpected recovery result: '+str(summary(listing)))
+                check(time.monotonic()<deadline,'credential timeout recovery did not settle')
+                time.sleep(.05)
+            check(run_cli(sock,'status')['ws_connects']==0,'no Upgrade after provision timeout')
+            conn.settimeout(5)
+            ws_send(conn,{'type':'ping','request_id':'after-stall'})
+            pong=ws_read(conn)
+            check(pong.get('type')=='pong' and pong.get('request_id')=='after-stall','terminal provision does not restart automatically')
+    finally:stop(p,sock);(directory/'session-stall').unlink()
+
+    # Separate protected policy directory with a real unavailable SQLite path.
+    # Preserve the accepted test journal; no destructive migration or unlink.
+    blocked=directory/'blocked-journal';blocked.mkdir(mode=0o700)
+    (blocked/'commands.sqlite').mkdir(mode=0o700)
+    denied_config=blocked/'access.json';write_policy(denied_config,policy)
+    denied_sock=blocked/'gateway.sock';p=start(denied_sock,denied_config,fake=True,root=root)
+    try:
+        check(req(denied_sock,'GET','/v1/health')[0]==200,'health with failed journal')
+        body=json.dumps({'request_id':'blocked','operation':ws_op,'account_ref':'b','command_id':'blocked',
+            'params':{'clientId':'blocked','mode':'ok'}})
+        result=req(denied_sock,'POST','/v1/call',body)[1]
+        check(result['status'] in ('UNSUPPORTED_OPERATION','UNAVAILABLE'),'failed journal blocks WS write')
+    finally:stop(p,denied_sock)
 print('Unix IPC / principals / mTLS / shared WS / private gate / durable dedup / rotation / quotas / shutdown OK')

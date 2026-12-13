@@ -73,14 +73,15 @@ namespace quaxis::gateway::execution {
                 if(profile.auth!=catalog::SessionAuth::none||profile.access!=Access::public_data||profile.environment!=Environment::live)return false;
                 return connect_impl(session,profile);
             }
-            bool connect_authenticated(std::uint64_t session,const catalog::ProtocolProfile& profile)override{
+            bool connect_authenticated(std::uint64_t session,const catalog::ProtocolProfile& profile,const WsUpgradeGrant* grant)override{
                 if(profile.access!=Access::private_account||profile.auth==catalog::SessionAuth::none||
                     profile.auth==catalog::SessionAuth::unreviewed||
                     (profile.environment!=Environment::live&&profile.environment!=Environment::demo))return false;
-                return connect_impl(session,profile);
+                if((profile.auth==catalog::SessionAuth::listen_key||profile.auth==catalog::SessionAuth::oauth)&&!grant)return false;
+                return connect_impl(session,profile,grant);
             }
         private:
-            bool connect_impl(std::uint64_t session,const catalog::ProtocolProfile& profile){
+            bool connect_impl(std::uint64_t session,const catalog::ProtocolProfile& profile,const WsUpgradeGrant* grant=nullptr){
                 if(closed_||handles_.contains(session))return false;
                 // Только точный доверенный origin из C++ catalog policy.
                 // Не разрешаем loopback/частные IP даже при DNS rebinding.
@@ -88,6 +89,19 @@ namespace quaxis::gateway::execution {
                 auto policy=scoped_?qxs::Result<qxs::net::EndpointPolicy>(*scoped_):qxs::net::EndpointPolicy::trusted_origin(*url);
                 if(!policy||!policy->check_url(*url))return false;
                 ws::Request request;request.url=profile.endpoint;request.policy=std::move(*policy);
+                if(grant){
+                    if(!valid_upgrade_grant(*grant,Clock::now()))return false;
+                    // Добавляем только проверенный suffix к immutable base URL.
+                    // Не принимаем динамический host, redirect или URL провайдера.
+                    if(!grant->suffix.empty()){
+                        if(request.url.find('?')!=std::string::npos)return false;
+                        if(request.url.ends_with('/')&&grant->suffix.starts_with('/'))request.url.pop_back();
+                        request.url+=grant->suffix;
+                    }
+                    auto target=qxs::net::parse_url(request.url);
+                    if(!target||!target->same_origin(*url)||!request.policy.check_url(*target))return false;
+                    for(const auto& [name,value]:grant->headers)request.headers.push_back({name,value});
+                }
                 auto box=mailbox_;ws::Handlers handlers;
                 handlers.event=[box,session](ws::Event e){
                     WsEventKind kind=WsEventKind::connecting;

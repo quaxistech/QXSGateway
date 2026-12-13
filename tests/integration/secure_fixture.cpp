@@ -6,6 +6,9 @@
 #include <condition_variable>
 #include <mutex>
 #include <map>
+#include <fstream>
+#include <thread>
+#include <vector>
 namespace g=quaxis::gateway;namespace ex=g::execution;namespace bj=boost::json;
 using namespace std::chrono_literals;
 namespace {
@@ -29,6 +32,78 @@ namespace {
         auto c=std::make_shared<g::access::PrivateWsSessionContract>();
         c->exchange="binance";c->profile=profile;c->revision="binance-fixture-r1";c->time_operation="binance.spot.market.time";c->time_profile="spot-v3";
         c->environment=g::Environment::live;c->auth=g::catalog::SessionAuth::signed_login;c->max_sample_age=30s;c->max_uncertainty=2s;
+        if(std::string_view(profile)==ws_stream_profile){
+            c->auth=g::catalog::SessionAuth::oauth;c->max_sample_age=1500ms;
+            c->provision_commands.insert("binance.fixture.session.issue");
+            // Upgrade-only протокол также подписывает каждую подписку.
+            // Renewal через 4s требует refresh более старого clock sample.
+            c->sign_command=[](const g::OperationIdentity&,const ex::WsWireCommand& cmd,qxs::crypto::ByteView material,g::access::SigningTime time)
+                ->std::expected<std::string,g::Status>{
+                auto obj=bj::parse(cmd.message).as_object();auto timestamp=std::to_string(time.timestamp_ms);
+                auto mac=signature(material,timestamp,"WS",get_text(obj,"method"),get_text(obj,"id")+":"+get_text(obj,"ref"));
+                if (!mac) {
+                    return std::unexpected(mac.error());
+                }
+                obj["timestamp"] = timestamp;
+                obj["mac"] = *mac;
+                return bj::serialize(obj);
+            };
+            c->provision_http.emplace("binance.fixture.session",g::access::SessionHttpRule{
+                [](const g::catalog::PreparedHttp& p,qxs::crypto::ByteView material)->std::expected<g::access::SignedFields,g::Status>{
+                    auto mac=signature(material,"session","GET",p.target(),{});if(!mac)return std::unexpected(mac.error());
+                    return g::access::SignedFields{p.query,p.body,{{"X-Fixture-Mac",*mac}}};
+                }});
+            c->provision=[](std::shared_ptr<const qxs::crypto::Secret>,g::access::SessionProviderServices services)
+                ->std::expected<ex::WsUpgradePoll,g::Status>{
+                struct Poll {
+                    std::uint64_t token=0;bool issued=false;std::string command_id;
+                    std::optional<std::future<g::access::SessionHttpReply>> pending;
+                    std::optional<std::future<g::access::SessionCommandReply>> issue;
+                };
+                auto poll=std::make_shared<Poll>();
+                return ex::WsUpgradePoll([poll,http=std::move(services.http),command=std::move(services.command)](std::uint64_t token,ex::Clock::time_point deadline,std::stop_token stop)
+                    ->std::expected<std::optional<ex::WsUpgradeGrant>,g::Status>{
+                    if(stop.stop_requested()||ex::Clock::now()>=deadline)return std::unexpected(g::Status::timeout);
+                    if(poll->token!=token){poll->token=token;poll->pending.reset();poll->issue.reset();poll->issued=false;poll->command_id.clear();}
+                    if(!poll->issued){
+                        if(!poll->issue){
+                            // Durable namespace must survive a process restart.
+                            // Session ID alone would collide with old intents.
+                            if(poll->command_id.empty()){
+                                auto bytes=qxs::crypto::random_bytes(16);if(!bytes)return std::unexpected(g::Status::unavailable);
+                                auto hex=qxs::encoding::hex_encode(*bytes);if(!hex)return std::unexpected(g::Status::unavailable);
+                                poll->command_id="session-"+*hex;
+                            }
+                            auto f=command("binance.fixture.session.issue",bj::serialize(bj::object{{"clientId",poll->command_id}}),poll->command_id,{deadline,stop});
+                            if(!f){if(f.error()==g::Status::overloaded||f.error()==g::Status::rate_limited)return std::optional<ex::WsUpgradeGrant>{};return std::unexpected(f.error());}
+                            poll->issue.emplace(std::move(*f));return std::optional<ex::WsUpgradeGrant>{};
+                        }
+                        if(poll->issue->wait_for(0ms)!=std::future_status::ready)return std::optional<ex::WsUpgradeGrant>{};
+                        auto issued=poll->issue->get();poll->issue.reset();
+                        if(issued.result.command_state==g::CommandState::confirmed&&issued.result.result.status==g::Status::ok&&issued.result.result.payload){poll->issued=true;}
+                        else if(issued.result.result.delivery==g::DeliveryState::not_sent&&
+                            (issued.result.result.status==g::Status::overloaded||issued.result.result.status==g::Status::rate_limited)){
+                            // Only proven no-send permits a new intent. Lost
+                            // response/unknown outcome never starts another issue.
+                            poll->command_id.clear();return std::optional<ex::WsUpgradeGrant>{};
+                        }else return std::unexpected(issued.result.result.status==g::Status::ok?g::Status::auth_failed:issued.result.result.status);
+                    }
+                    if(!poll->pending){
+                        auto f=http("binance.fixture.session",bj::serialize(bj::object{{"clientId",std::to_string(token)}}),{deadline,stop});
+                        if(!f){if(f.error()==g::Status::overloaded||f.error()==g::Status::rate_limited)return std::optional<ex::WsUpgradeGrant>{};return std::unexpected(f.error());}
+                        poll->pending.emplace(std::move(*f));return std::optional<ex::WsUpgradeGrant>{};
+                    }
+                    if(poll->pending->wait_for(0ms)!=std::future_status::ready)return std::optional<ex::WsUpgradeGrant>{};
+                    auto reply=poll->pending->get();poll->pending.reset();
+                    if(!reply.outcome||reply.outcome->status!=200)return std::unexpected(g::Status::auth_required);
+                    boost::system::error_code ec;auto value=bj::parse(reply.outcome->body,ec);
+                    if(ec||!value.is_object())return std::unexpected(g::Status::auth_failed);
+                    auto proof=get_text(value.as_object(),"grant");if(proof.empty())return std::unexpected(g::Status::auth_failed);
+                    return std::optional<ex::WsUpgradeGrant>{ex::WsUpgradeGrant{"/fixture-"+std::to_string(token),
+                        {{"Authorization","Bearer "+proof}},ex::Clock::now()+4s}};
+                });
+            };return c;
+        }
         c->login=[profile](qxs::crypto::ByteView key,g::access::SigningTime time,std::uint64_t token)->std::expected<ex::WsLoginRequest,g::Status>{
             auto timestamp=std::to_string(time.timestamp_ms);auto correlation=std::to_string(token);
             auto mac=signature(key,timestamp,"LOGIN",profile,correlation);if(!mac)return std::unexpected(mac.error());
@@ -77,7 +152,7 @@ namespace {
         namespace cat=g::catalog;using QA=cat::QuotaAction;using Scope=cat::Scope;
         cat::ProtocolProfile p;p.id=rpc?ws_rpc_profile:ws_stream_profile;p.endpoint=std::string("wss://fixture.invalid/")+p.id;p.source=fixture_source;
         p.protocol=rpc?cat::Protocol::websocket_rpc:cat::Protocol::websocket_stream;p.encoding=rpc?cat::FrameEncoding::json:cat::FrameEncoding::json_sbe;
-        p.auth=cat::SessionAuth::signed_login;p.heartbeat=cat::Heartbeat::websocket_control;p.access=g::Access::private_account;
+        p.auth=rpc?cat::SessionAuth::signed_login:cat::SessionAuth::oauth;p.heartbeat=cat::Heartbeat::websocket_control;p.access=g::Access::private_account;
         p.quotas.push_back({QA::connect,{{{"local.fixture.ws.connect",Scope::ip,100,1,1s}},{{"local.fixture.ws.connections",Scope::account,8,1}}},fixture_source});
         p.quotas.push_back({QA::login,{{{"local.fixture.ws.login",Scope::account,100,1,1s}},{}},fixture_source});
         if(rpc)p.quotas.push_back({QA::rpc,{{{"local.fixture.account",Scope::account,3,1,60s}},{}},fixture_source});
@@ -90,9 +165,13 @@ namespace {
     class Http final:public ex::Transport{
         std::atomic<unsigned> dispatches_{0},retry_reads_{0};
         std::filesystem::path clock_disabled_;
+        std::atomic<bool> stopping_{false};
+        std::mutex slow_mutex_;
+        std::vector<std::jthread> slow_;
     public:
         explicit Http(std::filesystem::path clock_disabled):clock_disabled_(std::move(clock_disabled)){}
-        std::expected<void,ex::WireFailure> send(const g::catalog::PreparedHttp& p,ex::Clock::time_point,std::stop_token,Completion done)override{
+        ~Http()override{request_stop();}
+        std::expected<void,ex::WireFailure> send(const g::catalog::PreparedHttp& p,ex::Clock::time_point deadline,std::stop_token stop,Completion done)override{
             if(p.identity.id==fixture_operation){
                 if(p.identity.access!=g::Access::private_account||p.method!=g::catalog::Method::post||p.path!="/api/v3/qxg-fixture-write"||!p.query.empty()||p.content_type!="application/json")return std::unexpected(ex::WireFailure{g::Status::config_error});
                 std::string timestamp,mac;
@@ -112,6 +191,49 @@ namespace {
                 if(mode=="unknown"){done(std::unexpected(ex::WireFailure{g::Status::network_error,g::DeliveryState::possibly_sent}));return {};}
                 done(ex::WireResponse{200,{{"Content-Type","application/json"}},bj::serialize(bj::object{{"serverTime",1700000000000LL},{"dispatch",dispatch},{"key",key_name},{"clientId",obj.at("clientId")}}),0L});return {};
             }
+            if(p.identity.id=="binance.fixture.session.issue"){
+                if(p.identity.effect!=g::Effect::credential||p.method!=g::catalog::Method::post||p.path!="/api/v3/qxg-fixture-session-issue"||
+                    !p.query.empty()||p.content_type!="application/json")return std::unexpected(ex::WireFailure{g::Status::config_error});
+                std::string timestamp,mac;
+                for(const auto& [name,value]:p.headers){if(name=="X-Fixture-Timestamp")timestamp=value;if(name=="X-Fixture-Mac")mac=value;}
+                bool verified=false;
+                for(const char* key:{"fixture-key-A","fixture-key-B","fixture-key-C","fixture-key-D"}){
+                    auto expected=signature(qxs::encoding::bytes(key),timestamp,"POST",p.target(),p.body);if(expected&&*expected==mac)verified=true;}
+                auto obj=bj::parse(p.body).as_object();const auto cid=get_text(obj,"clientId");
+                if(!verified||timestamp.empty()||!cid.starts_with("session-"))return std::unexpected(ex::WireFailure{g::Status::auth_failed});
+                if(std::filesystem::exists(clock_disabled_.parent_path()/"session-stall")){
+                    try{
+                        std::lock_guard lock(slow_mutex_);
+                        if(slow_.size()>=16)return std::unexpected(ex::WireFailure{g::Status::overloaded});
+                        slow_.emplace_back([this,deadline,stop,done=std::move(done)](std::stop_token cancelled)mutable{
+                            while(!stop.stop_requested()&&!cancelled.stop_requested()&&
+                                !stopping_.load(std::memory_order_acquire)&&ex::Clock::now()<deadline){
+                                std::this_thread::sleep_for(10ms);
+                            }
+                            done(std::unexpected(ex::WireFailure{g::Status::timeout,g::DeliveryState::possibly_sent}));
+                        });
+                        return {};
+                    }catch(...){return std::unexpected(ex::WireFailure{g::Status::overloaded});}
+                }
+                if(std::filesystem::exists(clock_disabled_.parent_path()/"session-drop")){
+                    done(std::unexpected(ex::WireFailure{g::Status::network_error,g::DeliveryState::possibly_sent}));return {};
+                }
+                done(ex::WireResponse{200,{{"Content-Type","application/json"}},R"({"serverTime":1700000000000})",0L});return {};
+            }
+            if(p.identity.id=="binance.fixture.session"){
+                if(p.identity.access!=g::Access::private_account||p.method!=g::catalog::Method::get||p.path!="/api/v3/qxg-fixture-session"||!p.query.starts_with("clientId="))
+                    return std::unexpected(ex::WireFailure{g::Status::config_error});
+                std::string mac;for(const auto& [name,value]:p.headers)if(name=="X-Fixture-Mac")mac=value;
+                for(const char* key:{"fixture-key-A","fixture-key-B","fixture-key-C","fixture-key-D"}){
+                    auto material=qxs::encoding::bytes(key);auto expected=signature(material,"session","GET",p.target(),{});
+                    if(expected&&*expected==mac){
+                        auto proof=signature(material,p.query.substr(9),"UPGRADE",ws_stream_profile,"");
+                        if(!proof)return std::unexpected(ex::WireFailure{proof.error()});
+                        done(ex::WireResponse{200,{{"Content-Type","application/json"}},bj::serialize(bj::object{{"grant",*proof}}),0L});return {};
+                    }
+                }
+                return std::unexpected(ex::WireFailure{g::Status::auth_failed});
+            }
             if(p.identity.id==fixture_reconcile){
                 if(p.identity.access!=g::Access::private_account||p.method!=g::catalog::Method::get||p.path!="/api/v3/qxg-fixture-reconcile"||!p.query.starts_with("clientId=")||!p.body.empty())return std::unexpected(ex::WireFailure{g::Status::config_error});
                 std::string timestamp,mac;
@@ -121,6 +243,25 @@ namespace {
                 for(const char* key:{"fixture-key-A","fixture-key-B","fixture-key-C","fixture-key-D"}){
                     auto expected=signature(qxs::encoding::bytes(key),timestamp,"GET",p.target(),{});if(expected&&*expected==mac)verified=true;}
                 if(!verified)return std::unexpected(ex::WireFailure{g::Status::auth_failed});
+                // Controlled asynchronous hold, only in the synthetic
+                // fixture. Transport admission never waits on the worker.
+                if(ref.starts_with("fair-")){
+                    const auto directory=clock_disabled_.parent_path();
+                    if(!g::valid_identifier(ref))return std::unexpected(ex::WireFailure{g::Status::invalid_request});
+                    try{
+                        std::lock_guard lock(slow_mutex_);
+                        if(slow_.size()>=16)return std::unexpected(ex::WireFailure{g::Status::overloaded});
+                        {std::ofstream marker(directory/("started-"+ref));if(!marker)return std::unexpected(ex::WireFailure{g::Status::unavailable});}
+                        slow_.emplace_back([this,directory,ref,deadline,stop,done=std::move(done)](std::stop_token cancelled)mutable{
+                            const auto end=std::min(deadline,ex::Clock::now()+12s);
+                            while(std::filesystem::exists(directory/"hold-private")&&!stop.stop_requested()&&!cancelled.stop_requested()&&
+                                !stopping_.load(std::memory_order_acquire)&&ex::Clock::now()<end)std::this_thread::sleep_for(10ms);
+                            if(stop.stop_requested()||cancelled.stop_requested()||stopping_.load(std::memory_order_acquire)||ex::Clock::now()>=end){
+                                done(std::unexpected(ex::WireFailure{g::Status::timeout,g::DeliveryState::possibly_sent}));return;}
+                            done(ex::WireResponse{200,{{"Content-Type","application/json"}},bj::serialize(bj::object{{"clientId",ref},{"terminal","unknown"}}),0L});
+                        });return {};
+                    }catch(...){return std::unexpected(ex::WireFailure{g::Status::overloaded});}
+                }
                 // Контролируемый transient read: повтор требует новой подписи и квоты.
                 if(ref=="retry"&&retry_reads_.fetch_add(1)==0){done(std::unexpected(ex::WireFailure{g::Status::network_error,g::DeliveryState::possibly_sent,{},true}));return {};}
                 // Контролируемый read fixture: только three известен бирже.
@@ -131,18 +272,30 @@ namespace {
             // Сохраняем число, которое нельзя безопасно round-trip через double.
             done(ex::WireResponse{200,{{"Content-Type","application/json"},{"Set-Cookie","do-not-forward"}}," { \"serverTime\" : 1700000000000, \"unknown\":9007199254740993 } \n",1L});return {};
         }
-        void request_stop()noexcept override{}
+        void request_stop()noexcept override{stopping_.store(true,std::memory_order_release);}
     };
     class Ws final:public ex::WsTransport{
+        std::filesystem::path markers_;
+        ex::Clock::time_point next_data_{};
         struct Session{std::string profile;bool subscribed=false;std::string key{};};
         std::mutex mutex_;std::condition_variable cv_;std::vector<ex::WsTransportEvent> events_;std::map<std::uint64_t,Session> sessions_;bool dirty_=false;
         void push(ex::WsTransportEvent e){events_.push_back(std::move(e));dirty_=true;cv_.notify_one();}
     public:
+        explicit Ws(std::filesystem::path markers):markers_(std::move(markers)){}
         bool connect(std::uint64_t id,const g::catalog::ProtocolProfile& profile)override{
             std::lock_guard lock(mutex_);sessions_.emplace(id,Session{profile.id,false});push({ex::WsEventKind::opened,id,1});return true;}
-        bool connect_authenticated(std::uint64_t id,const g::catalog::ProtocolProfile& profile)override{
-            if(profile.id!=ws_rpc_profile&&profile.id!=ws_stream_profile)return false;
-            return connect(id,profile);
+        bool connect_authenticated(std::uint64_t id,const g::catalog::ProtocolProfile& profile,const ex::WsUpgradeGrant* grant)override{
+            if(profile.id==ws_rpc_profile)return !grant&&connect(id,profile);
+            if(profile.id!=ws_stream_profile||!grant||!ex::valid_upgrade_grant(*grant,ex::Clock::now())||
+                grant->suffix!="/fixture-"+std::to_string(id)||grant->headers.size()!=1||grant->headers.front().first!="Authorization")return false;
+            std::string key_name;
+            for(const char* key:{"fixture-key-A","fixture-key-B","fixture-key-C","fixture-key-D"}){
+                auto expected=signature(qxs::encoding::bytes(key),std::to_string(id),"UPGRADE",ws_stream_profile,"");
+                if(expected&&grant->headers.front().second=="Bearer "+*expected)key_name=std::string(1,std::string_view(key).back());
+            }
+            if(key_name.empty())return false;
+            std::lock_guard lock(mutex_);sessions_.emplace(id,Session{profile.id,false,std::move(key_name)});
+            push({ex::WsEventKind::opened,id,1});return true;
         }
         bool send(std::uint64_t id,std::uint64_t token,std::string bytes,ex::Clock::time_point)override{
             std::lock_guard lock(mutex_);auto session=sessions_.find(id);if(session==sessions_.end())return false;
@@ -150,6 +303,10 @@ namespace {
             if(session->second.profile==ws_rpc_profile||session->second.profile==ws_stream_profile){
                 auto& state=session->second;const auto request_id=get_text(o,"id");
                 if(method=="LOGIN"){
+                    if(std::filesystem::exists(markers_/"login-drop"))return true;
+                    if(std::filesystem::exists(markers_/"login-nack")){
+                        push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",request_id},{"kind","login"},{"status","reject"}})});return true;
+                    }
                     const auto timestamp=get_text(o,"timestamp");const auto mac=get_text(o,"mac");
                     for(const char* key:{"fixture-key-A","fixture-key-B","fixture-key-C","fixture-key-D"}){
                         auto expected=signature(qxs::encoding::bytes(key),timestamp,"LOGIN",state.profile,request_id);
@@ -164,6 +321,9 @@ namespace {
                     push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",request_id},{"ref",ref},{"key",state.key},{"status",mode=="reject"?"reject":"ok"},{"terminal",mode=="reject"?"rejected":"confirmed"}})});return true;
                 }
                 if(state.profile!=ws_stream_profile||(method!="PRIVATE_SUB"&&method!="PRIVATE_UNSUB"))return false;
+                const auto timestamp=get_text(o,"timestamp");const auto mac=get_text(o,"mac");
+                auto expected=signature(qxs::encoding::bytes("fixture-key-"+state.key),timestamp,"WS",std::string_view(method),request_id+":"+ref);
+                if(timestamp.empty()||!expected||*expected!=mac)return false;
                 state.subscribed=method=="PRIVATE_SUB";
                 push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",request_id},{"ref",ref},{"status","ok"}})});return true;
             }
@@ -176,6 +336,9 @@ namespace {
         void notify()noexcept override{std::lock_guard lock(mutex_);dirty_=true;cv_.notify_one();}
         void wait_for(std::chrono::milliseconds timeout)override{
             std::unique_lock lock(mutex_);if(cv_.wait_for(lock,std::min(timeout,100ms),[&]{return dirty_;}))return;
+            const auto now=ex::Clock::now();
+            if(now<next_data_)return;
+            next_data_=now+25ms;
             if(events_.empty())for(const auto& [id,s]:sessions_)if(s.subscribed){if(s.profile==ws_stream_profile){push({ex::WsEventKind::message,id,1,std::string("\0\xff",2)+s.key,false});continue;}push({ex::WsEventKind::message,id,1,R"({"stream":"btcusdt@bookTicker","data":{"u":9007199254740993,"s":"BTCUSDT","b":"1.00000000000000000001","B":"2","a":"1.2","A":"3"}})"});}
         }
         void shutdown()noexcept override{std::lock_guard lock(mutex_);sessions_.clear();}
@@ -217,7 +380,10 @@ int main(int argc,char** argv){
         {ac::ws_session_key("binance",ws_rpc_profile),auth_contract(ws_rpc_profile)},
         {ac::ws_session_key("binance",ws_stream_profile),auth_contract(ws_stream_profile)}});
     auto ws_recs=std::make_shared<const ac::WsReconciliations>(ac::WsReconciliations{{ws_write,*contract.reconciliation}});
-    auto contracts=std::make_shared<const ac::PrivateContracts>(ac::PrivateContracts{{fixture_operation,std::move(contract)},{fixture_reconcile,std::move(reader)}});
+    auto session_issue=contract;
+    session_issue.operation="binance.fixture.session.issue";session_issue.path="/api/v3/qxg-fixture-session-issue";
+    session_issue.effect=g::Effect::credential;session_issue.session_only=true;
+    auto contracts=std::make_shared<const ac::PrivateContracts>(ac::PrivateContracts{{fixture_operation,std::move(contract)},{fixture_reconcile,std::move(reader)},{"binance.fixture.session.issue",std::move(session_issue)}});
     auto registry=[root=std::filesystem::path(argv[1])]()->std::expected<cat::Registry,cat::LoadError>{
         auto builtin=g::exchanges::builtin_registry();if(!builtin)return std::unexpected(builtin.error());
         std::vector<cat::AdapterDefinition> definitions;for(const auto& [name,definition]:builtin->entries()){
@@ -231,5 +397,5 @@ int main(int argc,char** argv){
     };
     return ac::serve_with_transports(argv[1],argv[2],argv[3],{
         [disabled=std::filesystem::path(argv[2]).parent_path()/"clock-disabled"]()->std::expected<std::unique_ptr<ex::Transport>,g::Status>{return std::make_unique<Http>(disabled);},
-        []()->std::expected<std::unique_ptr<ex::WsTransport>,g::Status>{return std::make_unique<Ws>();},std::move(contracts),registry,{},std::move(ws_contracts),std::move(ws_sessions),std::move(ws_recs)});
+        [markers=std::filesystem::path(argv[2]).parent_path()]()->std::expected<std::unique_ptr<ex::WsTransport>,g::Status>{return std::make_unique<Ws>(markers);},std::move(contracts),registry,{},std::move(ws_contracts),std::move(ws_sessions),std::move(ws_recs)});
 }

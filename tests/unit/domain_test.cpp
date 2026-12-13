@@ -88,6 +88,15 @@ namespace {
         threads.clear();
         CHECK(!failed && accepted > 0);
         CHECK((*budget)->snapshot().used.clients == 0);
+        // Normal saturation cannot consume the reserved control budget.
+        const auto cap=(*budget)->snapshot();
+        const auto reserve=cap.control_reserve;
+        CHECK(reserve.pending>0&&reserve.bytes>0);
+        auto normal=(*budget)->acquire({0,cap.capacity.pending-reserve.pending,cap.capacity.bytes-reserve.bytes});CHECK(normal);
+        CHECK(!(*budget)->acquire({0,1,1}));
+        auto control=(*budget)->acquire({0,reserve.pending,reserve.bytes},ResourceClass::control);CHECK(control);
+        CHECK(!(*budget)->acquire({0,1,1},ResourceClass::control));
+        normal->release();control->release();CHECK((*budget)->snapshot().used.pending==0);
         auto last = (*budget)->acquire({1,1,1}); CHECK(last);
         (*budget)->close(); CHECK(!(*budget)->acquire({1,0,0}));
         CHECK((*budget)->snapshot().used.clients == 1);

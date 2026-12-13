@@ -60,7 +60,7 @@ namespace quaxis::gateway::execution {
             Stage stage=Stage::waiting;
             std::set<std::uint64_t> consumers;
             std::vector<cat::CapacityClaim> held;
-            Clock::time_point due{},deadline{},empty_since{},last_data{};
+            Clock::time_point due{},deadline{},empty_since{},last_data{},signing_deadline{};
             std::size_t failures=0;
             bool is_rpc=false,stale_reported=false,connect_blocked=false;
             Status last_failure=Status::ok;
@@ -74,7 +74,10 @@ namespace quaxis::gateway::execution {
             bool authenticated=false, trusted=false;
             std::uint64_t login_token=0;
             std::optional<WsLoginRequest> login_request{};
-            Clock::time_point login_deadline{},auth_expiry{};
+            Clock::time_point login_deadline{},auth_expiry{},renew_due{},upgrade_expiry{},login_expiry{},connect_due{};
+            bool started=false,planned_renewal=false,provision_invoked=false;
+            std::stop_source provision_stop;
+            std::optional<WsUpgradeGrant> upgrade_grant{};
             bool open=false,closing=false,pong_expected=false,pong_due=false,quota_blocked=false,unmatched_reported=false;
             Clock::time_point opened{},next_ping{},pong_deadline{},idle_since{},connect_deadline{};
             std::vector<cat::CapacityClaim> held;
@@ -83,7 +86,7 @@ namespace quaxis::gateway::execution {
         cat::MultiRevision::Ptr snapshot;WsOptions options;std::shared_ptr<RateLimiter> limiter;
         std::unique_ptr<WsTransport> transport;
         mutable std::mutex mutex;std::mutex shutdown_mutex;std::jthread worker;
-        bool closed=false;std::uint64_t next_id=1,next_wire=1;
+        bool closed=false;std::uint64_t next_id=1,next_wire=1,channel_cursor=0;
         std::map<std::uint64_t,Consumer> consumers;
         std::map<std::uint64_t,Channel> channels;
         std::map<std::uint64_t,Session> sessions;
@@ -158,26 +161,33 @@ namespace quaxis::gateway::execution {
             }return true;
         }
         void finish_ticket(std::uint64_t& ticket){if(ticket){if(!limiter->complete_live(ticket))throw std::runtime_error("quota completion");ticket=0;}}
-        void close(Session& s,std::string_view reason="close",Status cause=Status::unavailable){if(s.closing)return;record(s,reason);s.closing=true;s.open=false;transport->abort(s.id);
+        void close(Session& s,std::string_view reason="close",Status cause=Status::unavailable){if(s.closing)return;record(s,reason);s.closing=true;s.open=false;
+            (void)s.provision_stop.request_stop();s.upgrade_grant.reset();if(s.started)transport->abort(s.id);
             for(auto& [id,ch]:channels){(void)id;if(ch.session==s.id&&ch.stage!=Stage::done){
                 ch.last_failure=cause;
-                if(ch.is_rpc){end(ch,cause);}else{publish(ch,StreamState::reconnecting,cause);}}}}
+                if(ch.is_rpc||requires_explicit_provision_recovery(s.started,s.provision_invoked,
+                    s.binding&&s.binding->provision_has_side_effects)){
+                    end(ch,cause);
+                }else{publish(ch,StreamState::reconnecting,cause);}}}}
         std::chrono::milliseconds backoff(std::size_t failures){auto cap=options.reconnect_min;
             for(std::size_t n=1;n<failures&&cap<options.reconnect_max;++n)cap=std::min(cap*2,options.reconnect_max);
             std::uniform_int_distribution<std::chrono::milliseconds::rep> dist(cap.count()/2,cap.count());return std::chrono::milliseconds(std::max<std::chrono::milliseconds::rep>(1,dist(random)));}
         void stopped(std::uint64_t id,Clock::time_point now){auto it=sessions.find(id);if(it==sessions.end())return;
-            auto& s=it->second;record(s,"stopped");finish_ticket(s.connect_ticket);for(auto& [token,ticket]:s.tickets){(void)token;finish_ticket(ticket);}
+            auto& s=it->second;(void)s.provision_stop.request_stop();record(s,"stopped");finish_ticket(s.connect_ticket);for(auto& [token,ticket]:s.tickets){(void)token;finish_ticket(ticket);}
             // Connection-scoped rate counters safely retired only after stop.
             if(!limiter->retire_connection(s.context))throw std::runtime_error("quota retirement");
-            for(auto& [cid,ch]:channels){(void)cid;if(ch.session!=id)continue;ch.session=0;ch.held.clear();ch.stream.reset();ch.rpc.reset();ch.wire.reset();
+            for(auto& [cid,ch]:channels){(void)cid;if(ch.session!=id)continue;ch.session=0;ch.held.clear();ch.stream.reset();ch.rpc.reset();ch.wire.reset();ch.signing_deadline={};
                 if(ch.stage==Stage::done||ch.consumers.empty()){ch.stage=Stage::done;continue;}
                 if(ch.last_failure==Status::ok)ch.last_failure=Status::unavailable;
-                if(ch.is_rpc||++ch.failures>options.max_reconnects||ch.epoch==UINT64_MAX){end(ch,ch.last_failure);continue;}
-                ++ch.epoch;ch.sequence=0;ch.stage=Stage::waiting;ch.stale_reported=false;ch.due=now+backoff(ch.failures);++stats.reconnects;++operations.at(ch.operation).reconnects;record(s,"reconnect_scheduled",&ch);
+                if(ch.is_rpc||(!s.planned_renewal&&++ch.failures>options.max_reconnects)||ch.epoch==UINT64_MAX){end(ch,ch.last_failure);continue;}
+                ++ch.epoch;ch.sequence=0;ch.stage=Stage::waiting;ch.stale_reported=false;ch.due=now+backoff(s.planned_renewal?1:ch.failures);++stats.reconnects;++operations.at(ch.operation).reconnects;record(s,"reconnect_scheduled",&ch);
                 publish(ch,StreamState::reconnecting,ch.last_failure);}
             sessions.erase(it);
         }
-        bool send(Session& s,const cat::QuotaPlan& plan,std::uint64_t token,std::string message,Clock::time_point now,const Channel* ch=nullptr){
+        bool send(Session& s,const cat::QuotaPlan& plan,std::uint64_t token,std::string message,Clock::time_point now,const Channel* ch=nullptr,bool control=false){
+            // QXS transport очередь <=128 сообщений. 8 мест оставляем
+            // heartbeat/login/unsubscribe; они идут прежде data commands.
+            if(s.tickets.size()>=(ch&&!control?120U:128U))return false;
             // Оставляем запас для автоматических protocol Ping/Pong Beast.
             // Не подменяем ими биржевой application heartbeat.
             auto rates=plan.rates;
@@ -225,7 +235,9 @@ namespace quaxis::gateway::execution {
         bool authenticate_session(Session& s,Clock::time_point now){
             if(!s.binding)return true;
             if(!s.binding->authorized()){close(s,"auth_revoked",Status::access_denied);return false;}
-            if(s.authenticated){if(now>=s.auth_expiry){close(s,"auth_renewal",Status::unavailable);return false;}return true;}
+            if(s.authenticated){if(now>=s.renew_due){s.planned_renewal=true;close(s,"auth_renewal",Status::unavailable);return false;}return true;}
+            if(s.upgrade_expiry!=Clock::time_point{}&&now>=s.upgrade_expiry){close(s,"upgrade_expired",Status::auth_failed);return false;}
+            if(!s.binding->login){close(s,"missing_upgrade_auth",Status::config_error);return false;}
             if(now>=s.login_deadline){close(s,"login_timeout",Status::timeout);return false;}
             if(s.login_request)return false;
             if(!s.login_token)s.login_token=wire_id();
@@ -237,7 +249,10 @@ namespace quaxis::gateway::execution {
                 login.lifetime<=0ms||login.lifetime>24h){close(s,"login_contract_invalid",Status::config_error);return false;}
             auto plan=cat::quota_plan(s.profile.quotas,cat::QuotaAction::login);
             if(!plan||!plan->acquire.empty()){close(s,"login_quota_invalid",Status::config_error);return false;}
-            if(send(s,*plan,login.token,std::move(login.message),now))s.login_request=std::move(login);
+            if(send(s,*plan,login.token,std::move(login.message),now)){
+                // TTL начинается при send admission, НЕ при позднем ACK.
+                s.login_expiry=now+login.lifetime;s.login_request=std::move(login);
+            }
             return false;
         }
         // A trusted binary/text classifier must match at most one channel.
@@ -248,7 +263,11 @@ namespace quaxis::gateway::execution {
                 if(!s.login_request)return true;
                 const auto f=s.binding->login_result(*s.login_request,event.bytes,event.text);
                 if(f==WsFrameClass::unrelated)return true;
-                if(f==WsFrameClass::ack){s.authenticated=true;s.auth_expiry=now+s.login_request->lifetime;s.login_request.reset();record(s,"login_ack");return true;}
+                if(f==WsFrameClass::ack){
+                    s.auth_expiry=s.upgrade_expiry==Clock::time_point{}?s.login_expiry:std::min(s.login_expiry,s.upgrade_expiry);
+                    if(now>=s.auth_expiry){close(s,"late_login_ack",Status::auth_failed);return true;}
+                    s.authenticated=true;s.renew_due=renewal_at(now,s.auth_expiry);s.login_request.reset();record(s,"login_ack");return true;
+                }
                 for(auto& [id,ch]:channels){(void)id;if(ch.session==s.id&&ch.stage!=Stage::done)end(ch,Status::auth_failed);}
                 close(s,"login_rejected",Status::auth_failed);return true;
             }
@@ -290,17 +309,25 @@ namespace quaxis::gateway::execution {
                 remove?cat::QuotaAction::unsubscribe:cat::QuotaAction::subscribe);
             if(!plan||(ch.is_rpc&&!plan->acquire.empty())){end(ch,Status::unsupported_operation);return false;}
             if(!capacity(s,plan->acquire)){++operations.at(ch.operation).capacity_denials;publish(ch,StreamState::rate_limited,Status::rate_limited);return false;}
+            if(ch.binding&&ch.binding->signing_ready){
+                if(ch.signing_deadline==Clock::time_point{})ch.signing_deadline=ch.is_rpc?ch.deadline:now+options.ack_timeout;
+                // Не отправляем business command после renewal boundary.
+                const auto deadline=std::min(ch.signing_deadline,s.renew_due);
+                auto ready=ch.binding->signing_ready(s.id,deadline,s.provision_stop.get_token());
+                if(!ready){end(ch,ready.error());if(remove)close(s,"unsubscribe_clock_failed");return false;}
+                if(!*ready)return false;
+            }
             const auto token=wire_id();auto prepared=ch.trusted->prepare(ch.raw_params,token,remove);
             if(!prepared){end(ch,prepared.error());if(remove)close(s,"unsubscribe_prepare_failed");return false;}
             if(prepared->token!=token||prepared->unsubscribe!=remove||prepared->message.empty()||
                 prepared->message.size()>options.max_message_bytes||prepared->correlation.size()>4096){end(ch,Status::config_error);close(s,"wire_contract_invalid");return false;}
             if(ch.binding&&ch.binding->sign){
                 auto signed_message=ch.binding->sign(*prepared);
-                if(!signed_message){end(ch,signed_message.error());if(remove)close(s,"unsubscribe_sign_failed");return false;}
+                if(!signed_message){if(signed_message.error()==Status::unavailable&&Clock::now()<ch.signing_deadline)return false;end(ch,signed_message.error());if(remove)close(s,"unsubscribe_sign_failed");return false;}
                 if(signed_message->empty()||signed_message->size()>options.max_message_bytes){end(ch,Status::config_error);close(s,"signature_contract_invalid");return false;}
-                prepared->message=std::move(*signed_message);
+                prepared->message=std::move(*signed_message);ch.signing_deadline={};
             }
-            if(!send(s,*plan,token,std::move(prepared->message),now,&ch)){if(!s.closing)publish(ch,StreamState::rate_limited,Status::rate_limited);return false;}
+            if(!send(s,*plan,token,std::move(prepared->message),now,&ch,remove)){if(!s.closing)publish(ch,StreamState::rate_limited,Status::rate_limited);return false;}
             ch.wire=std::move(*prepared);
             if(ch.is_rpc){ch.stage=Stage::pending;++stats.rpcs;publish(ch,StreamState::subscribing);}
             else if(remove){ch.stage=Stage::removing;ch.deadline=now+options.ack_timeout;++stats.unsubscribes;}
@@ -310,7 +337,7 @@ namespace quaxis::gateway::execution {
         void message(Session& s,WsTransportEvent event,Clock::time_point now){
             if(!s.open||s.closing)return;
             if(event.bytes.empty()||event.bytes.size()>options.max_message_bytes){close(s,"frame_size",Status::protocol_error);return;}
-            if(s.binding&&s.authenticated&&now>=s.auth_expiry){close(s,"auth_expired",Status::unavailable);return;}
+            if(s.binding&&s.authenticated&&now>=s.renew_due){s.planned_renewal=true;close(s,"auth_renewal",Status::unavailable);return;}
             if(trusted_message(s,event,now))return;
             std::string raw;
             if(s.profile.encoding==cat::FrameEncoding::gzip_json&&!event.text){auto decoded=gunzip_message(event.bytes,options.max_message_bytes);if(!decoded){close(s,"invalid_gzip",Status::protocol_error);return;}raw=std::move(*decoded);}
@@ -384,7 +411,18 @@ namespace quaxis::gateway::execution {
                 s.generation=e.token;
                 finish_ticket(s.connect_ticket);if(s.closing){transport->abort(s.id);break;}
                 ++stats.opened;record(s,"opened",nullptr,&e);
-                s.open=true;s.opened=now;s.login_deadline=now+options.ack_timeout;s.next_ping=now+(s.profile.heartbeat==cat::Heartbeat::client_text?30s:20s);s.idle_since=now;break;
+                s.open=true;s.opened=now;s.login_deadline=now+options.ack_timeout;s.next_ping=now+(s.profile.heartbeat==cat::Heartbeat::client_text?30s:20s);s.idle_since=now;
+                if(s.binding){
+                    if(!s.binding->authorized()||(s.upgrade_expiry!=Clock::time_point{}&&now>=s.upgrade_expiry)){
+                        close(s,"upgrade_expired_or_revoked",Status::auth_failed);break;
+                    }
+                    // Successful verified WSS Upgrade is the adapter's
+                    // authentication proof only in explicit upgrade-only mode.
+                    if(!s.binding->login){
+                        if(s.upgrade_expiry==Clock::time_point{}){close(s,"missing_upgrade_grant",Status::config_error);break;}
+                        s.authenticated=true;s.auth_expiry=s.upgrade_expiry;s.renew_due=renewal_at(now,s.auth_expiry);record(s,"upgrade_auth_ack");
+                    }
+                }break;
             case WsEventKind::sent:{auto t=s.tickets.find(e.token);if(t==s.tickets.end())break;finish_ticket(t->second);s.tickets.erase(t);
                 if(!e.success){record(s,"write_failed",nullptr,&e);close(s,"write_failed",transport_status(e));}break;}
             case WsEventKind::message:
@@ -402,6 +440,45 @@ namespace quaxis::gateway::execution {
             }
         }
         std::size_t assigned(std::uint64_t sid)const{return static_cast<std::size_t>(std::ranges::count_if(channels,[sid](const auto& p){return p.second.session==sid;}));}
+        void start_session(Session& s,Clock::time_point now){
+            if(s.started||s.closing||now<s.connect_due)return;
+            if(now>=s.connect_deadline){close(s,"provision_deadline",Status::timeout);return;}
+            if(s.binding&&!s.binding->authorized()){close(s,"provision_revoked",Status::access_denied);return;}
+            if(s.binding&&s.binding->upgrade&&!s.upgrade_grant){
+                s.provision_invoked=true;
+                std::expected<std::optional<WsUpgradeGrant>,Status> grant=std::unexpected(Status::unavailable);
+                try{grant=s.binding->upgrade(s.id,s.connect_deadline,s.provision_stop.get_token());}catch(...){grant=std::unexpected(Status::unavailable);}
+                if(!grant){
+                    // AUTH_REQUIRED/NACK не запускают reconnect storm. Новая
+                    // авторизация требует нового явного consumer admission.
+                    for(auto& [id,ch]:channels){(void)id;if(ch.session==s.id&&ch.stage!=Stage::done)end(ch,grant.error());}
+                    close(s,"provision_failed",grant.error());return;
+                }
+                if(!*grant)return;
+                if(!valid_upgrade_grant(**grant,now)){close(s,"invalid_upgrade_grant",Status::auth_failed);return;}
+                s.upgrade_grant=std::move(**grant);
+            }
+            if(s.upgrade_grant&&!valid_upgrade_grant(*s.upgrade_grant,now)){close(s,"upgrade_grant_expired",Status::auth_failed);return;}
+            const auto plan=cat::quota_plan(s.profile.quotas,cat::QuotaAction::connect);
+            if(!plan){close(s,"connect_quota_invalid",Status::config_error);return;}
+            auto decision=limiter->reserve_live(s.context,plan->rates);
+            if(!decision){close(s,"connect_quota_error",Status::overloaded);return;}
+            if(!decision->admitted){
+                ++stats.quota_denials;s.connect_due=std::min(decision->next,now+1s);
+                for(auto& [id,ch]:channels){(void)id;if(ch.session==s.id&&ch.stage!=Stage::done){
+                    ++operations.at(ch.operation).quota_denials;publish(ch,StreamState::rate_limited,Status::rate_limited);}}
+                return;
+            }
+            s.connect_ticket=decision->ticket;
+            if(s.upgrade_grant)s.upgrade_expiry=s.upgrade_grant->expires;
+            record(s,"connect_admission");
+            auto open=[&]{return s.binding?transport->connect_authenticated(s.id,s.profile,
+                s.upgrade_grant?&*s.upgrade_grant:nullptr):transport->connect(s.id,s.profile);};
+            // No secret retained in scheduler after connection admission.
+            const bool accepted=s.binding?s.binding->gate(open):open();s.upgrade_grant.reset();
+            if(!accepted){++stats.connect_rejected;record(s,"connect_rejected");close(s,"connect_rejected",Status::unavailable);return;}
+            s.started=true;++stats.connects;
+        }
         void attach(Channel& ch,Clock::time_point now){
             if(ch.session||ch.due>now||ch.consumers.empty()||ch.stage!=Stage::waiting)return;
             const auto& id=ch.revision->exchange();
@@ -417,24 +494,38 @@ namespace quaxis::gateway::execution {
             s.context=ch.binding?ch.binding->quota:QuotaContext{id,ch.profile.environment==Environment::live?"live":"demo",options.egress,{},{},{},{}};
             s.context.connection="ws-"+std::to_string(s.id);
             if(!capacity(s,plan->acquire)){++operations.at(ch.operation).capacity_denials;return;}
+            if(ch.binding&&ch.binding->upgrade){
+                // Slot and capacity reserved while a bounded provider poll is pending.
+                // Rate charge occurs only immediately before physical connect.
+                s.connect_deadline=now+20s;s.held=plan->acquire;const auto sid=s.id;
+                auto [it,inserted]=sessions.emplace(sid,std::move(s));if(!inserted)throw std::runtime_error("duplicate session");
+                ch.session=sid;publish(ch,StreamState::connecting,ch.last_failure);start_session(it->second,now);return;
+            }
+            // Public and signed-login sessions retain the accepted connect path.
             auto decision=limiter->reserve_live(s.context,plan->rates);if(!decision)throw std::runtime_error("connect quota");
             if(!decision->admitted){++stats.quota_denials;++operations.at(ch.operation).quota_denials;
                 if(!ch.connect_blocked){record(s,"connect_quota_denied",&ch);ch.connect_blocked=true;}ch.due=std::min(decision->next,now+1s);publish(ch,StreamState::rate_limited,Status::rate_limited);return;}
             ch.connect_blocked=false;s.connect_ticket=decision->ticket;s.connect_deadline=now+20s;
             const auto sid=s.id;
-            // Сохраняем ticket даже при ошибке выделения Session.
             try{s.held=plan->acquire;sessions.emplace(sid,std::move(s));}
             catch(...){auto ticket=decision->ticket;finish_ticket(ticket);throw;}
-            auto it=sessions.find(sid);
-            ch.session=sid;publish(ch,StreamState::connecting,ch.last_failure);
+            auto it=sessions.find(sid);ch.session=sid;publish(ch,StreamState::connecting,ch.last_failure);
             record(it->second,"connect_admission",&ch);
             auto open=[&]{return it->second.binding?transport->connect_authenticated(sid,it->second.profile):transport->connect(sid,it->second.profile);};
-            if(!(it->second.binding?it->second.binding->gate(open):open())){++stats.connect_rejected;record(it->second,"connect_rejected",&ch);stopped(sid,now);return;}++stats.connects;
+            if(!(it->second.binding?it->second.binding->gate(open):open())){++stats.connect_rejected;record(it->second,"connect_rejected",&ch);stopped(sid,now);return;}
+            it->second.started=true;++stats.connects;
         }
         void step(Clock::time_point now){
             auto batch=transport->drain();if(batch.fatal)throw std::runtime_error("transport mailbox overflow");
             for(auto& e:batch.events)event(std::move(e),now);
+            std::vector<std::uint64_t> unopened_closed;
             for(auto& [sid,s]:sessions){
+                if(!s.started){
+                    if(!s.closing&&assigned(sid)==0)close(s,"unused_provision");
+                    if(!s.closing)start_session(s,now);
+                    if(s.closing)unopened_closed.push_back(sid);
+                    continue;
+                }
                 if(s.closing)continue;
                 if(!s.open){if(now>=s.connect_deadline)close(s,"connect_deadline",Status::timeout);continue;}
                 if(!authenticate_session(s,now))continue;
@@ -442,7 +533,16 @@ namespace quaxis::gateway::execution {
                 if(!heartbeat(s,now))continue;
                 if(assigned(sid)==0){if(s.idle_since==Clock::time_point{})s.idle_since=now;if(now-s.idle_since>=options.idle_timeout)close(s,"idle_close");}
             }
-            for(auto& [id,ch]:channels){(void)id;
+            for(auto id:unopened_closed)stopped(id,now);
+            // Round-robin starting point across active channels. Every
+            // pass considers each channel once; oldest ID cannot monopolize
+            // shared quota. Session control work above retains precedence.
+            auto channel=channels.upper_bound(channel_cursor);
+            if(channel==channels.end())channel=channels.begin();
+            if(channel!=channels.end())channel_cursor=channel->first;
+            for(auto remaining=channels.size();remaining>0;--remaining){
+                if(channel==channels.end())channel=channels.begin();
+                auto& ch=(channel++)->second;
                 if(ch.stage==Stage::done)continue;
                 if(ch.binding&&!ch.binding->authorized()){
                     end(ch,Status::access_denied);
@@ -480,7 +580,7 @@ namespace quaxis::gateway::execution {
                 }else if(!ch.is_rpc&&ch.consumers.empty()&&(ch.stage==Stage::live||ch.stage==Stage::syncing)&&now-ch.empty_since>=options.unsubscribe_grace){
                     auto req=cat::prepare_stream(ch.revision->protocols(),ch.operation,ch.params,cat::StreamCommand::unsubscribe,{wire_id(),utc_seconds()});
                     if(!req){close(s);continue;}
-                    if(send(s,req->quota,req->numeric_id,req->message,now,&ch)){ch.stream=std::move(*req);ch.stage=Stage::removing;ch.deadline=now+options.ack_timeout;++stats.unsubscribes;record(s,"unsubscribe_send_admitted",&ch);}
+                    if(send(s,req->quota,req->numeric_id,req->message,now,&ch,true)){ch.stream=std::move(*req);ch.stage=Stage::removing;ch.deadline=now+options.ack_timeout;++stats.unsubscribes;record(s,"unsubscribe_send_admitted",&ch);}
                 }
             }
             // Успешная RPC больше не держит канал. Failed subscribe с lease
@@ -491,7 +591,8 @@ namespace quaxis::gateway::execution {
             try{while(!stop.stop_requested()&&!closed){step(Clock::now());const auto delay=sessions.empty()&&channels.empty()?1s:25ms;
                 lock.unlock();try{transport->wait_for(delay);}catch(...){lock.lock();throw;}lock.lock();}}
             catch(...){closed=true;for(auto& [id,c]:consumers){(void)id;if(!c.state.terminal){clear(c);c.state={StreamState::unavailable,c.state.epoch,Status::internal_error,true,0};}}}
-            closed=true;lock.unlock();transport->shutdown();lock.lock();
+            closed=true;for(auto& [id,s]:sessions){(void)id;(void)s.provision_stop.request_stop();}
+            lock.unlock();transport->shutdown();lock.lock();
             // Физический transport drain уже завершён; теперь можно release.
             for(auto& [id,s]:sessions){(void)id;try{finish_ticket(s.connect_ticket);for(auto& [token,ticket]:s.tickets){(void)token;finish_ticket(ticket);} (void)limiter->retire_connection(s.context);}catch(...){}}
             sessions.clear();channels.clear();for(auto& [id,c]:consumers){(void)id;if(!c.state.terminal){clear(c);c.state={StreamState::unavailable,c.state.epoch,Status::unavailable,true,0};}}
@@ -521,13 +622,13 @@ namespace quaxis::gateway::execution {
             auto revision=snapshot->exchange(id.exchange);
             if(!revision||revision->id()!=id.catalog_revision||id.id!=op||snapshot->resolve(op)||snapshot->resolve_stream(op)||snapshot->resolve_rpc(op)||!contract->second.prepare||!contract->second.classify)return std::unexpected(Status::config_error);
             const auto* profile=revision->protocols().profile(id.profile);
-            if(!profile||profile->environment!=id.environment||profile->access!=id.access||profile->endpoint.empty()||
+            if(!profile||profile->environment!=id.environment||profile->access!=id.access||(profile->endpoint.empty()&&(!binding||binding->provisioned_endpoint.empty()))||
                 (id.kind!=OperationKind::websocket_subscription&&id.kind!=OperationKind::websocket_rpc)||
                 (id.kind==OperationKind::websocket_subscription&&profile->protocol!=cat::Protocol::websocket_stream)||
                 (id.kind==OperationKind::websocket_rpc&&profile->protocol!=cat::Protocol::websocket_rpc))return std::unexpected(Status::config_error);
             if(id.access==Access::private_account){
                 if(!binding||binding->principal!=principal||!valid_binding(*binding,id)||!binding->authorized()||(id.effect!=Effect::read&&!binding->write_admitted.exchange(false))||
-                    profile->auth==cat::SessionAuth::none||profile->auth==cat::SessionAuth::unreviewed)return std::unexpected(Status::access_denied);
+                    (profile->auth!=cat::SessionAuth::signed_login&&profile->auth!=cat::SessionAuth::api_key&&profile->auth!=cat::SessionAuth::listen_key&&profile->auth!=cat::SessionAuth::oauth))return std::unexpected(Status::access_denied);
             }else if(id.access!=Access::public_data||id.effect!=Effect::read||binding||profile->auth!=cat::SessionAuth::none||id.environment!=Environment::live)return std::unexpected(Status::access_denied);
             if(id.effect==Effect::unspecified||(id.kind==OperationKind::websocket_subscription&&id.effect!=Effect::read))return std::unexpected(Status::config_error);
             qxs::JsonLimits limits;limits.max_bytes=4096;limits.max_depth=8;limits.max_nodes=128;
@@ -536,7 +637,9 @@ namespace quaxis::gateway::execution {
             // only compiles unsigned parameters, never dispatches anything.
             auto prepared=contract->second.prepare(raw,1,false);if(!prepared)return std::unexpected(prepared.error());
             Channel ch;ch.operation=op;ch.symbol=std::string(raw);ch.raw_params=raw;ch.revision=std::move(revision);
-            ch.profile=*profile;ch.trusted=&contract->second;ch.binding=std::move(binding);ch.is_rpc=id.kind==OperationKind::websocket_rpc;ch.deadline=deadline;
+            ch.profile=*profile;
+            if(ch.profile.endpoint.empty())ch.profile.endpoint=binding->provisioned_endpoint;
+            ch.trusted=&contract->second;ch.binding=std::move(binding);ch.is_rpc=id.kind==OperationKind::websocket_rpc;ch.deadline=deadline;
             return admit_channel(principal,std::move(ch));
         }
         std::expected<std::uint64_t,Status> admit_channel(std::string_view principal,Channel ch){
@@ -576,6 +679,12 @@ namespace quaxis::gateway::execution {
     std::optional<WsPacket> WsEngine::next(std::string_view principal,std::uint64_t id){auto& p=*impl_;std::lock_guard lock(p.mutex);auto i=p.consumers.find(id);if(i==p.consumers.end()||i->second.principal!=principal||i->second.queue.empty())return {};auto& c=i->second;
         if(auto ch=p.channels.find(c.channel);ch!=p.channels.end()&&ch->second.binding&&!ch->second.is_rpc&&!ch->second.binding->authorized()){
             p.clear(c);c.state={StreamState::unavailable,c.state.epoch,Status::access_denied,true,0};return {};
+        }
+        if(auto ch=p.channels.find(c.channel);ch!=p.channels.end()&&ch->second.binding&&!ch->second.is_rpc){
+            auto session=p.sessions.find(ch->second.session);
+            if(session==p.sessions.end()||!session->second.authenticated||Clock::now()>=session->second.renew_due){
+                p.clear(c);p.transport->notify();return {};
+            }
         }
         auto packet=std::move(c.queue.front());c.queue.pop_front();c.bytes-=packet.raw->size();p.stats.queued_bytes-=packet.raw->size();return packet;}
     bool WsEngine::unsubscribe(std::string_view principal,std::uint64_t id){auto& p=*impl_;std::lock_guard lock(p.mutex);auto i=p.consumers.find(id);if(i==p.consumers.end()||i->second.principal!=principal)return false;

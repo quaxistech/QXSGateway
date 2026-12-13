@@ -51,6 +51,8 @@ namespace quaxis::gateway::execution {
             Clock::time_point started{};
             Wall::time_point wall_started{};
             bool active=false,possibly_sent=false,quota_wait=false;
+            bool active_control=false;
+            bool control()const noexcept{return std::ranges::any_of(waiters,[](const auto& w){return w->caller.control;});}
             std::uint64_t ticket=0;
             std::size_t attempts=0;
             Job(catalog::ResolvedOperation r,catalog::PreparedHttp p,QuotaContext q,std::string k,
@@ -188,16 +190,21 @@ namespace quaxis::gateway::execution {
             save_cache(j,result,completion.received);finish(j,result);
         }
         std::shared_ptr<Job> select(Clock::time_point now) {
-            std::shared_ptr<Job> first,alternative;
+            std::shared_ptr<Job> first,alternative,control;
+            const auto reserve=options.control_reserve&&options.max_active>1?std::size_t{1}:std::size_t{0};
+            std::size_t normal_active=0,control_active=0;
+            for(const auto& j:jobs)if(j->active){if(j->active_control)++control_active;else ++normal_active;}
             for(const auto& j:jobs){
                 if(j->active||j->waiters.empty()||j->next>now)continue;
                 std::size_t origin_active=0;
                 for(const auto& other:jobs)if(other->active&&other->prepared.origin==j->prepared.origin)++origin_active;
                 if(origin_active>=options.max_per_origin)continue;
+                if(j->control()){if(!options.control_reserve||control_active==0){if(!control)control=j;}continue;}
+                if(normal_active>=options.max_active-reserve)continue;
                 if(!first||j->principal<first->principal)first=j;
                 if(j->principal>last_principal&&(!alternative||j->principal<alternative->principal))alternative=j;
             }
-            return alternative?alternative:first;
+            return control?control:alternative?alternative:first;
         }
         void send(std::shared_ptr<Job> j,std::unique_lock<std::mutex>& lock) {
             // j остаётся владеющим объектом и при отмене всех consumers.
@@ -214,15 +221,17 @@ namespace quaxis::gateway::execution {
             last_principal=j->principal;j->started=now;j->wall_started=Wall::now();
             j->active=true;++stats.active;++stats.dispatches;++j->attempts;
             if(j->attempts>1)++stats.retries;
+            const bool control=j->control();j->active_control=control;
             lock.unlock();
             std::expected<void,WireFailure> admission;
             try {
-                admission=transport->send(j->prepared,j->deadline,j->stop.get_token(),
-                    [j,w=wake](WireOutcome outcome){
-                        {std::lock_guard guard(j->completion_mutex);
-                        j->completion.emplace(Completed{std::move(outcome),Clock::now(),Wall::now()});}
-                        w->signal();
-                    });
+                Transport::Completion done=[j,w=wake](WireOutcome outcome){
+                    {std::lock_guard guard(j->completion_mutex);
+                    j->completion.emplace(Completed{std::move(outcome),Clock::now(),Wall::now()});}
+                    w->signal();
+                };
+                if(control)admission=transport->send_control(j->prepared,j->deadline,j->stop.get_token(),std::move(done));
+                else admission=transport->send(j->prepared,j->deadline,j->stop.get_token(),std::move(done));
             } catch(...) {
                 // Контракт Transport: исключение не допускается после
                 // принятия. QXS adapter перехватывает allocation failures.
@@ -321,7 +330,9 @@ namespace quaxis::gateway::execution {
                 }
             }
             auto principal=self.principals.find(waiter->caller.principal);
-            if(self.stats.pending>=self.options.max_pending||
+            const auto pending_reserve=self.options.control_reserve&&self.options.max_pending>1?std::size_t{1}:std::size_t{0};
+            const auto pending_limit=self.options.max_pending-(waiter->caller.control?0:pending_reserve);
+            if(self.stats.pending>=pending_limit||
                 (principal!=self.principals.end()&&principal->second>=self.options.max_per_principal))return denied(Status::overloaded);
             // Создаём счётчик заранее; rollback при любом allocation failure.
             auto [entry,inserted]=self.principals.try_emplace(waiter->caller.principal,0);

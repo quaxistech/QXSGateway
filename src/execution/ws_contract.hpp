@@ -4,6 +4,7 @@
 #include <functional>
 #include <atomic>
 #include <map>
+#include <stop_token>
 
 namespace quaxis::gateway::execution {
     // Только statically registered adapter. JSON/SDK не могут создавать
@@ -36,6 +37,10 @@ namespace quaxis::gateway::execution {
     // Immutable binding создаёт только слой доступа после ACL. Отдельная
     // generation для auth context, stable IDs для shared REST/WS quota.
     // Ни raw key, ни token не входят в session key или diagnostics.
+    // Отдельный экземпляр polling state на binding; session ID и stop_token
+    // относятся к конкретной физической попытке. Poll не блокирует scheduler.
+    using WsUpgradePoll=std::function<std::expected<std::optional<WsUpgradeGrant>,Status>(
+        std::uint64_t,Clock::time_point,std::stop_token)>;
     struct WsBinding {
         QuotaContext quota;
         std::string principal, account_ref;
@@ -45,6 +50,12 @@ namespace quaxis::gateway::execution {
         OperationIdentity operation;
         // Тот же statically registered session-auth contract при sharing.
         std::shared_ptr<const void> auth_identity;
+        WsUpgradePoll upgrade{};
+        // Credential lifecycle side effects may leave uncertain durable intent.
+        // Do not automatically start a new provisioning attempt on failure.
+        bool provision_has_side_effects=false;
+        // Непустой только для явно provisioned profile, проверен в access.
+        std::string provisioned_endpoint{};
         std::function<bool()> authorized;
         // Atomic policy check around nonblocking transport admission.
         // Callback never performs DB I/O or waits for network completion.
@@ -54,6 +65,9 @@ namespace quaxis::gateway::execution {
         std::function<std::expected<std::optional<WsLoginRequest>,Status>(
             std::uint64_t,Clock::time_point)> login;
         std::function<WsFrameClass(const WsLoginRequest&,std::string_view,bool)> login_result;
+        // Nonblocking refresh перед каждой подписываемой командой. Poll
+        // связан с физическим session ID и отменяется при её закрытии.
+        std::function<std::expected<bool,Status>(std::uint64_t,Clock::time_point,std::stop_token)> signing_ready{};
         std::function<std::expected<std::string,Status>(const WsWireCommand&)> sign;
     };
     [[nodiscard]] inline bool same_binding(const WsBinding& a,const WsBinding& b) noexcept {
@@ -84,6 +98,6 @@ namespace quaxis::gateway::execution {
             b.quota.exchange==id.exchange&&b.quota.environment==environment&&valid_identifier(b.quota.egress)&&
             valid_identifier(b.quota.uid)&&valid_identifier(b.quota.account)&&valid_identifier(b.quota.credential)&&
             valid_identifier(b.quota.master_account)&&b.quota.connection.empty()&&b.auth_identity&&b.authorized&&
-            b.gate&&b.login&&b.login_result;
+            b.gate&&(bool(b.login)==bool(b.login_result))&&(b.upgrade||b.login)&&(bool(b.sign)==bool(b.signing_ready));
     }
 }

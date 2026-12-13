@@ -4,6 +4,7 @@
 #include "access/policy.hpp"
 #include "core/request.hpp"
 #include "core/application.hpp"
+#include "core/admission.hpp"
 #include "exchanges/registry.hpp"
 #include "execution/http_engine.hpp"
 #include "execution/qxs_http_transport.hpp"
@@ -17,6 +18,7 @@
 #include <boost/asio/signal_set.hpp>
 #include <boost/asio/executor_work_guard.hpp>
 #include <algorithm>
+#include <mutex>
 #include <array>
 #include <csignal>
 #include <cstdlib>
@@ -75,8 +77,42 @@ namespace quaxis::gateway::access {
             std::expected<void,ex::WireFailure> send(const catalog::PreparedHttp& p,ex::Clock::time_point deadline,std::stop_token stop,Completion done)override{
                 return owner_->send(p,deadline,stop,std::move(done));
             }
+            std::expected<void,ex::WireFailure> send_control(const catalog::PreparedHttp& p,ex::Clock::time_point end,std::stop_token stop,Completion done)override{
+                return owner_->send_control(p,end,stop,std::move(done));}
             void request_stop()noexcept override{owner_->request_stop();}
         private:std::shared_ptr<ex::Transport> owner_;
+        };
+        // Один physical client и общий admission для public/private/control.
+        // Три обычных и один служебный slot. Даже все private workers
+        // вместе не могут занять слот signing clock/token lifecycle.
+        class ReservedTransport final:public ex::Transport {
+            struct State {std::mutex mutex;std::size_t normal=0,control=0;};
+            struct Slot {
+                std::shared_ptr<State> state;bool control;
+                Slot(std::shared_ptr<State> s,bool c):state(std::move(s)),control(c){}
+                ~Slot(){release();}
+                void release()noexcept{if(!state)return;auto s=std::move(state);std::lock_guard lock(s->mutex);--(control?s->control:s->normal);}
+            };
+            std::shared_ptr<ex::Transport> owner_;std::shared_ptr<State> state_=std::make_shared<State>();
+            std::expected<void,ex::WireFailure> dispatch(const catalog::PreparedHttp& p,ex::Clock::time_point end,
+                std::stop_token stop,Completion done,bool control){
+                std::shared_ptr<Slot> slot;
+                try{
+                    std::lock_guard lock(state_->mutex);auto& used=control?state_->control:state_->normal;
+                    if(used>=(control?1U:3U))return std::unexpected(ex::WireFailure{Status::overloaded});
+                    slot=std::make_shared<Slot>(state_,control);++used;
+                }catch(...){return std::unexpected(ex::WireFailure{Status::overloaded});}
+                return owner_->send(p,end,stop,[slot=std::move(slot),done=std::move(done)](ex::WireOutcome result)mutable{
+                    slot->release();done(std::move(result));
+                });
+            }
+        public:
+            explicit ReservedTransport(std::shared_ptr<ex::Transport> owner):owner_(std::move(owner)){}
+            std::expected<void,ex::WireFailure> send(const catalog::PreparedHttp& p,ex::Clock::time_point end,std::stop_token stop,Completion done)override{
+                return dispatch(p,end,stop,std::move(done),false);}
+            std::expected<void,ex::WireFailure> send_control(const catalog::PreparedHttp& p,ex::Clock::time_point end,std::stop_token stop,Completion done)override{
+                return dispatch(p,end,stop,std::move(done),true);}
+            void request_stop()noexcept override{owner_->request_stop();}
         };
         struct Bundle {
             catalog::MultiRevision::Ptr snapshot;
@@ -94,7 +130,7 @@ namespace quaxis::gateway::access {
         }
         std::expected<Bundle,Status> build(catalog::MultiRevision::Ptr snapshot,const std::shared_ptr<ex::RateLimiter>& limiter,const ServiceTransports& factories){
             const auto& limits=factories.settings.limits;
-            ex::HttpOptions ho;ho.enabled_operations=rest_ids;ho.max_response_bytes=response_limit(limits);
+            ex::HttpOptions ho;ho.control_reserve=true;ho.enabled_operations=rest_ids;ho.max_response_bytes=response_limit(limits);
             ho.max_pending=std::min(ho.max_pending,limits.pending_requests);ho.max_per_principal=std::min(ho.max_per_principal,ho.max_pending);
             ho.max_request_bytes=std::min(ho.max_request_bytes,limits.request_bytes);
             ho.max_per_origin=std::min(ho.max_per_origin,limits.http_per_origin);
@@ -109,7 +145,7 @@ namespace quaxis::gateway::access {
             wo.reconnect_max=std::min(limits.reconnect_max,std::chrono::milliseconds(5min));wo.reconnect_min=std::min(limits.reconnect_min,wo.reconnect_max);
             auto ht=factories.http();auto wt=factories.websocket();
             if(!ht||!wt)return std::unexpected(Status::unavailable);
-            auto transport=std::shared_ptr<ex::Transport>(std::move(*ht));
+            auto transport=std::make_shared<ReservedTransport>(std::shared_ptr<ex::Transport>(std::move(*ht)));
             auto h=ex::HttpEngine::create(snapshot,ho,limiter,std::make_unique<SharedTransport>(transport));auto w=ex::WsEngine::create(snapshot,wo,limiter,std::move(*wt));
             if(!h||!w)return std::unexpected(Status::config_error);
             return Bundle{std::move(snapshot),std::move(transport),std::move(*h),std::move(*w)};
@@ -126,7 +162,7 @@ namespace quaxis::gateway::access {
                 auto op_time=snapshot->resolve(c.time_operation);if(!op_time||!rest_ids.contains(c.time_operation)||op_time->operation->auth!="none")return std::unexpected(Status::config_error);
                 const auto& id=op_time->operation->identity;
                 if(id.kind!=OperationKind::rest||id.access!=Access::public_data||id.effect!=Effect::read||id.exchange!=c.exchange||id.environment!=c.environment||id.profile!=c.time_profile)return std::unexpected(Status::config_error);
-                auto future=http->submit(c.time_operation,"{}",{"qxg.internal.clock",std::min(ctl.deadline,ex::Clock::now()+std::min(max_timeout,60000ms)),ctl.stop,{}});
+                auto future=http->submit(c.time_operation,"{}",{"qxg.internal.clock",std::min(ctl.deadline,ex::Clock::now()+std::min(max_timeout,60000ms)),ctl.stop,{},true});
                 if(!future)return std::unexpected(future.error());
                 const auto result=future->get();
                 if(result.status!=Status::ok)return std::unexpected(result.status);
@@ -140,6 +176,7 @@ namespace quaxis::gateway::access {
             std::optional<srv::Reply> response;std::string principal;
             std::shared_ptr<const Policy> admitted;
             ex::Clock::time_point deadline;
+            std::optional<ResourceBudget::Lease> budget{};
         };
         struct Pending {
             srv::Reply reply;std::string principal,request_id;OperationIdentity identity;
@@ -148,6 +185,8 @@ namespace quaxis::gateway::access {
             std::optional<std::future<PrivateResult>> private_call{};
             std::shared_ptr<const Policy> admitted{};std::string account_ref{};bool write=false;
             std::optional<ResourceBudget::Lease> budget{};bool abandoned=false;
+            qxs::concurrency::Task private_task{};
+            std::optional<qxs::concurrency::Ticket> private_ticket{};
         };
         struct Subscription {std::uint64_t upstream;std::string request_id,operation,revision;bool confirmed=false;std::optional<StreamState> last;std::uint64_t epoch=0;std::optional<ResourceBudget::Lease> budget{};std::string account_ref{};std::shared_ptr<const Policy> admitted{};};
         struct Client {srv::WebSocket ws;std::string principal;std::map<std::uint64_t,Subscription> subscriptions;ResourceBudget::Lease budget;};
@@ -205,8 +244,8 @@ namespace quaxis::gateway::access {
                                 if(p.private_call?!policies_->still_authorized(*p.admitted,p.principal,p.identity,p.account_ref):
                                     (!policy_->same_authentication(p.principal,*next_policy)||!next_policy->authorize(p.principal,p.identity,{}))){
                                     p.stop.request_stop();if(p.rpc)(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);
-                                    if(!p.abandoned)reply(p.reply,403,base(p,Status::access_denied,DeliveryState::possibly_sent));
-                                    if(p.rpc){it=pending_.erase(it);}else{p.abandoned=true;++it;}
+                                    if(!p.abandoned)reply(p.reply,403,base(p,Status::access_denied,p.private_task?DeliveryState::not_sent:DeliveryState::possibly_sent));
+                                    if(p.rpc||p.private_task){it=pending_.erase(it);}else{p.abandoned=true;++it;}
                                 }else ++it;
                             }
                             for(auto it=clients_.begin();it!=clients_.end();){auto& c=it->second;bool revoke=bool(replacement)||!policy_->same_authentication(c.principal,*next_policy);
@@ -229,8 +268,41 @@ namespace quaxis::gateway::access {
                            (p.private_call&&p.private_call->wait_for(0ms)==std::future_status::ready))it=pending_.erase(it);else ++it;
                         continue;
                     }
-                    if(stopping_||ex::Clock::now()>=p.deadline){p.stop.request_stop();if(p.rpc)(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);auto o=base(p,stopping_?Status::unavailable:Status::timeout,DeliveryState::possibly_sent);if(p.write)o["command_state"]="UNKNOWN_OUTCOME";reply(p.reply,stopping_?503U:504U,std::move(o));
-                        if(p.rpc)it=pending_.erase(it);else{p.abandoned=true;++it;}continue;}
+                    // Pool completion proves whether its callable ever ran.
+                    // A broken private promise is not evidence of wire send.
+                    if(p.private_ticket&&p.private_ticket->future().wait_for(0ms)==std::future_status::ready){
+                        const auto completed=p.private_ticket->future().get();
+                        if(!completed.started){
+                            const auto status=completed.error==std::errc::timed_out?Status::timeout:Status::unavailable;
+                            reply(p.reply,http_status(status),base(p,status,DeliveryState::not_sent));
+                            it=pending_.erase(it);
+                            continue;
+                        }
+                    }
+                    if (stopping_ || ex::Clock::now() >= p.deadline) {
+                        p.stop.request_stop();
+                        if (p.rpc) {
+                            (void)bundle_.ws->unsubscribe(p.principal, *p.rpc);
+                        }
+                        // Задача ещё в локальной очереди: transport admission
+                        // не было. Только уже допущенная write может иметь
+                        // неопределённый исход; HTTP reply нужен в обоих случаях.
+                        const bool not_dispatched = bool(p.private_task);
+                        auto o = base(p, stopping_ ? Status::unavailable : Status::timeout,
+                            not_dispatched ? DeliveryState::not_sent : DeliveryState::possibly_sent);
+                        if (p.write && !not_dispatched) {
+                            o["command_state"] = "UNKNOWN_OUTCOME";
+                        }
+                        reply(p.reply, stopping_ ? 503U : 504U, std::move(o));
+                        if (p.rpc || not_dispatched) {
+                            it = pending_.erase(it);
+                        } else {
+                            // Допущенная работа удерживает lease до completion.
+                            p.abandoned = true;
+                            ++it;
+                        }
+                        continue;
+                    }
                     if(p.private_call&&p.private_call->wait_for(0ms)==std::future_status::ready){
                         try{auto result=p.private_call->get();deliver_private(p,result);}catch(...){
                             auto o=base(p,p.write?Status::unknown_outcome:Status::unavailable,DeliveryState::possibly_sent);
@@ -246,6 +318,7 @@ namespace quaxis::gateway::access {
                         if(!state||state->terminal){reply(p.reply,http_status(state?state->status:Status::unavailable),base(p,state?state->status:Status::unavailable,DeliveryState::possibly_sent));(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);it=pending_.erase(it);continue;}}
                     ++it;
                 }
+                dispatch_private();
                 for(auto& [key,c]:clients_){(void)key;for(auto it=c.subscriptions.begin();it!=c.subscriptions.end();){auto& sub=it->second;const auto id=std::to_string(it->first);
                     auto resolved=resolve(*bundle_.snapshot,sub.operation);auto state=bundle_.ws->state(c.principal,sub.upstream);
                     if(!resolved||!resolved->enabled||!policy_->authorize(c.principal,resolved->identity,sub.account_ref)||!state||
@@ -281,15 +354,19 @@ namespace quaxis::gateway::access {
             bool start_maintenance(MaintenanceKind kind,std::string value,std::size_t count,
                 std::optional<srv::Reply> response={},std::string principal={}){
                 if(!journal_||!private_pool_||!factories_.private_contracts||maintenance_||stopping_||reloading_)return false;
+                auto control_slot=ControlWorkLease::acquire(control_worker_busy_);if(!control_slot)return false;
+                auto reservation=application_->resources().acquire({0,1,256U*1024U},ResourceClass::control);
+                if(!reservation)return false;
                 auto promise=std::make_shared<std::promise<MaintenanceResult>>();
                 Maintenance job{promise->get_future(),{},std::move(response),std::move(principal),policy_,ex::Clock::now()+30s};
                 auto journal=journal_;auto contracts=factories_.private_contracts;auto snapshot=bundle_.snapshot;auto* http=bundle_.http.get();
                 auto policies=policies_;auto clock=clock_;auto limiter=limiter_;auto transport=bundle_.transport;
                 const auto limits=factories_.settings.limits;
-                auto ticket=private_pool_->submit([promise,journal,contracts,snapshot,http,policies,clock,limiter,transport,kind,value=std::move(value),count,limits,ws_contracts=factories_.ws_contracts,ws_recs=factories_.ws_reconciliations](qxs::ops::Control control)->qxs::Result<void>{
+                auto ticket=private_pool_->submit([control_slot=std::move(*control_slot),promise,journal,contracts,snapshot,http,policies,clock,limiter,transport,kind,value=std::move(value),count,limits,ws_contracts=factories_.ws_contracts,ws_recs=factories_.ws_reconciliations](qxs::ops::Control control)->qxs::Result<void>{
+                    (void)control_slot;
                     MaintenanceResult result;
                     try{
-                        PrivateExecutor executor(*policies,*clock,*limiter,*transport,journal.get(),clock_refresh(http,snapshot,clock,limits.max_timeout),limits.safe_read_retries,response_limit(limits));
+                        PrivateExecutor executor(*policies,*clock,*limiter,*transport,journal.get(),clock_refresh(http,snapshot,clock,limits.max_timeout),limits.safe_read_retries,response_limit(limits),true);
                         auto recover=[&](const RecoveryCommand& item,qxs::ops::Control ctl){
                             if(ws_contracts&&ws_recs){auto c=ws_contracts->find(item.operation_id);auto r=ws_recs->find(item.operation_id);
                                 if(c!=ws_contracts->end()&&r!=ws_recs->end()){
@@ -339,7 +416,7 @@ namespace quaxis::gateway::access {
                     promise->set_value(std::move(result));return {};
                 },{job.deadline,job.stop.get_token()});
                 if(!ticket)return false;
-                maintenance_.emplace(std::move(job));return true;
+                job.budget.emplace(std::move(*reservation));maintenance_.emplace(std::move(job));return true;
             }
             void poll_maintenance(){
                 if(maintenance_){
@@ -361,6 +438,30 @@ namespace quaxis::gateway::access {
                 if(!maintenance_&&journal_&&!stopping_&&!reloading_&&ex::Clock::now()>=next_maintenance_){
                     next_maintenance_=ex::Clock::now()+30s;
                     (void)start_maintenance(MaintenanceKind::automatic,recovery_cursor_,8);
+                }
+            }
+            void dispatch_private(){
+                if(!private_pool_||stopping_||reloading_)return;
+                for(;;){
+                    const auto stats=private_pool_->statistics();
+                    const auto ceiling=ordinary_worker_ceiling(factories_.settings.worker_threads,control_worker_busy_->load(std::memory_order_acquire));
+                    if(!stats.accepting||stats.running+stats.queued>=ceiling||
+                        stats.queued>=factories_.settings.worker_queue)return;
+                    auto it=private_order_.choose(pending_.begin(),pending_.end(),[](const Pending& p){
+                        return bool(p.private_task)&&!p.abandoned&&!p.stop.stop_requested()&&ex::Clock::now()<p.deadline;
+                    },[](const Pending& p){return std::string_view(p.principal);});
+                    if(it==pending_.end())return;
+                    private_order_.dispatched(it->principal);
+                    auto task=std::move(it->private_task);it->private_task={};
+                    auto ticket=private_pool_->submit(std::move(task),{it->deadline,it->stop.get_token()});
+                    if(!ticket){
+                        const auto status=ticket.error()==std::errc::timed_out?Status::timeout:
+                            ticket.error()==std::errc::operation_canceled?Status::unavailable:Status::overloaded;
+                        reply(it->reply,http_status(status),base(*it,status,DeliveryState::not_sent));
+                        pending_.erase(it);
+                    }else{
+                        it->private_ticket.emplace(std::move(*ticket));
+                    }
                 }
             }
             void recovery_request(const srv::Request& r,const Identity& p,const srv::Reply& response){
@@ -399,7 +500,7 @@ namespace quaxis::gateway::access {
             const PrivateContract* private_contract(const catalog::ResolvedOperation& op)const{
                 if(!factories_.private_contracts||!private_pool_)return nullptr;
                 const auto i=factories_.private_contracts->find(op.operation->identity.id);
-                if(i==factories_.private_contracts->end()||!i->second.matches(op))return nullptr;
+                if(i==factories_.private_contracts->end()||i->second.session_only||!i->second.matches(op))return nullptr;
                 const auto& c=i->second;
                 auto time=bundle_.snapshot->resolve(c.time_operation);
                 if(!time||!rest_ids.contains(c.time_operation)||time->operation->auth!="none")return nullptr;
@@ -422,7 +523,7 @@ namespace quaxis::gateway::access {
                 const auto it=factories_.ws_contracts->find(op);if(it==factories_.ws_contracts->end())return nullptr;
                 const auto& id=it->second.identity;const auto rev=snapshot.exchange(id.exchange);
                 const auto* profile=rev?rev->protocols().profile(id.profile):nullptr;
-                if(!rev||rev->id()!=id.catalog_revision||id.id!=op||resolve_catalog(snapshot,op)||!profile||profile->endpoint.empty()||profile->access!=id.access||
+                if(!rev||rev->id()!=id.catalog_revision||id.id!=op||resolve_catalog(snapshot,op)||!profile||(profile->endpoint.empty()&&profile->provisioned_path.empty())||profile->access!=id.access||
                     profile->environment!=id.environment||!it->second.prepare||!it->second.classify)return nullptr;
                 if((id.kind==OperationKind::websocket_rpc&&profile->protocol!=catalog::Protocol::websocket_rpc)||
                    (id.kind==OperationKind::websocket_subscription&&profile->protocol!=catalog::Protocol::websocket_stream)||
@@ -438,7 +539,10 @@ namespace quaxis::gateway::access {
                 if(!factories_.ws_sessions)return std::unexpected(Status::unsupported_operation);
                 const auto it=factories_.ws_sessions->find(ws_session_key(id.exchange,id.profile));
                 if(it==factories_.ws_sessions->end())return std::unexpected(Status::unsupported_operation);
-                return bind_private_ws(policies_,policy_,clock_,*bundle_.http,bundle_.snapshot,it->second,id,std::move(principal),std::move(ref));
+                return bind_private_ws(policies_,policy_,clock_,*bundle_.http,bundle_.snapshot,it->second,id,std::move(principal),std::move(ref),
+                    bundle_.transport,limiter_,&application_->resources(),response_limit(factories_.settings.limits),
+                    SessionCommandRuntime{journal_,factories_.private_contracts,private_pool_,
+                        clock_refresh(bundle_.http.get(),bundle_.snapshot,clock_,factories_.settings.limits.max_timeout),control_worker_busy_});
             }
             bool ws_write_supported(const ex::WsOperationContract& c)const{
                 if(c.identity.effect==Effect::read)return true;
@@ -460,11 +564,10 @@ namespace quaxis::gateway::access {
                 entry.admitted=policy_;entry.account_ref=*doc.fields.account_ref;entry.write=write;entry.budget.emplace(std::move(lease));
                 auto promise=std::make_shared<std::promise<PrivateResult>>();entry.private_call.emplace(promise->get_future());
                 auto* ws=bundle_.ws.get();auto journal=journal_;auto contracts=factories_.ws_contracts;const auto* c=&contract;
-                auto ticket=private_pool_->submit([ws,journal,contracts,c,binding=std::move(*binding),promise,
+                entry.private_task=[ws,journal,contracts,c,binding=std::move(*binding),promise,
                     params=std::string(params),command=doc.fields.command_id.value_or("")](qxs::ops::Control control)->qxs::Result<void>{
                     (void)contracts;promise->set_value(execute_private_ws(*ws,journal.get(),*c,binding,params,command,control));return {};
-                },{entry.deadline,entry.stop.get_token()});
-                if(!ticket){reply_error(response,Status::overloaded);return;}
+                };
                 pending_.push_back(std::move(entry));
             }
             void private_call(const Identity& principal,const RequestDocument& doc,const catalog::ResolvedOperation& op,const srv::Reply& response,std::string_view params,const Limits& limits,ResourceBudget::Lease lease){
@@ -477,17 +580,16 @@ namespace quaxis::gateway::access {
                 entry.admitted=policy_;entry.account_ref=*doc.fields.account_ref;entry.write=write;entry.budget.emplace(std::move(lease));
                 PrivateInvocation call{op,policy_,principal.id,entry.account_ref,doc.fields.command_id.value_or(""),std::string(params)};
                 auto promise=std::make_shared<std::promise<PrivateResult>>();entry.private_call.emplace(promise->get_future());
-                auto* pool=private_pool_;auto policies=policies_;auto clock=clock_;auto limiter=limiter_;auto transport=bundle_.transport;auto journal=journal_;auto contracts=factories_.private_contracts;
+                auto policies=policies_;auto clock=clock_;auto limiter=limiter_;auto transport=bundle_.transport;auto journal=journal_;auto contracts=factories_.private_contracts;
                 auto* http=bundle_.http.get();auto snapshot=bundle_.snapshot;
-                auto ticket=pool->submit([call=std::move(call),promise,policies,clock,limiter,transport,journal,contracts,contract,http,snapshot,limits](qxs::ops::Control control)->qxs::Result<void>{
+                entry.private_task=[call=std::move(call),promise,policies,clock,limiter,transport,journal,contracts,contract,http,snapshot,limits](qxs::ops::Control control)->qxs::Result<void>{
                     (void)contracts; // keeps immutable contract pointer alive
                     // Bundle replacement запрещён, пока worker queued/running.
                     // Drain останавливает HTTP engine, но не уничтожает его до join.
                     auto refresh=clock_refresh(http,snapshot,clock,limits.max_timeout);
                     PrivateExecutor executor(*policies,*clock,*limiter,*transport,journal.get(),std::move(refresh),limits.safe_read_retries,response_limit(limits));
                     promise->set_value(executor.execute(call,*contract,control));return {};
-                },{entry.deadline,entry.stop.get_token()});
-                if(!ticket){reply_error(response,Status::overloaded);return;}
+                };
                 pending_.push_back(std::move(entry));
             }
             void on_http(srv::Request r,srv::Reply response){
@@ -497,7 +599,7 @@ namespace quaxis::gateway::access {
                     reply(response,live?200U:503U,{{"status",live?"OK":"UNAVAILABLE"},{"live",live},{"ready",ready},{"listener_active",true}});return;}
                 if(r.method=="GET"&&r.target=="/v1/status"&&r.body.empty()){
                     const auto h=bundle_.http->statistics();const auto w=bundle_.ws->statistics();const auto budget=application_->resources().snapshot();bj::object rev;for(const auto* name:{"bitget","binance","bingx","bybit","gate"})rev[name]=bundle_.snapshot->exchange(name)->id();
-                    reply(response,200,{{"status","OK"},{"ready",!stopping_&&!reloading_},{"catalog_revisions",std::move(rev)},{"http_pending",h.pending},{"http_active",h.active},{"http_dispatches",h.dispatches},{"http_coalesced",h.coalesced},{"ws_sessions",w.sessions},{"ws_channels",w.channels},{"ws_consumers",w.consumers},{"ws_connects",w.connects},{"ws_reconnects",w.reconnects},{"ws_overflow",w.overflow},{"budget_clients",budget.used.clients},{"budget_pending",budget.used.pending},{"budget_bytes",budget.used.bytes},{"budget_capacity_bytes",budget.capacity.bytes}});return;}
+                    reply(response,200,{{"status","OK"},{"ready",!stopping_&&!reloading_},{"catalog_revisions",std::move(rev)},{"http_pending",h.pending},{"http_active",h.active},{"http_dispatches",h.dispatches},{"http_coalesced",h.coalesced},{"ws_sessions",w.sessions},{"ws_channels",w.channels},{"ws_consumers",w.consumers},{"ws_connects",w.connects},{"ws_reconnects",w.reconnects},{"ws_overflow",w.overflow},{"budget_clients",budget.used.clients},{"budget_pending",budget.used.pending},{"budget_bytes",budget.used.bytes},{"budget_capacity_bytes",budget.capacity.bytes},{"budget_control_bytes",budget.control_reserve.bytes},{"budget_control_pending",budget.control_reserve.pending}});return;}
                 if(r.method=="GET"&&r.target=="/v1/capabilities"&&r.body.empty()){
                     bj::array ops;bool private_enabled=false,writes=false;
                     for(const auto& g:p->grants){auto op=resolve(*bundle_.snapshot,g.operation);if(!op||!policy_->authorize(p->id,op->identity,g.account_ref))continue;
@@ -550,13 +652,14 @@ namespace quaxis::gateway::access {
                 else if(resolved->identity.kind==OperationKind::websocket_rpc){auto id=trusted_ws(*bundle_.snapshot,doc->fields.operation)?bundle_.ws->trusted(entry.principal,doc->fields.operation,*params,entry.deadline):bundle_.ws->rpc(entry.principal,doc->fields.operation,*params,entry.deadline);if(!id){reply_error(response,id.error());return;}entry.rpc=*id;}
                 else{reply_error(response,Status::unsupported_operation);return;}pending_.push_back(std::move(entry));
             }
-            bool send(Client& c,bj::object obj){return send_frame(c,bj::serialize(obj),srv::MessageKind::text);}
+            bool send(Client& c,bj::object obj){const auto kind=text(obj.if_contains("type"));
+                return send_frame(c,bj::serialize(obj),srv::MessageKind::text,kind!="data"?ResourceClass::control:ResourceClass::normal);}
             bool send_binary(Client& c,bj::object metadata,std::string_view bytes){
                 auto frame=stream_wire::encode(bj::serialize(metadata),bytes,max_stream_frame);
-                if(!frame){(void)c.ws.close();return false;}return send_frame(c,std::move(*frame),srv::MessageKind::binary);
+                if(!frame){(void)c.ws.close();return false;}return send_frame(c,std::move(*frame),srv::MessageKind::binary,ResourceClass::normal);
             }
-            bool send_frame(Client& c,std::string payload,srv::MessageKind kind){if(payload.size()>max_stream_frame){(void)c.ws.close();return false;}
-                auto lease=application_->resources().acquire({0,0,payload.size()});if(!lease){(void)c.ws.close();return false;}
+            bool send_frame(Client& c,std::string payload,srv::MessageKind kind,ResourceClass lane){if(payload.size()>max_stream_frame){(void)c.ws.close();return false;}
+                auto lease=application_->resources().acquire({0,0,payload.size()},lane);if(!lease){(void)c.ws.close();return false;}
                 auto ws=c.ws;auto result=ws.send({kind,std::move(payload)},[ws,held=std::move(*lease)](srv::SendResult r)mutable{held.release();if(r.error)(void)ws.close();});if(!result)(void)ws.close();return result.has_value();}
             void remove_client(ClientKey key){auto it=clients_.find(key);if(it==clients_.end())return;for(const auto& [id,s]:it->second.subscriptions){(void)id;(void)bundle_.ws->unsubscribe(it->second.principal,s.upstream);}clients_.erase(it);}
             void on_message(ClientKey key,srv::Message msg){
@@ -587,6 +690,8 @@ namespace quaxis::gateway::access {
             std::shared_ptr<const Policy> policy_;Bundle bundle_;std::shared_ptr<ex::RateLimiter> limiter_;std::filesystem::path root_,policy_path_;ServiceTransports factories_;
             std::shared_ptr<PolicySlot> policies_;std::shared_ptr<SigningClock> clock_;
             std::shared_ptr<CommandJournal> journal_;std::unique_ptr<Application> application_;qxs::concurrency::Pool* private_pool_=nullptr;bool drained_=false;
+            FairPrincipalOrder private_order_;
+            std::shared_ptr<std::atomic<bool>> control_worker_busy_=std::make_shared<std::atomic<bool>>(false);
             std::vector<Pending> pending_;std::map<ClientKey,Client> clients_;bool stopping_=false,reloading_=false;
             std::optional<std::future<ReloadResult>> reload_;srv::Reply reload_reply_;
             std::optional<Maintenance> maintenance_;std::string recovery_cursor_;

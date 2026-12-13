@@ -1,265 +1,228 @@
-# Secure Execution + Client Access — кандидат завершения этапа 6
+# Secure Execution + Client Access (этап 6)
 
-## Подтверждённая основа
+## Статус и границы
 
-Коммит `198c95bffc0c2eb1fbe7de545a358d18132dc438`: QXSLib v0.2.0
-(`6ecfd3a908aad2d6e89d1acf7f9e3f7dfb7870c3`), 85/85 offline
-(27 Debug, 27 Release, 27 ASan/UBSan, 4 TSan), 15/15 live HTTP,
-5/5 public WS, 1/1 public RPC. Этот результат относится только к коммиту,
-а не к новому коду.
+Подтверждённая исходная точка: `858d5fb4c46c4afcc659c77b9e30126e7bffadb4`,
+ветка `stage6/qxslib-v0.2.0-migration`. На Ubuntu/GCC 15.2.0 пройдены 27 Debug,
+27 Release, 27 ASan/UBSan, 4 TSan; 15 public HTTP, 5 public WS, 1 public RPC,
+5 каталогов, отдельный настоящий group IPC с разными непривилегированными UID.
+Private REST/WS/RPC, native SDK и RAW binary проверены синтетическим upstream.
+QXSLib v0.2.0 закреплена на `6ecfd3a908aad2d6e89d1acf7f9e3f7dfb7870c3`.
 
-## Новый кандидат: общий private WebSocket/RPC
+Предыдущая поставка прошла Debug 28/28, Release 28/28 и distinct-UID group
+IPC. ASan/UBSan остановился на проверке unsubscribe (27/28), без сообщения
+санитайзера; новая поставка требует 29+29+29+7 = 94 offline тестов и live probes.
 
-- Статический реестр доверенных C++ wire-контрактов: точный exchange/profile/
-  revision/environment/effect, проверка unsigned parameters, корреляция,
-  terminal evidence. Не DSL, не разрешение произвольного URL.
-- Session auth до subscribe/RPC: bounded login deadline, ACK/NACK, срок жизни
-  авторизации, смена generation через новый transport, время через общий
-  HttpEngine/SigningClock. При revoke закрытие соответствующего контекста.
-- Account допускает явный `additional_profiles` (до 32, без дубликатов).
-  Не создаёт новые accounts/UID, не расширяет ACL или credential effects.
-  Shared rate limiter использует тот же account/master/UID/key scope.
-- Private RPC через `/v1/call`, `account_ref` обязателен, `command_id` для
-  write; native QXS journal begin до engine admission. One-shot разрешение,
-  no replay, независимая REST reconciliation по точному trusted contract.
-  До доказательства исхода ambiguous остаётся UNKNOWN_OUTCOME.
-- Private subscription: `account_ref` в subscribe и SDK
-  `AsyncStream::subscribe_private(operation, account_ref, params, timeout)`.
-  Неподтверждённые подписки не replay; подтверждённые восстанавливаются
-  после IPC disconnect только с повторной ACL. При rotation закрывается IPC
-  соединение, содержащее отозванную подписку (другие подключения не затронуты).
-- RAW binary: BE u32 длина UTF-8 JSON metadata (1..65536 bytes), затем bytes
-  payload. Metadata: type=data, subscription_id, epoch, sequence,
-  received_at_ms, catalog_revision, format=binary. SDK возвращает metadata
-  и exact raw bytes отдельно. CLI subscribe-frames: type byte 0 (JSON) или
-  1 (binary), BE u32 длина записи, затем неизменённый IPC frame.
-- Unix group: `local_group: {gid, allowed_uids}`. Подготовить каталог 0750
-  или 0710, владелец daemon UID, группа GID. Socket 0660; UID allowlist и
-  principal ACL проверяются независимо. Для SDK задаются ожидаемые
-  server UID/GID, не выводятся из pathname. По умолчанию остаётся 0700/0600.
-- Synthetic fixture: private signed login, two subaccounts/keys, binary
-  payload, RPC ACK/evidence, duplicate/conflict, reconnect/revoke/rotation,
-  journal recovery, actual Unix/WSS SDK. `group_ipc.py` — отдельный fixture
-  с разными непривилегированными UID, запускается привилегированным runner.
+**Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
 
-## Ограничения текущего кандидата
+Production daemon регистрирует только принятые публичные операции; реальные
+private API не активированы. Конкретные официальные signer, entitlement,
+login, OAuth/token, listen-key, schema, error/evidence и reconciliation rules
+пяти бирж относятся к реализации соответствующих адаптеров по SPEC.
+Синтетические fixture endpoints не являются официальными биржевыми API.
 
-Нет подтверждённой целевой сборки нового кода. Нельзя объявлять этап 6
-принятым или активировать реальные private endpoints. Регистрации в
-production остаются пустыми; synthetic fixture не является Binance API.
-Полноценные request/upgrade auth, provisioning/renewal listen keys и OAuth
-provider flow, расширение TSan на весь secure runtime, exhaustive fault
-injection, доказательство fairness/control reserve и тесты lifecycle
-нового private контура не закрыты. Никаких обещаний exactly-once внешнего
-исполнения. Существующий TSan scope сохраняется, не расширен фиктивно.
+## Доверенная граница и конфигурация
 
-Ниже — исторический отчёт по разработке предыдущих кандидатов. Утверждения
-о старой версии библиотеки и непройденных проверках в нём относятся к тем
-ревизиям, а не к принятому коммиту 198c95b.
+Один daemon, общий RateLimiter, единый HTTP connection cache QXS::http,
+единый WS engine поверх QXS::websocket, входящий QXS::server и один bounded
+worker pool Foundation. Нет соединения/пула на каждый account или API key.
+Файлы policy и registry immutable между reload. Клиент передаёт operation ID,
+account_ref, параметры, command_id; не передаёт upstream URL, signer, secret,
+quota, certificate или arbitrary wire data.
 
----
+ACL deny-by-default. AccountRegistry фиксирует exchange, UID, master,
+subaccount, environment, primary/additional profiles. CredentialStore хранит
+immutable material по credential ID/generation; explicit grant связывает
+principal, operation, account_ref, effect, credential. Один UID может
+представлять несколько приложений с отдельными bearer tokens (64 lowercase
+hex, в policy хранится SHA-256 ASCII-представления). Это не защита от
+злонамеренного процесса того же Linux UID. Remote mTLS — отдельный fingerprint
+клиентского сертификата; Browser Origin отклоняется.
 
-# Secure Execution + Client Access — кандидат этапа 6
+Reload валидирует весь новый snapshot перед публикацией. Не допускает
+расширение прав, смену stable identity или возврат удалённой generation;
+расширение registry — контролируемый restart. Отозванная generation больше
+не допускает send/delivery; исход уже отправленного write всё равно фиксируется.
+ACL-only reload сохраняет engines и общий quota history. Замена каталога
+требует отсутствия активных операций и WS-сессий; иначе отказ без частичного
+commit. Credentials не входят в лог/диагностические IDs.
 
-Нормативные требования SPEC v1.5 и ROADMAP.md остаются неизменными. Baseline
-принятых этапов 1–5: `4f1d0c0892c25736b81b56dce45472c8a9b85b8c`.
-Предыдущий кандидат этапа 6 (`84687a8982adc77fde45d44a6fcc841f23efc3f7`) прошёл 82/82 offline, 15/15 live HTTP, 5/5 live WS + RPC, natural drain. Первая поставка private REST gate собрана в Debug, но не принята: 23/26, отказали gateway.http_pool, gateway.command_journal и gateway.secure_service. Исправление принято на `397631c4d97c9d42686fed88ed9e38a79d5bdca4`: 82/82 offline, 15/15 live HTTP, 5/5 live WS + RPC, all ACK, natural drain. Текущий расширенный кандидат ещё не прошёл полную целевую матрицу; не production release.
+## IPC, SDK и CLI
 
-## Реализация
+По умолчанию `$XDG_RUNTIME_DIR/quaxis-gateway/gateway.sock`, directory 0700,
+socket 0600. Group mode требует явный trusted group, allowlist UID и защищённый
+каталог 0750/0710, socket 0660; QXS выполняет SO_PEERCRED и stale recovery.
+Клиент задаёт ожидаемый UID/GID сервера. Не ослаблять проверку chmod 0777,
+proxy или доверять только владельцу pathname. Remote по умолчанию выключен;
+явный TLS/mTLS, CA, hostname/SAN и client certificates. Прямой libcurl из SDK
+удалён: HTTP и WS используют нативные QXSLib v0.2.0 transport profiles.
 
-- Один процесс `gatewayd --serve`, один общий RateLimiter, один HTTP engine и
-  один WS engine для всех principals и двух возможных listeners. QXS::server
-  обеспечивает HTTP/WS, SO_PEERCRED, TLS/mTLS; биржевые транспорты прежние.
-- Локальный endpoint `$XDG_RUNTIME_DIR/quaxis-gateway/gateway.sock`: каталог
-  0700, socket 0600, тот же UID. Lock, проверка inode и stale socket.
-  Remote выключен по умолчанию. При включении проверяются CA и fingerprint
-  клиентского сертификата, затем ACL. Browser Origin не принимается.
-- ACL deny-by-default; точные grants operation/account_ref/effect/credential.
-  Registry учитывает exchange UID, master/subaccount, profile, environment,
-  credential id и generation. Несколько principals на одном UID требуют
-  отдельных bearer tokens (64 lowercase hex; в конфигурации только SHA-256
-  от ASCII-представления). Секреты читаются из защищённых файлов QXS и не
-  выводятся в status. Это изоляция доверенных приложений; один системный UID
-  не является границей защиты от злонамеренного процесса того же UID.
-- HTTP GET /v1/health, /v1/status, /v1/capabilities; POST /v1/call,
-  /v1/admin/reload, /v1/admin/recovery, /v1/admin/reconcile (local admin only). WS /v1/stream: JSON subscribe/unsubscribe/ping,
-  scoped subscription_id, state, epoch, sequence, raw payload. Подписки и
-  соединения upstream общие. Извлечение исходной params лексемы сохраняет
-  точные байты, результат RAW не проходит числовую нормализацию.
-- Разрешить можно только 15 принятых public REST, пять public stream и
-  Binance public RPC в production. Каталог `DOCUMENTED` сам по себе не активирует вызов. Private REST требует дополнительно статически зарегистрированного доверенного контракта; такой контракт имеется только в тестовом runner.
-- Reload валидирует полный новый snapshot; ACL не расширяются в процессе,
-  для расширения нужен restart. Отозванные запросы и подписки отменяются;
-  policy-only reload сохраняет upstream engines. Смена каталога требует
-  отсутствия активных операций и WS-сессий, иначе отказ без частичного commit.
-- SDK C++23 `QXSGateway::client` и `gatewayctl` не содержат биржевых секретов
-  и не подключаются к биржам. HTTP асинхронный, bounded queue, deadline,
-  stop_token; WS Stream с bounded send/next и явным владением; AsyncStream — один worker на все подтверждённые подписки одного IPC socket. Для IPC
-  применён существующий libcurl, так как клиентские интерфейсы QXSLib v0.1.0
-  не предоставляют Unix socket и mTLS. Redirects/proxies отключены; TLS
-  server hostname/CA проверяются. POST не переиспользует IPC connection;
-  это не создаёт отдельные биржевые connection pools.
-- CommandJournal: QXS::journal на SQLite, namespace account/environment и
-  principal, fingerprint точных canonical bytes, атомарный INSERT intent со state uncertain и metadata
-  перед разрешением dispatch. Успешный COMMIT обязателен. Повторный command_id не даёт нового dispatch;
-  конфликт fingerprint отклоняется. Crash с reserved/uncertain трактуется
-  консервативно как unknown. Нет автоматического повторения команды.
+HTTP GET `/v1/health`, `/v1/status`, `/v1/capabilities`; POST `/v1/call`,
+`/v1/admin/reload`, `/v1/admin/recovery`, `/v1/admin/reconcile` (local admin).
+WS `/v1/stream`: subscribe/unsubscribe/ping, scoped subscription_id, state,
+epoch, sequence, catalog revision, received timestamp, format. AsyncStream
+возвращает futures, stable logical ID, explicit reconnect gap, connection_epoch.
+Восстанавливаются только подтверждённые подписки; отменённые/неподтверждённые
+не воспроизводятся. Bounded queue, deadline, cancellation, drain. Медленный
+consumer не блокирует другие приложения. Sync wrappers вызываются вне event loop.
 
-## Проверка и запуск
+RAW JSON не сериализуется повторно. Non-UTF8 HTTP и binary RPC передаются
+`raw_base64`/content_type. Binary WS: 4-byte big-endian metadata length,
+JSON UTF-8 metadata <= 64 KiB, точные payload bytes, общий limit. CLI
+`subscribe-frames` выводит type byte (0 JSON, 1 binary), BE u32 длину записи,
+затем исходный IPC frame. Обычный `subscribe` явно отклоняет binary вместо
+молчаливой потери. Native SDK проверяется на реальном Unix и WSS/mTLS.
 
-Выполнить `python3 scripts/check_gateway.py --phase all --jobs 1`.
-Новые тесты: `gateway.access`, `gateway.command_journal`,
-`gateway.secure_service`. Последний проверяет реальный Unix IPC, сертификаты,
-отказ неизвестным principals, reload, два клиента и fake upstream через
-тот же service. Предыдущая поставка прошла 82 теста (26+26+26+4). Добавлен gateway.stream_sdk, ожидается 85 (27+27+27+4); новые целевые сценарии ещё не подтверждены на Ubuntu.
-TSan покрытие остаётся прежним и не включает новый access/server/SDK.
+`gatewayctl config validate [--settings PATH] [--access PATH] [--catalog PATH]`
+использует те же offline parsers, что daemon; не открывает listeners, DB и
+upstream. `gatewayctl diagnostics` — alias SDK status, без секретов.
 
-`config/access.example.json` умышленно не даёт никаких прав. Для локальной
-диагностики без биржевых ключей можно создать конфигурацию с одним principal:
+## Durable command gate
+
+Private REST и WS RPC используют один native QXS::journal на SQLite и один
+owner lock (flock). Native `begin` сохраняет intent+metadata, COMMIT до send,
+fingerprint точных canonical bytes + revision + reconciliation ref. Stable
+scope principal/exchange/profile/account/environment/command_id исключает
+credential generation. Повтор возвращает durable state, другой fingerprint —
+conflict, а не новый dispatch. UNKNOWN_OUTCOME не replay. NOT_SENT разрешён
+только при доказанном отсутствии business send. Legacy reserved/uncertain
+без достаточных metadata остаются unknown. Никакого автоматического DROP,
+ALTER, destructive migration или второго журнала. Ошибка открытия/COMMIT
+блокирует writes, но не health и допустимые reads.
+
+Terminal evidence задаёт точный доверенный adapter, а не HTTP 200/RPC ACK
+сам по себе. REST reconciliation выполняется по исходному principal и
+актуальному ACL, stable account/UID/master/environment, revision, documented
+read operation и ref. Local admin не может указать желаемый outcome.
+Bounded keyset recovery page, автоматическая сверка ограничена deadline,
+prune только terminal >31 суток, unresolved сохраняется. Подпись формируется
+после проверки clock/ACL/quota, перед send; только documented safe reads
+могут повторяться, с новой подписью и проверками, никогда write.
+
+## Authenticated upstream WebSocket
+
+`PrivateWsSessionContract` — статически зарегистрированный immutable контракт.
+`WsBinding` фиксирует credential generation, account, principal, profile,
+environment, quota, auth identity. Session sharing только при совпадении
+совместимых auth contexts, никакого cross-account payload reuse.
+
+Поддерживаемые общие механизмы текущей поставки:
+
+- signed login: nonblocking clock refresh через тот же HTTP engine,
+  точная подпись и correlation, ACK/NACK, timeout, запрет data/send до ACK;
+- preconnect `WsUpgradePoll`: отдельный provider state на binding,
+  deadline/stop конкретной попытки, poll возвращает pending/ready/error;
+- `SessionHttp`: явно зарегистрированные read lifecycle operations,
+  отдельный ACL grant и тот же immutable credential, точные signed fields,
+  общий transport, RateLimiter и ResourceBudget. Не предоставляет arbitrary
+  URL и не допускает business/credential writes в обход durable journal.
+  До одного outstanding запроса на binding, request/response <=64 KiB,
+  ответ владеет resource lease до consumption; transport callback завершает
+  rate ticket. Нет автоматического повторения lifecycle HTTP после send;
+- `SessionProviderServices::command`: clock-signed read и lifecycle side effects
+  `credential` только через существующий PrivateExecutor и CommandJournal.
+  Статическая регистрация `session_only`, для write обязательны durable
+  command_id, terminal evidence и independent read reconciliation. Список
+  операций ограничен; trade/transfer/withdraw/admin не проходят этот broker.
+  Основной, lifecycle и reconciliation grants проверяются атомарно под той же
+  PolicySlot lock, с той же immutable credential generation. Один общий
+  управляющий worker permit, тот же transport и rate limiter. Результат с
+  lease и durable state; duplicate без нового dispatch, UNKNOWN_OUTCOME не
+  порождает новый token request. Внешний /v1/call не активирует session_only;
+- Upgrade grant: доверенный base WSS origin, только безопасный дополнительный
+  сегмент или query key/value и валидированные headers, без host/authority,
+  traversal, fragment, CRLF, duplicate/transport-owned headers. Provisioned
+  base endpoint задан статическим адаптером и совпадает с catalog path.
+  QXS повторно проверяет URL, TLS, DNS/IP policy;
+- upgrade-only authentication только после успешного verified WSS Upgrade;
+  комбинированная авторизация ждёт также login ACK. TTL начинается с
+  issuance/admission, не с позднего ACK. Renewal закрывает старое физическое
+  поколение заранее, pending poll отменяется, старый epoch не выдаётся.
+  Confirmed subscriptions восстанавливаются, RPC не повторяется;
+- per-message signing: перед подписываемым subscribe/unsubscribe/RPC
+  scheduler nonblocking ожидает свежий sample через общий HTTP control lane,
+  deadline ограничен сроком операции/renewal, отмена связана с физической
+  session generation. После ready signer повторно проверяет time; при
+  недоступном sample нет отправки и wall-clock fallback. Terminal evidence
+  остаётся точным reviewed contract.
+
+Synthetic test выдаёт краткоживущий token через durable credential POST и
+read lifecycle broker, проверяет подпись и ACL, использует grant при Upgrade,
+подписывает subscription commands, обновляет clock, проверяет binary payload
+двух accounts, renewal, rotation и native SDK. Signed login NACK/lost ACK
+не допускают business send (durable NOT_SENT); потерянный ответ credential
+command оставляет ровно один UNKNOWN_OUTCOME, без Upgrade/replay.
+
+Generic provider получает read/credential command services для документированных
+issue/refresh/revoke. Не создаёт OAuth consent URL, не принимает arbitrary
+endpoints и не предполагает универсальную биржевую семантику. При локальном
+отзыве ACL немедленно закрывается affected physical context, никакой подписи
+отозванным ключом после publication; документированный upstream logout/revoke
+исполняется только как разрешённый adapter lifecycle contract при действующей
+авторизации. Конкретные внешние scope/verbs, logout и форматы для пяти бирж
+не активируются без официальной проверки в их адаптерных этапах.
+
+## ResourceBudget и lifecycle
+
+ResourceBudget normal/control lanes резервируют pending и byte capacity.
+Control — maintenance/reconciliation, token lifecycle и IPC status/ACK;
+нормальная нагрузка не расходует резерв. Общий физический HTTP transport:
+3 ordinary slots + 1 control slot; clock refresh и lifecycle запросы используют
+этот control slot. Public HTTP scheduler round-robin по principal, WS scheduler
+вращает начало обхода каналов, heartbeat/login/unsubscribe имеют запас
+message admission. Private requests ожидают в bounded Pending inventory,
+не занимая worker до dispatch. Round-robin по principal, FIFO внутри
+principal; queued timeout/revoke не доходит до транспорта и освобождает
+lease. При нескольких workers последний зарезервирован для общей control
+работы (maintenance или lifecycle command), при одном worker control имеет
+приоритет между задачами. Один RAII control permit не допускает конкурирующие
+control tasks; отказ admission bounded, без обхода квоты. Логический byte
+budget не равен строгому RSS, собственные transport buffers ограничены QXS.
+Conformance stress удерживает три ordinary worker/transport slots, проверяет
+admin recovery, отмену queued запроса с NOT_SENT и последующее завершение
+обеих очередей. Fair selection и control permit тестируются также в TSan.
+
+SIGTERM: прекращение admission, stop tokens, drain транспорта, завершение
+workers и journal outcomes, закрытие WS и IPC. Уже принятые ресурсы живут до
+completion даже после timeout/revoke. `/v1/status` сообщает budget_clients,
+budget_pending, budget_bytes, budget_capacity_bytes и control reserve.
+
+## Запуск и проверка
 
 ```bash
-mkdir -p "$HOME/.config/quaxis-gateway"
-chmod 700 "$HOME/.config/quaxis-gateway"
-(umask 077; python3 -c 'import json,os; print(json.dumps({"accounts":[],"account_refs":[],"credentials":[],"principals":[{"id":"owner","uid":os.geteuid(),"admin":True,"grants":[{"operation":"bitget.uta.market.time","effect":"read"}]}],"remote":None},indent=2))' > "$HOME/.config/quaxis-gateway/access.json")
-./build/debug/gatewayd --check-access "$HOME/.config/quaxis-gateway/access.json"
+python3 scripts/check_gateway.py --phase all --jobs 1
+./build/debug/gatewayd --check-catalog-set exchanges
+./build/debug/gatewayd --probe-http exchanges
+./build/debug/gatewayd --probe-ws exchanges
+```
+
+Матрица 94 tests (29+29+29+7), без skipped. TSan: domain, ResourceBudget,
+Foundation Runtime, RateLimiter, реальный CommandJournal/SQLite, Upgrade grant
+validation, fair admission/control permit. JSON/Config, catalog, HTTP/WS scheduler/transport, PolicySlot,
+daemon/IPC SDK пока не входят в TSan. ASan/UBSan и строгие warnings сохраняются.
+Real group IPC — отдельная привилегированная test orchestration, daemon и
+clients работают с различными non-root UID, production users не меняются.
+
+Для диагностики создайте собственный защищённый access.json по
+`config/access.example.json`; не заменяйте существующую policy. Secret files
+абсолютные, принадлежат service UID, без group/other access, symlinks и hardlinks.
+При systemd user unit можно использовать `LoadCredential=` для выдачи файла
+секрета и указать фактический абсолютный путь из `$CREDENTIALS_DIRECTORY` в
+policy. Не передавать секреты через argv/environment; проверять доступность
+путей до запуска. Credential files могут быть read-only; для rotation используйте
+новую generation и соответствующий безопасный файл либо restart, если manager
+не обновляет credential directory на работающем процессе.
+
+```bash
+./build/debug/gatewayctl config validate --access "$HOME/.config/quaxis-gateway/access.json" --catalog "$PWD/exchanges"
 ./build/debug/gatewayd --serve "$HOME/.config/quaxis-gateway/access.json" --catalog-root "$PWD/exchanges"
-```
-
-Не заменяйте существующую access policy этой диагностической конфигурацией.
-Во втором терминале (тот же UID):
-
-```bash
+# Другой терминал, разрешённый principal
 ./build/debug/gatewayctl health
+./build/debug/gatewayctl diagnostics
 ./build/debug/gatewayctl capabilities
-printf '%s\n' '{"request_id":"time-1","operation":"bitget.uta.market.time","params":{}}' | ./build/debug/gatewayctl call
-./build/debug/gatewayctl status
 ```
 
-`deploy/systemd/quaxis-gateway.service` — шаблон user unit, не активируется
-автоматически. Установку выполнять только после приёмки этапа и явного
-решения оператора. При отсутствии WS/WSS в libcurl потоковый SDK вернёт
-ошибку, а не перейдёт к другому транспорту или прямому запросу биржи.
-
-## Общий private REST gate (новый кандидат)
-
-- PrivateContract связывает статический signer и classifier terminal evidence с
-  конкретным operation ID, exchange, profile, environment, revision, auth,
-  method, path, effect. JSON клиента не выбирает signer, секрет или origin.
-  Проверка schema и канонизация wire выполняются до подписания. В production
-  не зарегистрировано ни одного private контракта; синтетический fixture-hmac
-  не является протоколом какой-либо биржи.
-- PrivateExecutor использует тот же физический HTTP transport и RateLimiter,
-  что public engine. Общий bounded worker pool Foundation QXS::Runtime обслуживает blocking journal/send completion вне server strand (по Settings, default 4 workers/256 queued).
-  Квота опирается на stable account/UID/master, credential ID и environment;
-  scope конкретного окна задаётся каталогом. Поколение ключа не сбрасывает
-  account quota. При отсутствии свежего sample выполняется проверенный public
-  time operation через общий HTTP Engine, вне server strand. Отсутствие
-  пригодного sample после refresh блокирует signed send; оценка времени
-  монотонная, учитывает неопределённость. Повторы разрешены исключительно для reviewed safe_read GET/HEAD: bounded jitter, deadline, повторная ACL/clock/sign/quota проверка, без reuse подписанных байтов; write никогда не повторяется.
-- Для write повтор проверяется до квоты; новый intent резервируется до
-  отправки. Отпечаток включает unsigned wire, revision и reconciliation ref,
-  но не timestamp подписи и не credential generation. Повтор с изменённым
-  fingerprint отвергается, а старый результат не заменяется новым вызовом.
-  Повторная ACL-проверка и signer/send admission сериализованы с публикацией
-  policy; уже допущенную отправку нельзя отменить задним числом. Отзыв и
-  ротация подавляют выдачу результата после сохранения journal outcome.
-- QXS::journal сохранён на закреплённой версии v0.1.0. Миграция Gateway
-  атомарно пересоздаёт ту же таблицу с копированием прежних пяти полей и
-  восстановлением индексов. Не использует ALTER TABLE, поскольку внутренний
-  PRAGMA quick_check запрещён authorizer QXS::sqlite. Отдельного журнала нет.
-  NOT_SENT представлен атомарным флагом terminal rejected; отличим от
-  REJECTED и переживает restart. Один владелец DB через flock. Новые intent
-  и recovery metadata фиксируются одним COMMIT; dispatch при неизвестном
-  результате COMMIT запрещён. Legacy reserved включён в recovery page как
-  unknown, автоматически не повторяется и без достаточных metadata не
-  разрешается. Активный ticket менять нельзя.
-- Recovery page использует bounded keyset pagination. Reconciliation только
-  по статическому read contract, с точным account/UID/master/environment,
-  revision, актуальным ACL исходного principal и проверенным terminal evidence.
-  Результат неопределённой операции не считается отказом по пустому ответу.
-  Local admin может запросить recovery/reconcile через gatewayctl; внешний
-  клиент не задаёт outcome. Встроенный bounded worker выполняет автоматическую
-  сверку (страница 8, deadline на read 3s, общий 30s) и prune terminal старше
-  31 суток. При отсутствии read contract либо достаточного evidence состояние
-  остаётся unknown. Ни один recovery не повторяет исходную запись.
-- Расширенные тесты: fake upstream проверяет подпись точных байтов, ACL,
-  decimal string, два credentials одного субаккаунта, другой субаккаунт,
-  ротацию, дедупликацию, conflict, NOT_SENT/UNKNOWN_OUTCOME, restart и revoke.
-  Все реальные запросы с побочным эффектом исключены.
-
-## Исправление трёх регрессий Debug
-
-- TLS pool fixture явно задаёт public/read/rest OperationIdentity. Защитная
-  проверка транспорта не ослаблена; диагностика первого запроса дополнена.
-- Миграция журнала проверена отдельно на SQLite 3.46.1 с эквивалентным
-  authorizer QXS::sqlite: старая ALTER отклонена, новая транзакция сохраняет
-  все четыре legacy states, rollback, metadata, NOT_SENT и terminal prune
-  проверены. Это не заменяет тест на реальном QXS::journal.
-- Инициализация недоступного журнала диагностируется; write без journal
-  возвращает UNAVAILABLE до dispatch. IPC fixture отдельно проверяет
-  недостоверное время и автоматический refresh после восстановления.
-- Syntax-only C++23 с промежуточными декларациями и Python syntax check
-  выполнены; полноценная сборка с закреплённой QXSLib, CTest, TLS/IPC и
-  live probes этой поставки в среде подготовки не выполнялись.
-
-## Runtime, registry и async SDK — текущие изменения
-
-- Сервис использует Application/Foundation Runtime и его общий worker pool,
-  без второго pool для private calls. Readiness публикуется после открытия
-  listeners и загрузки каталога; остановка прекращает admission, отменяет
-  работы, дренирует HTTP, присоединяет workers и закрывает WS.
-- `gatewayd --serve ACCESS --catalog-root exchanges --config SETTINGS`
-  принимает существующий конфиг Foundation. Ограничения engines не выше
-  утверждённых локальных ceilings. ResourceBudget резервирует входящий
-  вызов + предел RAW response, WS client и consumer, исходящие IPC frames
-  до completion. При timeout/revoke lease сохраняется до завершения
-  уже допущенной работы. Это логический бюджет, не точная RSS гарантия;
-  буферы libcurl/QXS server ограничены отдельно. `/v1/status` сообщает
-  budget_clients, budget_pending, budget_bytes, budget_capacity_bytes.
-- AccountRegistry и CredentialStore разделены в immutable policy snapshot;
-  opaque key bytes читаются только из проверенных файлов, временный буфер
-  очищается по RAII. Reload не допускает повторное введение удалённого ID;
-  расширение реестров требует контролируемого restart. Generation/rotation,
-  cross-account ACL и отсутствие fallback сохранены.
-- AsyncStream::subscribe/unsubscribe/next возвращают futures; локальный
-  subscription ID стабилен при reconnect, connection_epoch отличает
-  разные IPC соединения. Явное событие disconnected предшествует restore;
-  старая очередь очищается, только подтверждённые подписки восстанавливаются.
-  Неподтверждённая или снятая подписка не повторяется. Overflow вызывает
-  discontinuity и bounded reconnect после наблюдения gap клиентом.
-  Stream::next_frame сохраняет binary metadata и неизменённый RAW payload;
-  старый Stream::next сохраняет текстовый контракт. Frame decoder проверяет
-  4-byte BE length, metadata <=64 KiB и общий limit. Входящий public daemon
-  пока публикует JSON; binary upstream production route ещё не активирован.
-- Тест gateway.stream_sdk использует реальный код SDK worker и frame decoder
-  с контролируемым Wire; проверяет reconnect, stable logical ID, deadlines,
-  cancellation, queue pressure, exact bytes, unsubscribe и rejection.
-  На GCC14/Boost.JSON в среде подготовки выполнены пять запусков с -O3
-  и строгими предупреждениями и отдельный ASan/UBSan запуск без runtime
-  ошибок. При инструментированной сборке системный Boost выдал warnings;
-  не заявляется чистая target ASan Werror сборка. Контракт private retry и
-  resource/health checks добавлены в существующие integration/lifecycle tests.
-  Полная сборка с закреплённой QXSLib и настоящим libcurl WS/WSS недоступна
-  в среде подготовки: итоговая CTest матрица не выполнена.
-
-## Незакрытые обязательства этапа 6
-
-Новый кандидат не завершает нормативный этап:
-
-- Production private signer/response evidence/reconciliation contracts ещё
-  не зарегистрированы; конкретные официальные контракты относятся к
-  адаптерным этапам. Private WS/RPC authenticated session/durable gate
-  не реализованы в общем engine. Legacy reserved без metadata остаётся
-  unknown. Fault injection DB/квот и полная проверка demo/live требуют расширения.
-- Group mode 0660 и меж-UID доступ невозможны на принятом QXS::server без
-  изменения библиотеки: он требует directory 0700, socket 0600 и peer uid
-  равный effective uid. Нельзя обходить эти проверки chmod или proxy.
-  QXSLib закреплена без изменений; требуется отдельно согласованное
-  расширение. Форматы/OAuth и private session rotation, полный reload,
-  end-to-end binary streaming, CLI diagnostics/config validate и
-  проверка нового SDK на настоящем IPC не закрыты целиком.
-- Полная целевая CMake/CTest, ASan/UBSan и расширение области TSan,
-  cancellation/overload/fault injection требуют подтверждения.
-
-До закрытия требований не объявлять этап 6 завершённым и не открывать
-production private execution. Этап 7 не начинается. Все T01–T25 сохраняются.
+`deploy/systemd/quaxis-gateway.service` — user unit template, не включается
+автоматически. Установка только после целевой приёмки и решения оператора.
+Старые сведения о v0.1.0, libcurl IPC и ручной миграции SQLite не применимы.
+Все нормативные требования SPEC и T01–T25 остаются обязательными.

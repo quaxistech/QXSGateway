@@ -26,6 +26,16 @@ namespace quaxis::gateway::access {
             auto a=old.authorize(principal,identity,ref);auto b=next.authorize(principal,identity,ref);
             return a&&b&&same_binding(*a,*b);
         }
+        bool same_invocation(const Policy& old,const Policy& next,const PrivateInvocation& call,const OperationIdentity& id){
+            if(!same_access(old,next,call.principal,id,call.account_ref))return false;
+            if(call.session_guards.empty())return true;
+            auto a=old.authorize(call.principal,id,call.account_ref);if(!a)return false;
+            for(const auto& guard:call.session_guards){
+                auto b=old.authorize(call.principal,guard,call.account_ref);
+                if(!b||!same_binding(*a,*b)||!same_access(old,next,call.principal,guard,call.account_ref))return false;
+            }
+            return true;
+        }
         void append(std::string& out,std::string_view value){
             // Prefix length, not delimiter escaping; includes empty fields.
             out+=std::to_string(value.size());out.push_back(':');out+=value;
@@ -86,6 +96,21 @@ namespace quaxis::gateway::access {
         const OperationIdentity& identity,std::string_view ref,const std::function<bool()>& dispatch)const{
         std::shared_lock lock(mutex_);return current_&&same_access(admitted,*current_,principal,identity,ref)&&dispatch&&dispatch();
     }
+    bool PolicySlot::authorize_session_dispatch(const Policy& admitted,std::string_view principal,
+        const OperationIdentity& primary,std::span<const OperationIdentity> lifecycle,std::string_view ref,
+        const std::function<bool()>& dispatch)const{
+        std::shared_lock lock(mutex_);
+        if(!current_||!same_access(admitted,*current_,principal,primary,ref)||!dispatch)return false;
+        auto a=admitted.authorize(principal,primary,ref);if(!a)return false;
+        for(const auto& id:lifecycle){
+            auto b=admitted.authorize(principal,id,ref);
+            if(!b||!same_binding(*a,*b)||!same_access(admitted,*current_,principal,id,ref))return false;
+        }
+        return dispatch();
+    }
+    bool valid_session_signed_fields(const catalog::PreparedHttp& p,const SignedFields& fields){
+        return signed_valid(p,fields);
+    }
     bool SigningClock::publish(const OperationIdentity& identity,const ex::TimeSample& sample){
         if(identity.access!=Access::public_data||identity.effect!=Effect::read||identity.kind!=OperationKind::rest||env(identity.environment).empty()||
             !valid_identifier(identity.exchange)||!valid_identifier(identity.profile)||sample.server_ms<946684800000LL||sample.server_ms>4102444800000LL||
@@ -145,7 +170,7 @@ namespace quaxis::gateway::access {
         // Journal completion deliberately has independent DB deadline: client
         // disconnect/timeout never cancels recording of a possibly sent write.
         auto finish=[&](PrivateResult r,CommandState state){
-            if(intent){auto saved=journal_->finish(*intent,state);intent.reset();if(!saved){r.result.status=Status::unknown_outcome;r.command_state=CommandState::unknown_outcome;r.result.payload.reset();}
+            if(intent){auto saved=journal_->finish(*intent,state,{ex::Clock::now()+3s,{}});intent.reset();if(!saved){r.result.status=Status::unknown_outcome;r.command_state=CommandState::unknown_outcome;r.result.payload.reset();}
                 else r.command_state=*saved;}
             return r;
         };
@@ -157,7 +182,7 @@ namespace quaxis::gateway::access {
             if(!qxs::ops::check(control))return failure(stopped(control));
             auto authorized=call.admitted->authorize(call.principal,identity,call.account_ref);
             if(!authorized||!authorized->account||!authorized->credential||!authorized->credential->material||
-                !policies_.still_authorized(*call.admitted,call.principal,identity,call.account_ref))return failure(Status::access_denied);
+                !policies_.authorize_session_dispatch(*call.admitted,call.principal,identity,call.session_guards,call.account_ref,[]{return true;}))return failure(Status::access_denied);
             auto prepared=cat::prepare_private_http(*call.resolved.revision,identity.id,call.params);
             if(!prepared)return failure(preparation(prepared.error()));
             WipePrepared wipe_prepared{*prepared};
@@ -200,7 +225,7 @@ namespace quaxis::gateway::access {
                 // Publication/revocation is serialized with nonblocking
                 // send admission, not with DB/transport completion.
                 std::shared_lock lock(policies_.mutex_);const auto& current=policies_.current_;
-                if(!current||!same_access(*call.admitted,*current,call.principal,identity,call.account_ref))denied=Status::access_denied;
+                if(!current||!same_invocation(*call.admitted,*current,call,identity))denied=Status::access_denied;
                 else if(!qxs::ops::check(control))denied=stopped(control);
                 else{
                     auto time=clock_.estimate(identity,contract.time_profile,contract.max_sample_age,contract.max_uncertainty);
@@ -216,7 +241,9 @@ namespace quaxis::gateway::access {
                                 wipe(prepared->query);wipe(prepared->body);for(auto& h:prepared->headers)wipe(h.second);
                                 prepared->query=std::move(signed_fields->query);prepared->body=std::move(signed_fields->body);prepared->headers=std::move(signed_fields->headers);
                                 may_have_sent=true;
-                                sent=transport_.send(*prepared,control.deadline,control.stop,[completion](ex::WireOutcome outcome){completion->set_value(std::move(outcome));});
+                                ex::Transport::Completion done=[completion](ex::WireOutcome outcome){completion->set_value(std::move(outcome));};
+                                if(control_lane_)sent=transport_.send_control(*prepared,control.deadline,control.stop,std::move(done));
+                                else sent=transport_.send(*prepared,control.deadline,control.stop,std::move(done));
                             }
                         }
                     }
@@ -245,7 +272,7 @@ namespace quaxis::gateway::access {
             if(write&&r.command_state==CommandState::unknown_outcome){r.result.status=Status::unknown_outcome;r.result.payload.reset();}
             // Revoke/rotation after send suppresses response; journal outcome
             // has already been saved. Service must recheck once more at reply.
-            if(!policies_.still_authorized(*call.admitted,call.principal,identity,call.account_ref)){
+            if(!policies_.authorize_session_dispatch(*call.admitted,call.principal,identity,call.session_guards,call.account_ref,[]{return true;})){
                 r.result.status=Status::access_denied;r.result.payload.reset();r.command_state.reset();retry.allowed=false;}
             return r;
         }catch(...){retry.allowed=false;return finish(failure(intent&&may_have_sent?Status::unknown_outcome:Status::internal_error,may_have_sent?DeliveryState::possibly_sent:DeliveryState::not_sent),

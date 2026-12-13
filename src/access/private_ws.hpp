@@ -1,14 +1,56 @@
 #pragma once
 
 #include "access/private_execution.hpp"
+#include "core/resources.hpp"
+#include <qxs/concurrency.hpp>
 #include "execution/ws_engine.hpp"
 
 namespace quaxis::gateway::access {
     // Auth contract is registered by trusted C++ code, not config or SDK.
     // Each concrete exchange supplies exact reviewed login and ACK semantics.
+    // Factory не выполняет I/O. Создаёт отдельный polling state для
+    // immutable credential generation. Конкретный OAuth/listen-key adapter
+    // выполняет свою документированную выдачу/refresh через SessionHttp.
+    // Нет generic endpoint, grant type, client ID или scope по догадке.
+    struct SessionHttpReply {
+        execution::WireOutcome outcome;
+        ResourceBudget::Lease lease;
+    };
+    using SessionHttp=std::function<std::expected<std::future<SessionHttpReply>,Status>(
+        std::string_view,std::string_view,qxs::ops::Control)>;
+    struct SessionHttpRule {
+        std::function<std::expected<SignedFields,Status>(const catalog::PreparedHttp&,qxs::crypto::ByteView)> sign;
+    };
+    using SessionHttpRules=std::map<std::string,SessionHttpRule,std::less<>>;
+    struct SessionCommandReply {
+        PrivateResult result;
+        ResourceBudget::Lease lease;
+    };
+    // Side-effect credential operations use the existing PrivateExecutor,
+    // CommandJournal and shared worker pool. No raw send escape hatch.
+    using SessionCommand=std::function<std::expected<std::future<SessionCommandReply>,Status>(
+        std::string_view,std::string_view,std::string_view,qxs::ops::Control)>;
+    struct SessionProviderServices {SessionHttp http;SessionCommand command;};
+    struct SessionCommandRuntime {
+        std::shared_ptr<CommandJournal> journal{};
+        std::shared_ptr<const PrivateContracts> contracts{};
+        qxs::concurrency::Pool* workers=nullptr;
+        TimeRefresh refresh{};
+        std::shared_ptr<std::atomic<bool>> control_worker_busy{};
+    };
+    using SessionProvisionFactory=std::function<std::expected<execution::WsUpgradePoll,Status>(
+        std::shared_ptr<const qxs::crypto::Secret>,SessionProviderServices)>;
     struct PrivateWsSessionContract {
         std::string exchange,profile,revision,time_operation,time_profile;
         Environment environment=Environment::unspecified;
+        // Endpoint разрешён только статической конфигурацией адаптера,
+        // если catalog profile содержит provisioned_path вместо origin.
+        std::string provisioned_endpoint{};
+        SessionProvisionFactory provision{};
+        SessionHttpRules provision_http{};
+        // Только session_only PrivateContract: clock-signed read либо credential
+        // с evidence и independent read reconciliation. Не trade/transfer.
+        std::set<std::string,std::less<>> provision_commands{};
         catalog::SessionAuth auth=catalog::SessionAuth::unreviewed;
         std::chrono::milliseconds max_sample_age{0},max_uncertainty{0};
         std::function<std::expected<execution::WsLoginRequest,Status>(
@@ -28,7 +70,9 @@ namespace quaxis::gateway::access {
         std::shared_ptr<PolicySlot>,std::shared_ptr<const Policy>,std::shared_ptr<SigningClock>,
         execution::HttpEngine&,catalog::MultiRevision::Ptr,
         std::shared_ptr<const PrivateWsSessionContract>,const OperationIdentity&,
-        std::string principal,std::string account_ref);
+        std::string principal,std::string account_ref,
+        std::shared_ptr<execution::Transport> transport={},std::shared_ptr<execution::RateLimiter> limiter={},
+        ResourceBudget* resources=nullptr,std::size_t response_limit=16U*1024U*1024U,SessionCommandRuntime runtime={});
     // Only bounded worker thread. All writes go through the SAME durable
     // journal as REST; no second journal and no replay after admission.
     [[nodiscard]] PrivateResult execute_private_ws(execution::WsEngine&,CommandJournal*,

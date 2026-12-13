@@ -1,5 +1,8 @@
 #include <quaxis/gateway/client.hpp>
 #include "core/stream_wire.hpp"
+#include "core/config.hpp"
+#include "access/policy.hpp"
+#include "exchanges/registry.hpp"
 #include <charconv>
 #include <chrono>
 #include <cstdlib>
@@ -18,15 +21,41 @@ namespace {
         result = value;
         return true;
     }
+    // Offline validation. Reuses the same parsers as gatewayd, with no
+    // listener, upstream request, database creation or credential disclosure.
+    int validate_config(int argc,char** argv){
+        namespace g=quaxis::gateway;
+        if(argc<5||std::string_view(argv[2])!="validate"||(argc-3)%2!=0)return 2;
+        std::filesystem::path settings,access,catalog;
+        for(int i=3;i<argc;i+=2){
+            const std::string_view option=argv[i];const std::filesystem::path value=argv[i+1];
+            if(value.empty())return 2;
+            if(option=="--settings"&&settings.empty())settings=value;
+            else if(option=="--access"&&access.empty())access=value;
+            else if(option=="--catalog"&&catalog.empty())catalog=value;
+            else return 2;
+        }
+        if(!settings.empty()&&!g::load_settings(settings)){std::cerr<<"Settings rejected\n";return 1;}
+        if(!access.empty()&&!g::access::Policy::load(access)){std::cerr<<"Access policy rejected\n";return 1;}
+        if(!catalog.empty()){
+            auto registry=g::exchanges::builtin_registry();
+            if(!registry){std::cerr<<"Registry rejected\n";return 1;}
+            g::catalog::MultiStore store(std::move(*registry));
+            if(!store.initialize(catalog)){std::cerr<<"Catalog rejected\n";return 1;}
+        }
+        std::cout<<"Configuration OK\n";return 0;
+    }
     void usage() {
         std::cerr << "Usage: gatewayctl [--socket PATH | --remote HTTPS_ORIGIN CA CERT KEY]\n"
             " [--token-file PATH] [--server-uid UID] [--server-gid GID] [--allow-ip IP]...\n"
-            " health|status|capabilities|call|reload|subscribe|subscribe-frames|recovery|reconcile\n"
+            " health|status|diagnostics|capabilities|call|reload|subscribe|subscribe-frames|recovery|reconcile\n"
+            " gatewayctl config validate [--settings PATH] [--access PATH] [--catalog PATH]\n"
             "Call/subscribe/recovery/reconcile JSON from stdin.\n";
     }
 }
 int main(int argc, char** argv) {
     try {
+        if(argc>1&&std::string_view(argv[1])=="config")return validate_config(argc,argv);
         c::Options options;
         int i = 1;
         if (i < argc && std::string_view(argv[i]) == "--socket" && i + 1 < argc) {
@@ -95,7 +124,7 @@ int main(int argc, char** argv) {
         }
         c::Route route;
         if (cmd == "health") route = c::Route::health;
-        else if (cmd == "status") route = c::Route::status;
+        else if (cmd == "status" || cmd == "diagnostics") route = c::Route::status;
         else if (cmd == "capabilities") route = c::Route::capabilities;
         else if (cmd == "call") route = c::Route::call;
         else if (cmd == "reload") { route = c::Route::reload; input = "{}"; }

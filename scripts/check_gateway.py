@@ -9,12 +9,12 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BASE_TESTS = {"gateway.dependencies", "gateway.domain", "gateway.application", "gateway.rate_limiter"}
+BASE_TESTS = {"gateway.dependencies", "gateway.domain", "gateway.application", "gateway.rate_limiter", "gateway.command_journal", "gateway.ws_upgrade", "gateway.admission"}
 FULL_TESTS = BASE_TESTS | {"gateway.config", "gateway.lifecycle", "gateway.schema", "gateway.catalog",
                            "gateway.source_contracts", "gateway.source_inventory", "gateway.multi_catalog",
                            "gateway.catalog_cli", "gateway.http_contract", "gateway.protocol_contract",
                            "gateway.quota_contract", "gateway.advanced_contract", "gateway.sbe_schema",
-                           "gateway.http_engine", "gateway.http_pool", "gateway.ws_codec", "gateway.ws_engine", "gateway.ws_bingx", "gateway.ws_transport", "gateway.access", "gateway.command_journal", "gateway.secure_service", "gateway.stream_sdk"}
+                           "gateway.http_engine", "gateway.http_pool", "gateway.ws_codec", "gateway.ws_engine", "gateway.ws_bingx", "gateway.ws_transport", "gateway.access", "gateway.secure_service", "gateway.stream_sdk"}
 
 
 def run(command, log, env):
@@ -66,20 +66,23 @@ def main():
             env.update(ASAN_OPTIONS="detect_leaks=1:halt_on_error=1", UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1")
         if phase == "tsan":
             env["TSAN_OPTIONS"] = "halt_on_error=1"
+        junit = logs / f"{phase}.xml"
+        junit.unlink(missing_ok=True)
+        for suffix in ("configure", "build", "test"):
+            (logs / f"{phase}-{suffix}.log").unlink(missing_ok=True)
         run(["cmake", "--preset", phase], logs / f"{phase}-configure.log", env)
         build = ["cmake", "--build", "--preset", phase, "--parallel", str(args.jobs)]
         if args.clean:
             # Clean only the selected CMake build, not other research data,
             # source files or the separately checked out QXSLib repository.
             build.append("--clean-first")
+        build.extend(["--", "-k", "0"])
         run(build, logs / f"{phase}-build.log", env)
-        junit = logs / f"{phase}.xml"
-        junit.unlink(missing_ok=True)
         run(["ctest", "--preset", phase, "--output-junit", str(junit)], logs / f"{phase}-test.log", env)
         count += verify_report(junit, BASE_TESTS if phase == "tsan" else FULL_TESTS)
     print(f"GATEWAY {'MATRIX' if args.phase == 'all' else args.phase.upper()} PASSED: {count} test cases; logs: {logs}")
     if "tsan" in phases:
-        print("TSan scope: domain, resources, Runtime, shared rate limiter; JSON/Config, catalog, HTTP/WS execution/transport daemon launcher, secure access, command journal and IPC SDK excluded explicitly.")
+        print("TSan scope: domain, resources/control reserve, Runtime, shared rate limiter, actual Gateway command journal/SQLite and upgrade grant; JSON/Config, catalog, HTTP/WS execution/transport, daemon launcher, PolicySlot and IPC SDK excluded explicitly.")
 
 
 if __name__ == "__main__":

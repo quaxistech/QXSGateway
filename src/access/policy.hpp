@@ -1,5 +1,6 @@
 #pragma once
 #include "core/contracts.hpp"
+#include "access/digest.hpp"
 #include <boost/json.hpp>
 #include <qxs/crypto.hpp>
 #include <filesystem>
@@ -94,7 +95,7 @@ namespace quaxis::gateway::access {
         std::optional<LocalGroup> local_group_;
         std::optional<Remote> remote_;
     };
-    [[nodiscard]] std::expected<std::string,Status> digest(std::string_view);
+
     // Извлечение исходной лексемы params из УЖЕ строго проверенного JSON.
     // Не парсер схемы, не сериализация DOM; decimal bytes остаются прежними.
     [[nodiscard]] std::optional<std::string_view> raw_member(std::string_view json,std::string_view key);

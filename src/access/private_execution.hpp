@@ -3,6 +3,7 @@
 #include "access/policy.hpp"
 #include "execution/http_response.hpp"
 #include <shared_mutex>
+#include <span>
 #include <algorithm>
 
 namespace quaxis::gateway::access {
@@ -20,6 +21,11 @@ namespace quaxis::gateway::access {
         // Линеаризация revoke и nonblocking transport admission.
         [[nodiscard]] bool authorize_dispatch(const Policy&,std::string_view,const OperationIdentity&,
             std::string_view,const std::function<bool()>&) const;
+        // Одна shared lock для основного и lifecycle grant. Credential
+        // должен быть тем же, а не ключом с повышенными правами.
+        [[nodiscard]] bool authorize_session_dispatch(const Policy&,std::string_view,
+            const OperationIdentity&,std::span<const OperationIdentity>,std::string_view,
+            const std::function<bool()>&) const;
     private:
         friend class PrivateExecutor;
         mutable std::shared_mutex mutex_;std::shared_ptr<const Policy> current_;
@@ -44,6 +50,8 @@ namespace quaxis::gateway::access {
         std::string query,body;
         std::vector<std::pair<std::string,std::string>> headers;
     };
+    // Общая проверка подписанных wire fields используется и lifecycle broker.
+    [[nodiscard]] bool valid_session_signed_fields(const catalog::PreparedHttp&,const SignedFields&);
     struct ReconciliationRule {
         std::string read_operation;
         // Восстановление только по сохранённому, документированному ID.
@@ -67,6 +75,9 @@ namespace quaxis::gateway::access {
         // callback допустимо для read; для write обязательна классификация.
         std::function<CommandState(const execution::Inspected&)> evidence;
         std::optional<ReconciliationRule> reconciliation;
+        // Internal lifecycle commands may only enter via the reviewed
+        // session broker, never directly from external /v1/call.
+        bool session_only=false;
         [[nodiscard]] bool matches(const catalog::ResolvedOperation&) const;
     };
     using PrivateContracts=std::map<std::string,PrivateContract,std::less<>>;
@@ -74,6 +85,9 @@ namespace quaxis::gateway::access {
         catalog::ResolvedOperation resolved;
         std::shared_ptr<const Policy> admitted;
         std::string principal,account_ref,command_id,params;
+        // Дополнительные ACL проверяются атомарно вместе с identity
+        // lifecycle operation. Обычные IPC вызовы оставляют список пустым.
+        std::vector<OperationIdentity> session_guards{};
     };
     struct PrivateResult {
         execution::HttpResult result;
@@ -86,8 +100,8 @@ namespace quaxis::gateway::access {
     public:
         PrivateExecutor(PolicySlot& policies,SigningClock& clock,execution::RateLimiter& limiter,
             execution::Transport& transport,CommandJournal* journal,TimeRefresh refresh={},
-            std::size_t read_retries=2,std::size_t response_limit=16U*1024U*1024U)
-            :policies_(policies),clock_(clock),limiter_(limiter),transport_(transport),journal_(journal),refresh_(std::move(refresh)),read_retries_(std::min(read_retries,std::size_t{2})),response_limit_(std::min(response_limit,std::size_t{16U*1024U*1024U})){}
+            std::size_t read_retries=2,std::size_t response_limit=16U*1024U*1024U,bool control_lane=false)
+            :policies_(policies),clock_(clock),limiter_(limiter),transport_(transport),journal_(journal),refresh_(std::move(refresh)),read_retries_(std::min(read_retries,std::size_t{2})),response_limit_(std::min(response_limit,std::size_t{16U*1024U*1024U})),control_lane_(control_lane){}
         [[nodiscard]] PrivateResult execute(const PrivateInvocation&,const PrivateContract&,qxs::ops::Control);
         // Никакого вызова original write. Только статический read contract,
         // актуальная ACL и доказанный terminal result.
@@ -99,6 +113,7 @@ namespace quaxis::gateway::access {
         PolicySlot& policies_;SigningClock& clock_;execution::RateLimiter& limiter_;
         execution::Transport& transport_;CommandJournal* journal_;TimeRefresh refresh_;
         const std::size_t read_retries_,response_limit_;
+        const bool control_lane_;
         struct Retry {bool allowed=false;std::chrono::milliseconds cooldown{0};};
         [[nodiscard]] PrivateResult execute_once(const PrivateInvocation&,const PrivateContract&,qxs::ops::Control,Retry&);
     };

@@ -10,7 +10,8 @@ namespace quaxis::gateway
         std::size_t pending = 0;
         std::size_t bytes = 0;
     };
-    struct BudgetSnapshot { Resources used; Resources capacity; bool accepting; };
+    enum class ResourceClass { normal, control };
+    struct BudgetSnapshot { Resources used; Resources capacity; bool accepting; Resources control_reserve{}; };
     class ResourceBudget final {
         struct State;
     public:
@@ -34,7 +35,7 @@ namespace quaxis::gateway
         ResourceBudget(const ResourceBudget&) = delete;
         ResourceBudget& operator=(const ResourceBudget&) = delete;
         ~ResourceBudget();
-        [[nodiscard]] qxs::Result<Lease> acquire(Resources);
+        [[nodiscard]] qxs::Result<Lease> acquire(Resources,ResourceClass=ResourceClass::normal);
         [[nodiscard]] BudgetSnapshot snapshot() const;
         // Закрытие необратимо; выданные lease остаются валидны до release.
         void close() noexcept;

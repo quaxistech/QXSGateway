@@ -17,8 +17,10 @@ acceptance_passed=true. BingX r6 устраняет ранее обнаруже�
 с пустым dataType; фактические snapshot и отписка теперь подтверждены.
 Diagnostic capture доступен только через
 `gatewayd --probe-ws-bingx exchanges --capture-public-frames`;
-обычный probe и daemon не выводят RAW кадры. Текущая разработка — Secure Execution + Client Access (этап 6).
-Кандидат private REST gate, durable intent, time refresh и read-only recovery прошёл 82/82 offline, 15/15 HTTP, 5/5 WS + RPC на commit `397631c4d97c9d42686fed88ed9e38a79d5bdca4`. Текущая поставка интегрирует Foundation Runtime, ресурсный admission, CredentialStore, safe private read retry и async streaming SDK; миграция на QXSLib v0.2.0 принята (85/85 offline, 15/15 HTTP, 5/5 WS и RPC на 198c95b). Новые private WS/RPC и binary сценарии ещё не приняты. Production private endpoints не активированы; этап 6 не завершён.
+обычный probe и daemon не выводят RAW кадры. Secure Execution + Client Access (этап 6): см. запись приёмки ниже.
+Кандидат private REST gate, durable intent, time refresh и read-only recovery прошёл 82/82 offline, 15/15 HTTP, 5/5 WS + RPC на commit `397631c4d97c9d42686fed88ed9e38a79d5bdca4`. Текущая поставка интегрирует Foundation Runtime, ресурсный admission, CredentialStore, safe private read retry и async streaming SDK; миграция на QXSLib v0.2.0 принята (85/85 offline, 15/15 HTTP, 5/5 WS и RPC на 198c95b). На 858d5fb подтверждены private WS/RPC, RAW binary, native Unix/WSS SDK, 85/85 offline, 15/15 HTTP, 5/5 WS + RPC и distinct-UID IPC. Предыдущая поставка: Debug/Release 28/28, ASan/UBSan 27/28, distinct-UID IPC пройден. Добавлены durable credential lifecycle, per-message clock refresh и fair worker admission. Production private endpoints не активированы.
+
+**Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
 Границы и запуск — [docs/secure-execution.md](docs/secure-execution.md).
 Пять бирж, 18 REST, 5 WS, 1 WS RPC, 39 профилей и advanced contracts сохраняются.
 Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
@@ -60,15 +62,16 @@ ctest --preset debug
 python3 scripts/check_gateway.py --phase all --jobs 1
 ```
 
-Логи и JUnit: `build/gateway-checks/`. На кандидате этапа 6 ожидается 27 тестов в Debug,
-Release и ASan/UBSan, 4 в TSan (85 зарегистрированных тестов суммарно).
-Baseline `397631c` прошёл 82/82. Матрица текущего кандидата 85/85 ожидает запуска.
-TSan покрывает domain, ResourceBudget, Runtime и rate limiter; JSON/Config, catalog, HTTP/WS execution/transport и полноценный
-launcher не собираются в этом профиле в соответствии с принятой QXSLib
-матрицей. Это ограничение, а не утверждение о TSan-проверке всего демона.
-Скрипт не меняет исходники, Git index, коммиты и удалённый репозиторий.
-После восстановления файлов из архива, если сохранены старые timestamps,
-один раз используйте `--clean`. В обычной работе нужна incremental build.
+Логи и JUnit: `build/gateway-checks/`. 29 тестов в Debug,
+Release и ASan/UBSan, 7 в TSan (94 теста суммарно).
+Фактические результаты фиксируются после запуска на целевой Ubuntu.
+TSan включает domain, ResourceBudget, Runtime, rate limiter, native
+CommandJournal/SQLite, Upgrade grant и fair admission/control permit. JSON/Config, catalog, HTTP/WS
+execution/transport, PolicySlot, daemon и IPC SDK не включены.
+
+Offline validation: `gatewayctl config validate --settings PATH --access PATH --catalog PATH`.
+Можно проверять отдельные файлы независимо. `gatewayctl diagnostics` — SDK status.
+
 
 ## Подключение каталога как C++23-библиотеки
 

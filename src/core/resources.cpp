@@ -1,13 +1,14 @@
 #include "core/resources.hpp"
 #include <mutex>
+#include <algorithm>
 #include <utility>
 
 namespace quaxis::gateway
 {
     struct ResourceBudget::State {
-        explicit State(Resources cap) : capacity(cap) {}
+        State(Resources cap,Resources reserve) : capacity(cap),control_reserve(reserve) {}
         std::mutex mutex;
-        const Resources capacity;
+        const Resources capacity,control_reserve;
         Resources used;
         bool accepting = true;
     };
@@ -40,14 +41,18 @@ namespace quaxis::gateway
     {
         if (auto v = validate(s); !v) return std::unexpected(v.error());
         try {
-            auto state = std::make_shared<State>(Resources{s.limits.clients,
-                s.limits.pending_requests, s.limits.buffer_bytes});
+            const Resources cap{s.limits.clients,s.limits.pending_requests,s.limits.buffer_bytes};
+            // Не резервируем больше четверти общего byte budget. При
+            // стандартных Settings хватает на одну полную control response.
+            const Resources reserve{0,cap.pending>1?std::min<std::size_t>(4,std::max<std::size_t>(1,cap.pending/8)):0,
+                std::min(cap.bytes/4,std::max<std::size_t>(2U*1024U*1024U,s.limits.response_bytes+65536U))};
+            auto state = std::make_shared<State>(cap,reserve);
             return std::unique_ptr<ResourceBudget>(new ResourceBudget(std::move(state)));
         } catch (const std::bad_alloc&) {
             return std::unexpected(std::make_error_code(std::errc::not_enough_memory));
         }
     }
-    qxs::Result<ResourceBudget::Lease> ResourceBudget::acquire(Resources n)
+    qxs::Result<ResourceBudget::Lease> ResourceBudget::acquire(Resources n,ResourceClass kind)
     {
         if (n.clients == 0 && n.pending == 0 && n.bytes == 0)
             return std::unexpected(std::make_error_code(std::errc::invalid_argument));
@@ -58,8 +63,16 @@ namespace quaxis::gateway
         const auto& cap = state_->capacity;
         // Сравнение через остаток не переполняет size_t. Все три ресурса
         // резервируются атомарно под одним mutex, либо не резервируется ни один.
-        if (n.clients > cap.clients - used.clients || n.pending > cap.pending - used.pending ||
-            n.bytes > cap.bytes - used.bytes)
+        // Control использует весь остаток; ordinary admission не может
+        // съесть зарезервированную часть. Нулевой расход данного измерения
+        // остаётся допустимым, даже если control уже занял его полностью.
+        const auto available=[&](std::size_t total,std::size_t occupied,std::size_t reserve){
+            const auto limit=kind==ResourceClass::control?total:total-reserve;
+            return occupied>=limit?std::size_t{0}:limit-occupied;
+        };
+        if (n.clients > cap.clients - used.clients ||
+            n.pending > available(cap.pending,used.pending,state_->control_reserve.pending) ||
+            n.bytes > available(cap.bytes,used.bytes,state_->control_reserve.bytes))
             return std::unexpected(std::make_error_code(std::errc::no_buffer_space));
         used.clients += n.clients; used.pending += n.pending; used.bytes += n.bytes;
         return Lease(state_, n);
@@ -67,7 +80,7 @@ namespace quaxis::gateway
     BudgetSnapshot ResourceBudget::snapshot() const
     {
         const std::lock_guard lock(state_->mutex);
-        return {state_->used, state_->capacity, state_->accepting};
+        return {state_->used, state_->capacity, state_->accepting,state_->control_reserve};
     }
     void ResourceBudget::close() noexcept
     {
