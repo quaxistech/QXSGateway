@@ -1,0 +1,7 @@
+{
+  "token": "USDT",
+  "fiat": "CNY",
+  "side": "sell",
+  "marketType": "public",
+  "amount": "100"
+}

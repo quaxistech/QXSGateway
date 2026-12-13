@@ -17,11 +17,11 @@ class R8(unittest.TestCase):
         cls.coverage={r['id']:r for r in d.load(EX/'coverage.json')}
         cls.review=d.load(EX/'research/contracts/rest-r8-review.json')
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r12')
-        self.assertEqual(len(self.ops),215);self.assertEqual(set(self.ops),set(self.coverage))
-        self.assertEqual(len({(x['method'],x['path']) for x in self.ops.values()}),215)
-        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':162})
-        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):210,('POST','read'):3,('POST','write'):2})
+        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r13')
+        self.assertEqual(len(self.ops),218);self.assertEqual(set(self.ops),set(self.coverage))
+        self.assertEqual(len({(x['method'],x['path']) for x in self.ops.values()}),218)
+        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':165})
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):210,('POST','read'):4,('POST','write'):4})
         self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED'})
         self.assertFalse(self.review['activated']);self.assertEqual(len(self.review['records']),37)
     def test_sources(self):

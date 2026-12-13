@@ -294,6 +294,15 @@ namespace quaxis::gateway::catalog
             for (const auto& key : required->as_array()) if (!fields.contains(view(key.as_string()))) return false;
         return true;
     }
+    bool Schemas::matches_array_body(std::string_view name,std::string_view field) const {
+        const auto it=documents_.find(name);if(it==documents_.end()||!it->second.is_object())return false;
+        const auto& root=it->second.as_object();
+        const auto* properties=root.if_contains("properties");if(!properties||!properties->is_object())return false;
+        const auto* prop=properties->as_object().if_contains(field);if(!prop||!prop->is_object())return false;
+        const auto& schema=prop->as_object();const auto* type=schema.if_contains("type"),*min=schema.if_contains("minItems");
+        return type&&type->is_string()&&view(type->as_string())=="array"&&schema.if_contains("items")&&min&&
+            ((min->is_int64()&&min->as_int64()>0)||(min->is_uint64()&&min->as_uint64()>0));
+    }
     Verdict Schemas::validate(std::string_view name, const boost::json::value& instance) const {
         const auto it = documents_.find(name);
         if (it == documents_.end()) return Verdict::indeterminate;

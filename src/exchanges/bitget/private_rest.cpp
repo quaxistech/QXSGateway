@@ -15,7 +15,7 @@ namespace quaxis::gateway::bitget {
         using access::CommandScope;
         namespace bj=boost::json;
         using Claims=std::set<std::string,std::less<>>;
-        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-13-r12";
+        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-13-r13";
         constexpr std::string_view info_id="bitget.uta.account.info", info_path="/api/v3/account/info";
         struct Credentials {std::string_view algorithm,key,passphrase,secret;};
         std::optional<std::string_view> line(std::string_view& input) noexcept {
@@ -87,6 +87,7 @@ namespace quaxis::gateway::bitget {
                 (account.id==master.id?!view(*parent).empty():view(*parent)!=master.uid))return std::unexpected(Status::access_denied);
             if(view(*type)!="read-only"&&view(*type)!="read-and-write")return std::unexpected(Status::auth_failed);
             Claims claims{"signed-key"};
+            if(view(*type)=="read-and-write")claims.emplace("signed-key-write");
             // Локальное подтверждение master identity, НЕ provider entitlement.
             if(account.id==master.id)claims.emplace("signed-key-master");
             for(const auto& item:perms->as_array()){
@@ -188,6 +189,71 @@ namespace quaxis::gateway::bitget {
             if(oid_valid(client))return "c."+std::string(category)+"."+hex_id(client);
             return std::unexpected(Status::invalid_request);
         }
+        // Полная SHA-256 инструмента привязывает evidence к symbol,
+        // не сохраняя торговые параметры в журнале. Старый codec не меняем.
+        std::optional<std::pair<std::string_view,std::string_view>> batch_child(std::string_view token){
+            const auto dot=token.rfind('.');if(dot==token.npos)return {};
+            const auto order=token.substr(0,dot),symbol=token.substr(dot+1U);
+            if(symbol.size()!=64U||!std::ranges::all_of(symbol,[](char c){return hex_digits.find(c)!=hex_digits.npos;})||!parse_order_ref(order))return {};
+            return std::pair{order,symbol};
+        }
+        std::expected<std::vector<std::string>,Status> expand_batch(std::string_view reference){
+            if(!reference.starts_with("b.")||!valid_identifier(reference,access::reconciliation_reference_limit))return std::unexpected(Status::invalid_request);
+            reference.remove_prefix(2);std::vector<std::string> refs;
+            std::set<std::string_view> unique;
+            while(!reference.empty()){
+                const auto end=reference.find('_');const auto item=reference.substr(0,end);
+                const auto child=batch_child(item);
+                if(refs.size()>=20U||!child||!unique.insert(child->first).second)return std::unexpected(Status::invalid_request);
+                refs.emplace_back(item);
+                if(end==reference.npos)break;
+                reference.remove_prefix(end+1U);if(reference.empty())return std::unexpected(Status::invalid_request);
+            }
+            if(refs.empty())return std::unexpected(Status::invalid_request);
+            return refs;
+        }
+        // Каждый дочерний clientOid связан с immutable command scope и
+        // индексом. Порядок массива важен, порядок ключей объекта — нет.
+        std::expected<std::string,Status> bind_batch(catalog::PreparedHttp& p,const CommandScope& scope,std::string_view uid){
+            qxs::JsonLimits limits;limits.max_bytes=65536U;limits.max_depth=8;limits.max_nodes=4096U;
+            auto doc=qxs::parse_json(p.body,limits);
+            const bool place=p.path=="/api/v3/trade/place-batch";
+            if((!place&&p.path!="/api/v3/trade/cancel-batch")||!doc||!doc->is_array()||doc->as_array().empty()||doc->as_array().size()>20U||!valid_identifier(uid)||!valid_identifier(scope.command_id))return std::unexpected(Status::invalid_request);
+            std::string ns="QXG-BITGET-BATCH-1";
+            for(const std::string_view v:{std::string_view(scope.principal),std::string_view(scope.exchange),std::string_view(scope.profile),std::string_view(scope.account),std::string_view(scope.environment),uid,std::string_view(scope.command_id)})append_scope(ns,v);
+            bj::array canonical_rows;std::string reference="b.";
+            std::set<std::string,std::less<>> unique;
+            for(std::size_t i=0;i<doc->as_array().size();++i){
+                const auto* row=doc->as_array()[i].if_object();if(!row)return std::unexpected(Status::invalid_request);
+                const auto category=field(*row,"category");if(!category_valid(category))return std::unexpected(Status::invalid_request);
+                if(i!=0&&category!=field(doc->as_array().front().as_object(),"category"))return std::unexpected(Status::invalid_request);
+                std::string child;std::map<std::string,bj::value,std::less<>> ordered;
+                for(const auto& kv:*row)ordered.emplace(std::string(kv.key().data(),kv.key().size()),kv.value());
+                if(place){
+                    auto seed=ns;append_scope(seed,std::to_string(i));auto hash=access::digest(seed);
+                    if(!hash||hash->size()!=64U)return std::unexpected(Status::internal_error);
+                    const auto oid=hash->substr(0,32);
+                    if(row->if_contains("clientOid")&&field(*row,"clientOid")!=oid)return std::unexpected(Status::invalid_request);
+                    ordered.insert_or_assign("clientOid",oid);child="p."+std::string(category)+"."+oid;
+                }else{
+                    const auto order=field(*row,"orderId"),client=field(*row,"clientOid");
+                    if(order.empty()==client.empty())return std::unexpected(Status::invalid_request);
+                    if(order_id_valid(order))child="o."+std::string(category)+"."+std::string(order);
+                    else if(oid_valid(client))child="c."+std::string(category)+"."+hex_id(client);
+                    else return std::unexpected(Status::invalid_request);
+                }
+                if(!unique.insert(child).second)return std::unexpected(Status::invalid_request);
+                const auto symbol=field(*row,"symbol");if(!valid_identifier(symbol,64U))return std::unexpected(Status::invalid_request);
+                auto symbol_hash=access::digest(symbol);if(!symbol_hash)return std::unexpected(symbol_hash.error());
+                child+='.';child+=*symbol_hash;
+                if(i!=0)reference+='_';
+                reference+=child;bj::object sorted;
+                for(auto& [key,value]:ordered)sorted.emplace(key,std::move(value));
+                canonical_rows.push_back(std::move(sorted));
+            }
+            if(!expand_batch(reference))return std::unexpected(Status::invalid_request);
+            p.body=bj::serialize(canonical_rows);return reference;
+        }
         std::expected<std::string,Status> order_query(std::string_view token){
             auto ref=parse_order_ref(token);if(!ref)return std::unexpected(Status::invalid_request);
             return bj::serialize(bj::object{{ref->kind=='o'?"orderId":"clientOid",ref->id}});
@@ -210,6 +276,20 @@ namespace quaxis::gateway::bitget {
                 if(state=="live"||state=="new"||state=="partially_filled"||state=="filled"||state=="cancelled")return CommandState::confirmed;
             }else if(state=="cancelled")return CommandState::confirmed;
             return CommandState::unknown_outcome;
+        }
+        std::expected<std::string,Status> batch_order_query(std::string_view token){
+            auto child=batch_child(token);if(!child)return std::unexpected(Status::invalid_request);
+            return order_query(child->first);
+        }
+        CommandState batch_order_evidence(const execution::HttpResult& result,std::string_view token){
+            auto child=batch_child(token);if(!child||order_evidence(result,child->first)!=CommandState::confirmed)return CommandState::unknown_outcome;
+            qxs::JsonLimits limits;limits.max_bytes=65536U;limits.max_depth=16;limits.max_nodes=4096U;
+            auto parsed=qxs::parse_json(result.payload->raw,limits);
+            if(!parsed||!parsed->is_object())return CommandState::unknown_outcome;
+            const auto* data=parsed->as_object().if_contains("data");if(!data||!data->is_object())return CommandState::unknown_outcome;
+            const auto symbol=field(data->as_object(),"symbol");if(symbol.empty())return CommandState::unknown_outcome;
+            const auto hash=access::digest(symbol);
+            return hash&&*hash==child->second?CommandState::confirmed:CommandState::unknown_outcome;
         }
         struct Reviewed {const char* id;const char* path;const char* permission;};
         constexpr Reviewed reads[]{
@@ -372,11 +452,14 @@ namespace quaxis::gateway::bitget {
             {"bitget.uta.p2p.user-info","/api/v3/p2p/user-info","signed-key"},
         };
         constexpr Reviewed post_reads[]{
+            {"bitget.uta.p2p.fee-simulate","/api/v3/p2p/fee-simulate","signed-key-write"},
             {"bitget.uta.trade.grid.validate","/api/v3/trade/grid/validate","uta_trade_write"},
             {"bitget.uta.trade.grid.validate-neutral","/api/v3/trade/grid/validate-neutral","uta_trade_write"},
             {"bitget.uta.account.max-open-available","/api/v3/account/max-open-available","uta_trade"},
         };
         constexpr Reviewed writes[]{
+            {"bitget.uta.trade.place-batch","/api/v3/trade/place-batch","uta_trade_write"},
+            {"bitget.uta.trade.cancel-batch","/api/v3/trade/cancel-batch","uta_trade_write"},
             {"bitget.uta.trade.cancel-order","/api/v3/trade/cancel-order","uta_trade_write"},
             {"bitget.uta.trade.place-order","/api/v3/trade/place-order","uta_trade_write"},
         };
@@ -446,10 +529,25 @@ namespace quaxis::gateway::bitget {
             c.method=catalog::Method::post;c.effect=Effect::write;c.environment=Environment::live;
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
-            c.bind_write=bind_order;
+            const bool batch=c.path=="/api/v3/trade/place-batch"||c.path=="/api/v3/trade/cancel-batch";
+            c.bind_write=batch?bind_batch:bind_order;
             // ACK, ambiguous errors and even "not found" are never terminal.
             c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
-            c.reconciliation=access::ReconciliationRule{"bitget.uta.trade.order-info",order_query,order_evidence,{"bitget-2026-12-13-r11",std::string(revision)}};
+            c.reconciliation=access::ReconciliationRule{"bitget.uta.trade.order-info",order_query,order_evidence,{}};
+            if(batch){
+                const bool place=c.path=="/api/v3/trade/place-batch";
+                c.reconciliation->expand_references=[place](std::string_view token)->std::expected<std::vector<std::string>,Status>{
+                    auto refs=expand_batch(token);if(!refs)return refs;
+                    std::string category;
+                    for(const auto& item:*refs){auto child=batch_child(item);if(!child)return std::unexpected(Status::invalid_request);
+                        auto order=parse_order_ref(child->first);if(!order||(order->kind=='p')!=place)return std::unexpected(Status::invalid_request);
+                        if(category.empty())category=order->category;else if(category!=order->category)return std::unexpected(Status::invalid_request);
+                    }
+                    return refs;
+                };
+                c.reconciliation->parameters=batch_order_query;c.reconciliation->evidence=batch_order_evidence;
+            }
+            else c.reconciliation->compatible_revisions={"bitget-2026-12-13-r11","bitget-2026-12-13-r12"};
             out->emplace(c.operation,std::move(c));
         }
         return out;

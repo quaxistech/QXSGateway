@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "fiat": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "side": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "marketType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "public",
+        "private"
+      ]
+    },
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  },
+  "required": [
+    "token",
+    "fiat",
+    "side",
+    "marketType",
+    "amount"
+  ],
+  "additionalProperties": false
+}

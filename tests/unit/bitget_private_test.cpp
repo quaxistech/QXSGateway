@@ -43,11 +43,11 @@ std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,boo
     const auto key=tmp.root/"credential";write_secret(key,material);
     bj::array grants;
     for(auto op:{assets_id,funding_id,fee_id,"bitget.uta.user.sub-list","bitget.uta.position.current-position","bitget.uta.position.adl-rank","bitget.uta.position.history-position","bitget.uta.account.move-position-history"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
-    for(const auto* op:{"bitget.uta.affiliate.customer-asset","bitget.uta.p2p.balance","bitget.uta.account.max-open-available","bitget.uta.trade.grid.validate","bitget.uta.trade.grid.validate-neutral"})
+    for(const auto* op:{"bitget.uta.affiliate.customer-asset","bitget.uta.p2p.balance","bitget.uta.account.max-open-available","bitget.uta.trade.grid.validate","bitget.uta.trade.grid.validate-neutral","bitget.uta.p2p.fee-simulate"})
         grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     if(with_info)grants.push_back(bj::object{{"operation",info_id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     if(writes_enabled){
-        for(const auto* op:{"bitget.uta.trade.place-order","bitget.uta.trade.cancel-order"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","trade"}});
+        for(const auto* op:{"bitget.uta.trade.place-order","bitget.uta.trade.cancel-order","bitget.uta.trade.place-batch","bitget.uta.trade.cancel-batch"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","trade"}});
         if(recovery_enabled)grants.push_back(bj::object{{"operation","bitget.uta.trade.order-info"},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     }
     const bj::object config{
@@ -85,6 +85,7 @@ public:
             if(p.path=="/api/v3/account/max-open-available")body=read(root_/"private-account-max-open-available.success.json");
             else if(p.path=="/api/v3/trade/grid/validate")body=read(root_/"private-trade-grid-validate.success.json");
             else if(p.path=="/api/v3/trade/grid/validate-neutral")body=read(root_/"private-trade-grid-validate-neutral.success.json");
+            else if(p.path=="/api/v3/p2p/fee-simulate")body=read(root_/"private-p2p-fee-simulate.success.json");
             else throw std::runtime_error("unexpected read POST");
         }else if(post){
             ++posted;
@@ -386,12 +387,162 @@ void r12_cases(const cat::MultiRevision& snapshot,const fs::path& root,const fs:
     }
 }
 
+// Реальный executor, настоящий durable SQLite journal, без сетевых обращений.
+class BatchFake final:public ex::Transport {
+public:
+    std::map<std::string,std::string,std::less<>> symbols;
+    std::vector<std::string> ordered_ids;
+    std::size_t posts=0,reads=0;
+    bool lose_ack=true,read_only=false,cancelled=false;
+    std::string mismatch;
+    std::expected<void,ex::WireFailure> send(const cat::PreparedHttp& p,ex::Clock::time_point,std::stop_token,Completion done)override{
+        const bool post=p.method==cat::Method::post;
+        const auto timestamp=header(p,"ACCESS-TIMESTAMP");
+        const auto preimage=timestamp+(post?"POST":"GET")+p.target()+p.body;
+        auto mac=qxs::crypto::hmac(qxs::crypto::Mac::hmac_sha256,qxs::encoding::bytes("fixture-secret"),qxs::encoding::bytes(preimage));
+        check(mac.has_value(),"batch HMAC");auto signature=qxs::encoding::base64_encode(*mac);
+        check(signature&&*signature==header(p,"ACCESS-SIGN"),"batch exact wire signature");
+        bj::value data;
+        if(p.path=="/api/v3/account/info")data=bj::object{{"userId","101"},{"parentId","100"},{"permType",read_only?"read-only":"read-and-write"},{"permissions",bj::array{"uta_trade"}}};
+        else if(post){
+            check(p.path=="/api/v3/trade/place-batch"||p.path=="/api/v3/trade/cancel-batch","batch exact path");
+            check(p.content_type=="application/json"&&p.query.empty(),"batch exact content type");
+            const auto body=qxs::parse_json(p.body);check(body&&body->is_array(),"wire root array");
+            ++posts;ordered_ids.clear();bj::array ack;
+            for(const auto& item:body->as_array()){
+                const auto& row=item.as_object();
+                const auto* oid=row.if_contains("clientOid");const auto& text=(oid?*oid:row.at("orderId")).as_string();
+                const std::string id(text.data(),text.size());const auto& sym=row.at("symbol").as_string();
+                symbols.insert_or_assign(id,std::string(sym.data(),sym.size()));ordered_ids.push_back(id);
+                ack.emplace_back(bj::object{{"clientOid",oid?id:""},{"orderId","999"}});
+            }
+            if(lose_ack){done(std::unexpected(ex::WireFailure{g::Status::timeout,g::DeliveryState::possibly_sent,{},true}));return {};}
+            data=std::move(ack);
+        }else{
+            check(p.path=="/api/v3/trade/order-info","batch recovery read only");++reads;
+            const bool client=p.query.starts_with("clientOid=");
+            check(client||p.query.starts_with("orderId="),"batch selector");
+            const std::string id=p.query.substr(p.query.find('=')+1U);
+            const auto it=symbols.find(id);check(it!=symbols.end(),"batch exact selector value");
+            data=bj::object{{"clientOid",client?id:""},{"orderId",client?"999":id},{"category","SPOT"},
+                {"symbol",id==mismatch?"WRONGUSDT":it->second},{"orderStatus",cancelled?"cancelled":"live"}};
+        }
+        auto body=bj::serialize(bj::object{{"code","00000"},{"msg","success"},{"requestTime",1700000000000LL},{"data",std::move(data)}});
+        done(ex::WireResponse{200,{{"Content-Type","application/json"}},std::move(body),0L});return {};
+    }
+    void request_stop()noexcept override{}
+};
+void r13_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
+    const std::string place="bitget.uta.trade.place-batch",cancel="bitget.uta.trade.cancel-batch",fee="bitget.uta.p2p.fee-simulate";
+    const auto prepare=[&](const std::string& id,std::string_view input){const auto op=snapshot.resolve(id);check(op.has_value(),"r13 resolve");return cat::prepare_private_http(*op->revision,id,input);};
+    const auto time=snapshot.resolve("bitget.uta.market.time");check(time.has_value(),"r13 clock op");
+    for(const auto& [id,stem]:std::vector<std::pair<std::string,std::string>>{{place,"private-trade-place-batch"},{cancel,"private-trade-cancel-batch"},{fee,"private-p2p-fee-simulate"}}){
+        const auto op=snapshot.resolve(id);check(op&&contracts.at(id).matches(*op),"r13 exact adapter");
+        auto p=prepare(id,read(examples/(stem+".request.json")));check(p.has_value(),"r13 prepare fixture");
+        auto response=qxs::parse_json(read(examples/(stem+".success.json")));check(response&&op->revision->validate_response(id,"success",*response)==cat::Verdict::valid,"r13 official response");
+        const auto wire=qxs::parse_json(p->body);check(wire&&(id==fee?wire->is_object():wire->is_array()),"r13 wire shape");
+        check(!cat::prepare_public_http(*op->revision,id,read(examples/(stem+".request.json"))),"r13 never public");
+    }
+    check(!prepare(place,"[]")&&!prepare(place,R"({"orders":[]})"),"batch invalid IPC shape");
+    check(!prepare(place,R"({"orders":[{"category":"SPOT","symbol":"BTCUSDT","qty":"0","side":"buy","orderType":"market"}]})"),"batch invalid amount");
+    check(!prepare(place,R"({"orders":[{"category":"SPOT","symbol":"BTCUSDT","qty":"1","side":"buy","orderType":"limit"}]})"),"batch limit price required");
+    check(!prepare(cancel,R"({"orders":[{"category":"SPOT","symbol":"BTCUSDT","orderId":"1","clientOid":"2"}]})"),"batch ambiguous selector");
+    check(!prepare(cancel,R"({"orders":[{"category":"SPOT","symbol":"BTCUSDT","orderId":"1"},{"category":"SPOT","symbol":"ETHUSDT","orderId":"1"}]})"),"batch duplicate order ID");
+    check(!prepare(cancel,R"({"orders":[{"category":"SPOT","symbol":"BTCUSDT","orderId":"1"},{"category":"USDT-FUTURES","symbol":"ETHUSDT","orderId":"2"}]})"),"batch mixed category");
+    check(!prepare(fee,R"({"token":"USDT","fiat":"CNY","side":"sell","marketType":"public","amount":"0"})"),"fee positive amount");
+    bj::array rows;
+    for(std::size_t i=0;i<20U;++i)rows.emplace_back(bj::object{{"category","SPOT"},{"symbol",i%2U==0U?"BTCUSDT":"ETHUSDT"},{"qty","1"},{"side","buy"},{"orderType","limit"},{"price","100"}});
+    const auto params=bj::serialize(bj::object{{"orders",rows}});
+    rows.push_back(rows.front());check(!prepare(place,bj::serialize(bj::object{{"orders",rows}})),"batch max 20");
+    ac::CommandScope scope{"reader","bitget","uta-v3","sub","live","batch-command"};
+    auto prepared=prepare(place,params);check(prepared.has_value(),"20 item batch");
+    auto reference=contracts.at(place).bind_write(*prepared,scope,"101");check(reference&&reference->size()>128U&&reference->size()<=ac::reconciliation_reference_limit,"bounded long recovery metadata");
+    auto refs=contracts.at(place).reconciliation->expand_references(*reference);check(refs&&refs->size()==20U,"20 recovery references");
+    auto original=prepared->body;auto again=contracts.at(place).bind_write(*prepared,scope,"101");check(again&&*again==*reference&&prepared->body==original,"batch stable binding");
+    auto bound=qxs::parse_json(original);check(bound&&bound->is_array(),"canonical array");bj::array reversed;
+    for(const auto& item:bound->as_array()){
+        std::vector<std::pair<std::string,bj::value>> keys;
+        for(const auto& kv:item.as_object())keys.emplace_back(std::string(kv.key().data(),kv.key().size()),kv.value());
+        bj::object obj;for(auto it=keys.rbegin();it!=keys.rend();++it)obj.emplace(it->first,it->second);reversed.push_back(std::move(obj));
+    }
+    auto explicit_p=prepare(place,bj::serialize(bj::object{{"orders",reversed}}));check(explicit_p.has_value(),"explicit batch prepare");
+    auto explicit_ref=contracts.at(place).bind_write(*explicit_p,scope,"101");check(explicit_ref&&*explicit_ref==*reference&&explicit_p->body==original,"explicit IDs and reverse key order identical");
+    reversed.front().as_object()["clientOid"]="wrong";
+    auto wrong=prepare(place,bj::serialize(bj::object{{"orders",reversed}}));check(wrong&&!contracts.at(place).bind_write(*wrong,scope,"101"),"wrong generated child ID rejected");
+    check(!contracts.at(cancel).reconciliation->expand_references(*reference),"place reference cannot reconcile cancel");
+    check(!contracts.at(place).reconciliation->expand_references(*reference+"_"+refs->front()),"duplicate recovery reference rejected");
+    Temp tmp;auto admitted=policy(tmp,true,false,true);ac::PolicySlot slot(admitted);ac::SigningClock clock;ex::RateLimiter limiter;BatchFake transport;
+    check(clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"batch clock");
+    const auto journal_path=tmp.root/"commands.sqlite";
+    auto journal=ac::CommandJournal::open(journal_path);check(journal.has_value(),"batch journal");
+    const auto invoke=[&](ac::PrivateExecutor& executor,const std::string& op,std::string cmd,const std::string& input){auto resolved=snapshot.resolve(op);check(resolved.has_value(),"batch invocation");return executor.execute(ac::PrivateInvocation{*resolved,admitted,"reader","sub-ref",std::move(cmd),input},contracts.at(op),{ex::Clock::now()+10s,{}});};
+    {
+        ac::PrivateExecutor executor(slot,clock,limiter,transport,journal->get(),{},0);
+        auto sent=invoke(executor,place,"batch-command",params);check(sent.command_state==g::CommandState::unknown_outcome&&transport.posts==1U,"batch timeout single send");
+        auto pending=(*journal)->recovery_page("",100);check(pending&&pending->size()==1U&&pending->front().reconciliation_ref==*reference,"durable full batch reference");
+    }
+    journal->reset();journal=ac::CommandJournal::open(journal_path);check(journal.has_value(),"batch journal reopen");
+    ac::PrivateExecutor executor(slot,clock,limiter,transport,journal->get(),{},0);
+    auto pending=(*journal)->recovery_page("",100);check(pending&&pending->size()==1U,"recover batch after restart");
+    transport.mismatch=transport.ordered_ids.back();
+    auto state=executor.reconcile(pending->front(),snapshot,contracts,{ex::Clock::now()+10s,{}});
+    check(state&&*state==g::CommandState::unknown_outcome&&transport.reads==20U,"19 correct and one wrong symbol not terminal");
+    // New limiter avoids consuming another 20 reads in the same one-second window.
+    ex::RateLimiter second_limiter;ac::PrivateExecutor recovery(slot,clock,second_limiter,transport,journal->get(),{},0);
+    transport.mismatch.clear();state=recovery.reconcile(pending->front(),snapshot,contracts,{ex::Clock::now()+10s,{}});
+    check(state&&*state==g::CommandState::confirmed&&transport.posts==1U&&transport.reads==40U,"all 20 exact orders confirmed");
+    auto replay=invoke(recovery,place,"batch-command",params);check(replay.command_state==g::CommandState::confirmed&&transport.posts==1U,"batch replay no POST");
+    auto changed=qxs::parse_json(params);changed->as_object().at("orders").as_array().front().as_object()["qty"]="2";
+    auto conflict=invoke(recovery,place,"batch-command",bj::serialize(*changed));check(conflict.result.status==g::Status::command_conflict&&transport.posts==1U,"changed batch payload conflict");
+    // Mixed selector types in distinct entries are documented.
+    const std::string cancel_params=R"({"orders":[{"category":"SPOT","symbol":"BTCUSDT","orderId":"123"},{"category":"SPOT","symbol":"ETHUSDT","clientOid":"abc"}]})";
+    transport.lose_ack=false;auto ack=invoke(recovery,cancel,"cancel-batch-command",cancel_params);check(ack.command_state==g::CommandState::unknown_outcome&&transport.posts==2U,"batch ACK never terminal");
+    auto cancels=(*journal)->recovery_page("",100);check(cancels&&cancels->size()==1U,"cancel batch durable");
+    ex::RateLimiter third_limiter;ac::PrivateExecutor cancellation(slot,clock,third_limiter,transport,journal->get(),{},0);
+    state=cancellation.reconcile(cancels->front(),snapshot,contracts,{ex::Clock::now()+10s,{}});check(state&&*state==g::CommandState::unknown_outcome,"live order not cancelled");
+    transport.cancelled=true;state=cancellation.reconcile(cancels->front(),snapshot,contracts,{ex::Clock::now()+10s,{}});check(state&&*state==g::CommandState::confirmed&&transport.posts==2U,"both cancelled exact selectors");
+    // P2P simulation needs a provider RW key but no local trade grant/journal.
+    for(int scenario=0;scenario<3;++scenario){
+        Temp fee_tmp;auto p=policy(fee_tmp);ac::PolicySlot fee_slot(p);ex::RateLimiter fee_limiter;Fake fake(examples);fake.allow_post=true;fake.perm_type=scenario==0?"read-only":"read-and-write";fake.lose_ack=scenario==2;
+        ac::PrivateExecutor fee_exec(fee_slot,clock,fee_limiter,fake,nullptr,{},2);
+        auto resolved=snapshot.resolve(fee);auto result=fee_exec.execute(ac::PrivateInvocation{*resolved,p,"reader","sub-ref",{},read(examples/"private-p2p-fee-simulate.request.json")},contracts.at(fee),{ex::Clock::now()+5s,{}});
+        check(result.result.status==(scenario==0?g::Status::access_denied:scenario==1?g::Status::ok:g::Status::timeout),"fee RW proof or one-shot result");
+        check(fake.posted==(scenario==0?0U:1U)&&!result.command_state,"fee no journal and no retry");
+    }
+}
+void r13_revision_replay(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
+    const std::string id="bitget.uta.trade.place-order",params=R"({"category":"SPOT","symbol":"BTCUSDT","qty":"1","side":"buy","orderType":"limit","price":"100"})";
+    const auto resolved=snapshot.resolve(id);check(resolved.has_value(),"legacy command resolve");
+    const auto time=snapshot.resolve("bitget.uta.market.time");check(time.has_value(),"legacy clock");
+    for(const std::string& revision:std::vector<std::string>{"bitget-2026-12-13-r11","bitget-2026-12-13-r12"}){
+        Temp tmp;auto p=policy(tmp,true,false,true);ac::PolicySlot slot(p);ac::SigningClock clock;ex::RateLimiter limiter;Fake transport(examples);transport.allow_post=true;transport.permission="uta_trade";transport.perm_type="read-and-write";
+        check(clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"legacy clock seed");
+        auto journal=ac::CommandJournal::open(tmp.root/"commands.sqlite");check(journal.has_value(),"legacy journal");
+        ac::CommandScope scope{"reader","bitget","uta-v3","sub","live","legacy-command"};
+        auto prepared=cat::prepare_private_http(*resolved->revision,id,params);check(prepared.has_value(),"legacy prepared");
+        const auto ref=contracts.at(id).bind_write(*prepared,scope,"101");check(ref.has_value(),"legacy ref");
+        // Independent legacy serialization vector from accepted r11/r12.
+        std::string bytes;
+        const auto append=[&](std::string_view value){bytes+=std::to_string(value.size())+":"+std::string(value);};
+        for(const std::string_view value:{std::string_view("qxg-private-http-v1"),std::string_view(id),std::string_view("bitget"),std::string_view("uta-v3"),std::string_view(revision),std::string_view("live")})append(value);
+        append(std::to_string(static_cast<int>(g::Effect::write)));append(std::to_string(static_cast<int>(cat::Method::post)));
+        append(prepared->origin);append(prepared->path);append(prepared->query);append(prepared->body);append(prepared->content_type);append("0");append(*ref);
+        auto admission=(*journal)->begin(scope,bytes,{},id,*ref,revision,"101","master");check(admission&&admission->dispatch,"seed legacy intent");
+        auto saved=(*journal)->finish(admission->ticket,g::CommandState::confirmed);check(saved&&*saved==g::CommandState::confirmed,"seed legacy terminal");
+        ac::PrivateExecutor exec(slot,clock,limiter,transport,journal->get(),{},0);
+        auto replay=exec.execute(ac::PrivateInvocation{*resolved,p,"reader","sub-ref","legacy-command",params},contracts.at(id),{ex::Clock::now()+5s,{}});
+        check(replay.command_state==g::CommandState::confirmed&&transport.posted==0U,"legacy exact replay without POST");
+        auto changed=exec.execute(ac::PrivateInvocation{*resolved,p,"reader","sub-ref","legacy-command",R"({"category":"SPOT","symbol":"BTCUSDT","qty":"2","side":"buy","orderType":"limit","price":"100"})"},contracts.at(id),{ex::Clock::now()+5s,{}});
+        check(changed.result.status==g::Status::command_conflict&&transport.posted==0U,"legacy changed payload still conflict");
+    }
+}
+
 }
 int main(int argc,char** argv){
     try{
         check(argc==2,"exchanges directory required");const fs::path root=argv[1],examples=root/"bitget"/"examples";
         auto registry=g::exchanges::builtin_registry();check(registry.has_value(),"registry");cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(root);check(snapshot.has_value(),"catalogue load");
-        const auto contracts=bg::private_rest_contracts();check(contracts&&contracts->size()==162,"162 static private contracts");
+        const auto contracts=bg::private_rest_contracts();check(contracts&&contracts->size()==165,"165 static private contracts");
         for(const auto& c:cases){auto op=(*snapshot)->resolve(c.id);check(op.has_value(),c.id);
             auto request=c.is_private?cat::prepare_private_http(*op->revision,c.id,c.params):cat::prepare_public_http(*op->revision,c.id,c.params);
             check(request&&request->target()==c.target&&request->body.empty(),c.id);
@@ -417,7 +568,7 @@ int main(int argc,char** argv){
         check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,3s}),"clock uncertainty");
         request->query="symbol=BTCUSDT&symbol=ETHUSDT";check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,1ms}),"duplicate query key");
         for(int i=0;i<7;++i)executor_case(**snapshot,examples,*contracts,i);
-        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);
+        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);r13_cases(**snapshot,examples,*contracts);r13_revision_replay(**snapshot,examples,*contracts);
         std::cout<<"Bitget reviewed read contracts, signatures, account proof and denial tests passed\n";return 0;
     }catch(const std::exception& e){std::cerr<<"BITGET TEST FAILED: "<<e.what()<<'\n';return 1;}
 }

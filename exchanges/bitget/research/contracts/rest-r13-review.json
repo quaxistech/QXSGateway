@@ -1,0 +1,36 @@
+{
+  "review_complete": false,
+  "activated": false,
+  "records": [
+    {
+      "id": "bitget.uta.trade.place-batch",
+      "group": "trading",
+      "source_id": "utaTradeOrderPlaceBatch",
+      "source_sha256": "39eea39c26522c70ba87e44b2997bf0c0febe4719eebbf33e474f6f3ef84b556",
+      "supplemental_source": "https://www.bitget.com/legacy-docs/uta/trade/Place-Batch",
+      "fixture": "private-trade-place-batch",
+      "review_complete": false,
+      "conflict_resolution": "IPC object with orders array, wire root array; source object schema is per item"
+    },
+    {
+      "id": "bitget.uta.trade.cancel-batch",
+      "group": "trading",
+      "source_id": "utaTradeOrderCancelBatch",
+      "source_sha256": "b60140698c6a05fd7b21d7f15c06f50bb24a5d04cd24009b734f9493db784a3f",
+      "supplemental_source": "https://www.bitget.com/legacy-docs/uta/trade/Cancel-Batch",
+      "fixture": "private-trade-cancel-batch",
+      "review_complete": false,
+      "conflict_resolution": "IPC object with orders array, wire root array; source object schema is per item"
+    },
+    {
+      "id": "bitget.uta.p2p.fee-simulate",
+      "group": "p2p",
+      "source_id": "p2pAdManagementFeeSimulate",
+      "source_sha256": "10e3bf1840ccd4150a2404aeb79bcadc6522a7e42a1dd1fc512034737ac55ccc",
+      "supplemental_source": "https://www.bitget.com/api-doc/uta/p2p/ad-management/Fee-Simulate",
+      "fixture": "private-p2p-fee-simulate",
+      "review_complete": false,
+      "conflict_resolution": "JSON body per official cURL example instead of structured query metadata"
+    }
+  ]
+}

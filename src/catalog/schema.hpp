@@ -26,6 +26,9 @@ namespace quaxis::gateway::catalog
         // Имена сравниваются с descriptor mapping, а не с примером запроса.
         [[nodiscard]] bool matches_request_fields(std::string_view name,
             const std::set<std::string, std::less<>>& fields) const;
+        // Корневой wire array разрешён только через явное обязательное
+        // поле IPC-объекта с непустым массивом и items schema.
+        [[nodiscard]] bool matches_array_body(std::string_view name,std::string_view field) const;
         // instance должен происходить из строгого parse_json. Валидация
         // не изменяет дерево и не является разрешением на сериализацию RAW.
         [[nodiscard]] Verdict validate(std::string_view name,

@@ -407,7 +407,10 @@ namespace quaxis::gateway::access {
                 std::optional<srv::Reply> response={},std::string principal={}){
                 if(!journal_||!private_pool_||!factories_.private_contracts||maintenance_||stopping_||reloading_)return false;
                 auto control_slot=ControlWorkLease::acquire(control_worker_busy_);if(!control_slot)return false;
-                auto reservation=application_->resources().acquire({0,1,256U*1024U},ResourceClass::control);
+                // В recovery list теперь могут быть длинные batch references.
+                // Учитываем их DOM/serialized копии до admission; count <=100.
+                const auto bytes=kind==MaintenanceKind::list?std::max(std::size_t{256U*1024U},count*(reconciliation_reference_limit+2048U)*2U):std::size_t{256U*1024U};
+                auto reservation=application_->resources().acquire({0,1,bytes},ResourceClass::control);
                 if(!reservation)return false;
                 auto promise=std::make_shared<std::promise<MaintenanceResult>>();
                 Maintenance job{promise->get_future(),{},std::move(response),std::move(principal),policy_,ex::Clock::now()+30s};
@@ -450,7 +453,12 @@ namespace quaxis::gateway::access {
                                 // original write. Bounded page, bounded read deadline.
                                 for(const auto& item:*page){
                                     if(!qxs::ops::check(control))break;
-                                    auto per=control;per.deadline=std::min(per.deadline,ex::Clock::now()+3s);
+                                    auto per=control;
+                                    const auto contract=contracts->find(item.operation_id);
+                                    const bool batch=contract!=contracts->end()&&contract->second.reconciliation&&contract->second.reconciliation->expand_references;
+                                    // Пакет требует до 20 подписанных read. Общий job
+                                    // остаётся ограничен 30s; одиночные операции — 3s.
+                                    per.deadline=std::min(per.deadline,ex::Clock::now()+(batch?25s:3s));
                                     (void)recover(item,per);
                                     result.cursor=item.operation.id;
                                 }

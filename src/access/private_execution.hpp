@@ -65,6 +65,9 @@ namespace quaxis::gateway::access {
         std::function<CommandState(const execution::HttpResult&,std::string_view)> evidence;
         // Только явно проверенные прежние ревизии правила восстановления.
         std::set<std::string,std::less<>> compatible_revisions{};
+        // Пакет разбивается на независимые ссылки только доверенным адаптером.
+        // Все дочерние результаты должны быть доказаны; частичный успех не terminal.
+        std::function<std::expected<std::vector<std::string>,Status>(std::string_view)> expand_references{};
     };
     struct AccountProofRule {
         std::string read_operation,read_path,permission;

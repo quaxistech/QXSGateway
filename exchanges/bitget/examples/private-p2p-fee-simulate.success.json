@@ -1,0 +1,11 @@
+{
+  "code": "00000",
+  "data": {
+    "feeAmount": "0.5",
+    "feeToken": "USDT",
+    "taxAmount": "0.1",
+    "taxToken": "USDT"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

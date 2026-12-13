@@ -40,9 +40,9 @@ namespace quaxis::gateway::access {
             // Prefix length, not delimiter escaping; includes empty fields.
             out+=std::to_string(value.size());out.push_back(':');out+=value;
         }
-        std::string canonical(const cat::PreparedHttp& p,std::string_view reference){
+        std::string canonical(const cat::PreparedHttp& p,std::string_view reference,std::string_view revision_override={}){
             std::string out;append(out,"qxg-private-http-v1");
-            append(out,p.identity.id);append(out,p.identity.exchange);append(out,p.identity.profile);append(out,p.identity.catalog_revision);
+            append(out,p.identity.id);append(out,p.identity.exchange);append(out,p.identity.profile);append(out,revision_override.empty()?std::string_view(p.identity.catalog_revision):revision_override);
             append(out,env(p.identity.environment));append(out,std::to_string(static_cast<int>(p.identity.effect)));
             append(out,std::to_string(static_cast<int>(p.method)));append(out,p.origin);append(out,p.path);append(out,p.query);append(out,p.body);append(out,p.content_type);
             append(out,std::to_string(p.headers.size()));for(const auto& [key,value]:p.headers){append(out,key);append(out,value);}append(out,reference);
@@ -179,7 +179,8 @@ namespace quaxis::gateway::access {
                 const CommandScope scope{call.principal,auth->account->exchange,id.profile,auth->account->id,std::string(env(auth->account->environment)),call.command_id};
                 auto reference=contract.bind_write(*request,scope,auth->account->uid);
                 if(!reference)return failure(reference.error());
-                if(!valid_identifier(*reference))return failure(Status::config_error);
+                if(!valid_identifier(*reference,contract.reconciliation->expand_references?
+                    reconciliation_reference_limit:single_reference_limit))return failure(Status::config_error);
             }
             if(!policies_.authorize_session_dispatch(*call.admitted,call.principal,id,checked.session_guards,call.account_ref,[]{return true;}))
                 return failure(Status::access_denied);
@@ -284,14 +285,26 @@ namespace quaxis::gateway::access {
             WipePrepared wipe_prepared{*prepared};
             const auto& a=*authorized->account;const auto& c=*authorized->credential;
             CommandScope scope{call.principal,a.exchange,identity.profile,a.id,std::string(env(a.environment)),call.command_id};
+            const bool batch=write&&contract.reconciliation&&contract.reconciliation->expand_references;
+            const auto reference_limit=batch?reconciliation_reference_limit:single_reference_limit;
             std::string ref;
-            if(write&&contract.bind_write){auto r=contract.bind_write(*prepared,scope,a.uid);if(!r)return failure(r.error());ref=std::move(*r);if(!valid_identifier(ref))return failure(Status::config_error);}
-            else if(write&&contract.reconciliation_ref){auto r=contract.reconciliation_ref(*prepared,call.command_id);if(!r)return failure(r.error());ref=std::move(*r);if(!ref.empty()&&!valid_identifier(ref))return failure(Status::config_error);}
+            if(write&&contract.bind_write){auto r=contract.bind_write(*prepared,scope,a.uid);if(!r)return failure(r.error());ref=std::move(*r);if(!valid_identifier(ref,reference_limit))return failure(Status::config_error);}
+            else if(write&&contract.reconciliation_ref){auto r=contract.reconciliation_ref(*prepared,call.command_id);if(!r)return failure(r.error());ref=std::move(*r);if(!ref.empty()&&!valid_identifier(ref,reference_limit))return failure(Status::config_error);}
             std::string unsigned_bytes;
             if(write){
                 if(!journal_)return failure(Status::unavailable);
                 unsigned_bytes=canonical(*prepared,ref);
                 auto old=journal_->lookup(scope,unsigned_bytes,{control.deadline,control.stop});
+                // Только для явно совместимых ревизий проверяем старый fingerprint.
+                // Совпадение возвращает старый outcome; конфликт никогда не разрешает send.
+                if(!old&&old.error()==Status::command_conflict&&contract.reconciliation){
+                    for(const auto& rev:contract.reconciliation->compatible_revisions){
+                        if(rev==identity.catalog_revision)continue;
+                        auto prior=journal_->lookup(scope,canonical(*prepared,ref,rev),{control.deadline,control.stop});
+                        if(prior&&*prior)return previous((**prior).state);
+                        if(!prior&&prior.error()!=Status::command_conflict)return failure(prior.error());
+                    }
+                }
                 if(!old)return failure(old.error());
                 if(*old)return previous((**old).state);
             }
@@ -311,7 +324,8 @@ namespace quaxis::gateway::access {
             auto reserved=limiter_.reserve_live(quota,prepared->charges);if(!reserved)return failure(Status::overloaded);
             if(!reserved->admitted)return failure(Status::rate_limited);
             QuotaLease lease{limiter_,reserved->ticket};
-            if(write){auto gate=journal_->begin(scope,unsigned_bytes,{control.deadline,control.stop},identity.id,ref,identity.catalog_revision,a.uid,a.master);
+            if(write){auto gate=journal_->begin(scope,unsigned_bytes,{control.deadline,control.stop},identity.id,ref,identity.catalog_revision,a.uid,a.master,
+                batch?RecoveryReferenceKind::batch:RecoveryReferenceKind::single);
                 if(!gate)return failure(gate.error());
                 if(!gate->dispatch)return previous(gate->state);
                 intent.emplace(std::move(gate->ticket));}
@@ -411,14 +425,25 @@ namespace quaxis::gateway::access {
                 auto& ref=w?write_ref:read_ref;if(ref.empty()||grant.account_ref<ref)ref=grant.account_ref;
             }
             if(write_ref.empty()||read_ref.empty())return CommandState::unknown_outcome;
-            auto params=rec.parameters(item.reconciliation_ref);if(!params)return CommandState::unknown_outcome;
-            PrivateInvocation read_call{*read,policy,principal->id,read_ref,{},std::move(*params)};
-            auto result=execute(read_call,read_contract->second,control);
-            if(result.result.status!=Status::ok||result.result.delivery!=DeliveryState::response_received)return CommandState::unknown_outcome;
-            if(!policies_.still_authorized(*policy,principal->id,id,write_ref)||!policies_.still_authorized(*policy,principal->id,ri,read_ref))return CommandState::unknown_outcome;
-            const auto proof=rec.evidence(result.result,item.reconciliation_ref);
-            if(proof!=CommandState::confirmed&&proof!=CommandState::rejected)return CommandState::unknown_outcome;
-            return journal_->reconcile({item.operation.id,item.operation.fingerprint},proof);
+            auto refs=rec.expand_references?rec.expand_references(item.reconciliation_ref):
+                std::expected<std::vector<std::string>,Status>{std::vector<std::string>{item.reconciliation_ref}};
+            if(!refs||refs->empty()||refs->size()>20U)return CommandState::unknown_outcome;
+            std::set<std::string,std::less<>> unique;
+            for(const auto& ref:*refs)if(!valid_identifier(ref,256U)||!unique.insert(ref).second)return CommandState::unknown_outcome;
+            std::optional<CommandState> terminal;
+            for(const auto& ref:*refs){
+                if(!qxs::ops::check(control))return CommandState::unknown_outcome;
+                auto params=rec.parameters(ref);if(!params)return CommandState::unknown_outcome;
+                PrivateInvocation read_call{*read,policy,principal->id,read_ref,{},std::move(*params)};
+                auto result=execute(read_call,read_contract->second,control);
+                if(result.result.status!=Status::ok||result.result.delivery!=DeliveryState::response_received)return CommandState::unknown_outcome;
+                if(!policies_.still_authorized(*policy,principal->id,id,write_ref)||!policies_.still_authorized(*policy,principal->id,ri,read_ref))return CommandState::unknown_outcome;
+                const auto proof=rec.evidence(result.result,ref);
+                if(proof!=CommandState::confirmed&&proof!=CommandState::rejected)return CommandState::unknown_outcome;
+                if(terminal&&*terminal!=proof)return CommandState::unknown_outcome;
+                terminal=proof;
+            }
+            return journal_->reconcile({item.operation.id,item.operation.fingerprint},*terminal);
         }catch(...){return std::unexpected(Status::unavailable);}
     }
 

@@ -1,0 +1,129 @@
+[
+  {
+    "id": "bitget.uta.trade.place-batch",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/trade/place-batch",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "orders",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-trade-place-batch-request.json",
+    "response_variants": {
+      "success": "private-trade-place-batch-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.place-batch",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "body_format": "json_array"
+  },
+  {
+    "id": "bitget.uta.trade.cancel-batch",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/trade/cancel-batch",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "orders",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-trade-cancel-batch-request.json",
+    "response_variants": {
+      "success": "private-trade-cancel-batch-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.cancel-batch",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "body_format": "json_array"
+  },
+  {
+    "id": "bitget.uta.p2p.fee-simulate",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/p2p/fee-simulate",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key-write"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "token",
+        "in": "body"
+      },
+      {
+        "name": "fiat",
+        "in": "body"
+      },
+      {
+        "name": "side",
+        "in": "body"
+      },
+      {
+        "name": "marketType",
+        "in": "body"
+      },
+      {
+        "name": "amount",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-p2p-fee-simulate-request.json",
+    "response_variants": {
+      "success": "private-p2p-fee-simulate-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.p2p.fee-simulate",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
+    "verified_at": "2026-12-13",
+    "body_format": "json"
+  }
+]

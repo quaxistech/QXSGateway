@@ -168,6 +168,26 @@ namespace quaxis::gateway::bitget
         bool validate_order_write(std::string_view path,const bj::object& params) noexcept {
             const auto present=[&](std::string_view field){return params.if_contains(field)!=nullptr;};
             const auto str=[&](std::string_view field){return text_field(params,field);};
+            if(path=="/api/v3/trade/place-batch"||path=="/api/v3/trade/cancel-batch"){
+                const auto* orders=params.if_contains("orders");
+                if(!orders||!orders->is_array()||orders->as_array().empty()||orders->as_array().size()>20U)return false;
+                const bool place=path=="/api/v3/trade/place-batch";
+                const auto& rows=orders->as_array();
+                const auto* first=rows.front().if_object();if(!first)return false;
+                const auto category=text_field(*first,"category");
+                for(std::size_t i=0;i<rows.size();++i){
+                    const auto* row=rows[i].if_object();
+                    if(!row||text_field(*row,"category")!=category||!valid_identifier(text_field(*row,"symbol"),64U)||
+                        !validate_order_write(place?"/api/v3/trade/place-order":"/api/v3/trade/cancel-order",*row))return false;
+                    // Каждый элемент отмены выбирает ровно один ID;
+                    // смешанные селекторы допустимы по официальному примеру.
+                    const auto key=place||!row->if_contains("orderId")?"clientOid":"orderId";
+                    const auto value=text_field(*row,key);
+                    if(!value.empty())for(std::size_t j=0;j<i;++j)
+                        if(text_field(rows[j].as_object(),key)==value)return false;
+                }
+                return true;
+            }
             if(path=="/api/v3/trade/cancel-order"){
                 if(present("clientOid")==present("orderId"))return false;
                 return present("orderId")?order_id(str("orderId")):client_oid(str("clientOid"));
@@ -304,6 +324,7 @@ namespace quaxis::gateway::bitget
         bool validate_read_post(std::string_view path,const bj::object& params) noexcept {
             const auto present=[&](std::string_view key){return params.if_contains(key)!=nullptr;};
             const auto str=[&](std::string_view key){return text_field(params,key);};
+            if(path=="/api/v3/p2p/fee-simulate")return positive_decimal(str("amount"))&&valid_identifier(str("token"),64U)&&valid_identifier(str("fiat"),64U);
             if(path=="/api/v3/account/max-open-available"){
                 const bool limit=str("orderType")=="limit";
                 if(limit!=present("price"))return false;

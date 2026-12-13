@@ -18,11 +18,11 @@ class R12(unittest.TestCase):
     def schema(self,n):
         schema=load(EX/'schemas'/n);Validator.check_schema(schema);return Validator(schema)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r12')
-        self.assertEqual(len(self.ops),215);self.assertEqual(len(self.new),32)
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),215)
-        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):210,('POST','read'):3,('POST','write'):2})
-        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':162})
+        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r13')
+        self.assertEqual(len(self.ops),218);self.assertEqual(len(self.new),32)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),218)
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):210,('POST','read'):4,('POST','write'):4})
+        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':165})
         self.assertEqual({r['id'] for r in load(EX/'coverage.json')},set(self.ops))
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
         self.assertEqual(Counter(r['group'] for r in self.new.values()),{'affiliate':9,'broker':8,'p2p':12,'trading':3})
@@ -52,9 +52,9 @@ class R12(unittest.TestCase):
         for r in responses:self.assertFalse(self.schema(self.ops[r['id']]['response_variants']['success']).is_valid(r['payload']),r['id'])
     def test_boundaries(self):
         self.assertNotIn('bitget.uta.broker.query-sub-apikey',self.ops)
-        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']!='read'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order'})
+        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']!='read'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'})
         post={o['id'] for o in self.ops.values() if o['method']=='POST' and o['effect']=='read'}
-        self.assertEqual(post,{'bitget.uta.account.max-open-available','bitget.uta.trade.grid.validate','bitget.uta.trade.grid.validate-neutral'})
+        self.assertEqual(post,{'bitget.uta.account.max-open-available','bitget.uta.trade.grid.validate','bitget.uta.trade.grid.validate-neutral','bitget.uta.p2p.fee-simulate'})
         for id in self.new:
             op=self.ops[id]
             if id.startswith(('bitget.uta.broker.','bitget.uta.affiliate.')):self.assertEqual(op['permissions'],['signed-key-master'])
@@ -68,5 +68,5 @@ class R12(unittest.TestCase):
         for id,data in [('bitget.uta.affiliate.customer-kyc-result',{'uid':'1','kycResult':'passed','endId':'2'}),('bitget.uta.affiliate.sub-customer-list',{'uid':'1','registerTime':'2'}),('bitget.uta.affiliate.customer-list',[{'uid':'1','registerTime':'2'}])]:
             self.schema(self.ops[id]['response_variants']['success']).validate(dict(envelope,data=data))
         # New catalog revision must preserve the reviewed r11 reconciliation rule.
-        text=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text();self.assertIn('{"bitget-2026-12-13-r11",std::string(revision)}',text)
+        text=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text();self.assertIn('{"bitget-2026-12-13-r11","bitget-2026-12-13-r12"}',text)
 if __name__=='__main__':unittest.main(verbosity=2)

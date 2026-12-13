@@ -7,6 +7,12 @@
 #include <set>
 
 namespace quaxis::gateway::access {
+    // Bounded metadata: до 20 дочерних ссылок, без payload/ключей.
+    inline constexpr std::size_t single_reference_limit=128U;
+    inline constexpr std::size_t reconciliation_reference_limit=4096U;
+    // Расширенный формат разрешает только доверенный адаптер с правилом
+    // разложения пакета. Обычный identifier сохраняет предел 128 bytes.
+    enum class RecoveryReferenceKind { single, batch };
     // Не включает credential_id/generation: смена ключа не создаёт новое
     // пространство idempotency. account — стабильный внутренний account ID.
     struct CommandScope {
@@ -31,7 +37,8 @@ namespace quaxis::gateway::access {
         // metadata хранится в той же записи QXS::journal, до разрешения send.
         [[nodiscard]] std::expected<CommandAdmission,Status> begin(const CommandScope&,std::string_view canonical,qxs::db::Control={},
             std::string_view operation_id={},std::string_view reconciliation_ref={},std::string_view revision={},
-            std::string_view uid={},std::string_view master={});
+            std::string_view uid={},std::string_view master={},
+            RecoveryReferenceKind kind=RecoveryReferenceKind::single);
         // NOT_SENT только для активного ticket и доказанного отсутствия send.
         // UNKNOWN_OUTCOME оставляет durable intent для последующей сверки.
         [[nodiscard]] std::expected<CommandState,Status> finish(const CommandTicket&,CommandState,qxs::db::Control={});

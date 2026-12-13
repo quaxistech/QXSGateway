@@ -67,13 +67,22 @@ namespace quaxis::gateway::access {
         // Никаких секретов, подписей или полного запроса. Версия формата
         // позволяет отвергать неизвестную структуру без потери intent.
         constexpr std::string_view metadata_version = "QXG1:";
+        constexpr std::string_view batch_metadata_version = "QXG2:";
         std::expected<std::string, Status> encode_metadata(std::string_view scope,
             std::string_view operation, std::string_view reference, std::string_view revision,
-            std::string_view uid, std::string_view master) {
-            if (!optional_identifier(operation) || !optional_identifier(reference) ||
+            std::string_view uid, std::string_view master, RecoveryReferenceKind kind) {
+            if (kind!=RecoveryReferenceKind::single && kind!=RecoveryReferenceKind::batch)
+                return std::unexpected(Status::invalid_request);
+            const bool batch=kind==RecoveryReferenceKind::batch;
+            const auto limit=batch?reconciliation_reference_limit:single_reference_limit;
+            if (!optional_identifier(operation) || (!reference.empty() && !valid_identifier(reference,limit)) ||
                 !optional_identifier(revision) || !optional_identifier(uid) || !optional_identifier(master) ||
-                (!reference.empty() && operation.empty())) return std::unexpected(Status::invalid_request);
-            std::string out(metadata_version);
+                (!reference.empty() && operation.empty()) ||
+                (batch && (reference.empty() || operation.empty() || revision.empty() || uid.empty() || master.empty())))
+                return std::unexpected(Status::invalid_request);
+            // QXG1 сохраняет прежнюю семантику. QXG2 явно маркирует
+            // extended reference; формат полей и SQLite schema не меняются.
+            std::string out(batch?batch_metadata_version:metadata_version);
             for (const auto field : {scope, operation, reference, revision, uid, master}) append_field(out, field);
             if (out.size() > db::journal_metadata_limit) return std::unexpected(Status::invalid_request);
             return out;
@@ -87,17 +96,21 @@ namespace quaxis::gateway::access {
             item.active = active.contains(op.id);
             if (!op.metadata.empty()) {
                 std::string_view bytes = op.metadata;
-                if (!bytes.starts_with(metadata_version)) return std::unexpected(Status::unavailable);
-                bytes.remove_prefix(metadata_version.size());
+                const bool batch=bytes.starts_with(batch_metadata_version);
+                if (!batch && !bytes.starts_with(metadata_version)) return std::unexpected(Status::unavailable);
+                bytes.remove_prefix(batch?batch_metadata_version.size():metadata_version.size());
                 if (!take_field(bytes, item.scope, 6U * 132U) || !decode_scope(item.scope))
                     return std::unexpected(Status::unavailable);
                 for (auto* field : {&item.operation_id, &item.reconciliation_ref, &item.revision, &item.uid, &item.master}) {
-                    if (!take_field(bytes, *field, 128) || !optional_identifier(*field))
+                    const auto limit=field==&item.reconciliation_ref && batch?reconciliation_reference_limit:single_reference_limit;
+                    if (!take_field(bytes, *field, limit) || (!field->empty()&&!valid_identifier(*field,limit)))
                         return std::unexpected(Status::unavailable);
                 }
                 const auto expected = digest(item.scope);
                 if (!bytes.empty() || !expected || *expected != op.id ||
-                    (!item.reconciliation_ref.empty() && item.operation_id.empty()))
+                    (!item.reconciliation_ref.empty() && item.operation_id.empty()) ||
+                    (batch && (item.reconciliation_ref.empty() || item.operation_id.empty() ||
+                        item.revision.empty() || item.uid.empty() || item.master.empty())))
                     return std::unexpected(Status::unavailable);
             }
             item.operation = std::move(op);
@@ -172,11 +185,12 @@ namespace quaxis::gateway::access {
 
     std::expected<CommandAdmission, Status> CommandJournal::begin(const CommandScope& scope,
         std::string_view canonical, db::Control control, std::string_view operation_id,
-        std::string_view reconciliation_ref, std::string_view revision, std::string_view uid, std::string_view master) {
+        std::string_view reconciliation_ref, std::string_view revision, std::string_view uid, std::string_view master,
+        RecoveryReferenceKind kind) {
         try {
             auto ns = scope_bytes(scope); if (!ns) return std::unexpected(ns.error());
             auto t = ticket(*ns, canonical); if (!t) return std::unexpected(t.error());
-            auto metadata = encode_metadata(*ns, operation_id, reconciliation_ref, revision, uid, master);
+            auto metadata = encode_metadata(*ns, operation_id, reconciliation_ref, revision, uid, master, kind);
             if (!metadata) return std::unexpected(metadata.error());
             std::lock_guard lock(mutex_);
             // Native begin сравнивает также metadata. Для повторной команды

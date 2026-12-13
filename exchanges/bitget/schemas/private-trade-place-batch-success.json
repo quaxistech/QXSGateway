@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "properties": {
+          "clientOid": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "clientOid"
+            ]
+          },
+          {
+            "type": "object",
+            "required": [
+              "orderId"
+            ]
+          },
+          {
+            "type": "object",
+            "required": [
+              "code"
+            ]
+          }
+        ]
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

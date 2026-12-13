@@ -260,6 +260,10 @@ namespace quaxis::gateway::catalog
                 case Location::query: mapped_value(prepared.query,p,*v,false,max_bytes); break;
                 case Location::body:
                     if (op->body_format==BodyFormat::json) body.emplace(p.name,*v);
+                    else if (op->body_format==BodyFormat::json_array) {
+                        require(v->is_array() && !v->as_array().empty());
+                        prepared.body=bj::serialize(*v);
+                    }
                     else if (op->body_format==BodyFormat::form) mapped_value(prepared.body,p,*v,true,max_bytes);
                     else throw Invalid{};
                     break;
@@ -285,6 +289,8 @@ namespace quaxis::gateway::catalog
             }
             if (op->body_format==BodyFormat::json) {
                 prepared.body=bj::serialize(body); prepared.content_type="application/json";
+            } else if (op->body_format==BodyFormat::json_array) {
+                require(!prepared.body.empty()); prepared.content_type="application/json";
             } else if (op->body_format==BodyFormat::form) prepared.content_type="application/x-www-form-urlencoded";
             std::size_t remaining=max_bytes;
             const auto debit=[&](std::string_view s){if(s.size()>remaining)throw Limit{};remaining-=s.size();};

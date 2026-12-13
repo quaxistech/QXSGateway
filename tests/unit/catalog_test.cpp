@@ -65,7 +65,7 @@ namespace
         using V=cat::Verdict;
         const auto trust=bg::catalog_trust();
         auto loaded=cat::Revision::load(source,trust); check(loaded.has_value(),"load baseline");
-        auto first=*loaded; check(first->operation_count()==215,"descriptor count");
+        auto first=*loaded; check(first->operation_count()==218,"descriptor count");
         const auto* op=first->find(uta); check(op && op->path=="/api/v3/market/time" && op->coverage==cat::Coverage::documented,"UTA time");
         check(op->rate_limits.size()==1 && op->rate_limits.front().maximum==20,"UTA rate");
         const auto* rpi_op=first->find(rpi);
@@ -124,6 +124,10 @@ namespace
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["request_schema"]="missing.json";}); },"missing schema");
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["parameters"]=bj::array{bj::object{{"name","x"},{"in","query"}}};}); },"mapping mismatch");
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["rate_limits"].as_array()[0].as_object()["weight"]=21;}); },"invalid weight");
+        // Wire array разрешён только для одного required array body field.
+        rejects([](const fs::path& p){mutate(p/"schemas/private-trade-place-batch-request.json",[](bj::value& d){d.as_object().at("properties").as_object()["orders"]=bj::object{{"type","string"}};});},"array body schema required");
+        rejects([](const fs::path& p){mutate(p/"schemas/private-trade-place-batch-request.json",[](bj::value& d){d.as_object().at("properties").as_object().at("orders").as_object()["minItems"]=0;});},"nonempty array body schema required");
+        rejects([](const fs::path& p){mutate(p/"rest/uta-v3/private-rest-r13.json",[](bj::value& d){d.as_array()[0].as_object().at("parameters").as_array()[0].as_object()["in"]="query";});},"array body mapping cannot become query");
         rejects([](const fs::path& p){ mutate(p/uta_file,[](bj::value& d){
             auto& a=d.as_array(); auto& first_rate=a[0].as_object()["rate_limits"].as_array()[0].as_object();
             auto& next_rate=a[1].as_object()["rate_limits"].as_array()[0].as_object();

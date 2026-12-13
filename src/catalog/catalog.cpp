@@ -353,7 +353,7 @@ namespace quaxis::gateway::catalog
                     require(public_data ? permissions.empty() : !permissions.empty());
                     BodyFormat body_format=BodyFormat::none;
                     if (const auto* fmt=o.if_contains("body_format"))
-                        body_format=choice<BodyFormat>(string(*fmt),{{"none",BodyFormat::none},{"json",BodyFormat::json},{"form",BodyFormat::form}});
+                        body_format=choice<BodyFormat>(string(*fmt),{{"none",BodyFormat::none},{"json",BodyFormat::json},{"form",BodyFormat::form},{"json_array",BodyFormat::json_array}});
                     require(!no_body || body_format==BodyFormat::none);
                     Names mapped, mapped_paths, mapped_headers;
                     std::vector<Parameter> parameters;
@@ -369,7 +369,7 @@ namespace quaxis::gateway::catalog
                         // Совместимость с v1: старый JSON body mapping был
                         // неявным. Новый form должен быть указан явно.
                         if (location==Location::body && !o.if_contains("body_format")) body_format=BodyFormat::json;
-                        auto serialization=location==Location::body && body_format==BodyFormat::json
+                        auto serialization=location==Location::body && (body_format==BodyFormat::json || body_format==BodyFormat::json_array)
                             ? Serialization::json_value : Serialization::scalar;
                         if (const auto* v=parameter.if_contains("serialization"))
                             serialization=choice<Serialization>(string(*v),{{"scalar",Serialization::scalar},
@@ -382,7 +382,7 @@ namespace quaxis::gateway::catalog
                             const auto header=lower_header(name);
                             require(serialization==Serialization::scalar && !forbidden_header(header) &&
                                 policy.parameter_headers.contains(header) && mapped_headers.insert(header).second);
-                        } else if (location==Location::body && body_format==BodyFormat::json) {
+                        } else if (location==Location::body && (body_format==BodyFormat::json || body_format==BodyFormat::json_array)) {
                             require(serialization==Serialization::json_value);
                         } else {
                             require(serialization!=Serialization::json_value);
@@ -390,7 +390,17 @@ namespace quaxis::gateway::catalog
                         require(mapped.insert(name).second); parameters.push_back({std::move(name),location,serialization});
                     }
                     require(mapped_paths==placeholders && (has_body ? body_format!=BodyFormat::none : body_format==BodyFormat::none));
+                    // JSON array: один обязательный body-параметр IPC, который
+                    // становится корневым массивом wire. Никаких query/path/header.
+                    if (body_format==BodyFormat::json_array) {
+                        require(!public_data && method==Method::post && parameters.size()==1 &&
+                            parameters.front().location==Location::body &&
+                            parameters.front().serialization==Serialization::json_value);
+                    }
                     auto request_schema=text(o,"request_schema");
+                    if (body_format==BodyFormat::json_array)
+                        require(required_fields.contains(request_schema) && required_fields.at(request_schema).contains(parameters.front().name) &&
+                            revision->schemas_.matches_array_body(request_schema,parameters.front().name));
                     require(revision->schemas_.matches_request_fields(request_schema,mapped));
                     // Проверяем отдельно: path параметр обязан присутствовать
                     // в required входной схемы, не только в properties.

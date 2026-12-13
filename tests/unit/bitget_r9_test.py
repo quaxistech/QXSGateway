@@ -24,11 +24,11 @@ class R9(unittest.TestCase):
     def schema(self,name):
         schema=json.loads((EX/'schemas'/name).read_text());Validator.check_schema(schema);return Validator(schema)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r12')
-        self.assertEqual(len(self.ops),215);self.assertEqual(set(self.ops),set(self.coverage))
-        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':162})
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),215)
-        self.assertEqual(Counter(o['effect'] for o in self.ops.values()),{'read':213,'write':2})
+        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r13')
+        self.assertEqual(len(self.ops),218);self.assertEqual(set(self.ops),set(self.coverage))
+        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':165})
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),218)
+        self.assertEqual(Counter(o['effect'] for o in self.ops.values()),{'read':214,'write':4})
         self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED'})
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
         self.assertEqual(len(self.review['records']),17)

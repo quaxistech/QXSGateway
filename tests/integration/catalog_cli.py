@@ -23,7 +23,7 @@ def check(condition, message):
 def main():
     executable, root = map(Path, sys.argv[1:])
     result = run(executable, "--check-catalog-set", root)
-    check(result["exchange_count"] == 5 and result["documented_operations"] == 229,
+    check(result["exchange_count"] == 5 and result["documented_operations"] == 232,
           "catalog set counts")
     check(result["documented_streams"] == 5 and result["protocol_profiles"] == 39 and result["documented_rpc"] == 1, "protocol counts")
     check(result["executable_operations"] == 0 and result["activated"] is False,
@@ -33,7 +33,7 @@ def main():
     for exchange, entry in entries.items():
         one = run(executable, "--check-catalog", root / exchange, "--catalog-exchange", exchange)
         check(one == {k: v for k, v in entry.items() if k != "exchange"}, "single/set inspection agreement")
-    check(run(executable, "--check-catalog", root / "bitget")["documented_operations"] == 215,
+    check(run(executable, "--check-catalog", root / "bitget")["documented_operations"] == 218,
           "backward compatible Bitget inspection")
     run(executable, "--check-catalog", root / "binance", "--catalog-exchange", "bitget", ok=False)
     run(executable, "--check-catalog", root / "binance", "--catalog-exchange", "unknown", ok=False)

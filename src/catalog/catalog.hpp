@@ -37,7 +37,7 @@ namespace quaxis::gateway::catalog
     enum class Method { get, post, put, patch, delete_, head, options };
     enum class Location { query, body, path, header };
     enum class Serialization { scalar, repeated, comma_separated, json_array, scalar_or_json_array, json_value };
-    enum class BodyFormat { none, json, form };
+    enum class BodyFormat { none, json, form, json_array };
     // Условный вес только уменьшается относительно консервативного
     // максимума. Неиспользуемое правило не может дать нулевую стоимость.
     struct PresenceWeight {

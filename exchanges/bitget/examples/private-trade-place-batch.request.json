@@ -1,0 +1,13 @@
+{
+  "orders": [
+    {
+      "category": "SPOT",
+      "symbol": "BGBUSDT",
+      "orderType": "limit",
+      "qty": "123",
+      "price": "1.11",
+      "side": "buy",
+      "timeInForce": "gtc"
+    }
+  ]
+}

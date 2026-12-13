@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "orders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "enum": [
+              "SPOT",
+              "MARGIN",
+              "USDT-FUTURES",
+              "COIN-FUTURES",
+              "USDC-FUTURES"
+            ]
+          },
+          "clientOid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "orderType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "enum": [
+              "limit",
+              "market"
+            ]
+          },
+          "posSide": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "enum": [
+              "long",
+              "short"
+            ]
+          },
+          "price": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "pxAmendType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "qty": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "receiveWindow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "requestTime": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "side": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "stpMode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "enum": [
+              "none",
+              "cancel_taker",
+              "cancel_maker",
+              "cancel_both"
+            ]
+          },
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "timeInForce": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "enum": [
+              "ioc",
+              "fok",
+              "gtc",
+              "post_only",
+              "rpi"
+            ]
+          }
+        },
+        "required": [
+          "category",
+          "symbol",
+          "qty",
+          "side",
+          "orderType"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 20
+    }
+  },
+  "required": [
+    "orders"
+  ],
+  "additionalProperties": false
+}
