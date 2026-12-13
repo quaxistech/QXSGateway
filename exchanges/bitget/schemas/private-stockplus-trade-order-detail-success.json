@@ -1,0 +1,335 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "chargeDetail": {
+          "description": "Order charges",
+          "type": "object",
+          "properties": {
+            "currency": {
+              "description": "Settlement currency",
+              "type": "string"
+            },
+            "items": {
+              "description": "Order charge details",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "description": "Charge category code\n\n`Broker`\n\n`Third`",
+                    "type": "string"
+                  },
+                  "fees": {
+                    "description": "Charge details",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "description": "Individual charge amount",
+                          "type": "number"
+                        },
+                        "code": {
+                          "description": "Charge code",
+                          "type": "string"
+                        },
+                        "currency": {
+                          "description": "Charge currency",
+                          "type": "string"
+                        },
+                        "name": {
+                          "description": "Charge name",
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "name": {
+                    "description": "Charge category name",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "totalAmount": {
+              "description": "Total charges",
+              "type": "number"
+            }
+          },
+          "additionalProperties": true
+        },
+        "currency": {
+          "description": "Settlement currency",
+          "type": "string"
+        },
+        "deductionsAmount": {
+          "description": "Deduction amount. Default `null`",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deductionsCurrency": {
+          "description": "Deduction currency. Default `null`",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deductionsStatus": {
+          "description": "Deduction/rebate status. Default `None`\n\n`None` - Pending settlement / No data\n\n`Pending` - Settled, pending issuance\n\n`Done` - Settled, issued",
+          "type": "string"
+        },
+        "executedPrice": {
+          "description": "Executed price. `\"0\"` for unfilled orders",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executedQuantity": {
+          "description": "Executed quantity. `\"0\"` for unfilled orders",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "expireDate": {
+          "description": "Long-term order expiry date, format:\n\n`YYYY-MM-DD`. `null` for non-GTD orders",
+          "type": "string"
+        },
+        "freeAmount": {
+          "description": "Commission-free amount. Default `null`",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "freeCurrency": {
+          "description": "Commission-free currency. Default `null`",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "freeStatus": {
+          "description": "Commission-free status. Default `None`\n\n`None` - None\n\n`Calculated` - To be calculated\n\n`Pending` - Pending\n\n`Ready` - Completed",
+          "type": "string"
+        },
+        "history": {
+          "description": "Order history details",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "msg": {
+                "description": "Trade or error message",
+                "type": "string"
+              },
+              "price": {
+                "description": "Trade display price (for filled), submission price (for expired/cancelled/rejected)",
+                "type": "number"
+              },
+              "quantity": {
+                "description": "Trade display quantity (for filled), remaining quantity (for expired/cancelled/rejected)",
+                "type": "number"
+              },
+              "status": {
+                "description": "Order status",
+                "type": "string"
+              },
+              "time": {
+                "description": "Occurrence time",
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "lastDone": {
+          "description": "Latest traded price. `\"0\"` for unfilled orders",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limitDepthLevel": {
+          "description": "Specified bid/ask level",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "limitOffset": {
+          "description": "`TSLPAMT`/`TSLPPCT` order spread. `null` for non-TSLP orders",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "monitorPrice": {
+          "description": "Monitor price",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "msg": {
+          "description": "Rejection reason or remark. Empty string by default",
+          "type": "string"
+        },
+        "orderId": {
+          "description": "Order ID",
+          "type": "string"
+        },
+        "orderType": {
+          "description": "Order type\n\n`LO` Limit Order\n\n`MO` Market Order\n\n`LIT` Limit If Touched\n\n`MIT` Market If Touched\n\n`TSLPAMT` Trailing Stop Limit Order (Trailing Amount)\n\n`TSLPPCT` Trailing Stop Limit Order (Trailing Percentage)",
+          "type": "string"
+        },
+        "outsideRth": {
+          "description": "Allow pre/post market trading. `UnknownOutsideRth` for non-US orders\n\n`RTHOnly` - Do not allow\n\n`AnyTime` - Allow\n\n`Overnight` - Overnight",
+          "type": "string"
+        },
+        "platformDeductedAmount": {
+          "description": "Platform fee deduction amount. Default `null`",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "platformDeductedCurrency": {
+          "description": "Platform fee deduction currency. Default `null`",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "platformDeductedStatus": {
+          "description": "Platform fee deduction/rebate status. Default `None`\n\n`None` - Pending settlement / No data\n\n`Pending` - Settled, pending issuance\n\n`Done` - Settled, issued",
+          "type": "string"
+        },
+        "price": {
+          "description": "Order price. `null` when market conditional order not yet triggered",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "quantity": {
+          "description": "Order quantity",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "remark": {
+          "description": "Remark",
+          "type": "string"
+        },
+        "side": {
+          "description": "Order side. `Buy` - Buy, `Sell` - Sell",
+          "type": "string"
+        },
+        "status": {
+          "description": "Order status\n\n`NotReported` - Not reported\n\n`ReplacedNotReported` - Replaced not reported\n\n`ProtectedNotReported` - Protected not reported\n\n`VarietiesNotReported` - Varieties not reported\n\n`Filled` - Fully filled\n\n`WaitToNew` - Waiting for new\n\n`New` - New\n\n`WaitToReplace` - Waiting for replace\n\n`PendingReplace` - Pending replace\n\n`Replaced` - Replaced\n\n`PartialFilled` - Partially filled\n\n`WaitToCancel` - Waiting for cancel\n\n`PendingCancel` - Pending cancel\n\n`Rejected` - Rejected\n\n`Canceled` - Canceled\n\n`Expired` - Expired\n\n`PartialWithdrawal` - Partial withdrawal",
+          "type": "string"
+        },
+        "stockName": {
+          "description": "Stock name",
+          "type": "string"
+        },
+        "submittedAt": {
+          "description": "Order submission time",
+          "type": "string"
+        },
+        "symbol": {
+          "description": "Symbol, using `ticker.region` format, e.g. `AAPL.US`",
+          "type": "string"
+        },
+        "tag": {
+          "description": "Order tag\n\n`Normal` - Normal order\n\n`GTC` - GTC order",
+          "type": "string"
+        },
+        "timeInForce": {
+          "description": "Order validity type\n\n`Day` - Valid for the day\n\n`GoodTilCanceled` - Valid until cancelled\n\n`GoodTilDate` - Valid until expiry",
+          "type": "string"
+        },
+        "trailingAmount": {
+          "description": "`TSLPAMT` order trailing amount. `null` for non-TSLPAMT orders",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trailingPercent": {
+          "description": "`TSLPPCT` order trailing percentage. `null` for non-TSLPPCT orders",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "triggerAt": {
+          "description": "Conditional order trigger time, timestamp (ISO 8601)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "triggerCount": {
+          "description": "Trigger count",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "triggerPrice": {
+          "description": "Trigger price for `LIT`/`MIT` orders. `null` for non-conditional orders",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "triggerStatus": {
+          "description": "Conditional order trigger status. `null` for non-conditional orders\n\n`NOT_USED` - Not active\n\n`DEACTIVE` - Deactivated\n\n`ACTIVE` - Active\n\n`RELEASED` - Triggered",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updatedAt": {
+          "description": "Last update time (ISO 8601). `null` if never updated",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "orderId"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

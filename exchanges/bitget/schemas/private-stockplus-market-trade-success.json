@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "description": "Trade detail data",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "description": "Trade direction\n\n`Up` - Up\n\n`Down` - Down\n\n`Neutral` - Neutral",
+            "type": "string"
+          },
+          "price": {
+            "description": "Price",
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "timestamp": {
+            "description": "Trade time (ISO 8601)",
+            "type": "string"
+          },
+          "tradeSession": {
+            "description": "Trade session\n\n`Intraday` - Regular\n\n`Pre` - Pre-market\n\n`Post` - After-hours\n\n`Overnight` - Overnight",
+            "type": "string"
+          },
+          "tradeType": {
+            "description": "Trade type. See the Trade Type section in the description",
+            "type": "string"
+          },
+          "volume": {
+            "description": "Volume",
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

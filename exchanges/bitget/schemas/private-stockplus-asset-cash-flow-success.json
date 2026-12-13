@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "Cash flow information",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "balance": {
+                "description": "Amount",
+                "type": "number"
+              },
+              "businessTime": {
+                "description": "Business time (ISO 8601)",
+                "type": "string"
+              },
+              "businessType": {
+                "description": "Fund type\n\n`Cash` - Cash\n\n`Stock` - Stock\n\n`Fund` - Fund",
+                "type": "string"
+              },
+              "currency": {
+                "description": "Currency",
+                "type": "string"
+              },
+              "description": {
+                "description": "Cash flow description (can be empty string)",
+                "type": "string"
+              },
+              "direction": {
+                "description": "Direction\n\n`In` - Inflow\n\n`Out` - Outflow",
+                "type": "string"
+              },
+              "symbol": {
+                "description": "Related symbol (can be `null`)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "transactionFlowName": {
+                "description": "Flow name",
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

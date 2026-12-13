@@ -1,0 +1,84 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "asks": {
+          "description": "Ask orders",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "orderNum": {
+                "description": "Number of orders",
+                "type": "integer"
+              },
+              "position": {
+                "description": "Position",
+                "type": "integer"
+              },
+              "price": {
+                "description": "Price",
+                "type": "string"
+              },
+              "volume": {
+                "description": "Order quantity",
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "bids": {
+          "description": "Bid orders",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "orderNum": {
+                "description": "Number of orders",
+                "type": "integer"
+              },
+              "position": {
+                "description": "Position",
+                "type": "integer"
+              },
+              "price": {
+                "description": "Price",
+                "type": "string"
+              },
+              "volume": {
+                "description": "Order quantity",
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "asks",
+        "bids"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

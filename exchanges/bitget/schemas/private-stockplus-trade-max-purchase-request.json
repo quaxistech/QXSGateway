@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "orderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "LO",
+        "MO",
+        "LIT",
+        "MIT",
+        "TSLPAMT",
+        "TSLPPCT"
+      ]
+    },
+    "price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "side": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "Buy",
+        "Sell"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "symbol",
+    "orderType",
+    "side"
+  ],
+  "additionalProperties": false
+}

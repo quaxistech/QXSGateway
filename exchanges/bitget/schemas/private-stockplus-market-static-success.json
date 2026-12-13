@@ -1,0 +1,118 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "List of security basic data",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "board": {
+                "description": "Board",
+                "type": "string"
+              },
+              "bps": {
+                "description": "Book value per share",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "circulatingShares": {
+                "description": "Circulating shares",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "currency": {
+                "description": "Trading currency. `CNY`, `USD`",
+                "type": "string"
+              },
+              "dividendYield": {
+                "description": "Dividend yield",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "eps": {
+                "description": "Earnings per share",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "epsTtm": {
+                "description": "Earnings per share (TTM)",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "exchange": {
+                "description": "Exchange",
+                "type": "string"
+              },
+              "lotSize": {
+                "description": "Lot size",
+                "type": "integer"
+              },
+              "nameCn": {
+                "description": "Chinese simplified name",
+                "type": "string"
+              },
+              "nameEn": {
+                "description": "English name",
+                "type": "string"
+              },
+              "stockDerivatives": {
+                "description": "Derivative market types. `Option` - Options",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "symbol": {
+                "description": "Symbol",
+                "type": "string"
+              },
+              "totalShares": {
+                "description": "Total shares",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

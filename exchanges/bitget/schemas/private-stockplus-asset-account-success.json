@@ -1,0 +1,119 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "Account fund information",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "buyPower": {
+                "description": "Buying power",
+                "type": "number"
+              },
+              "cashInfos": {
+                "description": "Cash details",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "availableCash": {
+                      "description": "Available cash",
+                      "type": "number"
+                    },
+                    "currency": {
+                      "description": "Currency",
+                      "type": "string"
+                    },
+                    "frozenCash": {
+                      "description": "Frozen cash",
+                      "type": "number"
+                    },
+                    "settlingCash": {
+                      "description": "Pending settlement cash",
+                      "type": "number"
+                    },
+                    "withdrawCash": {
+                      "description": "Withdrawable cash",
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "currency": {
+                "description": "Currency",
+                "type": "string"
+              },
+              "frozenTransactionFees": {
+                "description": "Frozen transaction fees (can be empty array)",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "initMargin": {
+                "description": "Initial margin",
+                "type": "number"
+              },
+              "maintenanceMargin": {
+                "description": "Maintenance margin",
+                "type": "number"
+              },
+              "marginCall": {
+                "description": "Margin call amount",
+                "type": "number"
+              },
+              "maxFinanceAmount": {
+                "description": "Max financing amount",
+                "type": "number"
+              },
+              "netAssets": {
+                "description": "Net assets",
+                "type": "number"
+              },
+              "remainingFinanceAmount": {
+                "description": "Remaining financing amount",
+                "type": "number"
+              },
+              "riskLevel": {
+                "description": "Risk control level\n\n`0` - Safe\n\n`1` - Medium risk\n\n`2` - Warning\n\n`3` - Danger",
+                "type": "number"
+              },
+              "totalCash": {
+                "description": "Total cash",
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

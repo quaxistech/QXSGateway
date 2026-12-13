@@ -1,0 +1,87 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "channels": {
+          "description": "Account channel list",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "accountChannel": {
+                "description": "Account channel",
+                "type": "string"
+              },
+              "positions": {
+                "description": "Position list",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "availableQuantity": {
+                      "description": "Available quantity",
+                      "type": "number"
+                    },
+                    "costPrice": {
+                      "description": "Cost price (based on client's average buy or diluted cost setting)",
+                      "type": "number"
+                    },
+                    "currency": {
+                      "description": "Currency",
+                      "type": "string"
+                    },
+                    "initQuantity": {
+                      "description": "Initial holding before market open",
+                      "type": "number"
+                    },
+                    "market": {
+                      "description": "Market",
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "description": "Holding quantity",
+                      "type": "number"
+                    },
+                    "symbol": {
+                      "description": "Symbol",
+                      "type": "string"
+                    },
+                    "symbolName": {
+                      "description": "Stock name",
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "channels"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

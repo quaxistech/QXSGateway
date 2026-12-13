@@ -1,0 +1,65 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "trades": {
+          "description": "Execution detail information",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "description": "Order ID",
+                "type": "string"
+              },
+              "price": {
+                "description": "Trade price",
+                "type": "number"
+              },
+              "quantity": {
+                "description": "Trade quantity",
+                "type": "number"
+              },
+              "symbol": {
+                "description": "Symbol, using `ticker.region` format, e.g. `AAPL.US`",
+                "type": "string"
+              },
+              "tradeDoneAt": {
+                "description": "Trade time (ISO 8601)",
+                "type": "string"
+              },
+              "tradeId": {
+                "description": "Trade ID",
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "trades"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "period": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "Min_1",
+        "Min_2",
+        "Min_3",
+        "Min_5",
+        "Min_10",
+        "Min_15",
+        "Min_20",
+        "Min_30",
+        "Min_45",
+        "Min_60",
+        "Min_120",
+        "Min_180",
+        "Min_240",
+        "Day",
+        "Week",
+        "Month",
+        "Quarter",
+        "Year"
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "adjustType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "NoAdjust",
+        "ForwardAdjust"
+      ]
+    },
+    "forward": {
+      "type": "boolean"
+    },
+    "time": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "tradeSessions": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "Intraday",
+        "Pre",
+        "Post",
+        "Overnight"
+      ]
+    }
+  },
+  "required": [
+    "symbol",
+    "period",
+    "count",
+    "adjustType"
+  ],
+  "additionalProperties": false
+}

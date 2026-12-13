@@ -43,7 +43,7 @@ std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,boo
     const auto key=tmp.root/"credential";write_secret(key,material);
     bj::array grants;
     for(auto op:{assets_id,funding_id,fee_id,"bitget.uta.user.sub-list","bitget.uta.position.current-position","bitget.uta.position.adl-rank","bitget.uta.position.history-position","bitget.uta.account.move-position-history"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
-    for(const auto* op:{"bitget.uta.affiliate.customer-asset","bitget.uta.p2p.balance","bitget.uta.account.max-open-available","bitget.uta.trade.grid.validate","bitget.uta.trade.grid.validate-neutral","bitget.uta.p2p.fee-simulate"})
+    for(const auto* op:{"bitget.uta.affiliate.customer-asset","bitget.uta.p2p.balance","bitget.uta.account.max-open-available","bitget.uta.trade.grid.validate","bitget.uta.trade.grid.validate-neutral","bitget.uta.p2p.fee-simulate","bitget.uta.stockplus.market.quote","bitget.uta.stockplus.trade.today-orders"})
         grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     if(with_info)grants.push_back(bj::object{{"operation",info_id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     if(writes_enabled){
@@ -108,6 +108,8 @@ public:
         else if(p.path=="/api/v3/account/move-position-history")body=read(root_/"private-account-move-position-history.success.json");
         else if(p.path=="/api/v3/affiliate/customer-asset")body=read(root_/"private-affiliate-customer-asset.success.json");
         else if(p.path=="/api/v3/p2p/balance")body=read(root_/"private-p2p-balance.success.json");
+        else if(p.path=="/api/v3/stockplus/market/quote")body=read(root_/"private-stockplus-market-quote.success.json");
+        else if(p.path=="/api/v3/stockplus/trade/today-orders")body=read(root_/"private-stockplus-trade-today-orders.success.json");
         else throw std::runtime_error("unexpected private operation");
         done(ex::WireResponse{200,{{"Content-Type","application/json"}},std::move(body),0L});return {};
     }
@@ -514,7 +516,7 @@ void r13_revision_replay(const cat::MultiRevision& snapshot,const fs::path& exam
     const std::string id="bitget.uta.trade.place-order",params=R"({"category":"SPOT","symbol":"BTCUSDT","qty":"1","side":"buy","orderType":"limit","price":"100"})";
     const auto resolved=snapshot.resolve(id);check(resolved.has_value(),"legacy command resolve");
     const auto time=snapshot.resolve("bitget.uta.market.time");check(time.has_value(),"legacy clock");
-    for(const std::string& revision:std::vector<std::string>{"bitget-2026-12-13-r11","bitget-2026-12-13-r12"}){
+    for(const std::string& revision:std::vector<std::string>{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13"}){
         Temp tmp;auto p=policy(tmp,true,false,true);ac::PolicySlot slot(p);ac::SigningClock clock;ex::RateLimiter limiter;Fake transport(examples);transport.allow_post=true;transport.permission="uta_trade";transport.perm_type="read-and-write";
         check(clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"legacy clock seed");
         auto journal=ac::CommandJournal::open(tmp.root/"commands.sqlite");check(journal.has_value(),"legacy journal");
@@ -537,12 +539,78 @@ void r13_revision_replay(const cat::MultiRevision& snapshot,const fs::path& exam
     }
 }
 
+// Stock+ uses exact same private compiler and signer. Test all reviewed GETs.
+void r14_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
+    const auto prepare=[&](const std::string& id,std::string_view params){const auto op=snapshot.resolve(id);check(op.has_value(),"r14 resolve");return cat::prepare_private_http(*op->revision,id,params);};
+    for(const auto& [id,stem]:std::vector<std::pair<std::string,std::string>>{
+        {"bitget.uta.stockplus.asset.account","private-stockplus-asset-account"},
+        {"bitget.uta.stockplus.asset.cash-flow","private-stockplus-asset-cash-flow"},
+        {"bitget.uta.stockplus.asset.stock-position","private-stockplus-asset-stock-position"},
+        {"bitget.uta.stockplus.asset.transfer-records","private-stockplus-asset-transfer-records"},
+        {"bitget.uta.stockplus.market.option-chain-info","private-stockplus-market-option-chain-info"},
+        {"bitget.uta.stockplus.market.option-expiry-date","private-stockplus-market-option-expiry-date"},
+        {"bitget.uta.stockplus.market.option-quote","private-stockplus-market-option-quote"},
+        {"bitget.uta.stockplus.market.option-volume","private-stockplus-market-option-volume"},
+        {"bitget.uta.stockplus.trade.max-purchase","private-stockplus-trade-max-purchase"},
+        {"bitget.uta.stockplus.trade.history-executions","private-stockplus-trade-history-executions"},
+        {"bitget.uta.stockplus.trade.history-orders","private-stockplus-trade-history-orders"},
+        {"bitget.uta.stockplus.trade.order-detail","private-stockplus-trade-order-detail"},
+        {"bitget.uta.stockplus.trade.today-executions","private-stockplus-trade-today-executions"},
+        {"bitget.uta.stockplus.trade.today-orders","private-stockplus-trade-today-orders"},
+        {"bitget.uta.stockplus.market.candlestick","private-stockplus-market-candlestick"},
+        {"bitget.uta.stockplus.market.depth","private-stockplus-market-depth"},
+        {"bitget.uta.stockplus.market.history-candlestick","private-stockplus-market-history-candlestick"},
+        {"bitget.uta.stockplus.market.intraday","private-stockplus-market-intraday"},
+        {"bitget.uta.stockplus.market.quote","private-stockplus-market-quote"},
+        {"bitget.uta.stockplus.market.static","private-stockplus-market-static"},
+        {"bitget.uta.stockplus.market.trade","private-stockplus-market-trade"}}){
+        const auto op=snapshot.resolve(id);check(op&&contracts.at(id).matches(*op),id);
+        const auto params=read(examples/(stem+".request.json"));const auto p=prepare(id,params);check(p&&p->body.empty(),id);
+        const auto response=qxs::parse_json(read(examples/(stem+".success.json")));check(response&&op->revision->validate_response(id,"success",*response)==cat::Verdict::valid,id);
+        check(!cat::prepare_public_http(*op->revision,id,params),"Stock+ never public");
+        check(bg::sign_rest(*p,qxs::encoding::bytes(material),{1700000000000LL,1ms}).has_value(),"Stock+ signing");
+    }
+    const std::string orders="bitget.uta.stockplus.trade.today-orders";
+    auto p=prepare(orders,R"({"status":["Filled","New"],"symbol":"AAPL.US"})");check(p.has_value(),"repeated status compile");
+    auto signed_order=bg::sign_rest(*p,qxs::encoding::bytes(material),{1700000000000LL,1ms});check(signed_order&&signed_order->query=="status=Filled&status=New&symbol=AAPL.US","status canonical exact wire");
+    check(!prepare(orders,R"({"status":["Filled","Filled"]})"),"duplicate status rejected");
+    check(!prepare("bitget.uta.stockplus.market.depth",R"({"symbol":"AAPL.US,MSTR.US"})"),"single symbol only");
+    check(!prepare("bitget.uta.stockplus.market.option-chain-info",R"({"symbol":"AAPL.US","expiryDate":"20260230"})"),"invalid calendar date");
+    check(!prepare("bitget.uta.stockplus.asset.cash-flow",R"({"startTime":200,"endTime":100})"),"inverted seconds");
+    check(!prepare("bitget.uta.stockplus.asset.transfer-records",R"({"limit":"0"})"),"zero limit");
+    auto a=prepare("bitget.uta.stockplus.market.depth",R"({"symbol":"AAPL.US"})");auto b=prepare("bitget.uta.stockplus.market.option-volume",R"({"symbol":"AAPL.US"})");check(a&&b,"quote quota fixtures");
+    ex::RateLimiter limiter;const auto now=ex::Clock::now();ex::QuotaContext q{"bitget","live","egress","101","sub","key-a",{},"master"};
+    std::vector<std::uint64_t> tickets;
+    for(int i=0;i<5;++i){auto r=limiter.reserve(q,i%2?a->charges:b->charges,now);check(r&&r->admitted,"five active requests");tickets.push_back(r->ticket);}
+    q.credential="key-b";auto blocked=limiter.reserve(q,b->charges,now+2s);check(blocked&&!blocked->admitted&&blocked->pending,"sixth active blocked across keys/endpoints even after time");
+    check(limiter.complete(tickets.front(),now+2s).has_value(),"physical completion");auto resumed=limiter.reserve(q,b->charges,now+2s+1ms);check(resumed&&resumed->admitted,"slot released after completion");
+    ex::RateLimiter pacing;auto t=prepare("bitget.uta.stockplus.trade.order-detail",R"({"orderId":"123"})");check(t.has_value(),"trade quota fixture");auto first=pacing.reserve(q,t->charges,now);check(first&&first->admitted,"first trade read");check(pacing.complete(first->ticket,now).has_value(),"trade completion");auto early=pacing.reserve(q,t->charges,now+19ms);check(early&&!early->admitted,"20ms spacing");auto next=pacing.reserve(q,t->charges,now+20ms);check(next&&next->admitted,"20ms elapsed");
+    for(const auto* id:{"bitget.uta.trade.place-batch","bitget.uta.trade.cancel-batch"})check(contracts.at(id).reconciliation->compatible_revisions.contains("bitget-2026-12-13-r13"),"previous batch revision recoverable");
+    // Проверяем именно executor, а не только compiler: чужой UID, отсутствие
+    // account.info grant и command_id у read не допускают Stock+ dispatch.
+    const auto time=snapshot.resolve("bitget.uta.market.time");check(time.has_value(),"Stock+ clock");
+    const auto op=snapshot.resolve(orders);check(op.has_value(),"Stock+ today orders resolve");
+    for(int scenario=0;scenario<5;++scenario){
+        Temp tmp;auto admitted=policy(tmp,scenario!=2);ac::PolicySlot slot(admitted);ac::SigningClock clock;ex::RateLimiter limits;Fake transport(examples);
+        transport.permission="stockplus-provider-specific";if(scenario==1)transport.uid="999";
+        check(clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"Stock+ clock seed");
+        ac::PrivateExecutor exec(slot,clock,limits,transport,nullptr,{},2);
+        const auto result=exec.execute(ac::PrivateInvocation{*op,admitted,scenario==4?"wrong-principal":"reader","sub-ref",scenario==3?"unexpected":"",R"({"status":["Filled","New"]})"},contracts.at(orders),{ex::Clock::now()+5s,{}});
+        check(result.result.status==(scenario==0?g::Status::ok:scenario==3?g::Status::invalid_request:g::Status::access_denied),"Stock+ identity and ACL");
+        check(transport.paths.size()==(scenario==0?2U:scenario==1?1U:0U)&&transport.posted==0U&&!result.command_state,"Stock+ no unintended sends or intent");
+    }
+    auto transfer=prepare("bitget.uta.stockplus.asset.transfer-records",R"({"limit":"10"})");check(transfer.has_value(),"Stock+ transfer cursor prepare");
+    auto raw=qxs::parse_json(read(examples/"private-stockplus-asset-transfer-records.success.json"));check(raw.has_value(),"Stock+ transfer example");
+    auto cursor=cat::read_next_cursor(*transfer,*raw);check(cursor&&cursor->has_value()&&**cursor=="abc123","Stock+ cursor extraction");
+
+}
+
 }
 int main(int argc,char** argv){
     try{
         check(argc==2,"exchanges directory required");const fs::path root=argv[1],examples=root/"bitget"/"examples";
         auto registry=g::exchanges::builtin_registry();check(registry.has_value(),"registry");cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(root);check(snapshot.has_value(),"catalogue load");
-        const auto contracts=bg::private_rest_contracts();check(contracts&&contracts->size()==165,"165 static private contracts");
+        const auto contracts=bg::private_rest_contracts();check(contracts&&contracts->size()==186,"186 static private contracts");
         for(const auto& c:cases){auto op=(*snapshot)->resolve(c.id);check(op.has_value(),c.id);
             auto request=c.is_private?cat::prepare_private_http(*op->revision,c.id,c.params):cat::prepare_public_http(*op->revision,c.id,c.params);
             check(request&&request->target()==c.target&&request->body.empty(),c.id);
@@ -568,7 +636,7 @@ int main(int argc,char** argv){
         check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,3s}),"clock uncertainty");
         request->query="symbol=BTCUSDT&symbol=ETHUSDT";check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,1ms}),"duplicate query key");
         for(int i=0;i<7;++i)executor_case(**snapshot,examples,*contracts,i);
-        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);r13_cases(**snapshot,examples,*contracts);r13_revision_replay(**snapshot,examples,*contracts);
+        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);r13_cases(**snapshot,examples,*contracts);r13_revision_replay(**snapshot,examples,*contracts);r14_cases(**snapshot,examples,*contracts);
         std::cout<<"Bitget reviewed read contracts, signatures, account proof and denial tests passed\n";return 0;
     }catch(const std::exception& e){std::cerr<<"BITGET TEST FAILED: "<<e.what()<<'\n';return 1;}
 }

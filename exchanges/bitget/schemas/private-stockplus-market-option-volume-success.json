@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "c": {
+          "description": "Total call volume for today",
+          "type": "string"
+        },
+        "p": {
+          "description": "Total put volume for today",
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "c",
+        "p"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

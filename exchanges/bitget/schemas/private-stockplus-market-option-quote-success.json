@@ -1,0 +1,121 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "secuQuote": {
+          "description": "List of option security market data",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "contractMultipier": {
+                "description": "Contract multiplier",
+                "type": "string"
+              },
+              "contractSize": {
+                "description": "Contract size",
+                "type": "string"
+              },
+              "contractType": {
+                "description": "Contract type. `A` - American, `U` - European",
+                "type": "string"
+              },
+              "direction": {
+                "description": "Direction. `P` - Put, `C` - Call",
+                "type": "string"
+              },
+              "expiryDate": {
+                "description": "Expiry date, format:\n\n`YYMMDD`",
+                "type": "string"
+              },
+              "high": {
+                "description": "Highest price",
+                "type": "string"
+              },
+              "historicalVolatility": {
+                "description": "Historical volatility of the underlying stock",
+                "type": "string"
+              },
+              "impliedVolatility": {
+                "description": "Implied volatility",
+                "type": "string"
+              },
+              "lastDone": {
+                "description": "Latest price",
+                "type": "string"
+              },
+              "low": {
+                "description": "Lowest price",
+                "type": "string"
+              },
+              "open": {
+                "description": "Open price",
+                "type": "string"
+              },
+              "openInterest": {
+                "description": "Open interest",
+                "type": "string"
+              },
+              "prevClose": {
+                "description": "Previous close price",
+                "type": "string"
+              },
+              "strikePrice": {
+                "description": "Strike price",
+                "type": "string"
+              },
+              "symbol": {
+                "description": "Symbol",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "Timestamp of the latest trade",
+                "type": "string"
+              },
+              "tradeStatus": {
+                "description": "Trading status\n\n`0` - Normal\n\n`1` - Suspended\n\n`2` - Delisted\n\n`3` - Circuit breaker\n\n`4` - Pending listing\n\n`5` - Code change\n\n`6` - Pre-market\n\n`7` - Rebase suspension\n\n`8` - Expired (derivatives)\n\n`9` - Warrants pending listing\n\n`10` - Terminated",
+                "type": "string"
+              },
+              "turnover": {
+                "description": "Turnover",
+                "type": "string"
+              },
+              "underlyingSymbol": {
+                "description": "Underlying stock symbol",
+                "type": "string"
+              },
+              "volume": {
+                "description": "Volume",
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "secuQuote"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

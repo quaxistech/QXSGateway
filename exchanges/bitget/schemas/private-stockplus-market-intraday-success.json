@@ -1,0 +1,73 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "Intraday data",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "avgPrice": {
+                "description": "Average price",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "price": {
+                "description": "Closing price of the current minute",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "timestamp": {
+                "description": "Start time of the current minute (ISO 8601)",
+                "type": "string"
+              },
+              "turnover": {
+                "description": "Turnover",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "volume": {
+                "description": "Volume",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

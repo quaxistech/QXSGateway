@@ -22,7 +22,7 @@ Diagnostic capture доступен только через
 
 **Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
 Границы и запуск — [docs/secure-execution.md](docs/secure-execution.md).
-Пять бирж, 232 REST (Bitget: 218), 5 WS, 1 WS RPC, 39 профилей. Кандидат этапа 7: [Bitget r13 batch commands](docs/bitget-stage7-r13.md); этап 7 не принят.
+Пять бирж, 253 REST (Bitget: 239), 5 WS, 1 WS RPC, 39 профилей. Кандидат этапа 7: [Bitget r14 Stock+ reads](docs/bitget-stage7-r14.md); этап 7 не принят.
 Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
 fan-out, ACK/snapshot, heartbeat, bounded gzip, reconnect/epoch, capacity leases,
 shared RateLimiter и public RPC correlation. Публичный build-tree target:
@@ -61,8 +61,8 @@ ctest --preset debug
 python3 scripts/check_gateway.py --phase all --jobs 1
 ```
 
-Логи и JUnit: `build/gateway-checks/`. 38 тестов в Debug,
-Release и ASan/UBSan, 7 в TSan (121 ожидаемый тест суммарно).
+Логи и JUnit: `build/gateway-checks/`. 39 тестов в Debug,
+Release и ASan/UBSan, 7 в TSan (124 ожидаемых теста суммарно).
 Фактические результаты фиксируются после запуска на целевой Ubuntu.
 TSan включает domain, ResourceBudget, Runtime, rate limiter, native
 CommandJournal/SQLite, Upgrade grant и fair admission/control permit. JSON/Config, catalog, HTTP/WS

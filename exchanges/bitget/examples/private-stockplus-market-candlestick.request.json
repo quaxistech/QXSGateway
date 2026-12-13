@@ -1,0 +1,7 @@
+{
+  "symbol": "AAPL.US",
+  "period": "Day",
+  "count": 10,
+  "adjustType": "NoAdjust",
+  "tradeSessions": "Intraday"
+}

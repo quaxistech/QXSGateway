@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "status": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 17,
+      "items": {
+        "type": "string",
+        "enum": [
+          "NotReported",
+          "ReplacedNotReported",
+          "ProtectedNotReported",
+          "VarietiesNotReported",
+          "Filled",
+          "WaitToNew",
+          "New",
+          "WaitToReplace",
+          "PendingReplace",
+          "Replaced",
+          "PartialFilled",
+          "WaitToCancel",
+          "PendingCancel",
+          "Rejected",
+          "Canceled",
+          "Expired",
+          "PartialWithdrawal"
+        ]
+      }
+    },
+    "side": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "Buy",
+        "Sell"
+      ]
+    },
+    "market": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "US"
+      ]
+    },
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

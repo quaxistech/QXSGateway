@@ -1,0 +1,245 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "List of security real-time market data",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "high": {
+                "description": "Highest price",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "lastDone": {
+                "description": "Latest price",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "low": {
+                "description": "Lowest price",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "open": {
+                "description": "Open price",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "overnightQuote": {
+                "description": "US overnight trading data (can be `null`)",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "high": {
+                    "description": "Highest price",
+                    "type": "string"
+                  },
+                  "lastDone": {
+                    "description": "Latest price",
+                    "type": "string"
+                  },
+                  "low": {
+                    "description": "Lowest price",
+                    "type": "string"
+                  },
+                  "prevClose": {
+                    "description": "Previous trading session close",
+                    "type": "string"
+                  },
+                  "timestamp": {
+                    "description": "Timestamp of the latest trade (ISO 8601)",
+                    "type": "string"
+                  },
+                  "turnover": {
+                    "description": "Turnover",
+                    "type": "string"
+                  },
+                  "volume": {
+                    "description": "Volume",
+                    "type": "string"
+                  }
+                }
+              },
+              "postMarketQuote": {
+                "description": "US post-market trading data",
+                "type": "object",
+                "properties": {
+                  "high": {
+                    "description": "Highest price",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "lastDone": {
+                    "description": "Latest price",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "low": {
+                    "description": "Lowest price",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "prevClose": {
+                    "description": "Previous trading session close",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "timestamp": {
+                    "description": "Timestamp of the latest trade (ISO 8601)",
+                    "type": "string"
+                  },
+                  "turnover": {
+                    "description": "Turnover",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "volume": {
+                    "description": "Volume",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              },
+              "preMarketQuote": {
+                "description": "US pre-market trading data",
+                "type": "object",
+                "properties": {
+                  "high": {
+                    "description": "Highest price",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "lastDone": {
+                    "description": "Latest price",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "low": {
+                    "description": "Lowest price",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "prevClose": {
+                    "description": "Previous trading session close",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "timestamp": {
+                    "description": "Timestamp of the latest trade (ISO 8601)",
+                    "type": "string"
+                  },
+                  "turnover": {
+                    "description": "Turnover",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "volume": {
+                    "description": "Volume",
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              },
+              "prevClose": {
+                "description": "Previous close",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "symbol": {
+                "description": "Symbol",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "Timestamp of the latest trade (ISO 8601)",
+                "type": "string"
+              },
+              "tradeStatus": {
+                "description": "Trading status\n\n`Normal` - Normal\n\n`Suspended` - Suspended\n\n`Delisted` - Delisted\n\n`CircuitBreaker` - Circuit breaker\n\n`PendingListing` - Pending listing\n\n`CodeChange` - Code change\n\n`PreMarket` - Pre-market\n\n`RebaseSuspension` - Rebase suspension\n\n`Expired` - Expired (derivatives)\n\n`Terminated` - Terminated",
+                "type": "string"
+              },
+              "turnover": {
+                "description": "Turnover",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "volume": {
+                "description": "Volume",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

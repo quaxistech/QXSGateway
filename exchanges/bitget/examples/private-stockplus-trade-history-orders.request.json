@@ -1,0 +1,11 @@
+{
+  "symbol": "AAPL.US",
+  "status": [
+    "Filled",
+    "New"
+  ],
+  "side": "Buy",
+  "market": "US",
+  "startAt": 1763402983,
+  "endAt": 1763662183
+}

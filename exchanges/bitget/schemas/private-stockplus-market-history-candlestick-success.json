@@ -1,0 +1,73 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "Candlestick data",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "close": {
+                "description": "Close price",
+                "type": "string"
+              },
+              "high": {
+                "description": "High price",
+                "type": "string"
+              },
+              "low": {
+                "description": "Low price",
+                "type": "string"
+              },
+              "open": {
+                "description": "Open price",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "Timestamp",
+                "type": "string"
+              },
+              "tradeSession": {
+                "description": "Trade session\n\n`Intraday` - Regular\n\n`Pre` - Pre-market\n\n`Post` - After-hours\n\n`Overnight` - Overnight",
+                "type": "string"
+              },
+              "turnover": {
+                "description": "Turnover",
+                "type": "string"
+              },
+              "volume": {
+                "description": "Volume",
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

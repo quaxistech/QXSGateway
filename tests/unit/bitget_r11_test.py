@@ -18,11 +18,11 @@ class R11(unittest.TestCase):
     def schema(self,n):
         schema=load(EX/'schemas'/n);Validator.check_schema(schema);return Validator(schema)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r13')
-        self.assertEqual(len(self.ops),218);self.assertEqual(len(self.new),32)
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),218)
-        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):210,('POST','read'):4,('POST','write'):4})
-        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':165})
+        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r14')
+        self.assertEqual(len(self.ops),239);self.assertEqual(len(self.new),32)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),239)
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):231,('POST','read'):4,('POST','write'):4})
+        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':186})
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
         self.assertEqual({o['id'] for o in self.ops.values() if o['effect']!='read'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'})
         registry=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text()

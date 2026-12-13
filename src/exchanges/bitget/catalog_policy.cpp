@@ -362,6 +362,56 @@ namespace quaxis::gateway::bitget
             }
             return true;
         }
+        // Stock+ timestamps use seconds except transfer records (milliseconds).
+        // No decimal is converted to binary floating point in request validation.
+        bool validate_stockplus(std::string_view path,const bj::object& params) noexcept {
+            const auto leaf=path.substr(path.rfind('/')+1);
+            if(const auto* field=params.if_contains("symbol")){
+                if(!field->is_string())return false;
+                auto symbols=text_field(params,"symbol");
+                const bool many=leaf=="quote"||leaf=="static"||leaf=="option-quote"||leaf=="stock-position";
+                std::size_t count=0;
+                while(!symbols.empty()){
+                    const auto comma=symbols.find(',');const auto symbol=symbols.substr(0,comma);const auto dot=symbol.rfind('.');
+                    if(++count>(many?500U:1U)||dot==symbol.npos||dot==0||dot+1==symbol.size()||symbol.size()>64U||
+                       !std::ranges::all_of(symbol,[](char c){return (c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c=='-'||c=='_';}))return false;
+                    if(comma==symbols.npos)break;
+                    symbols.remove_prefix(comma+1);if(symbols.empty())return false;
+                }
+                if(count==0)return false;
+            }
+            const auto integer=[](const bj::value* field,std::uint64_t& value){
+                if(!field)return false;
+                if(field->is_uint64()){value=field->as_uint64();return value>0;}
+                if(field->is_int64()&&field->as_int64()>0){value=static_cast<std::uint64_t>(field->as_int64());return true;}
+                return false;
+            };
+            for(const auto& [start,end]:{std::pair{"startTime","endTime"},std::pair{"startAt","endAt"}}){
+                const auto* a=params.if_contains(start),*b=params.if_contains(end);std::uint64_t x=0,y=0;
+                const bool ms=leaf=="transfer-records";
+                if((a&&!(ms?unsigned_decimal(a,x):integer(a,x)))||(b&&!(ms?unsigned_decimal(b,y):integer(b,y)))||(a&&b&&x>y))return false;
+            }
+            if(params.if_contains("limit")&&!bounded(params,"limit",1000U))return false; // conservative local cap; no documented maximum
+            if(params.if_contains("time")){std::uint64_t timestamp=0;if(!unsigned_decimal(params.if_contains("time"),timestamp)||timestamp==0)return false;}
+            if(params.if_contains("price")&&!positive_decimal(text_field(params,"price")))return false;
+            if(params.if_contains("expiryDate")){
+                const auto date=text_field(params,"expiryDate");
+                if(date.size()!=8U||!std::ranges::all_of(date,[](char c){return c>='0'&&c<='9';}))return false;
+                unsigned year=0,month=0,day=0;
+                (void)std::from_chars(date.data(),date.data()+4,year);(void)std::from_chars(date.data()+4,date.data()+6,month);(void)std::from_chars(date.data()+6,date.data()+8,day);
+                if(year==0||month<1||month>12||day<1)return false;
+                constexpr unsigned days[]{31,28,31,30,31,30,31,31,30,31,30,31};
+                const bool leap=year%4==0&&(year%100!=0||year%400==0);
+                if(day>days[month-1]+(month==2&&leap?1U:0U))return false;
+            }
+            if(const auto* statuses=params.if_contains("status")){
+                if(!statuses->is_array())return false;
+                const auto& a=statuses->as_array();
+                for(std::size_t i=0;i<a.size();++i)for(std::size_t j=0;j<i;++j)if(a[i]==a[j])return false;
+            }
+            return true;
+        }
+
     }
 
     bool validate_market_request(const catalog::Operation& op,const bj::object& params) noexcept {
@@ -375,6 +425,7 @@ namespace quaxis::gateway::bitget
             return validate_order_write(path,params);
         }
         if(op.method!=catalog::Method::get)return true;
+        if(path.starts_with("/api/v3/stockplus/"))return validate_stockplus(path,params);
         for(const auto& rule:r12_reads)if(path==rule.path)return validate_specialized_read(rule,params);
         if(!validate_r11_read(path,params))return false;
         for(const auto& rule:r10_reads)if(path==rule.path)return validate_r10(rule,params);

@@ -1,0 +1,10 @@
+{
+  "symbol": "AAPL.US",
+  "status": [
+    "Filled",
+    "New"
+  ],
+  "side": "Buy",
+  "market": "US",
+  "orderId": "701276261045858304"
+}

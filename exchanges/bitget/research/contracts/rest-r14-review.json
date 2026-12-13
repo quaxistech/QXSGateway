@@ -1,0 +1,528 @@
+{
+  "review_complete": false,
+  "activated": false,
+  "records": [
+    {
+      "id": "bitget.uta.stockplus.asset.account",
+      "group": "stock-plus",
+      "source_id": "stockPlusAssetsGetAccount",
+      "source_sha256": "a7399a538275557910a14cf01bd4cbced8caf16105a51fd5178a409d8e4b8c0f",
+      "fixture": "private-stockplus-asset-account",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.asset.cash-flow",
+      "group": "stock-plus",
+      "source_id": "stockPlusAssetsGetCashFlow",
+      "source_sha256": "eaa2a2a4f92e289109197b0247fab34daa09069c74d7e1b0c5c0c0e193283d81",
+      "fixture": "private-stockplus-asset-cash-flow",
+      "response_type_conflicts": {
+        "properties/data/properties/list/items/properties/symbol": [
+          "string",
+          "null"
+        ]
+      },
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.asset.stock-position",
+      "group": "stock-plus",
+      "source_id": "stockPlusAssetsGetStockPosition",
+      "source_sha256": "fae7a20c2d0e09cb996a1342a6216d82e93d2a0b63125f78969b664337223d25",
+      "fixture": "private-stockplus-asset-stock-position",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.asset.transfer-records",
+      "group": "stock-plus",
+      "source_id": "stockPlusAssetsGetTransferRecords",
+      "source_sha256": "03e5e2fbe2503362899447919ff065fd1af55169acd78b789b15245dfcf5b6ef",
+      "fixture": "private-stockplus-asset-transfer-records",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.option-chain-info",
+      "group": "stock-plus",
+      "source_id": "stockPlusOptionsQuotesGetOptionChainInfo",
+      "source_sha256": "b6ac8598168108fd52460f486b6d2a4088c029c264fc5471fbce28d53ad7f1fb",
+      "fixture": "private-stockplus-market-option-chain-info",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.option-expiry-date",
+      "group": "stock-plus",
+      "source_id": "stockPlusOptionsQuotesGetOptionExpiryDate",
+      "source_sha256": "a97c0b70901a52cb5cb0f8be26853e91e1e7982759251c23d80f7a46d72ce676",
+      "fixture": "private-stockplus-market-option-expiry-date",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.option-quote",
+      "group": "stock-plus",
+      "source_id": "stockPlusOptionsQuotesGetOptionQuote",
+      "source_sha256": "08791595036a15e12684132de6b1904a785dd844243fb28d733b25467da5117a",
+      "fixture": "private-stockplus-market-option-quote",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.option-volume",
+      "group": "stock-plus",
+      "source_id": "stockPlusOptionsQuotesGetOptionVolume",
+      "source_sha256": "94fb2b18e12c11f2b74bcf60b531f5df95e446183944a3459d92d25bb6f50cc9",
+      "fixture": "private-stockplus-market-option-volume",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.trade.max-purchase",
+      "group": "stock-plus",
+      "source_id": "stockPlusOrdersEstimateMaxPurchase",
+      "source_sha256": "73f5dd63bf603a61ae2719dd34e7666f47b702c39e3efbd48db18f84692ecfee",
+      "fixture": "private-stockplus-trade-max-purchase",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.trade.history-executions",
+      "group": "stock-plus",
+      "source_id": "stockPlusOrdersGetHistoryExecutions",
+      "source_sha256": "f499ba3da1db1b7c6fd58ed5eed7d112c9355742ee16c4d833ab3ff7b16bf6e1",
+      "fixture": "private-stockplus-trade-history-executions",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.trade.history-orders",
+      "group": "stock-plus",
+      "source_id": "stockPlusOrdersGetHistoryOrders",
+      "source_sha256": "92ea1f1735436d9644df76edb8b6a49e3d42327650da9540100cac0733655271",
+      "fixture": "private-stockplus-trade-history-orders",
+      "response_type_conflicts": {
+        "properties/data/properties/orders/items/properties/executedPrice": [
+          "string",
+          "null",
+          "number"
+        ],
+        "properties/data/properties/orders/items/properties/executedQuantity": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/orders/items/properties/lastDone": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/limitDepthLevel": [
+          "number",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/limitOffset": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/monitorPrice": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/price": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/orders/items/properties/quantity": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/orders/items/properties/trailingAmount": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/trailingPercent": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/triggerAt": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/triggerCount": [
+          "number",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/triggerPrice": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/triggerStatus": [
+          "string",
+          "null"
+        ]
+      },
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.trade.order-detail",
+      "group": "stock-plus",
+      "source_id": "stockPlusOrdersGetOrderDetail",
+      "source_sha256": "6f5703af4b3b2450c1fee2024286c5a8625c22e2aac786bfae0ef158c32d7a62",
+      "fixture": "private-stockplus-trade-order-detail",
+      "response_type_conflicts": {
+        "properties/data/properties/deductionsAmount": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/deductionsCurrency": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/executedPrice": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/executedQuantity": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/freeAmount": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/freeCurrency": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/lastDone": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/limitDepthLevel": [
+          "number",
+          "null"
+        ],
+        "properties/data/properties/limitOffset": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/monitorPrice": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/platformDeductedAmount": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/platformDeductedCurrency": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/price": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/quantity": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/trailingAmount": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/trailingPercent": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/triggerAt": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/triggerCount": [
+          "number",
+          "null"
+        ],
+        "properties/data/properties/triggerPrice": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/triggerStatus": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/updatedAt": [
+          "string",
+          "null"
+        ]
+      },
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.trade.today-executions",
+      "group": "stock-plus",
+      "source_id": "stockPlusOrdersGetTodayExecutions",
+      "source_sha256": "08779fa609d3b55fd38236cf654a8da7ca695524a8bbf69912d1841189a29b7e",
+      "fixture": "private-stockplus-trade-today-executions",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.trade.today-orders",
+      "group": "stock-plus",
+      "source_id": "stockPlusOrdersGetTodayOrders",
+      "source_sha256": "904168560d4c419a7eaaa0805832778c0c2dd551cd67bf0863e9f2adba231a02",
+      "fixture": "private-stockplus-trade-today-orders",
+      "response_type_conflicts": {
+        "properties/data/properties/orders/items/properties/executedPrice": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/executedQuantity": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/orders/items/properties/lastDone": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/limitDepthLevel": [
+          "number",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/limitOffset": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/monitorPrice": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/price": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/orders/items/properties/quantity": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/orders/items/properties/trailingAmount": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/trailingPercent": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/triggerAt": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/triggerCount": [
+          "number",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/triggerPrice": [
+          "string",
+          "null"
+        ],
+        "properties/data/properties/orders/items/properties/triggerStatus": [
+          "string",
+          "null"
+        ]
+      },
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.candlestick",
+      "group": "stock-plus",
+      "source_id": "stockPlusStockQuotesGetCandlestick",
+      "source_sha256": "e25441d70c083a02956b7aa34dd2700ec6eeb6481fe3df3bc75508e01c029caa",
+      "fixture": "private-stockplus-market-candlestick",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.depth",
+      "group": "stock-plus",
+      "source_id": "stockPlusStockQuotesGetDepth",
+      "source_sha256": "4f0dc80cd776f816cef56ca3e60f9a39db78852012383ca643b4828eb44f50f0",
+      "fixture": "private-stockplus-market-depth",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.history-candlestick",
+      "group": "stock-plus",
+      "source_id": "stockPlusStockQuotesGetHistoryCandlestick",
+      "source_sha256": "f39efe8033421b42534285b711170020937fbc6b3b86dc290bb44f32ab067625",
+      "fixture": "private-stockplus-market-history-candlestick",
+      "response_type_conflicts": {},
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.intraday",
+      "group": "stock-plus",
+      "source_id": "stockPlusStockQuotesGetIntraday",
+      "source_sha256": "431b380cfdfa59eb4e75aeddba3f6fc1c171e1487dc096e78e17ed1c2a8d4649",
+      "fixture": "private-stockplus-market-intraday",
+      "response_type_conflicts": {
+        "properties/data/properties/list/items/properties/avgPrice": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/price": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/turnover": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/volume": [
+          "string",
+          "number"
+        ]
+      },
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.quote",
+      "group": "stock-plus",
+      "source_id": "stockPlusStockQuotesGetQuote",
+      "source_sha256": "b7068a9ef65f897091364e3852374ce3389c80de841357ff8ef7849c1642c77c",
+      "fixture": "private-stockplus-market-quote",
+      "response_type_conflicts": {
+        "properties/data/properties/list/items/properties/high": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/lastDone": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/low": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/open": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/postMarketQuote/properties/high": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/postMarketQuote/properties/lastDone": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/postMarketQuote/properties/low": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/postMarketQuote/properties/prevClose": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/postMarketQuote/properties/turnover": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/postMarketQuote/properties/volume": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/preMarketQuote/properties/high": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/preMarketQuote/properties/lastDone": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/preMarketQuote/properties/low": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/preMarketQuote/properties/prevClose": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/preMarketQuote/properties/turnover": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/preMarketQuote/properties/volume": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/prevClose": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/turnover": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/volume": [
+          "string",
+          "number"
+        ]
+      },
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.static",
+      "group": "stock-plus",
+      "source_id": "stockPlusStockQuotesGetStaticInfo",
+      "source_sha256": "6fcbffbcf362f740063937a1a87b83a6df3458cd41f4e763055c719ba8bfaae4",
+      "fixture": "private-stockplus-market-static",
+      "response_type_conflicts": {
+        "properties/data/properties/list/items/properties/bps": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/circulatingShares": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/dividendYield": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/eps": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/epsTtm": [
+          "string",
+          "number"
+        ],
+        "properties/data/properties/list/items/properties/totalShares": [
+          "string",
+          "number"
+        ]
+      },
+      "review_complete": false
+    },
+    {
+      "id": "bitget.uta.stockplus.market.trade",
+      "group": "stock-plus",
+      "source_id": "stockPlusStockQuotesGetTradeDetail",
+      "source_sha256": "c947bc9b86e986cc262f15dc02e1e150a99a7b79fac0875f119e5848adff9ffd",
+      "fixture": "private-stockplus-market-trade",
+      "response_type_conflicts": {
+        "properties/data/items/properties/price": [
+          "string",
+          "number"
+        ],
+        "properties/data/items/properties/volume": [
+          "string",
+          "number"
+        ]
+      },
+      "review_complete": false
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "strikePriceInfo": {
+          "description": "List of option strike prices for the expiry date",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "callSymbol": {
+                "description": "CALL option symbol",
+                "type": "string"
+              },
+              "price": {
+                "description": "Strike price",
+                "type": "string"
+              },
+              "putSymbol": {
+                "description": "PUT option symbol",
+                "type": "string"
+              },
+              "standard": {
+                "description": "Whether it is a standard option",
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "strikePriceInfo"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

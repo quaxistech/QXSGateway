@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "Transfer amount",
+          "type": "string"
+        },
+        "coin": {
+          "description": "Transfer currency\n\nCurrently supports USDC and USD",
+          "type": "string"
+        },
+        "cursor": {
+          "description": "Cursor ID",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Transfer direction\n\n`in` - Deposit to Stock+ account\n\n`out` - Withdraw from Stock+ account",
+          "type": "string"
+        },
+        "transferId": {
+          "description": "Transfer ID",
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "cursor",
+        "transferId"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

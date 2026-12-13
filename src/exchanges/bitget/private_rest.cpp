@@ -15,7 +15,7 @@ namespace quaxis::gateway::bitget {
         using access::CommandScope;
         namespace bj=boost::json;
         using Claims=std::set<std::string,std::less<>>;
-        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-13-r13";
+        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-13-r14";
         constexpr std::string_view info_id="bitget.uta.account.info", info_path="/api/v3/account/info";
         struct Credentials {std::string_view algorithm,key,passphrase,secret;};
         std::optional<std::string_view> line(std::string_view& input) noexcept {
@@ -47,8 +47,8 @@ namespace quaxis::gateway::bitget {
         struct WipeBytes {qxs::crypto::Bytes& v;~WipeBytes(){if(!v.empty())OPENSSL_cleanse(v.data(),v.size());}};
         // Подписываем и отправляем один и тот же encoded query, с ключами
         // в порядке ascending ASCII. Значения не декодируем и не кодируем
-        // повторно. Для reviewed GET повторные ключи не документированы.
-        std::optional<std::string> ordered_query(std::string_view q){
+        // повторно. Повтор status разрешён только двум Stock+ order endpoints.
+        std::optional<std::string> ordered_query(std::string_view q,bool repeat_status){
             if(q.empty())return std::string{};
             if(q.size()>2U*1024U*1024U)return {};
             std::vector<std::pair<std::string_view,std::string_view>> parts;
@@ -62,10 +62,10 @@ namespace quaxis::gateway::bitget {
                 if(amp==q.npos)break;
                 q.remove_prefix(amp+1);if(q.empty())return {};
             }
-            std::ranges::sort(parts,{},&std::pair<std::string_view,std::string_view>::first);
+            std::stable_sort(parts.begin(),parts.end(),[](const auto& a,const auto& b){return a.first<b.first;});
             std::string result;
             for(std::size_t i=0;i<parts.size();++i){
-                if(i!=0){if(parts[i-1].first==parts[i].first)return {};result+='&';}
+                if(i!=0){if(parts[i-1].first==parts[i].first&&!(repeat_status&&parts[i].first=="status"))return {};result+='&';}
                 result+=parts[i].second;
             }
             return result;
@@ -293,6 +293,27 @@ namespace quaxis::gateway::bitget {
         }
         struct Reviewed {const char* id;const char* path;const char* permission;};
         constexpr Reviewed reads[]{
+            {"bitget.uta.stockplus.asset.account","/api/v3/stockplus/asset/account","signed-key"},
+            {"bitget.uta.stockplus.asset.cash-flow","/api/v3/stockplus/asset/cash-flow","signed-key"},
+            {"bitget.uta.stockplus.asset.stock-position","/api/v3/stockplus/asset/stock-position","signed-key"},
+            {"bitget.uta.stockplus.asset.transfer-records","/api/v3/stockplus/asset/transfer-records","signed-key"},
+            {"bitget.uta.stockplus.market.option-chain-info","/api/v3/stockplus/market/option-chain-info","signed-key"},
+            {"bitget.uta.stockplus.market.option-expiry-date","/api/v3/stockplus/market/option-expiry-date","signed-key"},
+            {"bitget.uta.stockplus.market.option-quote","/api/v3/stockplus/market/option-quote","signed-key"},
+            {"bitget.uta.stockplus.market.option-volume","/api/v3/stockplus/market/option-volume","signed-key"},
+            {"bitget.uta.stockplus.trade.max-purchase","/api/v3/stockplus/trade/max-purchase","signed-key"},
+            {"bitget.uta.stockplus.trade.history-executions","/api/v3/stockplus/trade/history-executions","signed-key"},
+            {"bitget.uta.stockplus.trade.history-orders","/api/v3/stockplus/trade/history-orders","signed-key"},
+            {"bitget.uta.stockplus.trade.order-detail","/api/v3/stockplus/trade/order-detail","signed-key"},
+            {"bitget.uta.stockplus.trade.today-executions","/api/v3/stockplus/trade/today-executions","signed-key"},
+            {"bitget.uta.stockplus.trade.today-orders","/api/v3/stockplus/trade/today-orders","signed-key"},
+            {"bitget.uta.stockplus.market.candlestick","/api/v3/stockplus/market/candlestick","signed-key"},
+            {"bitget.uta.stockplus.market.depth","/api/v3/stockplus/market/depth","signed-key"},
+            {"bitget.uta.stockplus.market.history-candlestick","/api/v3/stockplus/market/history-candlestick","signed-key"},
+            {"bitget.uta.stockplus.market.intraday","/api/v3/stockplus/market/intraday","signed-key"},
+            {"bitget.uta.stockplus.market.quote","/api/v3/stockplus/market/quote","signed-key"},
+            {"bitget.uta.stockplus.market.static","/api/v3/stockplus/market/static","signed-key"},
+            {"bitget.uta.stockplus.market.trade","/api/v3/stockplus/market/trade","signed-key"},
             {"bitget.uta.account.info","/api/v3/account/info","signed-key"},
             {"bitget.uta.account.settings","/api/v3/account/settings","uta_mgt"},
             {"bitget.uta.account.deduct-info","/api/v3/account/deduct-info","uta_mgt"},
@@ -479,7 +500,8 @@ namespace quaxis::gateway::bitget {
                 time.timestamp_ms<946684800000LL||time.timestamp_ms>4102444800000LL||time.uncertainty<0ms||time.uncertainty>2s)
                 return std::unexpected(Status::config_error);
             const auto key=parse(material);if(!key)return std::unexpected(Status::auth_failed);
-            auto query=ordered_query(p.query);if(!query)return std::unexpected(Status::invalid_request);
+            const bool repeated_status=read&&((p.identity.id=="bitget.uta.stockplus.trade.today-orders"&&p.path=="/api/v3/stockplus/trade/today-orders")||(p.identity.id=="bitget.uta.stockplus.trade.history-orders"&&p.path=="/api/v3/stockplus/trade/history-orders"));
+            auto query=ordered_query(p.query,repeated_status);if(!query)return std::unexpected(Status::invalid_request);
             const auto ts=std::to_string(time.timestamp_ms);
             const auto preimage=ts+(p.method==catalog::Method::get?"GET":"POST")+p.path+(query->empty()?std::string{}:"?"+*query)+p.body;
             qxs::Result<qxs::crypto::Bytes> signature=std::unexpected(std::make_error_code(std::errc::invalid_argument));
@@ -547,7 +569,8 @@ namespace quaxis::gateway::bitget {
                 };
                 c.reconciliation->parameters=batch_order_query;c.reconciliation->evidence=batch_order_evidence;
             }
-            else c.reconciliation->compatible_revisions={"bitget-2026-12-13-r11","bitget-2026-12-13-r12"};
+            else c.reconciliation->compatible_revisions={"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13"};
+            if(batch)c.reconciliation->compatible_revisions={"bitget-2026-12-13-r13"};
             out->emplace(c.operation,std::move(c));
         }
         return out;

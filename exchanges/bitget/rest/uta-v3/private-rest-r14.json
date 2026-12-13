@@ -1,0 +1,1038 @@
+[
+  {
+    "id": "bitget.uta.stockplus.asset.account",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/asset/account",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "currency",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-asset-account-request.json",
+    "response_variants": {
+      "success": "private-stockplus-asset-account-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bitget.stockplus.asset.read",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.asset.cash-flow",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/asset/cash-flow",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "businessType",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "page",
+        "in": "query"
+      },
+      {
+        "name": "size",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-asset-cash-flow-request.json",
+    "response_variants": {
+      "success": "private-stockplus-asset-cash-flow-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bitget.stockplus.asset.read",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "page",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.asset.stock-position",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/asset/stock-position",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-asset-stock-position-request.json",
+    "response_variants": {
+      "success": "private-stockplus-asset-stock-position-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bitget.stockplus.asset.read",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.asset.transfer-records",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/asset/transfer-records",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "transferId",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-asset-transfer-records-request.json",
+    "response_variants": {
+      "success": "private-stockplus-asset-transfer-records-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.stockplus.asset.transfer-records",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.option-chain-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/option-chain-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "expiryDate",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-option-chain-info-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-option-chain-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/options-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.option-expiry-date",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/option-expiry-date",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-option-expiry-date-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-option-expiry-date-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/options-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.option-quote",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/option-quote",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-option-quote-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-option-quote-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/options-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.option-volume",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/option-volume",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-option-volume-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-option-volume-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/options-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.trade.max-purchase",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/trade/max-purchase",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "orderType",
+        "in": "query"
+      },
+      {
+        "name": "price",
+        "in": "query"
+      },
+      {
+        "name": "side",
+        "in": "query"
+      },
+      {
+        "name": "currency",
+        "in": "query"
+      },
+      {
+        "name": "orderId",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-trade-max-purchase-request.json",
+    "response_variants": {
+      "success": "private-stockplus-trade-max-purchase-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.trade",
+        "scope": "uid",
+        "max": 30,
+        "weight": 1,
+        "window_ms": 30000
+      },
+      {
+        "group": "local.bitget.stockplus.trade.spacing",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 20
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.trade.history-executions",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/trade/history-executions",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "startAt",
+        "in": "query"
+      },
+      {
+        "name": "endAt",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-trade-history-executions-request.json",
+    "response_variants": {
+      "success": "private-stockplus-trade-history-executions-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.trade",
+        "scope": "uid",
+        "max": 30,
+        "weight": 1,
+        "window_ms": 30000
+      },
+      {
+        "group": "local.bitget.stockplus.trade.spacing",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 20
+      }
+    ],
+    "retry": "none",
+    "pagination": "time_range",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.trade.history-orders",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/trade/history-orders",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "serialization": "repeated"
+      },
+      {
+        "name": "side",
+        "in": "query"
+      },
+      {
+        "name": "market",
+        "in": "query"
+      },
+      {
+        "name": "startAt",
+        "in": "query"
+      },
+      {
+        "name": "endAt",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-trade-history-orders-request.json",
+    "response_variants": {
+      "success": "private-stockplus-trade-history-orders-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.trade",
+        "scope": "uid",
+        "max": 30,
+        "weight": 1,
+        "window_ms": 30000
+      },
+      {
+        "group": "local.bitget.stockplus.trade.spacing",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 20
+      }
+    ],
+    "retry": "none",
+    "pagination": "time_range",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.trade.order-detail",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/trade/order-detail",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "orderId",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-trade-order-detail-request.json",
+    "response_variants": {
+      "success": "private-stockplus-trade-order-detail-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.trade",
+        "scope": "uid",
+        "max": 30,
+        "weight": 1,
+        "window_ms": 30000
+      },
+      {
+        "group": "local.bitget.stockplus.trade.spacing",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 20
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.trade.today-executions",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/trade/today-executions",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "orderId",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-trade-today-executions-request.json",
+    "response_variants": {
+      "success": "private-stockplus-trade-today-executions-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.trade",
+        "scope": "uid",
+        "max": 30,
+        "weight": 1,
+        "window_ms": 30000
+      },
+      {
+        "group": "local.bitget.stockplus.trade.spacing",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 20
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.trade.today-orders",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/trade/today-orders",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "serialization": "repeated"
+      },
+      {
+        "name": "side",
+        "in": "query"
+      },
+      {
+        "name": "market",
+        "in": "query"
+      },
+      {
+        "name": "orderId",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-trade-today-orders-request.json",
+    "response_variants": {
+      "success": "private-stockplus-trade-today-orders-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.trade",
+        "scope": "uid",
+        "max": 30,
+        "weight": 1,
+        "window_ms": 30000
+      },
+      {
+        "group": "local.bitget.stockplus.trade.spacing",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 20
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.candlestick",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/candlestick",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      },
+      {
+        "name": "count",
+        "in": "query"
+      },
+      {
+        "name": "adjustType",
+        "in": "query"
+      },
+      {
+        "name": "tradeSessions",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-candlestick-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-candlestick-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.depth",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/depth",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-depth-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-depth-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.history-candlestick",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/history-candlestick",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      },
+      {
+        "name": "count",
+        "in": "query"
+      },
+      {
+        "name": "adjustType",
+        "in": "query"
+      },
+      {
+        "name": "forward",
+        "in": "query"
+      },
+      {
+        "name": "time",
+        "in": "query"
+      },
+      {
+        "name": "tradeSessions",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-history-candlestick-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-history-candlestick-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "time_range",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.intraday",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/intraday",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-intraday-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-intraday-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.quote",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/quote",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-quote-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-quote-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.static",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/static",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-static-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-static-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.stockplus.market.trade",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/stockplus/market/trade",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "count",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-stockplus-market-trade-request.json",
+    "response_variants": {
+      "success": "private-stockplus-market-trade-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.stockplus.market",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.stockplus.market.inflight",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
+    "verified_at": "2026-12-13"
+  }
+]
