@@ -1,0 +1,841 @@
+[
+  {
+    "id": "bitget.uta.market.cash-dividend-records",
+    "case": "dividends-paid:data",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162818733,
+      "data": 42
+    }
+  },
+  {
+    "id": "bitget.uta.market.cash-dividend-records",
+    "case": "dividends-pending:data",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162819475,
+      "data": 42
+    }
+  },
+  {
+    "id": "bitget.uta.market.coins",
+    "case": "coins-btc:data.0.chains.0.contractAddress",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162817248,
+      "data": [
+        {
+          "coinId": "1",
+          "coin": "BTC",
+          "transfer": "true",
+          "chains": [
+            {
+              "chain": "BTC",
+              "needTag": "false",
+              "withdrawable": "true",
+              "rechargeable": "true",
+              "withdrawFee": "0.00002",
+              "extraWithdrawFee": "0",
+              "depositConfirm": "1",
+              "withdrawConfirm": "3",
+              "minDepositAmount": "0.00001",
+              "minWithdrawAmount": "0.0005",
+              "browserUrl": "https://www.blockchain.com/explorer/transactions/btc/",
+              "contractAddress": 42,
+              "withdrawStep": "0",
+              "withdrawMinScale": "8",
+              "congestion": "normal"
+            },
+            {
+              "chain": "BEP20",
+              "needTag": "false",
+              "withdrawable": "true",
+              "rechargeable": "true",
+              "withdrawFee": "0.00000029",
+              "extraWithdrawFee": "0",
+              "depositConfirm": "15",
+              "withdrawConfirm": "60",
+              "minDepositAmount": "0.00000208",
+              "minWithdrawAmount": "0.00010405",
+              "browserUrl": "https://bscscan.com/tx/",
+              "contractAddress": "0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c",
+              "withdrawStep": "0",
+              "withdrawMinScale": "8",
+              "congestion": "normal"
+            },
+            {
+              "chain": "LIGHTNING",
+              "needTag": "false",
+              "withdrawable": "false",
+              "rechargeable": "false",
+              "withdrawFee": "0.00001",
+              "extraWithdrawFee": "0",
+              "depositConfirm": "1",
+              "withdrawConfirm": "6",
+              "minDepositAmount": "0.000001",
+              "minWithdrawAmount": "0.00002",
+              "browserUrl": "",
+              "contractAddress": null,
+              "withdrawStep": "0",
+              "withdrawMinScale": "8",
+              "congestion": "normal"
+            }
+          ],
+          "areaCoin": "no"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bitget.uta.market.coins",
+    "case": "coins-btc:data.0.chains.2.contractAddress",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162817248,
+      "data": [
+        {
+          "coinId": "1",
+          "coin": "BTC",
+          "transfer": "true",
+          "chains": [
+            {
+              "chain": "BTC",
+              "needTag": "false",
+              "withdrawable": "true",
+              "rechargeable": "true",
+              "withdrawFee": "0.00002",
+              "extraWithdrawFee": "0",
+              "depositConfirm": "1",
+              "withdrawConfirm": "3",
+              "minDepositAmount": "0.00001",
+              "minWithdrawAmount": "0.0005",
+              "browserUrl": "https://www.blockchain.com/explorer/transactions/btc/",
+              "contractAddress": null,
+              "withdrawStep": "0",
+              "withdrawMinScale": "8",
+              "congestion": "normal"
+            },
+            {
+              "chain": "BEP20",
+              "needTag": "false",
+              "withdrawable": "true",
+              "rechargeable": "true",
+              "withdrawFee": "0.00000029",
+              "extraWithdrawFee": "0",
+              "depositConfirm": "15",
+              "withdrawConfirm": "60",
+              "minDepositAmount": "0.00000208",
+              "minWithdrawAmount": "0.00010405",
+              "browserUrl": "https://bscscan.com/tx/",
+              "contractAddress": "0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c",
+              "withdrawStep": "0",
+              "withdrawMinScale": "8",
+              "congestion": "normal"
+            },
+            {
+              "chain": "LIGHTNING",
+              "needTag": "false",
+              "withdrawable": "false",
+              "rechargeable": "false",
+              "withdrawFee": "0.00001",
+              "extraWithdrawFee": "0",
+              "depositConfirm": "1",
+              "withdrawConfirm": "6",
+              "minDepositAmount": "0.000001",
+              "minWithdrawAmount": "0.00002",
+              "browserUrl": "",
+              "contractAddress": 42,
+              "withdrawStep": "0",
+              "withdrawMinScale": "8",
+              "congestion": "normal"
+            }
+          ],
+          "areaCoin": "no"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bitget.uta.reality.dividends",
+    "case": "reality-dividends:data.list.0.splitDenominator",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162823066,
+      "data": {
+        "list": [
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1790697600000",
+            "recordDate": "1791907200000",
+            "exrightDate": "1791907200000",
+            "dividendDate": "1793203200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": 42
+          },
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1782230400000",
+            "recordDate": "1783267200000",
+            "exrightDate": "1783267200000",
+            "dividendDate": "1784563200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          }
+        ],
+        "cursor": "35014942"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.dividends",
+    "case": "reality-dividends:data.list.0.splitNumerator",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162823066,
+      "data": {
+        "list": [
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1790697600000",
+            "recordDate": "1791907200000",
+            "exrightDate": "1791907200000",
+            "dividendDate": "1793203200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": 42,
+            "splitDenominator": null
+          },
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1782230400000",
+            "recordDate": "1783267200000",
+            "exrightDate": "1783267200000",
+            "dividendDate": "1784563200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          }
+        ],
+        "cursor": "35014942"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.dividends",
+    "case": "reality-dividends:data.list.0.splitValidDate",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162823066,
+      "data": {
+        "list": [
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1790697600000",
+            "recordDate": "1791907200000",
+            "exrightDate": "1791907200000",
+            "dividendDate": "1793203200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": 42,
+            "splitNumerator": null,
+            "splitDenominator": null
+          },
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1782230400000",
+            "recordDate": "1783267200000",
+            "exrightDate": "1783267200000",
+            "dividendDate": "1784563200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          }
+        ],
+        "cursor": "35014942"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.dividends",
+    "case": "reality-dividends:data.list.0.stockDividendPerShare",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162823066,
+      "data": {
+        "list": [
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1790697600000",
+            "recordDate": "1791907200000",
+            "exrightDate": "1791907200000",
+            "dividendDate": "1793203200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": 42,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          },
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1782230400000",
+            "recordDate": "1783267200000",
+            "exrightDate": "1783267200000",
+            "dividendDate": "1784563200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          }
+        ],
+        "cursor": "35014942"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.dividends",
+    "case": "reality-dividends:data.list.1.splitDenominator",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162823066,
+      "data": {
+        "list": [
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1790697600000",
+            "recordDate": "1791907200000",
+            "exrightDate": "1791907200000",
+            "dividendDate": "1793203200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          },
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1782230400000",
+            "recordDate": "1783267200000",
+            "exrightDate": "1783267200000",
+            "dividendDate": "1784563200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": 42
+          }
+        ],
+        "cursor": "35014942"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.dividends",
+    "case": "reality-dividends:data.list.1.splitNumerator",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162823066,
+      "data": {
+        "list": [
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1790697600000",
+            "recordDate": "1791907200000",
+            "exrightDate": "1791907200000",
+            "dividendDate": "1793203200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          },
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1782230400000",
+            "recordDate": "1783267200000",
+            "exrightDate": "1783267200000",
+            "dividendDate": "1784563200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": 42,
+            "splitDenominator": null
+          }
+        ],
+        "cursor": "35014942"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.dividends",
+    "case": "reality-dividends:data.list.1.splitValidDate",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162823066,
+      "data": {
+        "list": [
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1790697600000",
+            "recordDate": "1791907200000",
+            "exrightDate": "1791907200000",
+            "dividendDate": "1793203200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          },
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1782230400000",
+            "recordDate": "1783267200000",
+            "exrightDate": "1783267200000",
+            "dividendDate": "1784563200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": 42,
+            "splitNumerator": null,
+            "splitDenominator": null
+          }
+        ],
+        "cursor": "35014942"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.dividends",
+    "case": "reality-dividends:data.list.1.stockDividendPerShare",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162823066,
+      "data": {
+        "list": [
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1790697600000",
+            "recordDate": "1791907200000",
+            "exrightDate": "1791907200000",
+            "dividendDate": "1793203200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": null,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          },
+          {
+            "type": "cash_dividend",
+            "announcementDate": "1782230400000",
+            "recordDate": "1783267200000",
+            "exrightDate": "1783267200000",
+            "dividendDate": "1784563200000",
+            "dividendPerShare": "0.1500000000000000",
+            "stockDividendPerShare": 42,
+            "splitValidDate": null,
+            "splitNumerator": null,
+            "splitDenominator": null
+          }
+        ],
+        "cursor": "35014942"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.earnings-forecast",
+    "case": "reality-earnings-forecast:data.publicationDeadline",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162823794,
+      "data": {
+        "fiscalYear": "2029",
+        "publicationDeadline": 42,
+        "isActual": false,
+        "revenue": "333669.3500",
+        "ebit": "262105.1400",
+        "netIncomeParent": "210138.0500",
+        "eps": "185.7300",
+        "bps": "500.2900",
+        "cfps": "194.1300",
+        "roe": "37.1200",
+        "roa": "",
+        "currency": "USD"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.inner-trades",
+    "case": "reality-inner-trades:data.list.0.designatedExerciseDate",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162825231,
+      "data": {
+        "list": [
+          {
+            "reporterName": "Deboer Scott J",
+            "issueOrgName": "MICRON TECHNOLOGY INC[MU]",
+            "endDate": "1792080000000",
+            "announcementDate": "1792425600000",
+            "innerType": "Officer",
+            "position": "Pres. & Chief Tech & Prod Offr",
+            "securityTitle": "Common Stock",
+            "tradeDate": "1792080000000",
+            "designatedExerciseDate": 42,
+            "innerTradeType": "S",
+            "actionType": "decrease",
+            "tradeVolume": "0.5720000000000000",
+            "tradePrice": "902.0100000000000000",
+            "holdingType": "direct",
+            "indirectHoldingStatement": "",
+            "postTradeQuantity": "147430.0000000000000000"
+          },
+          {
+            "reporterName": "Deboer Scott J",
+            "issueOrgName": "MICRON TECHNOLOGY INC[MU]",
+            "endDate": "1792080000000",
+            "announcementDate": "1792425600000",
+            "innerType": "Officer",
+            "position": "Pres. & Chief Tech & Prod Offr",
+            "securityTitle": "Common Stock",
+            "tradeDate": "1792080000000",
+            "designatedExerciseDate": null,
+            "innerTradeType": "S",
+            "actionType": "decrease",
+            "tradeVolume": "100.0000000000000000",
+            "tradePrice": "901.0000000000000000",
+            "holdingType": "direct",
+            "indirectHoldingStatement": "",
+            "postTradeQuantity": "147431.0000000000000000"
+          }
+        ],
+        "cursor": "8108235"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.inner-trades",
+    "case": "reality-inner-trades:data.list.1.designatedExerciseDate",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162825231,
+      "data": {
+        "list": [
+          {
+            "reporterName": "Deboer Scott J",
+            "issueOrgName": "MICRON TECHNOLOGY INC[MU]",
+            "endDate": "1792080000000",
+            "announcementDate": "1792425600000",
+            "innerType": "Officer",
+            "position": "Pres. & Chief Tech & Prod Offr",
+            "securityTitle": "Common Stock",
+            "tradeDate": "1792080000000",
+            "designatedExerciseDate": null,
+            "innerTradeType": "S",
+            "actionType": "decrease",
+            "tradeVolume": "0.5720000000000000",
+            "tradePrice": "902.0100000000000000",
+            "holdingType": "direct",
+            "indirectHoldingStatement": "",
+            "postTradeQuantity": "147430.0000000000000000"
+          },
+          {
+            "reporterName": "Deboer Scott J",
+            "issueOrgName": "MICRON TECHNOLOGY INC[MU]",
+            "endDate": "1792080000000",
+            "announcementDate": "1792425600000",
+            "innerType": "Officer",
+            "position": "Pres. & Chief Tech & Prod Offr",
+            "securityTitle": "Common Stock",
+            "tradeDate": "1792080000000",
+            "designatedExerciseDate": 42,
+            "innerTradeType": "S",
+            "actionType": "decrease",
+            "tradeVolume": "100.0000000000000000",
+            "tradePrice": "901.0000000000000000",
+            "holdingType": "direct",
+            "indirectHoldingStatement": "",
+            "postTradeQuantity": "147431.0000000000000000"
+          }
+        ],
+        "cursor": "8108235"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.share-capital-change",
+    "case": "reality-share-capital-change:data.otherShares",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162825944,
+      "data": {
+        "announcementDate": "1795449600000",
+        "changeDate": "1794931200000",
+        "totalShares": "1280934313.0000000000000000",
+        "commonShares": "1280934313.0000000000000000",
+        "preferredShares": null,
+        "otherShares": 42,
+        "specialExplain": "",
+        "changeReason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.share-capital-change",
+    "case": "reality-share-capital-change:data.preferredShares",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162825944,
+      "data": {
+        "announcementDate": "1795449600000",
+        "changeDate": "1794931200000",
+        "totalShares": "1280934313.0000000000000000",
+        "commonShares": "1280934313.0000000000000000",
+        "preferredShares": 42,
+        "otherShares": null,
+        "specialExplain": "",
+        "changeReason": ""
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.states",
+    "case": "reality-states:data",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162829517,
+      "data": 42
+    }
+  },
+  {
+    "id": "bitget.uta.reality.stock-info",
+    "case": "reality-stock-info:data.0.name",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162830219,
+      "data": [
+        {
+          "symbol": "RAAPLUSDT",
+          "code": "AAPL",
+          "name": 42,
+          "tradingPeriod": [
+            "overnight",
+            "pre_market",
+            "regular",
+            "after_hours"
+          ],
+          "weekendTradable": "yes"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bitget.uta.reality.suspension-resumption-info",
+    "case": "reality-suspension-resumption-info:data.suspensionPrice",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162827367,
+      "data": {
+        "code": "MU",
+        "name": "Micron Technology, Inc.",
+        "suspensionDate": "1328198400000",
+        "suspensionTime": "13:33:53",
+        "suspensionReason": "News and Resumption Times\nThe news has been fully disseminated through a Regulation FD compliant method(s); or NASDAQ has determined either that system misuse or malfunction that caused extraordinary market activity will no longer have a material effect on the market for the security or that system misuse or malfunction is not the cause of the extraordinary market activity; or NASDAQ has determined the conditions which led to a halt in an Exchange-Traded Fund are no longer present. Two times will be displayed: (1) the time when market participants can enter quotations, followed by (2) the time the security will be released for trading. All trade halt and resumption times will be posted in HH:MM:SS format.",
+        "suspensionPrice": 42,
+        "resumptionDate": "1328198400000",
+        "resumptionQuoteTime": "18:00:00",
+        "resumptionTradingTime": "18:05:00"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.valuation-indicators",
+    "case": "reality-valuation-indicators:data.equityValue",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162828049,
+      "data": {
+        "date": "1797004800000",
+        "pb": "17.8962000000000000",
+        "pbEd": "7.0051000000000000",
+        "pbPd": "7.0051000000000000",
+        "pbMrq": "7.0051000000000000",
+        "pe": "113.5200000000000000",
+        "peLyr": "11.4082000000000000",
+        "peTtmEd": "11.4082000000000000",
+        "peTtmPd": "11.4082000000000000",
+        "ps": "25.9336000000000000",
+        "psLyr": "7.2780000000000000",
+        "psTtmEd": "7.2780000000000000",
+        "psTtmPd": "7.2780000000000000",
+        "pcf": "55.3122000000000000",
+        "pcfNet": "373.6881000000000000",
+        "pcfNetTtmEd": "33.7223000000000000",
+        "pcfNetTtmPd": "33.7223000000000000",
+        "pcfTtmEd": "10.8096000000000000",
+        "pcfTtmPd": "10.8096000000000000",
+        "evEbitda": "54.1524000000000000",
+        "equityValue": 42,
+        "grossEv": "6537699878994.4000000000000000",
+        "netEv": "6279966690594.4000000000000000",
+        "tmvUsd": "969347041362.7500000000000000",
+        "cirTmvUsd": "969347041362.7500000000000000",
+        "dividendYieldTtm": "0.0747000000000000"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.market.cash-dividend-records",
+    "case": "dividends-paid:bad-shape-0",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162818733,
+      "data": null
+    }
+  },
+  {
+    "id": "bitget.uta.market.cash-dividend-records",
+    "case": "dividends-paid:bad-shape-1",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162818733,
+      "data": {}
+    }
+  },
+  {
+    "id": "bitget.uta.market.cash-dividend-records",
+    "case": "dividends-paid:bad-shape-2",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162818733,
+      "data": {
+        "list": []
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.market.cash-dividend-records",
+    "case": "dividends-paid:bad-shape-3",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162818733,
+      "data": {
+        "list": "bad"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.market.cash-dividend-records",
+    "case": "dividends-paid:bad-shape-4",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162818733,
+      "data": {
+        "market": "US",
+        "daylightType": "standard",
+        "stateList": [
+          {
+            "state": 42
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.states",
+    "case": "reality-states:bad-shape-0",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162829517,
+      "data": null
+    }
+  },
+  {
+    "id": "bitget.uta.reality.states",
+    "case": "reality-states:bad-shape-1",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162829517,
+      "data": {}
+    }
+  },
+  {
+    "id": "bitget.uta.reality.states",
+    "case": "reality-states:bad-shape-2",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162829517,
+      "data": {
+        "list": []
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.states",
+    "case": "reality-states:bad-shape-3",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162829517,
+      "data": {
+        "list": "bad"
+      }
+    }
+  },
+  {
+    "id": "bitget.uta.reality.states",
+    "case": "reality-states:bad-shape-4",
+    "payload": {
+      "code": "00000",
+      "msg": "success",
+      "requestTime": 1797162829517,
+      "data": {
+        "market": "US",
+        "daylightType": "standard",
+        "stateList": [
+          {
+            "state": 42
+          }
+        ]
+      }
+    }
+  }
+]

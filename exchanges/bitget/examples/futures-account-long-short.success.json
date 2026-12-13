@@ -1,0 +1,13 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "longAccountRatio": "0.01",
+      "longShortAccountRatio": "1.2",
+      "shortAccountRatio": "0.12",
+      "ts": "1714020600000"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1656589586807
+}

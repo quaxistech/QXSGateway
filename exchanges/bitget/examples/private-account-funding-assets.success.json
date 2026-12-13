@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "available": "0.01",
+      "balance": "0.01",
+      "coin": "BGB",
+      "frozen": "0"
+    },
+    {
+      "available": "0.04",
+      "balance": "0.04",
+      "coin": "USDT",
+      "frozen": "0"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1750396239013
+}

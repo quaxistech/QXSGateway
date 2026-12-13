@@ -3,6 +3,8 @@
 #include "access/policy.hpp"
 #include "execution/http_response.hpp"
 #include <shared_mutex>
+#include <tuple>
+#include <set>
 #include <span>
 #include <algorithm>
 
@@ -29,6 +31,9 @@ namespace quaxis::gateway::access {
     private:
         friend class PrivateExecutor;
         mutable std::shared_mutex mutex_;std::shared_ptr<const Policy> current_;
+        using ProofKey=std::tuple<std::string,std::string,std::uint64_t>;
+        struct ProofEntry {std::set<std::string,std::less<>> claims;execution::Clock::time_point expires;};
+        std::map<ProofKey,ProofEntry> proofs_;
     };
     struct SigningTime {std::int64_t timestamp_ms=0;std::chrono::milliseconds uncertainty{0};};
     // Не используем wall-clock fallback при отсутствии/устаревании sample.
@@ -59,6 +64,10 @@ namespace quaxis::gateway::access {
         std::function<std::expected<std::string,Status>(std::string_view)> parameters;
         std::function<CommandState(const execution::HttpResult&,std::string_view)> evidence;
     };
+    struct AccountProofRule {
+        std::string read_operation,read_path,permission;
+        std::function<std::expected<std::set<std::string,std::less<>>,Status>(const Account&,const Account&,const execution::HttpResult&)> validate;
+    };
     struct PrivateContract {
         std::string operation,exchange,profile,revision,auth,time_profile,path;
         // Точный проверенный public REST time endpoint. Не из клиентского JSON.
@@ -78,6 +87,7 @@ namespace quaxis::gateway::access {
         // Internal lifecycle commands may only enter via the reviewed
         // session broker, never directly from external /v1/call.
         bool session_only=false;
+        std::optional<AccountProofRule> binding{};
         [[nodiscard]] bool matches(const catalog::ResolvedOperation&) const;
     };
     using PrivateContracts=std::map<std::string,PrivateContract,std::less<>>;
@@ -115,6 +125,7 @@ namespace quaxis::gateway::access {
         const std::size_t read_retries_,response_limit_;
         const bool control_lane_;
         struct Retry {bool allowed=false;std::chrono::milliseconds cooldown{0};};
+        [[nodiscard]] PrivateResult execute_unchecked(const PrivateInvocation&,const PrivateContract&,qxs::ops::Control);
         [[nodiscard]] PrivateResult execute_once(const PrivateInvocation&,const PrivateContract&,qxs::ops::Control,Retry&);
     };
 }

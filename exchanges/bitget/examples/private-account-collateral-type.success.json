@@ -1,0 +1,9 @@
+{
+  "code": "00000",
+  "data": {
+    "collateralCoins": "BTC,ETH,USDT",
+    "collateralType": "custom"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

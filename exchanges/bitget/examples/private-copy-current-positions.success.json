@@ -1,0 +1,21 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "avgPrice": "50000.00",
+        "createdTime": "1740000000000",
+        "holdMode": "hedge_mode",
+        "leverage": "10",
+        "marginCoin": "USDT",
+        "marginMode": "crossed",
+        "posSide": "long",
+        "positionId": "9876543210",
+        "symbol": "BTCUSDT",
+        "total": "0.01"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

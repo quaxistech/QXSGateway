@@ -1,0 +1,58 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "items": {
+        "properties": {
+          "coin": {
+            "type": "string"
+          },
+          "tiers": {
+            "items": {
+              "properties": {
+                "leverage": {
+                  "type": "string"
+                },
+                "maxTierValue": {
+                  "type": "string"
+                },
+                "minTierValue": {
+                  "type": "string"
+                },
+                "mmr": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": "string"
+                }
+              },
+              "type": "object",
+              "additionalProperties": true
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "additionalProperties": true
+      },
+      "type": "array"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

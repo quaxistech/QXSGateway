@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "coin": "BTC",
+      "tiers": [
+        {
+          "leverage": "10",
+          "maxTierValue": "50000",
+          "minTierValue": "0",
+          "mmr": "0.05",
+          "tier": "1"
+        }
+      ]
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1784618341109
+}

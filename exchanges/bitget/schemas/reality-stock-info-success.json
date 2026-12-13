@@ -1,0 +1,71 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "tradingPeriod": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pre_market",
+                  "regular",
+                  "after_hours",
+                  "overnight"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "pre_market",
+                    "regular",
+                    "after_hours",
+                    "overnight"
+                  ]
+                }
+              }
+            ]
+          },
+          "weekendTradable": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "additionalProperties": true
+      },
+      "type": "array"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

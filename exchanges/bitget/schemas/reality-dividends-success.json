@@ -1,0 +1,86 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "list": {
+          "items": {
+            "properties": {
+              "announcementDate": {
+                "type": "string"
+              },
+              "dividendDate": {
+                "type": "string"
+              },
+              "dividendPerShare": {
+                "type": "string"
+              },
+              "exrightDate": {
+                "type": "string"
+              },
+              "recordDate": {
+                "type": "string"
+              },
+              "splitDenominator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "splitNumerator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "splitValidDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "stockDividendPerShare": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "additionalProperties": true
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "cursor",
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

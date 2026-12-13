@@ -1,0 +1,15 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1233319323918499840",
+    "list": [
+      {
+        "holdingNum": "120000000",
+        "holdingRatio": "0.109",
+        "name": "The Vanguard Group, Inc."
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

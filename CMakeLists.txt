@@ -102,7 +102,7 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     add_library(QXSGateway::websocket ALIAS gateway_ws_execution)
     # QXS::server/journal остаются владельцами сетевых и DB протоколов.
     find_package(OpenSSL 3.0 REQUIRED)
-    add_library(gateway_access STATIC src/access/policy.cpp src/access/private_execution.cpp src/access/private_ws.cpp src/access/service.cpp)
+    add_library(gateway_access STATIC src/access/policy.cpp src/access/private_execution.cpp src/access/private_ws.cpp src/access/service.cpp src/exchanges/bitget/private_rest.cpp)
     target_link_libraries(gateway_access PUBLIC gateway_config gateway_http_execution gateway_ws_execution
         QXS::server gateway_journal QXS::crypto QXS::concurrency gateway_runtime PRIVATE OpenSSL::Crypto gateway_build_options)
     add_library(QXSGateway::access ALIAS gateway_access)
@@ -219,7 +219,11 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
         set_tests_properties(gateway.ws_codec gateway.ws_engine gateway.ws_bingx gateway.ws_transport PROPERTIES TIMEOUT 90)
         add_test(NAME gateway.source_inventory COMMAND ${Python3_EXECUTABLE}
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/source_inventory_test.py")
-        set_tests_properties(gateway.source_contracts gateway.source_inventory PROPERTIES TIMEOUT 120)
+        add_test(NAME gateway.bitget_review COMMAND ${Python3_EXECUTABLE}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_review_test.py")
+        add_test(NAME gateway.bitget_public COMMAND ${Python3_EXECUTABLE}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_public_test.py")
+        set_tests_properties(gateway.source_contracts gateway.source_inventory gateway.bitget_review gateway.bitget_public PROPERTIES TIMEOUT 120)
         add_test(NAME gateway.sbe_schema COMMAND ${Python3_EXECUTABLE}
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/sbe_schema_test.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/exchanges/bitget/schemas/sbe/bitget-v5.xml")
@@ -232,6 +236,12 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
         target_link_libraries(gateway_access_test PRIVATE gateway_access gateway_build_options)
         add_test(NAME gateway.access COMMAND gateway_access_test)
         set_tests_properties(gateway.access PROPERTIES TIMEOUT 60)
+        add_executable(gateway_bitget_private_test tests/unit/bitget_private_test.cpp)
+        target_link_libraries(gateway_bitget_private_test PRIVATE gateway_access gateway_build_options)
+        add_test(NAME gateway.bitget_private COMMAND gateway_bitget_private_test "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        add_test(NAME gateway.bitget_r8 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_r8_test.py")
+        add_test(NAME gateway.bitget_r9 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_r9_test.py")
+        set_tests_properties(gateway.bitget_private gateway.bitget_r8 gateway.bitget_r9 PROPERTIES TIMEOUT 120)
         if(TARGET gatewayd)
             add_executable(gateway_secure_fixture tests/integration/secure_fixture.cpp)
             target_link_libraries(gateway_secure_fixture PRIVATE gateway_access gateway_build_options)

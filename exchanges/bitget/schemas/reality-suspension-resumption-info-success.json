@@ -1,0 +1,58 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "resumptionDate": {
+          "type": "string"
+        },
+        "resumptionQuoteTime": {
+          "type": "string"
+        },
+        "resumptionTradingTime": {
+          "type": "string"
+        },
+        "suspensionDate": {
+          "type": "string"
+        },
+        "suspensionPrice": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "suspensionReason": {
+          "type": "string"
+        },
+        "suspensionTime": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

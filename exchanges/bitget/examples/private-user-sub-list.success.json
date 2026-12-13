@@ -1,0 +1,47 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "18484",
+    "hasNext": false,
+    "list": [
+      {
+        "accountMode": "CLASSIC",
+        "createdTime": "1740129303268",
+        "custodyChannel": "copper",
+        "isCustodyManaged": false,
+        "note": "xxxx",
+        "status": "normal",
+        "subUid": "xxx",
+        "type": "virtual",
+        "updatedTime": "1740129303268",
+        "username": "llt****@virtual-bitget.com"
+      },
+      {
+        "accountMode": "UNIFIED",
+        "createdTime": "1740211445018",
+        "custodyChannel": "",
+        "isCustodyManaged": false,
+        "note": "xxx",
+        "status": "normal",
+        "subUid": "xxx",
+        "type": "virtual",
+        "updatedTime": "1740211445018",
+        "username": "zml****@virtual-bitget.com"
+      },
+      {
+        "accountMode": "UNIFIED",
+        "createdTime": "1740131800692",
+        "custodyChannel": "",
+        "isCustodyManaged": false,
+        "note": "xxx",
+        "status": "freeze",
+        "subUid": "xxx",
+        "type": "virtual",
+        "updatedTime": "1740212129476",
+        "username": "tmr****@virtual-bitget.com"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740212430491
+}

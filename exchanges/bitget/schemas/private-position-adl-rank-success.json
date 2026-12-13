@@ -1,0 +1,71 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "adlPositionRank": {
+              "type": "string"
+            },
+            "adlRank": {
+              "type": "string"
+            },
+            "holdSide": {
+              "type": "string"
+            },
+            "marginCoin": {
+              "type": "string"
+            },
+            "symbol": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "adlPositionRank": {
+                "type": "string"
+              },
+              "adlRank": {
+                "type": "string"
+              },
+              "holdSide": {
+                "type": "string"
+              },
+              "marginCoin": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

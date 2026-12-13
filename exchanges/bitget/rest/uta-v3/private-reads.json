@@ -1,0 +1,985 @@
+[
+  {
+    "id": "bitget.uta.account.info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-account-info-request.json",
+    "response_variants": {
+      "success": "private-account-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.info",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.settings",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/settings",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-account-settings-request.json",
+    "response_variants": {
+      "success": "private-account-settings-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.settings",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.deduct-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/deduct-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-account-deduct-info-request.json",
+    "response_variants": {
+      "success": "private-account-deduct-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.deduct-info",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.delta-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/delta-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-account-delta-info-request.json",
+    "response_variants": {
+      "success": "private-account-delta-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.delta-info",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.assets",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/assets",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-account-assets-request.json",
+    "response_variants": {
+      "success": "private-account-assets-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.assets",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.fee-rate",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/fee-rate",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "rpiFlag",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-fee-rate-request.json",
+    "response_variants": {
+      "success": "private-account-fee-rate-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.fee-rate",
+        "scope": "uid",
+        "max": 3,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.funding-assets",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/funding-assets",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-funding-assets-request.json",
+    "response_variants": {
+      "success": "private-account-funding-assets-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.funding-assets",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.collateral-type",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/collateral-type",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-account-collateral-type-request.json",
+    "response_variants": {
+      "success": "private-account-collateral-type-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.collateral-type",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.max-transferable",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/max-transferable",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-max-transferable-request.json",
+    "response_variants": {
+      "success": "private-account-max-transferable-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.max-transferable",
+        "scope": "uid",
+        "max": 3,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.max-withdrawal",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/max-withdrawal",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-max-withdrawal-request.json",
+    "response_variants": {
+      "success": "private-account-max-withdrawal-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.max-withdrawal",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.convert-records",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/convert-records",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "fromCoin",
+        "in": "query"
+      },
+      {
+        "name": "toCoin",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-convert-records-request.json",
+    "response_variants": {
+      "success": "private-account-convert-records-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.convert-records",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.max-borrowable",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/max-borrowable",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-max-borrowable-request.json",
+    "response_variants": {
+      "success": "private-account-max-borrowable-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.max-borrowable",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.payment-coins",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/payment-coins",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-account-payment-coins-request.json",
+    "response_variants": {
+      "success": "private-account-payment-coins-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.payment-coins",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.repayable-coins",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/repayable-coins",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-account-repayable-coins-request.json",
+    "response_variants": {
+      "success": "private-account-repayable-coins-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.repayable-coins",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.all-fee-rate",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/all-fee-rate",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-all-fee-rate-request.json",
+    "response_variants": {
+      "success": "private-account-all-fee-rate-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.all-fee-rate",
+        "scope": "uid",
+        "max": 3,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/risk-position",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.eligible-discount-rate",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/eligible-discount-rate",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-eligible-discount-rate-request.json",
+    "response_variants": {
+      "success": "private-account-eligible-discount-rate-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.eligible-discount-rate",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/risk-position",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.eligible-loan-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/eligible-loan-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-eligible-loan-info-request.json",
+    "response_variants": {
+      "success": "private-account-eligible-loan-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.eligible-loan-info",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/risk-position",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.eligible-margin-tier",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/eligible-margin-tier",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-eligible-margin-tier-request.json",
+    "response_variants": {
+      "success": "private-account-eligible-margin-tier-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.eligible-margin-tier",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/risk-position",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.eligible-symbols",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/eligible-symbols",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-eligible-symbols-request.json",
+    "response_variants": {
+      "success": "private-account-eligible-symbols-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.eligible-symbols",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/risk-position",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.account.small-assets",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/convert/small-assets",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "accountType",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-small-assets-request.json",
+    "response_variants": {
+      "success": "private-account-small-assets-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.small-assets",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/small-assets",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.trade.order-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/trade/order-info",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "clientOid",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-trade-order-info-request.json",
+    "response_variants": {
+      "success": "private-trade-order-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.order-info",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.trade.fills",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/trade/fills",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "execVenue",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-trade-fills-request.json",
+    "response_variants": {
+      "success": "private-trade-fills-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.fills",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.trade.history-orders",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/trade/history-orders",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-trade-history-orders-request.json",
+    "response_variants": {
+      "success": "private-trade-history-orders-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.history-orders",
+        "scope": "uid",
+        "max": 20,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.trade.loan-data",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/trade/loan-data",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "private-trade-loan-data-request.json",
+    "response_variants": {
+      "success": "private-trade-loan-data-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.loan-data",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.interest-rate-history",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/interest-rate-history",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "level",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-market-interest-rate-history-request.json",
+    "response_variants": {
+      "success": "private-market-interest-rate-history-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.interest-rate-history",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/market/trading-risk-rules",
+    "verified_at": "2026-12-13"
+  }
+]

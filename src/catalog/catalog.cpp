@@ -273,6 +273,7 @@ namespace quaxis::gateway::catalog
             auto schemas=Schemas::compile(std::move(documents));
             if (!schemas) throw LoadError{Issue::unsupported_contract,"schemas",schemas.error()};
             auto revision=std::shared_ptr<Revision>(new Revision(std::move(id),std::move(exchange),std::move(*schemas)));
+            revision->request_check_=trust.request_check;
             auto profile_doc=reader.read(text(manifest,"profiles"));
             const auto& profiles=array(profile_doc); require(!profiles.empty() && profiles.size() <= max_profiles);
             for (const auto& item : profiles) {
@@ -396,21 +397,31 @@ namespace quaxis::gateway::catalog
                     for (const auto& name : mapped_paths)
                         require(required_fields.contains(request_schema) && required_fields.at(request_schema).contains(name));
                     std::optional<CursorPagination> cursor;
+                    PaginationMode pagination_mode=PaginationMode::none;
                     const auto& pagination=at(o,"pagination");
                     if (pagination.is_string()) {
-                        if (string(pagination)!="none") throw Unsupported{};
+                        const auto mode=string(pagination);
+                        if(mode=="page")pagination_mode=PaginationMode::page;
+                        else if(mode=="time_range")pagination_mode=PaginationMode::time_range;
+                        else if(mode!="none")throw Unsupported{};
+                        require(pagination_mode==PaginationMode::none || effect==Effect::read);
                     } else {
                         const auto& pg=object(pagination);
                         fields(pg,{{"kind",F::string},{"request_parameter",F::string},{"response_path",F::array},
-                            {"disabled_when",F::object,false}});
-                        if (text(pg,"kind")!="cursor") throw Unsupported{};
+                            {"disabled_when",F::object,false},{"has_more_path",F::array,false}});
+                        const auto kind=text(pg,"kind");
+                        if(kind!="cursor" && kind!="last_item_cursor" && kind!="min_item_cursor")throw Unsupported{};
                         CursorPagination value{identifier(pg,"request_parameter"),{}};
+                        value.last_array_item=kind=="last_item_cursor";
+                        value.min_array_item=kind=="min_item_cursor";
+                        pagination_mode=value.last_array_item?PaginationMode::last_item_cursor:
+                            value.min_array_item?PaginationMode::min_item_cursor:PaginationMode::cursor;
                         const auto found=std::ranges::find_if(parameters,[&](const Parameter& p){
                             return p.name==value.request_parameter && p.location==Location::query && p.serialization==Serialization::scalar;
                         });
                         require(found!=parameters.end());
                         const auto& response=array(at(pg,"response_path"));
-                        require(!response.empty() && response.size()<=16);
+                        require(!response.empty() && response.size()<=16 && (!(value.last_array_item||value.min_array_item) || response.size()>=2));
                         for (const auto& entry:response) {
                             auto segment=string(entry); require(valid_identifier(segment));
                             value.response_path.push_back(std::move(segment));
@@ -421,6 +432,12 @@ namespace quaxis::gateway::catalog
                             auto name=identifier(rule,"parameter"), disabled_value=text(rule,"value");
                             require(mapped.contains(name) && name!=value.request_parameter && valid_identifier(disabled_value));
                             value.disabled_when=std::pair{std::move(name),std::move(disabled_value)};
+                        }
+                        if(const auto* more=pg.if_contains("has_more_path")){
+                            const auto& segments=array(*more);
+                            require(kind=="cursor"&&!segments.empty()&&segments.size()<=16);
+                            for(const auto& entry:segments){auto segment=string(entry);require(valid_identifier(segment));value.has_more_path.push_back(std::move(segment));}
+                            require(value.has_more_path!=value.response_path);
                         }
                         require(effect==Effect::read);
                         cursor=std::move(value);
@@ -465,7 +482,7 @@ namespace quaxis::gateway::catalog
                         public_data?Access::public_data:Access::private_account,effect,ttl.has_value()},method,path,std::move(auth),
                         std::move(source),std::move(date),std::move(request_schema),
                         {permissions.begin(),permissions.end()},std::move(parameters),std::move(variants),
-                        std::move(limits),retry=="safe_read",ttl,timeout,c->second.status,body_format,std::move(cursor)};
+                        std::move(limits),retry=="safe_read",ttl,timeout,c->second.status,body_format,std::move(cursor),pagination_mode};
                     require(revision->operations_.emplace(op_id,std::move(op)).second);
                 }
             }
@@ -539,7 +556,11 @@ namespace quaxis::gateway::catalog
         const auto e=p->second.find(code); return e==p->second.end()?nullptr:&e->second;
     }
     Verdict Revision::validate_request(std::string_view id,const bj::value& value) const {
-        const auto* op=find(id); return op?schemas_.validate(op->request_schema,value):Verdict::indeterminate;
+        const auto* op=find(id); if(!op)return Verdict::indeterminate;
+        const auto verdict=schemas_.validate(op->request_schema,value);
+        if(verdict!=Verdict::valid || !request_check_)return verdict;
+        // Callback статически закреплён в immutable revision, не задаётся клиентом.
+        return value.is_object() && request_check_(*op,value.as_object())?Verdict::valid:Verdict::invalid;
     }
     Verdict Revision::validate_response(std::string_view id,std::string_view variant,const bj::value& value) const {
         const auto* op=find(id); if (!op) return Verdict::indeterminate;
@@ -547,7 +568,7 @@ namespace quaxis::gateway::catalog
         return s==op->response_variants.end()?Verdict::indeterminate:schemas_.validate(s->second,value);
     }
     bool Revision::compatible_with(const Revision& previous) const {
-        if (exchange_ != previous.exchange_ || id_ == previous.id_ || !protocols_.compatible_with(previous.protocols_)) return false;
+        if (exchange_ != previous.exchange_ || id_ == previous.id_ || request_check_!=previous.request_check_ || !protocols_.compatible_with(previous.protocols_)) return false;
         for (const auto& [key,old] : previous.operations_) {
             const auto* current=find(key); if (!current) continue;
             const auto& a=old.identity; const auto& b=current->identity;

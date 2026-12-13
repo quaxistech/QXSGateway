@@ -1,0 +1,24 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "coin": "BTC",
+      "list": [
+        {
+          "discountRate": "0.85",
+          "tierStartValue": "0"
+        },
+        {
+          "discountRate": "0.70",
+          "tierStartValue": "10000"
+        },
+        {
+          "discountRate": "0.50",
+          "tierStartValue": "20000"
+        }
+      ]
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1730911874605
+}

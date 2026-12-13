@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "balance": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "coin": {
+                "type": "string"
+              },
+              "fee": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "positionAmount": {
+                "type": "string"
+              },
+              "positionBalance": {
+                "type": "string"
+              },
+              "positionType": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "ts": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

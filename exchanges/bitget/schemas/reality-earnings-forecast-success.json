@@ -1,0 +1,67 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "bps": {
+          "type": "string"
+        },
+        "cfps": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "ebit": {
+          "type": "string"
+        },
+        "eps": {
+          "type": "string"
+        },
+        "fiscalYear": {
+          "type": "string"
+        },
+        "isActual": {
+          "type": "boolean"
+        },
+        "netIncomeParent": {
+          "type": "string"
+        },
+        "publicationDeadline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revenue": {
+          "type": "string"
+        },
+        "roa": {
+          "type": "string"
+        },
+        "roe": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

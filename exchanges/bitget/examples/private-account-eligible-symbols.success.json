@@ -1,0 +1,30 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "areaSymbol": "yes",
+      "baseCoin": "rPBR",
+      "buyLimitPriceRatio": "0.1",
+      "category": "MARGIN",
+      "isReality": "yes",
+      "launchTime": "1781101641926",
+      "maintainTime": "",
+      "maxOrderQty": "0",
+      "maxPositionNum": "200",
+      "maxProductOrderNum": "400",
+      "maxSymbolOrderNum": "",
+      "minOrderAmount": "20",
+      "minOrderQty": "0.0001",
+      "pricePrecision": "2",
+      "quantityPrecision": "4",
+      "quoteCoin": "USDT",
+      "quotePrecision": "6",
+      "sellLimitPriceRatio": "0.1",
+      "status": "online",
+      "symbol": "RPBRUSDT",
+      "symbolType": "stock"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1784618341109
+}

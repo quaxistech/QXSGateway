@@ -1,0 +1,95 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "list": {
+          "items": {
+            "properties": {
+              "actionType": {
+                "type": "string"
+              },
+              "announcementDate": {
+                "type": "string"
+              },
+              "designatedExerciseDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "endDate": {
+                "type": "string"
+              },
+              "holdingType": {
+                "type": "string"
+              },
+              "indirectHoldingStatement": {
+                "type": "string"
+              },
+              "innerTradeType": {
+                "type": "string"
+              },
+              "innerType": {
+                "type": "string"
+              },
+              "issueOrgName": {
+                "type": "string"
+              },
+              "position": {
+                "type": "string"
+              },
+              "postTradeQuantity": {
+                "type": "string"
+              },
+              "reporterName": {
+                "type": "string"
+              },
+              "securityTitle": {
+                "type": "string"
+              },
+              "tradeDate": {
+                "type": "string"
+              },
+              "tradePrice": {
+                "type": "string"
+              },
+              "tradeVolume": {
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "additionalProperties": true
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "cursor",
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

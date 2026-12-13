@@ -1,5 +1,7 @@
 # Bitget UTA — источники контрактов
 
+> Исторический snapshot до REST review от 2026-12-13. Текущий кандидат и границы: [stage7 REST review](bitget-stage7-rest-review.md).
+
 Дата snapshot: 2026-12-10. SPEC v1.2. Только современные интерфейсы UTA,
 текущий SBE XML и hosted Agent Hub. Никаких операций старого семейства в корпусе.
 

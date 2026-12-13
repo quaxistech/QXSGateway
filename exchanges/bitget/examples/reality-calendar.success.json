@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": {
+    "regularConfig": [
+      "SATURDAY",
+      "SUNDAY"
+    ],
+    "specificConfig": [
+      {
+        "endTime": "2026-06-19 20:00",
+        "remark": "",
+        "startTime": "2026-06-18 20:00"
+      }
+    ],
+    "timeZone": "EST"
+  },
+  "msg": "success",
+  "requestTime": 1787212600475
+}

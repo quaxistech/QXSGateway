@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "available": "12.5",
+      "cTime": "1740000000000",
+      "coin": "DOGE",
+      "estimatedAmount": "0.8",
+      "estimatedCoin": "BGB",
+      "feeDetail": {
+        "fee": "0.0008",
+        "feeRate": "0.001"
+      }
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

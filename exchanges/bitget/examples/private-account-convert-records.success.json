@@ -1,0 +1,26 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1235780967957364737",
+    "list": [
+      {
+        "fromCoin": "USDT",
+        "fromCoinSize": "281.72276656",
+        "price": "0.0003499",
+        "toCoin": "ETH",
+        "toCoinSize": "0.0986029682",
+        "ts": "1730359119358"
+      },
+      {
+        "fromCoin": "USDT",
+        "fromCoinSize": "3305.13434913",
+        "price": "0.00035",
+        "toCoin": "ETH",
+        "toCoinSize": "1.1567970221",
+        "ts": "1730359063138"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1730369634178
+}

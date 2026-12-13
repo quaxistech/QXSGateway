@@ -1,0 +1,22 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1233319323918499840",
+    "list": [
+      {
+        "announcementDate": "2026-05-10",
+        "dividendDate": "2026-06-15",
+        "dividendPerShare": "0.12",
+        "exrightDate": "2026-06-02",
+        "recordDate": "2026-06-01",
+        "splitDenominator": "",
+        "splitNumerator": "",
+        "splitValidDate": "",
+        "stockDividendPerShare": "",
+        "type": "cash_dividend"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

@@ -80,6 +80,7 @@ namespace quaxis::gateway::access {
         [[nodiscard]] const Identity* identify(std::optional<std::uint32_t> uid,
             std::string_view certificate,std::string_view authorization) const;
         [[nodiscard]] const Identity* principal(std::string_view id) const;
+        [[nodiscard]] const Account* account_by_id(std::string_view id) const {return accounts_.find(id);}
         [[nodiscard]] std::expected<Authorization,Status> authorize(std::string_view principal,
             const OperationIdentity&,std::string_view account_ref) const;
         [[nodiscard]] bool same_authentication(std::string_view id,const Policy& next) const;

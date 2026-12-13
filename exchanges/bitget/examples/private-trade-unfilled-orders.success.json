@@ -1,0 +1,49 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1235058132196622336",
+    "list": [
+      {
+        "amount": "0",
+        "avgPrice": "0",
+        "category": "USDT-FUTURES",
+        "channelCode": "",
+        "clientOid": "111111111111111111",
+        "createdTime": "1730186725663",
+        "cumExecQty": "0",
+        "cumExecValue": "0",
+        "delegateType": "normal",
+        "feeDetail": [
+          {
+            "fee": null,
+            "feeCoin": null
+          }
+        ],
+        "holdMode": "hedge_mode",
+        "marginMode": "crossed",
+        "orderId": "111111111111111111",
+        "orderStatus": "live",
+        "orderType": "limit",
+        "posSide": "long",
+        "price": "45000",
+        "qty": "0.01",
+        "reduceOnly": "NO",
+        "side": "buy",
+        "slLimitPrice": "",
+        "slOrderType": "",
+        "slTriggerBy": "",
+        "stopLoss": "",
+        "stpMode": "none",
+        "symbol": "BTCUSDT",
+        "takeProfit": "",
+        "timeInForce": "gtc",
+        "tpLimitPrice": "",
+        "tpOrderType": "",
+        "tpTriggerBy": "",
+        "updatedTime": "1730186725691"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1730186730084
+}

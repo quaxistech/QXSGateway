@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "122222222222222222",
+    "list": [
+      {
+        "amount": "0.00531168",
+        "balance": "55.10017801",
+        "coin": "BTC",
+        "groupType": "financial",
+        "id": "13111111111111111",
+        "ts": "1745853486185",
+        "type": "interest"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1750135478641
+}

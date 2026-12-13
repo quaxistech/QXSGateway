@@ -1,0 +1,23 @@
+{
+  "code": "00000",
+  "data": {
+    "channel": "official",
+    "channelCode": "6258",
+    "inviterId": "987654321",
+    "ips": "192.168.1.1,192.168.1.2",
+    "parentId": "",
+    "permType": "read-and-write",
+    "permissions": [
+      "uta_mgt",
+      "uta_trade",
+      "withdraw",
+      "copy_futures_position",
+      "copy_futures_order"
+    ],
+    "regisTime": "1704067200000",
+    "traderType": "trader",
+    "userId": "123456789"
+  },
+  "msg": "success",
+  "requestTime": 1744617600000
+}

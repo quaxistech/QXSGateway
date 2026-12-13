@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1233319323918499840",
+    "list": [
+      {
+        "announcementDate": "2026-08-16",
+        "holdingNum": "45000",
+        "holdingRatio": "0.03",
+        "name": "John Smith",
+        "period": "2026Q2",
+        "voteRatio": "0.03"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

@@ -1,0 +1,35 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "131111111111111111",
+    "list": [
+      {
+        "category": "USDT-FUTURES",
+        "clientOid": "131111111111111111",
+        "createdTime": "1750141421721",
+        "execId": "131111111111111111",
+        "execLinkId": "131111111111111111",
+        "execPnl": "-0.002",
+        "execPrice": "106950.1",
+        "execQty": "0.01",
+        "execValue": "1069.501",
+        "feeDetail": [
+          {
+            "fee": "0.6417006",
+            "feeCoin": "USDT"
+          }
+        ],
+        "isRPI": "no",
+        "orderId": "131111111111111111",
+        "orderType": "market",
+        "side": "sell",
+        "symbol": "BTCUSDT",
+        "tradeScope": "taker",
+        "tradeSide": "open",
+        "updatedTime": "1750141421728"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1750142995229
+}

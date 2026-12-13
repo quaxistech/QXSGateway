@@ -16,14 +16,16 @@ namespace quaxis::gateway::catalog
         std::vector<std::pair<std::string,std::string>> headers;
         std::vector<QuotaCharge> charges;
         std::optional<CursorPagination> cursor{};
+        PaginationMode pagination_mode=PaginationMode::none;
         // В query отсутствует начальный '?'; HTTP engine добавляет его
         // ровно один раз. Подписывать нужно именно отправляемые байты.
         [[nodiscard]] std::string target() const;
     };
     enum class CursorIssue { disabled, malformed, too_large, memory_limit };
     // Вход — ранее классифицированный и проверенный success response.
-    // Возвращает nullopt только для явно пустого токена; отсутствие или
-    // неправильный тип поля — ошибка. Функция не делает повторных вызовов.
+    // cursor: пустой токен — конец; has_more_path=false — явный конец.
+    // last_item_cursor/min_item_cursor: пустой массив — конец; ID непустой.
+    // min_item_cursor сравнивает десятичные ID без округления. Ошибка типа/отсутствие — ошибка.
     [[nodiscard]] std::expected<std::optional<std::string>,CursorIssue> read_next_cursor(
         const PreparedHttp&,const boost::json::value&,std::size_t max_bytes=4096);
     // Принимаем исходный strict JSON, а не произвольное округлённое DOM.

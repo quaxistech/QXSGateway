@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": {
+    "dolphinBuyRatio": "1.506897",
+    "dolphinBuyVolume": "1.506897",
+    "dolphinSellRatio": "1.429034",
+    "dolphinSellVolume": "1.429034",
+    "fishBuyRatio": "0.529853",
+    "fishBuyVolume": "0.529853",
+    "fishSellRatio": "0.344032",
+    "fishSellVolume": "0.344032",
+    "whaleBuyRatio": "50.901579",
+    "whaleBuyVolume": "50.901579",
+    "whaleSellRatio": "50.635982",
+    "whaleSellVolume": "50.635982"
+  },
+  "msg": "success",
+  "requestTime": 1656589586807
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "SPOT",
+        "MARGIN",
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES",
+        "OTHER"
+      ]
+    },
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "limit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "additionalProperties": false
+}

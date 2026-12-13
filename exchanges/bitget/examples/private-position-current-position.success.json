@@ -1,0 +1,37 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "available": "119.2068",
+        "avgPrice": "108674",
+        "breakEvenPrice": "109208.6",
+        "cashDividend": "0",
+        "category": "USDT-FUTURES",
+        "closeFeeTotal": "0",
+        "createdTime": "1736378720620",
+        "curRealisedPnl": "0",
+        "frozen": "0",
+        "holdMode": "hedge_mode",
+        "leverage": "3",
+        "liquidationPrice": "43099.9",
+        "marginCoin": "USDT",
+        "marginMode": "crossed",
+        "markPrice": "118097",
+        "mmr": "0.015",
+        "openFeeTotal": "-2842.86603479",
+        "posSide": "long",
+        "positionBalance": "4701531.84941582",
+        "positionStatus": "normal",
+        "profitRate": "0.2391929010498401",
+        "symbol": "BTCUSDT",
+        "total": "119.2068",
+        "totalFunding": "-53076.32433032",
+        "unrealisedPnl": "1124573.04243999",
+        "updatedTime": "1753102803148"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1753103840140
+}

@@ -1,0 +1,13 @@
+{
+  "code": "00000",
+  "data": {
+    "coin": "USDT",
+    "frozenValue": "0",
+    "otcMaxWithdrawal": "100",
+    "spotMaxWithdrawal": "500",
+    "totalMaxWithdrawal": "1600",
+    "utaMaxWithdrawal": "1000"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

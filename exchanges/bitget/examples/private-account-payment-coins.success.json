@@ -1,0 +1,15 @@
+{
+  "code": "00000",
+  "data": {
+    "maxSelection": "1",
+    "paymentCoinList": [
+      {
+        "amount": "293.5",
+        "coin": "ETH",
+        "size": "0.12"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1730189435812
+}

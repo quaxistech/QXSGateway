@@ -1,0 +1,73 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "posSide": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "string"
+              },
+              "slOrderType": {
+                "type": "string"
+              },
+              "slTriggerBy": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "stopLoss": {
+                "type": "string"
+              },
+              "strategyId": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "takeProfit": {
+                "type": "string"
+              },
+              "tpOrderType": {
+                "type": "string"
+              },
+              "tpTriggerBy": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

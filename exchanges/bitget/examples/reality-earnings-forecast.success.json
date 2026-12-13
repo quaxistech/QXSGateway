@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": {
+    "bps": "45.20",
+    "cfps": "12.30",
+    "currency": "USD",
+    "ebit": "9000",
+    "eps": "8.50",
+    "fiscalYear": "2026",
+    "isActual": false,
+    "netIncomeParent": "7500",
+    "publicationDeadline": "2026-09-30",
+    "revenue": "35000",
+    "roa": "0.10",
+    "roe": "0.18"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

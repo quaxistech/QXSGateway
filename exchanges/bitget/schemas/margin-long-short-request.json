@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string"
+    },
+    "period": {
+      "type": "string",
+      "enum": [
+        "24h",
+        "30d"
+      ]
+    },
+    "coin": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "symbol"
+  ],
+  "additionalProperties": false
+}

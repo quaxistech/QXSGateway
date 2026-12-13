@@ -1,0 +1,15 @@
+{
+  "code": "00000",
+  "data": {
+    "maxSelection": "1",
+    "repayableCoinList": [
+      {
+        "amount": "147102.60677584",
+        "coin": "USDT",
+        "size": "147214.04781004"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1730189435812
+}

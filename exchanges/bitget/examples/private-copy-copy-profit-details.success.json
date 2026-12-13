@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "allocatedPnl": "80.00",
+        "pendingPnl": "20.00",
+        "profit": "100.00",
+        "settleTime": "1740000000000",
+        "shareProfit": "10.00",
+        "shareRatio": "0.1"
+      }
+    ],
+    "nextCursor": "1234567890"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

@@ -1,5 +1,7 @@
 # Этап 7: доказательная инвентаризация Bitget UTA V3
 
+> Исторический snapshot до REST review от 2026-12-13. Текущий кандидат и границы: [stage7 REST review](bitget-stage7-rest-review.md).
+
 Базовая ревизия Gateway: `eacfb21e4adafc73ab18b6afe5eac90f91159baf`.
 Дата сверки: 2026-12-13. Это инструмент разработки, не runtime API.
 

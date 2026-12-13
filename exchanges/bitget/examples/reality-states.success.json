@@ -1,0 +1,25 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "daylightType": "dst",
+      "market": "US",
+      "stateList": [
+        {
+          "endTime": "09:30",
+          "startTime": "04:00",
+          "state": "pre_market",
+          "timeZone": "ET"
+        },
+        {
+          "endTime": "16:00",
+          "startTime": "09:30",
+          "state": "regular",
+          "timeZone": "ET"
+        }
+      ]
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

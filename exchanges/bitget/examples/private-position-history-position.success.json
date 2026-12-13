@@ -1,0 +1,31 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1111111111111111111",
+    "list": [
+      {
+        "cashDividend": "0",
+        "category": "USDT-FUTURES",
+        "closeFeeTotal": "-22.7359884",
+        "closePriceAvg": "1959.999",
+        "closeTotalPos": "58",
+        "createdTime": "1729928018076",
+        "cumRealisedPnl": "-0.116",
+        "holdMode": "one_way_mode",
+        "marginCoin": "USDT",
+        "marginMode": "crossed",
+        "netProfit": "-45.588",
+        "openFeeTotal": "-22.7360116",
+        "openPriceAvg": "1960.001",
+        "openTotalPos": "58",
+        "posSide": "long",
+        "positionId": "1111111111111111111",
+        "symbol": "EOSUSDT",
+        "totalFunding": "0",
+        "updatedTime": "1729929656321"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1730186957802
+}

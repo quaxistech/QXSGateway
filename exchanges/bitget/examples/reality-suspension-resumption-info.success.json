@@ -1,0 +1,16 @@
+{
+  "code": "00000",
+  "data": {
+    "code": "MU",
+    "name": "MU",
+    "resumptionDate": "2026-08-21",
+    "resumptionQuoteTime": "09:00:00",
+    "resumptionTradingTime": "09:30:00",
+    "suspensionDate": "2026-08-20",
+    "suspensionPrice": "120.50",
+    "suspensionReason": "Pending material announcement",
+    "suspensionTime": "09:30:00"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

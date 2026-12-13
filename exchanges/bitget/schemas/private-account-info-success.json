@@ -1,0 +1,67 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "properties": {
+        "channel": {
+          "type": "string"
+        },
+        "channelCode": {
+          "type": "string"
+        },
+        "inviterId": {
+          "type": "string"
+        },
+        "ips": {
+          "type": "string"
+        },
+        "parentId": {
+          "type": "string"
+        },
+        "permType": {
+          "type": "string"
+        },
+        "permissions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "regisTime": {
+          "type": "string"
+        },
+        "traderType": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "userId",
+        "parentId",
+        "permType",
+        "permissions"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

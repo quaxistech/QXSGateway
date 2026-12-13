@@ -1,0 +1,25 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "chain": "erc20",
+      "clientOid": "12121212112",
+      "coin": "usdt",
+      "confirm": "5",
+      "createdTime": "1740451703778",
+      "dest": "internal_transfer",
+      "fee": "10",
+      "fromAddress": "0x51xxx",
+      "orderId": "1278112570963742720",
+      "recordId": "1278112570963742720",
+      "size": "100",
+      "status": "success",
+      "tag": "",
+      "toAddress": "0x51xxx",
+      "type": "deposit",
+      "updatedTime": "1740451703778"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740481864545
+}

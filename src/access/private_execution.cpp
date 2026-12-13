@@ -87,7 +87,7 @@ namespace quaxis::gateway::access {
     std::shared_ptr<const Policy> PolicySlot::snapshot()const{std::shared_lock lock(mutex_);return current_;}
     bool PolicySlot::publish(const std::shared_ptr<const Policy>& expected,std::shared_ptr<const Policy> next){
         if(!expected||!next||!expected->reload_compatible(*next))return false;
-        std::unique_lock lock(mutex_);if(current_!=expected)return false;current_=std::move(next);return true;
+        std::unique_lock lock(mutex_);if(current_!=expected)return false;current_=std::move(next);proofs_.clear();return true;
     }
     bool PolicySlot::still_authorized(const Policy& admitted,std::string_view principal,const OperationIdentity& identity,std::string_view ref)const{
         std::shared_lock lock(mutex_);return current_&&same_access(admitted,*current_,principal,identity,ref);
@@ -139,9 +139,90 @@ namespace quaxis::gateway::access {
         return op.revision->find(id.id)==op.operation&&id.kind==OperationKind::rest&&id.access==Access::private_account&&id.effect!=Effect::unspecified&&
             id.id==operation&&id.exchange==exchange&&id.profile==profile&&id.catalog_revision==revision&&id.environment==environment&&
             op.operation->method==method&&op.operation->path==path&&id.effect==effect&&op.operation->auth==auth&&auth!="none"&&!auth.empty()&&valid_identifier(time_profile)&&valid_identifier(time_operation)&&sign&&
-            max_sample_age>0ms&&max_sample_age<=5min&&max_uncertainty>0ms&&max_uncertainty<=20s&&(id.effect==Effect::read||evidence);
+            max_sample_age>0ms&&max_sample_age<=5min&&max_uncertainty>0ms&&max_uncertainty<=20s&&(id.effect==Effect::read||evidence)&&
+            (!binding||(id.effect==Effect::read&&binding->validate&&valid_identifier(binding->read_operation)&&!binding->read_path.empty()&&op.operation->permissions.size()==1&&op.operation->permissions.front()==binding->permission));
     }
+    // Generic, opt-in adapter binding proof. Only read-only operations can
+    // use this rule. The account.info grant must use the SAME credential.
     PrivateResult PrivateExecutor::execute(const PrivateInvocation& call,const PrivateContract& contract,qxs::ops::Control control){
+        if(!contract.binding)return execute_unchecked(call,contract,control);
+        try{
+            if(!contract.matches(call.resolved)||!call.admitted||!qxs::ops::check(control))
+                return failure(!qxs::ops::check(control)?stopped(control):Status::unsupported_operation);
+            const auto& rule=*contract.binding;
+            const auto& id=call.resolved.operation->identity;
+            const auto auth=call.admitted->authorize(call.principal,id,call.account_ref);
+            if(!auth||!auth->account||!auth->credential||!auth->credential->material)return failure(Status::access_denied);
+            const auto* master=call.admitted->account_by_id(auth->account->master);
+            if(!master)return failure(Status::config_error);
+            const auto* read=call.resolved.revision->find(rule.read_operation);
+            if(!read||read->identity.access!=Access::private_account||read->identity.effect!=Effect::read||
+                read->auth!=contract.auth||read->permissions.size()!=1||read->permissions.front()!="signed-key")return failure(Status::config_error);
+            const auto& guard=read->identity;
+            const auto proof_auth=call.admitted->authorize(call.principal,guard,call.account_ref);
+            if(!proof_auth||!same_binding(*auth,*proof_auth))return failure(Status::access_denied);
+            // No upstream call, not even account proof, for malformed input.
+            if(auto request=cat::prepare_private_http(*call.resolved.revision,id.id,call.params);!request)
+                return failure(preparation(request.error()));
+            if(!call.command_id.empty())return failure(Status::invalid_request);
+            auto checked=call;
+            if(guard.id!=id.id)checked.session_guards.push_back(guard);
+            if(!policies_.authorize_session_dispatch(*call.admitted,call.principal,id,checked.session_guards,call.account_ref,[]{return true;}))
+                return failure(Status::access_denied);
+            const PolicySlot::ProofKey key{auth->account->id,auth->credential->id,auth->credential->generation};
+            const auto cache_claims=[&](std::set<std::string,std::less<>> claims){
+                std::unique_lock lock(policies_.mutex_);
+                if(policies_.current_!=call.admitted)return;
+                const auto now=ex::Clock::now();
+                std::erase_if(policies_.proofs_,[&](const auto& entry){return entry.second.expires<=now;});
+                if(policies_.proofs_.size()<8192U||policies_.proofs_.contains(key))
+                    policies_.proofs_.insert_or_assign(key,PolicySlot::ProofEntry{std::move(claims),now+30s});
+            };
+            // An explicit account.info always fetches fresh information;
+            // verification must happen before returning any private payload.
+            if(id.id==guard.id){
+                auto result=execute_unchecked(checked,contract,control);
+                if(result.result.status!=Status::ok){result.result.payload.reset();return result;}
+                auto claims=rule.validate(*auth->account,*master,result.result);
+                if(!claims||!claims->contains(rule.permission)){
+                    result.result.status=claims?Status::access_denied:claims.error();result.result.payload.reset();return result;
+                }
+                cache_claims(std::move(*claims));return result;
+            }
+            bool cached=false;
+            {
+                std::shared_lock lock(policies_.mutex_);
+                if(policies_.current_==call.admitted){
+                    const auto entry=policies_.proofs_.find(key);
+                    if(entry!=policies_.proofs_.end()&&entry->second.expires>ex::Clock::now()){
+                        if(!entry->second.claims.contains(rule.permission))return failure(Status::access_denied);
+                        cached=true;
+                    }
+                }
+            }
+            if(!cached){
+                // No new transport, pool, key, time domain or quota engine.
+                // Proof is itself a trusted private read on the same account.
+                auto proof_contract=contract;proof_contract.operation=rule.read_operation;proof_contract.path=rule.read_path;
+                proof_contract.binding.reset();
+                PrivateInvocation proof{{call.resolved.revision,read,call.resolved.envelope},call.admitted,call.principal,call.account_ref,{},"{}",call.session_guards};
+                proof.session_guards.push_back(id);
+                auto result=execute_unchecked(proof,proof_contract,control);
+                if(result.result.status!=Status::ok)return failure(result.result.status);
+                auto claims=rule.validate(*auth->account,*master,result.result);
+                if(!claims)return failure(claims.error());
+                const bool permitted=claims->contains(rule.permission);
+                cache_claims(std::move(*claims));
+                if(!permitted)return failure(Status::access_denied);
+            }
+            // ACL/session guards are rechecked under lock immediately before
+            // signing/send and after completion by the existing executor.
+            return execute_unchecked(checked,contract,control);
+        }catch(const std::bad_alloc&){return failure(Status::overloaded);}
+        catch(...){return failure(Status::internal_error);}
+    }
+
+    PrivateResult PrivateExecutor::execute_unchecked(const PrivateInvocation& call,const PrivateContract& contract,qxs::ops::Control control){
         // Повтор возможен только для явно объявленного safe_read GET/HEAD.
         // Каждый attempt снова проходит ACL, quota, clock и signer. Никакого
         // reuse старого signed payload и никаких retry для side effects.

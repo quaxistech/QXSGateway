@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "code": "AAPL",
+      "name": "Apple Inc.",
+      "symbol": "RAAPLUSDT",
+      "tradingPeriod": [
+        "pre_market",
+        "regular",
+        "after_hours"
+      ],
+      "weekendTradable": "yes"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

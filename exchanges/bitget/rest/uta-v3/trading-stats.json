@@ -1,0 +1,382 @@
+[
+  {
+    "id": "bitget.uta.market.futures-account-long-short",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/futures-account-long-short",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      }
+    ],
+    "request_schema": "futures-account-long-short-request.json",
+    "response_variants": {
+      "success": "futures-account-long-short-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.futures-account-long-short",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.futures-active-buy-sell",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/futures-active-buy-sell",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      }
+    ],
+    "request_schema": "futures-active-buy-sell-request.json",
+    "response_variants": {
+      "success": "futures-active-buy-sell-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.futures-active-buy-sell",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.futures-long-short",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/futures-long-short",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      }
+    ],
+    "request_schema": "futures-long-short-request.json",
+    "response_variants": {
+      "success": "futures-long-short-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.futures-long-short",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.futures-position-long-short",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/futures-position-long-short",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      }
+    ],
+    "request_schema": "futures-position-long-short-request.json",
+    "response_variants": {
+      "success": "futures-position-long-short-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.futures-position-long-short",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.margin-isolated-borrow",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/margin-isolated-borrow",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      }
+    ],
+    "request_schema": "margin-isolated-borrow-request.json",
+    "response_variants": {
+      "success": "margin-isolated-borrow-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.margin-isolated-borrow",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.margin-loan-growth",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/margin-loan-growth",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      },
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "margin-loan-growth-request.json",
+    "response_variants": {
+      "success": "margin-loan-growth-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.margin-loan-growth",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.margin-long-short",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/margin-long-short",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      },
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "margin-long-short-request.json",
+    "response_variants": {
+      "success": "margin-long-short-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.margin-long-short",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.spot-fund-flow",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/spot-fund-flow",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      }
+    ],
+    "request_schema": "spot-fund-flow-request.json",
+    "response_variants": {
+      "success": "spot-fund-flow-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.spot-fund-flow",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.spot-net-flow",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/spot-net-flow",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "spot-net-flow-request.json",
+    "response_variants": {
+      "success": "spot-net-flow-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.spot-net-flow",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.market.spot-whale-flow",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/market/spot-whale-flow",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "spot-whale-flow-request.json",
+    "response_variants": {
+      "success": "spot-whale-flow-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.market.spot-whale-flow",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/market/trading-stats",
+    "verified_at": "2026-12-13"
+  }
+]

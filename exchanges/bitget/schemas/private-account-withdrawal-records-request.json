@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "clientOid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "limit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [
+    "startTime",
+    "endTime"
+  ],
+  "additionalProperties": false
+}

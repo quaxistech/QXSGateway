@@ -1,0 +1,37 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "properties": {
+        "borrowMaxTransfer": {
+          "type": "string"
+        },
+        "coin": {
+          "type": "string"
+        },
+        "maxTransfer": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

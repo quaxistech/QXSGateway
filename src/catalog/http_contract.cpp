@@ -129,16 +129,60 @@ namespace quaxis::gateway::catalog
     std::expected<std::optional<std::string>,CursorIssue> read_next_cursor(
         const PreparedHttp& prepared,const bj::value& response,std::size_t max_bytes) {
         if (!prepared.cursor) return std::unexpected(CursorIssue::disabled);
+        const auto& cursor=*prepared.cursor;
+        // hasNext=false является явным признаком конца даже при непустом
+        // cursor. Отсутствие или неверный тип флага не считаем концом.
+        if(!cursor.has_more_path.empty()){
+            const auto* more=&response;
+            for(const auto& key:cursor.has_more_path){
+                if(!more->is_object())return std::unexpected(CursorIssue::malformed);
+                more=more->as_object().if_contains(key);
+                if(!more)return std::unexpected(CursorIssue::malformed);
+            }
+            if(!more->is_bool())return std::unexpected(CursorIssue::malformed);
+            if(!more->as_bool())return std::optional<std::string>{};
+        }
         const auto* value=&response;
-        for (const auto& key:prepared.cursor->response_path) {
+        auto normalize=[](std::string_view s){const auto i=s.find_first_not_of('0');return i==s.npos?s.substr(s.size()-1):s.substr(i);};
+        for (std::size_t i=0;i<cursor.response_path.size();++i) {
+            // Сравниваем orderId как десятичные целые произвольной длины,
+            // без uint64 overflow и без преобразования в double. Не считаем
+            // последний элемент минимальным: биржа не обещает сортировку.
+            if(cursor.min_array_item && i+1==cursor.response_path.size()){
+                if(!value->is_array())return std::unexpected(CursorIssue::malformed);
+                const auto& entries=value->as_array();
+                if(entries.empty())return std::optional<std::string>{};
+                std::string_view minimum;
+                for(const auto& entry:entries){
+                    if(!entry.is_object())return std::unexpected(CursorIssue::malformed);
+                    const auto* field=entry.as_object().if_contains(cursor.response_path[i]);
+                    if(!field||!field->is_string())return std::unexpected(CursorIssue::malformed);
+                    const auto candidate=view(field->as_string());
+                    if(candidate.size()>max_bytes||candidate.size()>4096)return std::unexpected(CursorIssue::too_large);
+                    if(candidate.empty()||!std::ranges::all_of(candidate,[](char c){return c>='0'&&c<='9';}))return std::unexpected(CursorIssue::malformed);
+                    if(minimum.empty()){minimum=candidate;continue;}
+                    const auto a=normalize(candidate),b=normalize(minimum);
+                    if(a.size()<b.size()||(a.size()==b.size()&&a<b))minimum=candidate;
+                }
+                try{return std::optional<std::string>{std::string(minimum)};}
+                catch(const std::bad_alloc&){return std::unexpected(CursorIssue::memory_limit);}
+            }
+            if(cursor.last_array_item && i+1==cursor.response_path.size()){
+                if(!value->is_array())return std::unexpected(CursorIssue::malformed);
+                if(value->as_array().empty())return std::optional<std::string>{};
+                value=&value->as_array().back();
+            }
             if (!value->is_object()) return std::unexpected(CursorIssue::malformed);
-            value=value->as_object().if_contains(key);
+            value=value->as_object().if_contains(cursor.response_path[i]);
             if (!value) return std::unexpected(CursorIssue::malformed);
         }
         if (!value->is_string()) return std::unexpected(CursorIssue::malformed);
         const auto token=view(value->as_string());
         if (token.size()>max_bytes || token.size()>4096) return std::unexpected(CursorIssue::too_large);
-        if (token.empty()) return std::optional<std::string>{};
+        if (token.empty()) {
+            if(cursor.last_array_item||!cursor.has_more_path.empty())return std::unexpected(CursorIssue::malformed);
+            return std::optional<std::string>{};
+        }
         try {return std::optional<std::string>{std::string(token)};}
         catch (const std::bad_alloc&) {return std::unexpected(CursorIssue::memory_limit);}
     }
@@ -216,12 +260,14 @@ namespace quaxis::gateway::catalog
             debit(prepared.origin);debit(prepared.path);debit(prepared.query);debit(prepared.body);debit(prepared.content_type);
             for (const auto& [name,value]:prepared.headers) {debit(name);debit(value);}
             prepared.cursor=op->cursor;
+            prepared.pagination_mode=op->pagination_mode;
             if (prepared.cursor && prepared.cursor->disabled_when) {
                 const auto& [key,expected]=*prepared.cursor->disabled_when;
                 const auto* value=params.if_contains(key);
                 if (value && value->is_string() && view(value->as_string())==expected) {
                     require(!params.if_contains(prepared.cursor->request_parameter));
                     prepared.cursor.reset();
+                    prepared.pagination_mode=PaginationMode::none;
                 }
             }
             for (const auto& r:profile->rate_limits) charge(prepared.charges,r,params);

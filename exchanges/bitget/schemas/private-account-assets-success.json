@@ -1,0 +1,109 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "properties": {
+        "accountEquity": {
+          "type": "string"
+        },
+        "assets": {
+          "items": {
+            "properties": {
+              "available": {
+                "type": "string"
+              },
+              "balance": {
+                "type": "string"
+              },
+              "balanceOriginal": {
+                "type": "string"
+              },
+              "bonus": {
+                "type": "string"
+              },
+              "coin": {
+                "type": "string"
+              },
+              "collateralLimitStatus": {
+                "type": "string"
+              },
+              "debt": {
+                "type": "string"
+              },
+              "equity": {
+                "type": "string"
+              },
+              "interestBase": {
+                "type": "string"
+              },
+              "locked": {
+                "type": "string"
+              },
+              "usdValue": {
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "additionalProperties": true
+          },
+          "type": "array"
+        },
+        "btcEquity": {
+          "type": "string"
+        },
+        "btcUnrealizedPnl": {
+          "type": "string"
+        },
+        "effEquity": {
+          "type": "string"
+        },
+        "imr": {
+          "type": "string"
+        },
+        "leverage": {
+          "type": "string"
+        },
+        "mgnRatio": {
+          "type": "string"
+        },
+        "mmr": {
+          "type": "string"
+        },
+        "positionMgnRatio": {
+          "type": "string"
+        },
+        "positionValue": {
+          "type": "string"
+        },
+        "unrealisedPnl": {
+          "type": "string"
+        },
+        "usdtEquity": {
+          "type": "string"
+        },
+        "usdtUnrealisedPnl": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

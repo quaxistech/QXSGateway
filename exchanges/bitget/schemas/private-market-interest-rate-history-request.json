@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "level": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "vip0",
+        "vip1",
+        "vip2",
+        "vip3",
+        "vip4",
+        "vip5",
+        "vip6",
+        "vip7",
+        "pro1",
+        "pro2",
+        "pro3",
+        "pro4",
+        "pro5",
+        "pro6"
+      ]
+    },
+    "limit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [
+    "coin"
+  ],
+  "additionalProperties": false
+}

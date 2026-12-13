@@ -4,6 +4,9 @@
 #include <cstdlib>
 #include <deque>
 #include <iostream>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 
 namespace g=quaxis::gateway;
 namespace ex=g::execution;
@@ -65,6 +68,55 @@ int main(int argc,char** argv){
     cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(argv[1]);check(snapshot.has_value(),"catalog");
     ex::HttpOptions options;options.max_pending=8;options.max_per_principal=4;options.max_active=2;options.max_per_origin=2;
     for(auto id:{binance,bitget,bybit,gate,bingx})options.enabled_operations.emplace(id);
+    options.enabled_operations.emplace("bitget.uta.market.futures-account-long-short");
+    options.enabled_operations.emplace("bitget.uta.market.futures-active-buy-sell");
+    options.enabled_operations.emplace("bitget.uta.market.futures-long-short");
+    options.enabled_operations.emplace("bitget.uta.market.futures-position-long-short");
+    options.enabled_operations.emplace("bitget.uta.market.margin-isolated-borrow");
+    options.enabled_operations.emplace("bitget.uta.market.margin-loan-growth");
+    options.enabled_operations.emplace("bitget.uta.market.margin-long-short");
+    options.enabled_operations.emplace("bitget.uta.market.spot-fund-flow");
+    options.enabled_operations.emplace("bitget.uta.market.spot-net-flow");
+    options.enabled_operations.emplace("bitget.uta.market.spot-whale-flow");
+    options.enabled_operations.emplace("bitget.uta.market.current-fund-rate");
+    options.enabled_operations.emplace("bitget.uta.market.history-fund-rate");
+    options.enabled_operations.emplace("bitget.uta.market.index-components");
+    options.enabled_operations.emplace("bitget.uta.market.liquidations");
+    options.enabled_operations.emplace("bitget.uta.market.open-interest");
+    options.enabled_operations.emplace("bitget.uta.market.open-interest-history");
+    options.enabled_operations.emplace("bitget.uta.market.candles");
+    options.enabled_operations.emplace("bitget.uta.market.coins");
+    options.enabled_operations.emplace("bitget.uta.market.fills");
+    options.enabled_operations.emplace("bitget.uta.market.history-candles");
+    options.enabled_operations.emplace("bitget.uta.market.orderbook");
+    options.enabled_operations.emplace("bitget.uta.market.rpi-orderbook");
+    options.enabled_operations.emplace("bitget.uta.market.cash-dividend-records");
+    options.enabled_operations.emplace("bitget.uta.market.fee-group");
+    options.enabled_operations.emplace("bitget.uta.market.proof-of-reserves");
+    options.enabled_operations.emplace("bitget.uta.market.score-weights");
+    options.enabled_operations.emplace("bitget.uta.market.split-records");
+    options.enabled_operations.emplace("bitget.uta.public.annoucements");
+    options.enabled_operations.emplace("bitget.uta.market.discount-rate");
+    options.enabled_operations.emplace("bitget.uta.market.margin-loans");
+    options.enabled_operations.emplace("bitget.uta.market.margin-loans-all");
+    options.enabled_operations.emplace("bitget.uta.market.oi-limit");
+    options.enabled_operations.emplace("bitget.uta.market.position-tier");
+    options.enabled_operations.emplace("bitget.uta.market.risk-reserve");
+    options.enabled_operations.emplace("bitget.uta.market.risk-reserve-all");
+    options.enabled_operations.emplace("bitget.uta.market.risk-reserve-hour");
+    options.enabled_operations.emplace("bitget.uta.account.custom-collateral-coins");
+    options.enabled_operations.emplace("bitget.uta.reality.company-overview");
+    options.enabled_operations.emplace("bitget.uta.reality.dividends");
+    options.enabled_operations.emplace("bitget.uta.reality.earnings-forecast");
+    options.enabled_operations.emplace("bitget.uta.reality.executive-shareholdings");
+    options.enabled_operations.emplace("bitget.uta.reality.inner-trades");
+    options.enabled_operations.emplace("bitget.uta.reality.share-capital-change");
+    options.enabled_operations.emplace("bitget.uta.reality.sharehold-detail");
+    options.enabled_operations.emplace("bitget.uta.reality.suspension-resumption-info");
+    options.enabled_operations.emplace("bitget.uta.reality.valuation-indicators");
+    options.enabled_operations.emplace("bitget.uta.reality.calendar");
+    options.enabled_operations.emplace("bitget.uta.reality.states");
+    options.enabled_operations.emplace("bitget.uta.reality.stock-info");
     auto shared=std::make_shared<Shared>();auto limiter=std::make_shared<ex::RateLimiter>();
     auto created=ex::HttpEngine::create(*snapshot,options,limiter,std::make_unique<Fake>(shared));check(created.has_value(),"engine");
     auto& engine=**created;
@@ -106,6 +158,116 @@ int main(int argc,char** argv){
     auto deadline_test=engine.submit(gate,"{}",{"one",ex::Clock::now()+100ms});check(deadline_test.has_value(),"deadline admission");
     p=shared->take(); // keep cancellation callback alive until consumer expires
     auto expired=get(deadline_test);check(expired.status==g::Status::timeout,"deadline completion");
+    // Реальные runtime descriptors проходят общий dispatcher с fake upstream.
+    struct StatsCase {const char* id;const char* file;const char* params;const char* target;};
+    const StatsCase stats_cases[]{
+        {"bitget.uta.market.futures-account-long-short","futures-account-long-short.success.json",R"({"symbol":"BTCUSDT","period":"5m"})","/api/v3/market/futures-account-long-short?symbol=BTCUSDT&period=5m"},
+        {"bitget.uta.market.futures-active-buy-sell","futures-active-buy-sell.success.json",R"({"symbol":"BTCUSDT","period":"1d"})","/api/v3/market/futures-active-buy-sell?symbol=BTCUSDT&period=1d"},
+        {"bitget.uta.market.futures-long-short","futures-long-short.success.json",R"({"symbol":"BTCUSDT","period":"1Dutc"})","/api/v3/market/futures-long-short?symbol=BTCUSDT&period=1Dutc"},
+        {"bitget.uta.market.futures-position-long-short","futures-position-long-short.success.json",R"({"symbol":"BTCUSDT","period":"5m"})","/api/v3/market/futures-position-long-short?symbol=BTCUSDT&period=5m"},
+        {"bitget.uta.market.margin-isolated-borrow","margin-isolated-borrow.success.json",R"({"symbol":"BTCUSDT","period":"30d"})","/api/v3/market/margin-isolated-borrow?symbol=BTCUSDT&period=30d"},
+        {"bitget.uta.market.margin-loan-growth","margin-loan-growth.success.json",R"({"symbol":"BTCUSDT","period":"30d","coin":"BTC"})","/api/v3/market/margin-loan-growth?symbol=BTCUSDT&period=30d&coin=BTC"},
+        {"bitget.uta.market.margin-long-short","margin-long-short.success.json",R"({"symbol":"BTCUSDT","period":"30d","coin":"BTC"})","/api/v3/market/margin-long-short?symbol=BTCUSDT&period=30d&coin=BTC"},
+        {"bitget.uta.market.spot-fund-flow","spot-fund-flow.success.json",R"({"symbol":"BTCUSDT","period":"1d"})","/api/v3/market/spot-fund-flow?symbol=BTCUSDT&period=1d"},
+        {"bitget.uta.market.spot-net-flow","spot-net-flow.success.json",R"({"symbol":"BTCUSDT"})","/api/v3/market/spot-net-flow?symbol=BTCUSDT"},
+        {"bitget.uta.market.spot-whale-flow","spot-whale-flow.success.json",R"({"symbol":"BTCUSDT"})","/api/v3/market/spot-whale-flow?symbol=BTCUSDT"},
+    };
+    for(const auto& c:stats_cases){
+        const auto file=std::filesystem::path(argv[1])/"bitget"/"examples"/c.file;
+        std::ifstream input(file,std::ios::binary);check(input.is_open(),"statistics fixture open");
+        const std::string raw((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());
+        check(!input.bad()&&!raw.empty(),"statistics fixture read");
+        auto call=engine.submit(c.id,c.params,{"one",deadline()});check(call.has_value(),"statistics admission");
+        auto wire=shared->take();check(wire->target==c.target,"statistics target");
+        wire->finish(response(200,raw));auto received=get(call);
+        check(received.status==g::Status::ok&&received.payload&&received.payload->raw==raw,"statistics RAW roundtrip");
+    }
+    constexpr auto stats_id="bitget.uta.market.futures-long-short";
+    check(!engine.submit(stats_id,R"({"symbol":"BTCUSDT","period":"1d"})",{"one",deadline()}),"invalid statistics period denied");
+    auto wrong_stats=engine.submit(stats_id,R"({"symbol":"ETHUSDT"})",{"one",deadline()});
+    check(wrong_stats.has_value(),"statistics malformed admission");
+    shared->take()->finish(response(200,R"({"code":"00000","msg":"success","requestTime":1,"data":{}})"));
+    check(get(wrong_stats).status==g::Status::schema_mismatch,"statistics malformed data rejected");
+
+    // Полные официальные success fixtures новых public GET. Сохраняем
+    // исходные байты, включая numeric tokens стаканов, без пересериализации.
+    struct PublicCase {const char* id;const char* file;const char* params;const char* target;};
+    const PublicCase public_cases[]{
+        {"bitget.uta.market.current-fund-rate","current-fund-rate.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/current-fund-rate?category=USDT-FUTURES&symbol=BTCUSDT"},
+        {"bitget.uta.market.history-fund-rate","history-fund-rate.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","cursor":"1","limit":"2"})","/api/v3/market/history-fund-rate?category=USDT-FUTURES&symbol=BTCUSDT&cursor=1&limit=2"},
+        {"bitget.uta.market.index-components","index-components.success.json",R"({"symbol":"BTCUSDT"})","/api/v3/market/index-components?symbol=BTCUSDT"},
+        {"bitget.uta.market.liquidations","liquidations.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","limit":"2"})","/api/v3/market/liquidations?category=USDT-FUTURES&symbol=BTCUSDT&limit=2"},
+        {"bitget.uta.market.open-interest","open-interest.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/open-interest?category=USDT-FUTURES&symbol=BTCUSDT"},
+        {"bitget.uta.market.open-interest-history","open-interest-history.success.json",R"({"symbol":"BTCUSDT","period":"5m"})","/api/v3/market/open-interest-history?symbol=BTCUSDT&period=5m"},
+        {"bitget.uta.market.candles","candles.success.json",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":"5"})","/api/v3/market/candles?category=SPOT&symbol=BTCUSDT&interval=1m&limit=5"},
+        {"bitget.uta.market.coins","coins.success.json",R"({"coin":"BTC"})","/api/v3/market/coins?coin=BTC"},
+        {"bitget.uta.market.fills","fills.success.json",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})","/api/v3/market/fills?category=SPOT&symbol=BTCUSDT&limit=5"},
+        {"bitget.uta.market.history-candles","history-candles.success.json",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})","/api/v3/market/history-candles?category=SPOT&symbol=BTCUSDT&interval=1D&startTime=1687708800000&endTime=1688313600000&limit=5"},
+        {"bitget.uta.market.orderbook","orderbook.success.json",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})","/api/v3/market/orderbook?category=SPOT&symbol=BTCUSDT&limit=5"},
+        {"bitget.uta.market.rpi-orderbook","rpi-orderbook.success.json",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})","/api/v3/market/rpi-orderbook?category=SPOT&symbol=BTCUSDT&limit=5"},
+        {"bitget.uta.market.cash-dividend-records","cash-dividend-records.success.json",R"({"symbol":"AAPLUSDT","type":"paid","cursor":"1","limit":"2"})","/api/v3/market/cash-dividend-records?symbol=AAPLUSDT&type=paid&cursor=1&limit=2"},
+        {"bitget.uta.market.fee-group","fee-group.success.json",R"({"category":"SPOT","group":"GROUP_A"})","/api/v3/market/fee-group?category=SPOT&group=GROUP_A"},
+        {"bitget.uta.market.proof-of-reserves","proof-of-reserves.success.json",R"({})","/api/v3/market/proof-of-reserves"},
+        {"bitget.uta.market.score-weights","score-weights.success.json",R"({"category":"SPOT"})","/api/v3/market/score-weights?category=SPOT"},
+        {"bitget.uta.market.split-records","split-records.success.json",R"({})","/api/v3/market/split-records"},
+        {"bitget.uta.public.annoucements","annoucements.success.json",R"({"annType":"api_trading","limit":"2","language":"en_US"})","/api/v3/public/annoucements?annType=api_trading&limit=2&language=en_US"},
+        {"bitget.uta.market.discount-rate","discount-rate.success.json",R"({})","/api/v3/market/discount-rate"},
+        {"bitget.uta.market.margin-loans","margin-loans.success.json",R"({"coin":"BTC","level":"vip0"})","/api/v3/market/margin-loans?coin=BTC&level=vip0"},
+        {"bitget.uta.market.margin-loans-all","margin-loans-all.success.json",R"({"coin":"BTC","level":"vip0"})","/api/v3/market/margin-loans-all?coin=BTC&level=vip0"},
+        {"bitget.uta.market.oi-limit","oi-limit.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/oi-limit?symbol=BTCUSDT&category=USDT-FUTURES"},
+        {"bitget.uta.market.position-tier","position-tier.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/position-tier?category=USDT-FUTURES&symbol=BTCUSDT"},
+        {"bitget.uta.market.risk-reserve","risk-reserve.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/risk-reserve?category=USDT-FUTURES&symbol=BTCUSDT"},
+        {"bitget.uta.market.risk-reserve-all","risk-reserve-all.success.json",R"({"category":"USDT-FUTURES"})","/api/v3/market/risk-reserve-all?category=USDT-FUTURES"},
+        {"bitget.uta.market.risk-reserve-hour","risk-reserve-hour.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/risk-reserve-hour?category=USDT-FUTURES&symbol=BTCUSDT"},
+        {"bitget.uta.account.custom-collateral-coins","custom-collateral-coins.success.json",R"({})","/api/v3/account/custom-collateral-coins"},
+    };
+    for(const auto& c:public_cases){
+        const auto file=std::filesystem::path(argv[1])/"bitget"/"examples"/c.file;
+        std::ifstream input(file,std::ios::binary);check(input.is_open(),"public market fixture open");
+        const std::string raw((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());
+        check(!input.bad()&&!raw.empty(),"public market fixture read");
+        auto call=engine.submit(c.id,c.params,{"one",deadline()});check(call.has_value(),"public market admission");
+        auto wire=shared->take();check(wire->target==c.target,"public market target");
+        wire->finish(response(200,raw));auto received=get(call);
+        check(received.status==g::Status::ok&&received.payload&&received.payload->raw==raw,"public market RAW roundtrip");
+    }
+    // Отказ upstream не превращается в успех или автоматический retry.
+    auto stats_error=engine.submit("bitget.uta.market.futures-account-long-short",R"({"symbol":"BTCUSDT","period":"5m"})",{"one",deadline()});
+    check(stats_error.has_value(),"statistics error admission");
+    auto stats_error_wire=shared->take();
+    const auto calls_before_error=shared->calls();
+    const std::string stats_error_raw=R"({"code":"40034","msg":"Parameter period does not exist","requestTime":1,"data":null})";
+    stats_error_wire->finish(response(400,stats_error_raw));
+    auto rejected_stats=get(stats_error);
+    check(rejected_stats.status==g::Status::upstream_error && rejected_stats.attempts==1 && rejected_stats.payload && rejected_stats.payload->raw==stats_error_raw && rejected_stats.payload->exchange_code=="40034","40034 classified without retry and RAW preserved");
+    check(shared->calls()==calls_before_error,"no automatic retry for 40034");
+
+    {
+        struct RealityCase {const char* id;const char* file;const char* params;const char* target;};
+        const RealityCase cases[]{
+            {"bitget.uta.reality.company-overview","reality-company-overview.success.json",R"({"code":"MU"})","/api/v3/reality/market/company-overview?code=MU"},
+            {"bitget.uta.reality.dividends","reality-dividends.success.json",R"({"code":"MU","limit":"2"})","/api/v3/reality/market/dividends?code=MU&limit=2"},
+            {"bitget.uta.reality.earnings-forecast","reality-earnings-forecast.success.json",R"({"code":"MU"})","/api/v3/reality/market/earnings-forecast?code=MU"},
+            {"bitget.uta.reality.executive-shareholdings","reality-executive-shareholdings.success.json",R"({"code":"MU","limit":"2"})","/api/v3/reality/market/executive-shareholdings?code=MU&limit=2"},
+            {"bitget.uta.reality.inner-trades","reality-inner-trades.success.json",R"({"code":"MU","limit":"2"})","/api/v3/reality/market/inner-trades?code=MU&limit=2"},
+            {"bitget.uta.reality.share-capital-change","reality-share-capital-change.success.json",R"({"code":"MU"})","/api/v3/reality/market/share-capital-change?code=MU"},
+            {"bitget.uta.reality.sharehold-detail","reality-sharehold-detail.success.json",R"({"code":"MU","limit":"2"})","/api/v3/reality/market/sharehold-detail?code=MU&limit=2"},
+            {"bitget.uta.reality.suspension-resumption-info","reality-suspension-resumption-info.success.json",R"({"code":"MU"})","/api/v3/reality/market/suspension-resumption-info?code=MU"},
+            {"bitget.uta.reality.valuation-indicators","reality-valuation-indicators.success.json",R"({"code":"MU"})","/api/v3/reality/market/valuation-indicators?code=MU"},
+            {"bitget.uta.reality.calendar","reality-calendar.success.json",R"({})","/api/v3/reality/market/calendar"},
+            {"bitget.uta.reality.states","reality-states.success.json",R"({})","/api/v3/reality/market/states"},
+            {"bitget.uta.reality.stock-info","reality-stock-info.success.json",R"({"symbol":"RAAPLUSDT"})","/api/v3/reality/market/stock-info?symbol=RAAPLUSDT"},
+        };
+        for(const auto& c:cases){
+            std::ifstream input(std::filesystem::path(argv[1])/"bitget"/"examples"/c.file,std::ios::binary);
+            check(input.is_open(),"Reality fixture open");
+            const std::string raw((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());
+            auto call=engine.submit(c.id,c.params,{"one",deadline()});check(call.has_value(),"Reality admission");
+            auto wire=shared->take();check(wire->target==c.target,"Reality wire target");
+            wire->finish(response(200,raw));auto result=get(call);
+            check(result.status==g::Status::ok&&result.payload&&result.payload->raw==raw,"Reality RAW roundtrip");
+        }
+    }
     // Cancel/stop callbacks terminate transport, not just consumers.
     engine.shutdown();auto stats=engine.statistics();check(stats.pending==0&&stats.active==0&&stats.completed==stats.accepted,"shutdown drain");
     check(ex::retry_after("15",std::chrono::system_clock::now())==15s,"delta retry-after");

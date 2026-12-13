@@ -1,0 +1,46 @@
+{
+  "code": "00000",
+  "data": {
+    "amount": "100",
+    "avgPrice": "2684.23",
+    "cancelReason": "",
+    "category": "SPOT",
+    "clientOid": "111111111111111111",
+    "createdTime": "1730295766596",
+    "cumExecQty": "0.0372",
+    "cumExecValue": "99.853356",
+    "delegateType": "normal",
+    "execType": "",
+    "feeDetail": [
+      {
+        "fee": "0.00000744",
+        "feeCoin": "ETH"
+      }
+    ],
+    "holdMode": "",
+    "marginMode": "crossed",
+    "orderId": "111111111111111111",
+    "orderStatus": "filled",
+    "orderType": "market",
+    "posSide": "",
+    "price": "0",
+    "qty": "0",
+    "reduceOnly": "NO",
+    "side": "buy",
+    "slLimitPrice": "",
+    "slOrderType": "",
+    "slTriggerBy": "",
+    "stopLoss": "",
+    "stpMode": "none",
+    "symbol": "ETHUSDT",
+    "takeProfit": "",
+    "timeInForce": "gtc",
+    "tpLimitPrice": "",
+    "tpOrderType": "",
+    "tpTriggerBy": "",
+    "tradeSide": "open",
+    "updatedTime": "1730295766691"
+  },
+  "msg": "success",
+  "requestTime": 1730369201783
+}

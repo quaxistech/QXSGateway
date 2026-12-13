@@ -1,0 +1,13 @@
+{
+  "code": "00000",
+  "data": {
+    "available": "500.00",
+    "currentInvestment": "1000.00",
+    "eliteTrader": "TraderAlpha",
+    "estNetProfit": "200.00",
+    "estValue": "1200.00",
+    "profitShare": "20.00"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

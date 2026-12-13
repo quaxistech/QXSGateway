@@ -151,14 +151,14 @@ namespace
         check(registry->entries().size()==names.size(),"all mandatory exchanges");
         for (const auto name : names) {
             const auto* adapter=registry->find(name);
-            check(adapter && adapter->trust.signed_auth.empty(),"no private auth hooks in catalog stage");
+            check(adapter && (name=="bitget" ? (adapter->trust.signed_auth.size()==1 && adapter->trust.signed_auth.contains("bitget-rest-v1")) : adapter->trust.signed_auth.empty()),"no private auth hooks in catalog stage");
         }
         Temp tmp;
         cat::MultiStore store(*registry);
         check(!store.snapshot() && !store.initialize(tmp.path) && !store.snapshot(),"missing catalog set not published");
         for (const auto name : names) copy_fixture(source/std::string(name),tmp.path/std::string(name));
         auto loaded=store.initialize(tmp.path);
-        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==18,"all five loaded atomically");
+        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==109,"all five loaded atomically");
         const auto first=store.snapshot();
         check(first==*loaded && !store.initialize(tmp.path),"initial publication once");
         check_contracts(source,*first);

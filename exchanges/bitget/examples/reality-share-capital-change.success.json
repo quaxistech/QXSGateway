@@ -1,0 +1,15 @@
+{
+  "code": "00000",
+  "data": {
+    "announcementDate": "2026-08-10",
+    "changeDate": "2026-08-01",
+    "changeReason": "Employee stock incentive plan exercise",
+    "commonShares": "1100000000",
+    "otherShares": "0",
+    "preferredShares": "0",
+    "specialExplain": "",
+    "totalShares": "1100000000"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

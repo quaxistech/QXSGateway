@@ -1,0 +1,22 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1756594800000",
+    "list": [
+      {
+        "annualInterestRate": "0.0281",
+        "coin": "USDT",
+        "dailyInterestRate": "0.00007704",
+        "ts": "1756616400000"
+      },
+      {
+        "annualInterestRate": "0.0282",
+        "coin": "USDT",
+        "dailyInterestRate": "0.00007728",
+        "ts": "1756609200000"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1756616400000
+}

@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"coin":{"type":"string","minLength":1},"level":{"type":"string","enum":["vip0","vip1","vip2","vip3","vip4","vip5","vip6","vip7","pro1","pro2","pro3","pro4","pro5","pro6"]}},"required":[],"additionalProperties":false}

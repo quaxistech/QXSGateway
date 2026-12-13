@@ -1,0 +1,94 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "items": {
+        "properties": {
+          "areaSymbol": {
+            "type": "string"
+          },
+          "baseCoin": {
+            "type": "string"
+          },
+          "buyLimitPriceRatio": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "isReality": {
+            "type": "string"
+          },
+          "launchTime": {
+            "type": "string"
+          },
+          "maintainTime": {
+            "type": "string"
+          },
+          "maxOrderQty": {
+            "type": "string"
+          },
+          "maxPositionNum": {
+            "type": "string"
+          },
+          "maxProductOrderNum": {
+            "type": "string"
+          },
+          "maxSymbolOrderNum": {
+            "type": "string"
+          },
+          "minOrderAmount": {
+            "type": "string"
+          },
+          "minOrderQty": {
+            "type": "string"
+          },
+          "pricePrecision": {
+            "type": "string"
+          },
+          "quantityPrecision": {
+            "type": "string"
+          },
+          "quoteCoin": {
+            "type": "string"
+          },
+          "quotePrecision": {
+            "type": "string"
+          },
+          "sellLimitPriceRatio": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "symbolType": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "additionalProperties": true
+      },
+      "type": "array"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

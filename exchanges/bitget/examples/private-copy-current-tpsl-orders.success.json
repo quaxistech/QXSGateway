@@ -1,0 +1,23 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "category": "USDT-FUTURES",
+        "posSide": "long",
+        "qty": "0.01",
+        "slOrderType": "market",
+        "slTriggerBy": "market",
+        "status": "pending",
+        "stopLoss": "45000.00",
+        "strategyId": "1234567890",
+        "symbol": "BTCUSDT",
+        "takeProfit": "60000.00",
+        "tpOrderType": "market",
+        "tpTriggerBy": "market"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

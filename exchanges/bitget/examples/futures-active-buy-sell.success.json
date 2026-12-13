@@ -1,0 +1,12 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "buyVolume": "0.01",
+      "sellVolume": "0.12",
+      "ts": "1714020600000"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1656589586807
+}

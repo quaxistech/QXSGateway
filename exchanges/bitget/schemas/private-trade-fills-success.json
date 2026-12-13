@@ -1,0 +1,113 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "list": {
+          "items": {
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "clientOid": {
+                "type": "string"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "execId": {
+                "type": "string"
+              },
+              "execLinkId": {
+                "type": "string"
+              },
+              "execPnl": {
+                "type": "string"
+              },
+              "execPrice": {
+                "type": "string"
+              },
+              "execQty": {
+                "type": "string"
+              },
+              "execValue": {
+                "type": "string"
+              },
+              "execVenue": {
+                "type": "string"
+              },
+              "feeDetail": {
+                "items": {
+                  "properties": {
+                    "fee": {
+                      "type": "string"
+                    },
+                    "feeCoin": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "type": "array"
+              },
+              "isRPI": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "orderType": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "tradeScope": {
+                "type": "string"
+              },
+              "tradeSide": {
+                "type": "string"
+              },
+              "updatedTime": {
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "additionalProperties": true
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "cursor",
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

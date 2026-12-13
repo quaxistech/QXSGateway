@@ -1,0 +1,14 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "adlPositionRank": "0.9400",
+      "adlRank": "0.4872",
+      "holdSide": "long",
+      "marginCoin": "USDT",
+      "symbol": "MOVEUSDT"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1754035547922
+}

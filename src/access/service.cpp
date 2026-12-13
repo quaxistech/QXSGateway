@@ -1,4 +1,6 @@
 #include "access/service.hpp"
+#include "exchanges/bitget/private_rest.hpp"
+#include <array>
 #include "core/stream_wire.hpp"
 #include <qxs/net/unix.hpp>
 #include "access/policy.hpp"
@@ -40,10 +42,60 @@ namespace quaxis::gateway::access {
     namespace {
         namespace bj=boost::json;namespace srv=qxs::server;namespace ex=execution;
         using namespace std::chrono_literals;
-        // Включаем только операции, принятые вертикальной live-проверкой
-        // этапов 4/5. Каталог или access.json не могут расширить этот список.
+        // Явный список рассмотренных public read operations.
+        // Для новых Bitget candidates требуется целевая live-приёмка.
+        // Каталог или access.json сами не могут расширить этот список.
         const std::set<std::string,std::less<>> rest_ids{
             "bitget.uta.market.time","bitget.uta.market.instruments","bitget.uta.market.tickers",
+            "bitget.uta.market.coins",
+            "bitget.uta.market.cash-dividend-records",
+            "bitget.uta.reality.company-overview",
+            "bitget.uta.reality.dividends",
+            "bitget.uta.reality.earnings-forecast",
+            "bitget.uta.reality.executive-shareholdings",
+            "bitget.uta.reality.inner-trades",
+            "bitget.uta.reality.share-capital-change",
+            "bitget.uta.reality.sharehold-detail",
+            "bitget.uta.reality.suspension-resumption-info",
+            "bitget.uta.reality.valuation-indicators",
+            "bitget.uta.reality.calendar",
+            "bitget.uta.reality.states",
+            "bitget.uta.reality.stock-info",
+            "bitget.uta.market.current-fund-rate",
+            "bitget.uta.market.history-fund-rate",
+            "bitget.uta.market.index-components",
+            "bitget.uta.market.liquidations",
+            "bitget.uta.market.open-interest",
+            "bitget.uta.market.open-interest-history",
+            "bitget.uta.market.candles",
+            "bitget.uta.market.fills",
+            "bitget.uta.market.history-candles",
+            "bitget.uta.market.orderbook",
+            "bitget.uta.market.rpi-orderbook",
+            "bitget.uta.market.fee-group",
+            "bitget.uta.market.proof-of-reserves",
+            "bitget.uta.market.score-weights",
+            "bitget.uta.market.split-records",
+            "bitget.uta.public.annoucements",
+            "bitget.uta.market.discount-rate",
+            "bitget.uta.market.margin-loans",
+            "bitget.uta.market.margin-loans-all",
+            "bitget.uta.market.oi-limit",
+            "bitget.uta.market.position-tier",
+            "bitget.uta.market.risk-reserve",
+            "bitget.uta.market.risk-reserve-all",
+            "bitget.uta.market.risk-reserve-hour",
+            "bitget.uta.market.rpi-symbols",
+            "bitget.uta.market.futures-account-long-short",
+            "bitget.uta.market.futures-active-buy-sell",
+            "bitget.uta.market.futures-long-short",
+            "bitget.uta.market.futures-position-long-short",
+            "bitget.uta.market.margin-isolated-borrow",
+            "bitget.uta.market.margin-loan-growth",
+            "bitget.uta.market.margin-long-short",
+            "bitget.uta.market.spot-fund-flow",
+            "bitget.uta.market.spot-net-flow",
+            "bitget.uta.market.spot-whale-flow",
             "binance.spot.market.time","binance.spot.market.exchange-info","binance.spot.market.price-ticker",
             "bingx.swap.market.time","bingx.swap.market.contracts","bingx.swap.market.ticker",
             "bybit.v5.market.time","bybit.v5.market.instruments","bybit.v5.market.tickers",
@@ -508,8 +560,18 @@ namespace quaxis::gateway::access {
                 if(id.kind!=OperationKind::rest||id.access!=Access::public_data||id.effect!=Effect::read||id.exchange!=c.exchange||id.environment!=c.environment||id.profile!=c.time_profile)return nullptr;
                 return &c;
             }
+            bool private_reply_authorized(const Pending& p)const{
+                if(!p.admitted||!policies_->still_authorized(*p.admitted,p.principal,p.identity,p.account_ref))return false;
+                if(p.identity.kind!=OperationKind::rest||!factories_.private_contracts)return true;
+                const auto it=factories_.private_contracts->find(p.identity.id);
+                if(it==factories_.private_contracts->end()||!it->second.binding)return true;
+                const auto proof=bundle_.snapshot->resolve(it->second.binding->read_operation);
+                if(!proof||proof->operation->identity.catalog_revision!=p.identity.catalog_revision)return false;
+                const std::array guards{proof->operation->identity};
+                return policies_->authorize_session_dispatch(*p.admitted,p.principal,p.identity,guards,p.account_ref,[]{return true;});
+            }
             void deliver_private(const Pending& p,const PrivateResult& result){
-                if(!p.admitted||!policies_->still_authorized(*p.admitted,p.principal,p.identity,p.account_ref)){
+                if(!private_reply_authorized(p)){
                     reply(p.reply,403,base(p,Status::access_denied,result.result.delivery));return;
                 }
                 const auto& r=result.result;auto o=base(p,r.status,r.delivery);o["attempts"]=r.attempts;o["cached"]=false;
@@ -726,7 +788,7 @@ namespace quaxis::gateway::access {
     int serve(const std::filesystem::path& root,const std::filesystem::path& path,const std::filesystem::path& socket,Settings settings){
         return serve_with_transports(root,path,socket,ServiceTransports{
             [limits=settings.limits]{ex::PoolOptions pool;pool.response_bytes=response_limit(limits);pool.request_bytes=std::min(pool.request_bytes,limits.request_bytes);pool.connect_timeout=std::min(limits.connect_timeout,60000ms);pool.host_connections=static_cast<long>(std::min(limits.http_per_origin,std::size_t{4}));return ex::make_public_transport(pool);},
-            []{return ex::make_ws_transport();},{},{},std::move(settings)});
+            []{return ex::make_ws_transport();},bitget::private_read_contracts(),{},std::move(settings)});
     }
 
 }

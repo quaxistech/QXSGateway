@@ -1,0 +1,1 @@
+{"code":"00000","data":[{"execId":"1","execLinkId":"12345877111","isRPI":"no","price":"29990.5","side":"sell","size":"0.0166","ts":"1627116776464"},{"execId":"2","execLinkId":"12345877112","isRPI":"yes","price":"30007.0","side":"buy","size":"0.0166","ts":"1627116600875"}],"msg":"success","requestTime":1690313813709}

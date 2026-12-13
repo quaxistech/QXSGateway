@@ -1,0 +1,9 @@
+{
+  "code": "00000",
+  "data": {
+    "makerFeeRate": "0.0008",
+    "takerFeeRate": "0.0008"
+  },
+  "msg": "success",
+  "requestTime": 1751972326323
+}

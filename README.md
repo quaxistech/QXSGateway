@@ -22,18 +22,17 @@ Diagnostic capture доступен только через
 
 **Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
 Границы и запуск — [docs/secure-execution.md](docs/secure-execution.md).
-Пять бирж, 18 REST, 5 WS, 1 WS RPC, 39 профилей и advanced contracts сохраняются.
+Пять бирж, 109 REST (Bitget: 95), 5 WS, 1 WS RPC, 39 профилей. Кандидат этапа 7: [Bitget r9 evidence and private reads](docs/bitget-stage7-r9.md); этап 7 не принят.
 Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
 fan-out, ACK/snapshot, heartbeat, bounded gzip, reconnect/epoch, capacity leases,
 shared RateLimiter и public RPC correlation. Публичный build-tree target:
 `QXSGateway::websocket`, заголовок `<quaxis/gateway/websocket.hpp>`.
-`gatewayd --probe-http exchanges` — 15 public reads. `gatewayd --probe-ws exchanges`
+`gatewayd --probe-http exchanges` — 64 callable public reads; 19 отдельных RAW probes, из них 3 ожидаемых upstream-отказа (не success). `gatewayd --probe-ws exchanges`
 — пять public snapshots с двумя внутренними потребителями и Binance public time RPC.
 Обычный `gatewayd --config` сохраняет диагностический lifecycle без listener.
 Входящий сервис запускается явно через `gatewayd --serve` с защищённой access policy. `--check-catalog-set` остаётся offline: `activated=false`,
 `executable_operations=0`. Никаких API keys, private/write или произвольного URL.
-Полные адаптеры, delta/sequence/CRC hooks, private auth, ACL, SDK и production deployment
-ещё не приняты. Не устанавливать как production gateway и не передавать ключи.
+Общие ACL, SDK и secure execution приняты в этапе 6 в зафиксированных границах. Полные биржевые адаптеры, production private auth, delta/sequence/CRC hooks и production deployment ещё не приняты. Не устанавливать как production gateway и не передавать ключи.
 
 ## Зависимость QXSLib
 
@@ -62,8 +61,8 @@ ctest --preset debug
 python3 scripts/check_gateway.py --phase all --jobs 1
 ```
 
-Логи и JUnit: `build/gateway-checks/`. 29 тестов в Debug,
-Release и ASan/UBSan, 7 в TSan (94 теста суммарно).
+Логи и JUnit: `build/gateway-checks/`. 34 теста в Debug,
+Release и ASan/UBSan, 7 в TSan (109 ожидаемых тестов суммарно).
 Фактические результаты фиксируются после запуска на целевой Ubuntu.
 TSan включает domain, ResourceBudget, Runtime, rate limiter, native
 CommandJournal/SQLite, Upgrade grant и fair admission/control permit. JSON/Config, catalog, HTTP/WS
@@ -136,7 +135,7 @@ int main(int argc, char** argv) {
 для другой биржи требуется явный `--catalog-exchange`.
 `--check-catalog-set` требует все зарегистрированные каталоги сразу,
 выводит отдельные ревизии и суммарные счётчики; сетевой доступ не включается.
-`--probe-http` явно выполняет 15 public reads; `--probe-ws` проверяет 5 public streams и 1 RPC, включая fan-out и unsubscribe ACK. По каждой операции обязательны subscribe ACK, snapshot, shared payload, unsubscribe ACK и отсутствие NACK; также отсутствие overflow и естественный drain до shutdown. `--probe-ws-bingx exchanges` — отдельная диагностика одного публичного потока, не замена полной приёмки. Печатается ограниченная диагностика стадий, кодов и счётчиков без raw payload; внешний доступ может быть недоступен. `--check-config` не создаёт workers, слушателей или хранилищ.
+`--probe-http` явно выполняет 64 callable public reads; `--probe-ws` проверяет 5 public streams и 1 RPC, включая fan-out и unsubscribe ACK. По каждой операции обязательны subscribe ACK, snapshot, shared payload, unsubscribe ACK и отсутствие NACK; также отсутствие overflow и естественный drain до shutdown. `--probe-ws-bingx exchanges` — отдельная диагностика одного публичного потока, не замена полной приёмки. Печатается ограниченная диагностика стадий, кодов и счётчиков без raw payload; внешний доступ может быть недоступен. `--check-config` не создаёт workers, слушателей или хранилищ.
 `--diagnostics` выполняет полный lifecycle ядра и завершает процесс.
 Обычный запуск ожидает SIGINT/SIGTERM, остановить Ctrl+C. Стандартный
 вывод — локальные JSON-снимки при старте и завершении, stderr — лог QXSLib.

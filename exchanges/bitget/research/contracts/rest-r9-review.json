@@ -1,0 +1,541 @@
+{
+  "activated": false,
+  "review_complete": false,
+  "records": [
+    {
+      "group": "account",
+      "source_id": "assetsBalanceGetFinancialRecords",
+      "source_sha256": "b0fd31bbecefc69dc78ea1b98c7b73fd0b022801351dcb845f073f74e40c100c",
+      "id": "bitget.uta.account.financial-records",
+      "permission": "uta_mgt",
+      "rate": 20,
+      "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+      "fixture": "private-account-financial-records",
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "assetsBalanceGetFundingFinancialRecords",
+      "source_sha256": "f6a072df4d06d03f4b2d5f3dced0db728fe8c131a2a5217a206334b3835fd207",
+      "id": "bitget.uta.account.funding-financial-records",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+      "fixture": "private-account-funding-financial-records",
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "depositWithdrawalGetDepositRecords",
+      "source_sha256": "6a34f9b3b6b1d636424412517b6434ea6317694b53bf9398e8ecf9513f51d02a",
+      "id": "bitget.uta.account.deposit-records",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+      "fixture": "private-account-deposit-records",
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "depositWithdrawalGetWithdrawalRecords",
+      "source_sha256": "bb2a4c31bd3304a00592818fa4a31403a77c50562ef5ec0190338dce0d243a46",
+      "id": "bitget.uta.account.withdrawal-records",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+      "fixture": "private-account-withdrawal-records",
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "subAccountsGetSubAccountList",
+      "source_sha256": "066047692ee63c9256c661511c485869884e6e77aa973fb6184e71629a093544",
+      "id": "bitget.uta.user.sub-list",
+      "permission": "uta_mgt_master",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+      "fixture": "private-user-sub-list",
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaTradeOrderGetOrderPending",
+      "source_sha256": "38dae3164334e5a77f644ebce35e9d05ccaedbe242a59aa5c442a0dfc13281f8",
+      "id": "bitget.uta.trade.unfilled-orders",
+      "permission": "uta_trade",
+      "rate": 20,
+      "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+      "fixture": "private-trade-unfilled-orders",
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaTradePositionGetPosition",
+      "source_sha256": "3c5e08b413a51b866a174e3776605565f317650cd1eb7ee22d80a83b7bbac8d2",
+      "id": "bitget.uta.position.current-position",
+      "permission": "uta_trade",
+      "rate": 20,
+      "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+      "fixture": "private-position-current-position",
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaTradePositionGetPositionHistory",
+      "source_sha256": "2306e99b1cea76bd18bf8c13ce41cd75ed72d9c9b34f57cec4eba36597c487cd",
+      "id": "bitget.uta.position.history-position",
+      "permission": "uta_trade_write",
+      "rate": 20,
+      "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+      "fixture": "private-position-history-position",
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaTradePositionGetPositionADLRank",
+      "source_sha256": "feb9955fac30a1b3cc13518dc243824e9d811746d0cb2a0dc9863320b07637da",
+      "id": "bitget.uta.position.adl-rank",
+      "permission": "uta_trade_write",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+      "fixture": "private-position-adl-rank",
+      "review_complete": false
+    },
+    {
+      "group": "copy-trading",
+      "source_id": "copyTradingFollowerGetCopyMaxTransferable",
+      "source_sha256": "fd50a8db3a3325c552f33d02680c212a13ae0075315f58c9e116054d689b64a9",
+      "id": "bitget.uta.copy.copy-max-transferable",
+      "permission": "uta_mgt",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+      "fixture": "private-copy-copy-max-transferable",
+      "review_complete": false
+    },
+    {
+      "group": "copy-trading",
+      "source_id": "copyTradingFollowerGetCopyProfitDetails",
+      "source_sha256": "cb33ede1e1e31667f48409dd98f8cc8bf08b1fce4187c52aa4bcc9963a02083b",
+      "id": "bitget.uta.copy.copy-profit-details",
+      "permission": "uta_trade",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+      "fixture": "private-copy-copy-profit-details",
+      "review_complete": false
+    },
+    {
+      "group": "copy-trading",
+      "source_id": "copyTradingFollowerGetCopySettings",
+      "source_sha256": "73479826aa18ecfa78b35532b1816d23e3326642d9ec7ed6a9e4dba07731b458",
+      "id": "bitget.uta.copy.copy-settings",
+      "permission": "uta_trade",
+      "rate": 5,
+      "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+      "fixture": "private-copy-copy-settings",
+      "review_complete": false
+    },
+    {
+      "group": "copy-trading",
+      "source_id": "copyTradingFollowerGetCopyTransferRecord",
+      "source_sha256": "d28b27a751acac20014d119846620866bc080883b07fb7eb451e4046fa0dafbb",
+      "id": "bitget.uta.copy.copy-transfer-record",
+      "permission": "uta_mgt",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+      "fixture": "private-copy-copy-transfer-record",
+      "review_complete": false
+    },
+    {
+      "group": "copy-trading",
+      "source_id": "copyTradingFollowerGetCurrentCopy",
+      "source_sha256": "cb0c21bfe029f80030d3bc35c36c54670391da842eb7e51ed35f2a1b7a83aec9",
+      "id": "bitget.uta.copy.current-copy",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+      "fixture": "private-copy-current-copy",
+      "review_complete": false
+    },
+    {
+      "group": "copy-trading",
+      "source_id": "copyTradingFollowerGetCurrentPositions",
+      "source_sha256": "2d52fa5e246b3837cc53d354b515b13dca2aec35720e8cf8fa54fc8826007cc3",
+      "id": "bitget.uta.copy.current-positions",
+      "permission": "uta_trade",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+      "fixture": "private-copy-current-positions",
+      "review_complete": false
+    },
+    {
+      "group": "copy-trading",
+      "source_id": "copyTradingFollowerGetCurrentTpslOrders",
+      "source_sha256": "d94ec5b6084e46cbbbf99c1f1036150009462940f2aa34dee88d73a2213c7c7e",
+      "id": "bitget.uta.copy.current-tpsl-orders",
+      "permission": "uta_trade",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+      "fixture": "private-copy-current-tpsl-orders",
+      "review_complete": false
+    },
+    {
+      "group": "copy-trading",
+      "source_id": "copyTradingFollowerGetTpslOrderHistory",
+      "source_sha256": "0f6f7b05dc585209588dd091cfea0933440ce254d4e172d3e8c9a26e705bdb58",
+      "id": "bitget.uta.copy.tpsl-order-history",
+      "permission": "uta_trade",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+      "fixture": "private-copy-tpsl-order-history",
+      "review_complete": false
+    }
+  ],
+  "public_evidence": [
+    {
+      "case": "coins-btc",
+      "id": "bitget.uta.market.coins",
+      "schema": "coins-success.json",
+      "target": "/api/v3/market/coins?coin=BTC",
+      "utc": "2026-12-13T11:53:36.856333+00:00",
+      "sha256": "14329ce9fb703d2f848ce9664e65722fe2e2d49acc730d4e3f944bf0e4d5004b",
+      "bytes": 1269,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "coins-usdt",
+      "id": "bitget.uta.market.coins",
+      "schema": "coins-success.json",
+      "target": "/api/v3/market/coins?coin=USDT",
+      "utc": "2026-12-13T11:53:37.674821+00:00",
+      "sha256": "120c152e7b5d472a1dbf80c51ade1f8aac94df4e4113177e5b33420f49ea093f",
+      "bytes": 4865,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "dividends-paid",
+      "id": "bitget.uta.market.cash-dividend-records",
+      "schema": "cash-dividend-records-success.json",
+      "target": "/api/v3/market/cash-dividend-records?symbol=AAPLUSDT&type=paid&cursor=1&limit=2",
+      "utc": "2026-12-13T11:53:38.398136+00:00",
+      "sha256": "76d534644ca67b570802d3ad92048c0770bc3078a34fec503a5bd2bf118c369d",
+      "bytes": 81,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "dividends-pending",
+      "id": "bitget.uta.market.cash-dividend-records",
+      "schema": "cash-dividend-records-success.json",
+      "target": "/api/v3/market/cash-dividend-records?symbol=AAPLUSDT&type=pending&cursor=1&limit=2",
+      "utc": "2026-12-13T11:53:39.149932+00:00",
+      "sha256": "f9dd497f50b12ac69be4870c693d10bf4f24bd2cce70124517655bb7186cd615",
+      "bytes": 81,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "collateral",
+      "id": "bitget.uta.account.custom-collateral-coins",
+      "schema": "custom-collateral-coins-success.json",
+      "target": "/api/v3/account/custom-collateral-coins",
+      "utc": "2026-12-13T11:53:39.871357+00:00",
+      "sha256": "d0c7973fcbc98ea439a2b7cd733f7721a89170823428bb8257447de90b4f00b4",
+      "bytes": 83,
+      "http_status": 400,
+      "exchange_code": "40006",
+      "expected_status": "AUTH_FAILED"
+    },
+    {
+      "case": "account-long-short-1d",
+      "id": "bitget.uta.market.futures-account-long-short",
+      "schema": "futures-account-long-short-success.json",
+      "target": "/api/v3/market/futures-account-long-short?symbol=BTCUSDT&period=1d",
+      "utc": "2026-12-13T11:53:40.571973+00:00",
+      "sha256": "e4a7e1a0dc057d0354a9ba5fa49c667e02aacd2d530a930e915850ebf7681010",
+      "bytes": 92,
+      "http_status": 400,
+      "exchange_code": "40034",
+      "expected_status": "UPSTREAM_ERROR"
+    },
+    {
+      "case": "position-long-short-1d",
+      "id": "bitget.uta.market.futures-position-long-short",
+      "schema": "futures-position-long-short-success.json",
+      "target": "/api/v3/market/futures-position-long-short?symbol=BTCUSDT&period=1d",
+      "utc": "2026-12-13T11:53:41.280613+00:00",
+      "sha256": "3a535760fb53923ca72b44784a4ce9faa2c648dd8f3fe95631b05e04d052eb7c",
+      "bytes": 92,
+      "http_status": 400,
+      "exchange_code": "40034",
+      "expected_status": "UPSTREAM_ERROR"
+    },
+    {
+      "case": "reality-company-overview",
+      "id": "bitget.uta.reality.company-overview",
+      "schema": "reality-company-overview-success.json",
+      "target": "/api/v3/reality/market/company-overview?code=MU",
+      "utc": "2026-12-13T11:53:42.005526+00:00",
+      "sha256": "93cab6d97aa0f3d520aeee96512b0c575f6a9052581316a6fcaf5ec44f7950d7",
+      "bytes": 361,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-dividends",
+      "id": "bitget.uta.reality.dividends",
+      "schema": "reality-dividends-success.json",
+      "target": "/api/v3/reality/market/dividends?code=MU&limit=2",
+      "utc": "2026-12-13T11:53:42.759184+00:00",
+      "sha256": "16160d06ec69dbc83df4c1f2b64fef5008687568fc61cd6e6b63c031cf3eca98",
+      "bytes": 672,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-earnings-forecast",
+      "id": "bitget.uta.reality.earnings-forecast",
+      "schema": "reality-earnings-forecast-success.json",
+      "target": "/api/v3/reality/market/earnings-forecast?code=MU",
+      "utc": "2026-12-13T11:53:43.497494+00:00",
+      "sha256": "590d460cf1d6b947abe3e43903588978028f5986249145570dc57c1f6ee20299",
+      "bytes": 304,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-executive-shareholdings",
+      "id": "bitget.uta.reality.executive-shareholdings",
+      "schema": "reality-executive-shareholdings-success.json",
+      "target": "/api/v3/reality/market/executive-shareholdings?code=MU&limit=2",
+      "utc": "2026-12-13T11:53:44.218877+00:00",
+      "sha256": "600b5500d7b3b21858c9ec3c2a45a0225c2ed461a8afd7fe3b5c2f8fb165c0c6",
+      "bytes": 509,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-inner-trades",
+      "id": "bitget.uta.reality.inner-trades",
+      "schema": "reality-inner-trades-success.json",
+      "target": "/api/v3/reality/market/inner-trades?code=MU&limit=2",
+      "utc": "2026-12-13T11:53:44.931709+00:00",
+      "sha256": "7879d635d1fd4f0792314dcdfa8a241fb8743e1498040ec6e5e953ce3553acad",
+      "bytes": 1115,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-share-capital-change",
+      "id": "bitget.uta.reality.share-capital-change",
+      "schema": "reality-share-capital-change-success.json",
+      "target": "/api/v3/reality/market/share-capital-change?code=MU",
+      "utc": "2026-12-13T11:53:45.639066+00:00",
+      "sha256": "d49ac027f2de282c6518f5d31e97c7e61d94fcf45c71e86d1331c1fe05f6c45c",
+      "bytes": 302,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-sharehold-detail",
+      "id": "bitget.uta.reality.sharehold-detail",
+      "schema": "reality-sharehold-detail-success.json",
+      "target": "/api/v3/reality/market/sharehold-detail?code=MU&limit=2",
+      "utc": "2026-12-13T11:53:46.345968+00:00",
+      "sha256": "0ec9a1fb68b898b6272f5e916283bf65ed58ea48143d8fdcbad143594b739d52",
+      "bytes": 316,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-suspension-resumption-info",
+      "id": "bitget.uta.reality.suspension-resumption-info",
+      "schema": "reality-suspension-resumption-info-success.json",
+      "target": "/api/v3/reality/market/suspension-resumption-info?code=MU",
+      "utc": "2026-12-13T11:53:47.040687+00:00",
+      "sha256": "50e476b2fa259d3b91c75f26eec9d313d7c2497b297b6a99e4126aa110f864f0",
+      "bytes": 1036,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-valuation-indicators",
+      "id": "bitget.uta.reality.valuation-indicators",
+      "schema": "reality-valuation-indicators-success.json",
+      "target": "/api/v3/reality/market/valuation-indicators?code=MU",
+      "utc": "2026-12-13T11:53:47.764963+00:00",
+      "sha256": "22397ca4f0ac1362ad0ad69448f4c98566b9372412025814d0c64790aceb7b25",
+      "bytes": 903,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-calendar",
+      "id": "bitget.uta.reality.calendar",
+      "schema": "reality-calendar-success.json",
+      "target": "/api/v3/reality/market/calendar",
+      "utc": "2026-12-13T11:53:48.459689+00:00",
+      "sha256": "8935ee2ab24f51049007746770faa83fce67931a274e5a174c5bb31014a45278",
+      "bytes": 745,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-states",
+      "id": "bitget.uta.reality.states",
+      "schema": "reality-states-success.json",
+      "target": "/api/v3/reality/market/states",
+      "utc": "2026-12-13T11:53:49.212266+00:00",
+      "sha256": "d525c6c18d4be72848cace8f53e4e0a4e4d26b8085c26735e8dd7cf50e798e9a",
+      "bytes": 428,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    },
+    {
+      "case": "reality-stock-info",
+      "id": "bitget.uta.reality.stock-info",
+      "schema": "reality-stock-info-success.json",
+      "target": "/api/v3/reality/market/stock-info?symbol=RAAPLUSDT",
+      "utc": "2026-12-13T11:53:49.916948+00:00",
+      "sha256": "e691fa9cf8b9d4e2ec13a53cc93cea2c85a21c57b868bdcb2f710151840bb6fa",
+      "bytes": 209,
+      "http_status": 200,
+      "exchange_code": "00000",
+      "expected_status": "OK"
+    }
+  ],
+  "public_schema_changes": {
+    "coins": [
+      [
+        "properties",
+        "data",
+        "items",
+        "properties",
+        "chains",
+        "items",
+        "properties",
+        "contractAddress"
+      ]
+    ],
+    "reality-dividends": [
+      [
+        "properties",
+        "data",
+        "properties",
+        "list",
+        "items",
+        "properties",
+        "splitDenominator"
+      ],
+      [
+        "properties",
+        "data",
+        "properties",
+        "list",
+        "items",
+        "properties",
+        "splitNumerator"
+      ],
+      [
+        "properties",
+        "data",
+        "properties",
+        "list",
+        "items",
+        "properties",
+        "splitValidDate"
+      ],
+      [
+        "properties",
+        "data",
+        "properties",
+        "list",
+        "items",
+        "properties",
+        "stockDividendPerShare"
+      ]
+    ],
+    "reality-earnings-forecast": [
+      [
+        "properties",
+        "data",
+        "properties",
+        "publicationDeadline"
+      ]
+    ],
+    "reality-inner-trades": [
+      [
+        "properties",
+        "data",
+        "properties",
+        "list",
+        "items",
+        "properties",
+        "designatedExerciseDate"
+      ]
+    ],
+    "reality-share-capital-change": [
+      [
+        "properties",
+        "data",
+        "properties",
+        "otherShares"
+      ],
+      [
+        "properties",
+        "data",
+        "properties",
+        "preferredShares"
+      ]
+    ],
+    "reality-suspension-resumption-info": [
+      [
+        "properties",
+        "data",
+        "properties",
+        "suspensionPrice"
+      ]
+    ],
+    "reality-valuation-indicators": [
+      [
+        "properties",
+        "data",
+        "properties",
+        "equityValue"
+      ]
+    ],
+    "reality-stock-info": [
+      [
+        "properties",
+        "data",
+        "items",
+        "properties",
+        "name"
+      ]
+    ]
+  },
+  "source_notes": {
+    "current-position": "Source >field / list string[] mismatch corrected to documented object list example.",
+    "history-position": "Same; UTA trade read & write permission enforced locally.",
+    "adl-rank": "Source object and example array are separate narrow variants.",
+    "unfilled-orders": "feeDetail fee and feeCoin nullable in official example.",
+    "sub-list": "Master-only claim + hasNext authoritative pagination.",
+    "cash-dividend-records": "Only documented array and observed object list:null; nonempty wrapped shape not asserted."
+  }
+}

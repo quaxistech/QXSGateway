@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "amount": "500.00",
+        "coin": "USDT",
+        "createdTime": "1740000000000",
+        "fromType": "funding",
+        "status": "successful",
+        "toType": "copy"
+      }
+    ],
+    "nextCursor": "1234567890"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

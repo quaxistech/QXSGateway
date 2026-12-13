@@ -1,0 +1,94 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "items": {
+        "properties": {
+          "chains": {
+            "items": {
+              "properties": {
+                "browserUrl": {
+                  "type": "string"
+                },
+                "chain": {
+                  "type": "string"
+                },
+                "congestion": {
+                  "type": "string"
+                },
+                "contractAddress": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "depositConfirm": {
+                  "type": "string"
+                },
+                "extraWithdrawFee": {
+                  "type": "string"
+                },
+                "minDepositAmount": {
+                  "type": "string"
+                },
+                "minWithdrawAmount": {
+                  "type": "string"
+                },
+                "needTag": {
+                  "type": "string"
+                },
+                "rechargeable": {
+                  "type": "string"
+                },
+                "withdrawConfirm": {
+                  "type": "string"
+                },
+                "withdrawFee": {
+                  "type": "string"
+                },
+                "withdrawMinScale": {
+                  "type": "string"
+                },
+                "withdrawStep": {
+                  "type": "string"
+                },
+                "withdrawable": {
+                  "type": "string"
+                }
+              },
+              "type": "object",
+              "additionalProperties": true
+            },
+            "type": "array"
+          },
+          "coin": {
+            "type": "string"
+          },
+          "transfer": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "additionalProperties": true
+      },
+      "type": "array"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

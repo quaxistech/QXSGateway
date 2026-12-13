@@ -63,6 +63,7 @@ namespace
                 const auto operations=read(dir/std::string(name.as_string().data(),name.as_string().size()));
                 for (const auto& descriptor:operations.as_array()) {
                     const auto& d=descriptor.as_object();
+                    if(d.at("auth").as_string()!="none")continue;
                     const auto id=std::string(d.at("id").as_string().c_str());
                     const auto last=id.substr(id.rfind('.')+1);
                     const auto request=dir/"examples"/(last+".request.json");
@@ -153,6 +154,300 @@ namespace
         check(!spot.cursor && !cat::read_next_cursor(spot,bj::object{}),"spot has no cursor pagination");
         reject(s,instruments,R"({"category":"spot","cursor":"abc"})");
         reject(s,instruments,R"({"category":"spot","limit":100})");
+        // Все десять рассмотренных контрактов — проверка wire и общих квот.
+        struct StatsCase {const char* id; const char* raw; const char* query; std::uint64_t maximum;};
+        const StatsCase stats_cases[]{
+            {"bitget.uta.market.futures-account-long-short",R"({"symbol":"BTCUSDT","period":"5m"})","symbol=BTCUSDT&period=5m",10U},
+            {"bitget.uta.market.futures-active-buy-sell",R"({"symbol":"BTCUSDT","period":"1d"})","symbol=BTCUSDT&period=1d",1U},
+            {"bitget.uta.market.futures-long-short",R"({"symbol":"BTCUSDT","period":"1Dutc"})","symbol=BTCUSDT&period=1Dutc",10U},
+            {"bitget.uta.market.futures-position-long-short",R"({"symbol":"BTCUSDT","period":"5m"})","symbol=BTCUSDT&period=5m",10U},
+            {"bitget.uta.market.margin-isolated-borrow",R"({"symbol":"BTCUSDT","period":"30d"})","symbol=BTCUSDT&period=30d",1U},
+            {"bitget.uta.market.margin-loan-growth",R"({"symbol":"BTCUSDT","period":"30d","coin":"BTC"})","symbol=BTCUSDT&period=30d&coin=BTC",1U},
+            {"bitget.uta.market.margin-long-short",R"({"symbol":"BTCUSDT","period":"30d","coin":"BTC"})","symbol=BTCUSDT&period=30d&coin=BTC",1U},
+            {"bitget.uta.market.spot-fund-flow",R"({"symbol":"BTCUSDT","period":"1d"})","symbol=BTCUSDT&period=1d",1U},
+            {"bitget.uta.market.spot-net-flow",R"({"symbol":"BTCUSDT"})","symbol=BTCUSDT",1U},
+            {"bitget.uta.market.spot-whale-flow",R"({"symbol":"BTCUSDT"})","symbol=BTCUSDT",1U},
+        };
+        for (const auto& c:stats_cases) {
+            const auto req=prepare(s,c.id,c.raw);
+            check(req.query==c.query && req.body.empty(),"Bitget statistics exact wire");
+            bool endpoint=false, aggregate=false;
+            for (const auto& charge:req.charges) {
+                if(charge.group==c.id){check(charge.maximum==c.maximum && charge.weight==1 && charge.window==1s,"statistics endpoint quota");endpoint=true;}
+                if(charge.group=="bitget.common-ip"){check(charge.maximum==8000 && charge.weight==1 && charge.window==60s,"statistics shared quota");aggregate=true;}
+            }
+            check(endpoint && aggregate,"both quota windows");
+            check(prepare(s,c.id,R"({"symbol":"BTCUSDT"})").query=="symbol=BTCUSDT","server defaults omitted");
+            reject(s,c.id,"{}");
+            reject(s,c.id,R"({"symbol":"BTCUSDT","unknown":"x"})");
+            reject(s,c.id,R"({"symbol":true})");
+        }
+        reject(s,"bitget.uta.market.futures-long-short",R"({"symbol":"BTCUSDT","period":"1d"})");
+        reject(s,"bitget.uta.market.futures-account-long-short",R"({"symbol":"BTCUSDT","period":"1Dutc"})");
+        reject(s,"bitget.uta.market.futures-position-long-short",R"({"symbol":"BTCUSDT","period":"1Dutc"})");
+        reject(s,"bitget.uta.market.margin-loan-growth",R"({"symbol":"BTCUSDT","period":"5m"})");
+        reject(s,"bitget.uta.market.spot-fund-flow",R"({"symbol":"BTCUSDT","period":"5m"})");
+        const auto stats_revision=s.exchange("bitget");
+        const auto empty_stats=bj::parse(R"({"code":"00000","msg":"success","requestTime":1,"data":[]})");
+        check(stats_revision->validate_response("bitget.uta.market.futures-long-short","success",empty_stats)==cat::Verdict::valid,"empty statistics valid");
+        check(stats_revision->validate_response("bitget.uta.market.spot-fund-flow","success",empty_stats)==cat::Verdict::invalid,"spot-fund-flow object not array");
+        const auto wrong_numeric=bj::parse(R"({"code":"00000","msg":"success","requestTime":1,"data":[{"longRatio":0.01}]})");
+        check(stats_revision->validate_response("bitget.uta.market.futures-long-short","success",wrong_numeric)==cat::Verdict::invalid,"ratio must remain string");
+
+        // Весь оставшийся публичный контур Bitget: точные target bytes,
+        // числовые ограничения строк и независимые quota windows.
+        struct PublicCase {const char* id;const char* raw;const char* target;std::uint64_t maximum;};
+        const PublicCase public_cases[]{
+            {"bitget.uta.market.current-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/current-fund-rate?category=USDT-FUTURES&symbol=BTCUSDT",20U},
+            {"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","cursor":"1","limit":"2"})","/api/v3/market/history-fund-rate?category=USDT-FUTURES&symbol=BTCUSDT&cursor=1&limit=2",20U},
+            {"bitget.uta.market.index-components",R"({"symbol":"BTCUSDT"})","/api/v3/market/index-components?symbol=BTCUSDT",10U},
+            {"bitget.uta.market.liquidations",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","limit":"2"})","/api/v3/market/liquidations?category=USDT-FUTURES&symbol=BTCUSDT&limit=2",5U},
+            {"bitget.uta.market.open-interest",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/open-interest?category=USDT-FUTURES&symbol=BTCUSDT",20U},
+            {"bitget.uta.market.open-interest-history",R"({"symbol":"BTCUSDT","period":"5m"})","/api/v3/market/open-interest-history?symbol=BTCUSDT&period=5m",10U},
+            {"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":"5"})","/api/v3/market/candles?category=SPOT&symbol=BTCUSDT&interval=1m&limit=5",20U},
+            {"bitget.uta.market.coins",R"({"coin":"BTC"})","/api/v3/market/coins?coin=BTC",20U},
+            {"bitget.uta.market.fills",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})","/api/v3/market/fills?category=SPOT&symbol=BTCUSDT&limit=5",20U},
+            {"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})","/api/v3/market/history-candles?category=SPOT&symbol=BTCUSDT&interval=1D&startTime=1687708800000&endTime=1688313600000&limit=5",20U},
+            {"bitget.uta.market.orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})","/api/v3/market/orderbook?category=SPOT&symbol=BTCUSDT&limit=5",20U},
+            {"bitget.uta.market.rpi-orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})","/api/v3/market/rpi-orderbook?category=SPOT&symbol=BTCUSDT&limit=5",10U},
+            {"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLUSDT","type":"paid","cursor":"1","limit":"2"})","/api/v3/market/cash-dividend-records?symbol=AAPLUSDT&type=paid&cursor=1&limit=2",10U},
+            {"bitget.uta.market.fee-group",R"({"category":"SPOT","group":"GROUP_A"})","/api/v3/market/fee-group?category=SPOT&group=GROUP_A",5U},
+            {"bitget.uta.market.proof-of-reserves",R"({})","/api/v3/market/proof-of-reserves",20U},
+            {"bitget.uta.market.score-weights",R"({"category":"SPOT"})","/api/v3/market/score-weights?category=SPOT",5U},
+            {"bitget.uta.market.split-records",R"({})","/api/v3/market/split-records",5U},
+            {"bitget.uta.public.annoucements",R"({"annType":"api_trading","limit":"2","language":"en_US"})","/api/v3/public/annoucements?annType=api_trading&limit=2&language=en_US",20U},
+            {"bitget.uta.market.discount-rate",R"({})","/api/v3/market/discount-rate",20U},
+            {"bitget.uta.market.margin-loans",R"({"coin":"BTC","level":"vip0"})","/api/v3/market/margin-loans?coin=BTC&level=vip0",20U},
+            {"bitget.uta.market.margin-loans-all",R"({"coin":"BTC","level":"vip0"})","/api/v3/market/margin-loans-all?coin=BTC&level=vip0",20U},
+            {"bitget.uta.market.oi-limit",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/oi-limit?symbol=BTCUSDT&category=USDT-FUTURES",10U},
+            {"bitget.uta.market.position-tier",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/position-tier?category=USDT-FUTURES&symbol=BTCUSDT",20U},
+            {"bitget.uta.market.risk-reserve",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/risk-reserve?category=USDT-FUTURES&symbol=BTCUSDT",20U},
+            {"bitget.uta.market.risk-reserve-all",R"({"category":"USDT-FUTURES"})","/api/v3/market/risk-reserve-all?category=USDT-FUTURES",3U},
+            {"bitget.uta.market.risk-reserve-hour",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/risk-reserve-hour?category=USDT-FUTURES&symbol=BTCUSDT",20U},
+            {"bitget.uta.account.custom-collateral-coins",R"({})","/api/v3/account/custom-collateral-coins",10U},
+        };
+        for(const auto& c:public_cases){
+            const auto req=prepare(s,c.id,c.raw);
+            check(req.target()==c.target && req.body.empty(),"Bitget public exact wire");
+            bool endpoint=false,aggregate=false;
+            for(const auto& charge:req.charges){
+                if(charge.group==c.id){check(charge.maximum==c.maximum && charge.weight==1 && charge.window==1s,"Bitget public endpoint quota");endpoint=true;}
+                if(charge.group=="bitget.common-ip"){check(charge.maximum==8000 && charge.weight==1 && charge.window==60s,"Bitget public common quota");aggregate=true;}
+            }
+            check(endpoint && aggregate,"Bitget public both windows");
+        }
+        reject(s,"bitget.uta.market.current-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","unknown":"x"})");
+        reject(s,"bitget.uta.market.current-fund-rate",R"({"category":true,"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.current-fund-rate",R"({"category":"USDT-FUTURES","symbol":true})");
+        reject(s,"bitget.uta.market.current-fund-rate",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","cursor":"1","limit":"2","unknown":"x"})");
+        reject(s,"bitget.uta.market.history-fund-rate",R"({"symbol":"BTCUSDT","cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.history-fund-rate",R"({"category":true,"symbol":"BTCUSDT","cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","symbol":true,"cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","cursor":true,"limit":"2"})");
+        reject(s,"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","cursor":"1","limit":true})");
+        reject(s,"bitget.uta.market.history-fund-rate",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT","cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.index-components",R"({"symbol":"BTCUSDT","unknown":"x"})");
+        reject(s,"bitget.uta.market.index-components",R"({})");
+        reject(s,"bitget.uta.market.index-components",R"({"symbol":true})");
+        reject(s,"bitget.uta.market.liquidations",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","limit":"2","unknown":"x"})");
+        reject(s,"bitget.uta.market.liquidations",R"({"symbol":"BTCUSDT","limit":"2"})");
+        reject(s,"bitget.uta.market.liquidations",R"({"category":true,"symbol":"BTCUSDT","limit":"2"})");
+        reject(s,"bitget.uta.market.liquidations",R"({"category":"USDT-FUTURES","symbol":true,"limit":"2"})");
+        reject(s,"bitget.uta.market.liquidations",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","limit":true})");
+        reject(s,"bitget.uta.market.liquidations",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","limit":"2","cursor":true})");
+        reject(s,"bitget.uta.market.liquidations",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT","limit":"2"})");
+        reject(s,"bitget.uta.market.open-interest",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","unknown":"x"})");
+        reject(s,"bitget.uta.market.open-interest",R"({"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.open-interest",R"({"category":true,"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.open-interest",R"({"category":"USDT-FUTURES","symbol":true})");
+        reject(s,"bitget.uta.market.open-interest",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.open-interest-history",R"({"symbol":"BTCUSDT","period":"5m","unknown":"x"})");
+        reject(s,"bitget.uta.market.open-interest-history",R"({"period":"5m"})");
+        reject(s,"bitget.uta.market.open-interest-history",R"({"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.open-interest-history",R"({"symbol":true,"period":"5m"})");
+        reject(s,"bitget.uta.market.open-interest-history",R"({"symbol":"BTCUSDT","period":true})");
+        reject(s,"bitget.uta.market.open-interest-history",R"({"symbol":"BTCUSDT","period":"INVALID_ENUM"})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":"5","unknown":"x"})");
+        reject(s,"bitget.uta.market.candles",R"({"symbol":"BTCUSDT","interval":"1m","limit":"5"})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","interval":"1m","limit":"5"})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.candles",R"({"category":true,"symbol":"BTCUSDT","interval":"1m","limit":"5"})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":true,"interval":"1m","limit":"5"})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":true,"limit":"5"})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":"5","startTime":true})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":"5","endTime":true})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":"5","type":true})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":true})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT","interval":"1m","limit":"5"})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"INVALID_ENUM","limit":"5"})");
+        reject(s,"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":"5","type":"INVALID_ENUM"})");
+        reject(s,"bitget.uta.market.coins",R"({"coin":"BTC","unknown":"x"})");
+        reject(s,"bitget.uta.market.coins",R"({"coin":true})");
+        reject(s,"bitget.uta.market.fills",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5","unknown":"x"})");
+        reject(s,"bitget.uta.market.fills",R"({"symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.fills",R"({"category":"SPOT","limit":"5"})");
+        reject(s,"bitget.uta.market.fills",R"({"category":true,"symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.fills",R"({"category":"SPOT","symbol":true,"limit":"5"})");
+        reject(s,"bitget.uta.market.fills",R"({"category":"SPOT","symbol":"BTCUSDT","limit":true})");
+        reject(s,"bitget.uta.market.fills",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5","unknown":"x"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":true,"symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":true,"interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":true,"startTime":"1687708800000","endTime":"1688313600000","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":true,"endTime":"1688313600000","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":true,"limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5","type":true})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":true})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"INVALID_ENUM","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})");
+        reject(s,"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5","type":"INVALID_ENUM"})");
+        reject(s,"bitget.uta.market.orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5","unknown":"x"})");
+        reject(s,"bitget.uta.market.orderbook",R"({"symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.orderbook",R"({"category":"SPOT","limit":"5"})");
+        reject(s,"bitget.uta.market.orderbook",R"({"category":true,"symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.orderbook",R"({"category":"SPOT","symbol":true,"limit":"5"})");
+        reject(s,"bitget.uta.market.orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":true})");
+        reject(s,"bitget.uta.market.orderbook",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.rpi-orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5","unknown":"x"})");
+        reject(s,"bitget.uta.market.rpi-orderbook",R"({"symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.rpi-orderbook",R"({"category":"SPOT","limit":"5"})");
+        reject(s,"bitget.uta.market.rpi-orderbook",R"({"category":true,"symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.rpi-orderbook",R"({"category":"SPOT","symbol":true,"limit":"5"})");
+        reject(s,"bitget.uta.market.rpi-orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":true})");
+        reject(s,"bitget.uta.market.rpi-orderbook",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT","limit":"5"})");
+        reject(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLXRPUSDT","type":"paid","cursor":"1","limit":"2","unknown":"x"})");
+        reject(s,"bitget.uta.market.cash-dividend-records",R"({"type":"paid","cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLXRPUSDT","cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":true,"type":"paid","cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLXRPUSDT","type":true,"cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLXRPUSDT","type":"paid","cursor":true,"limit":"2"})");
+        reject(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLXRPUSDT","type":"paid","cursor":"1","limit":true})");
+        reject(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLXRPUSDT","type":"INVALID_ENUM","cursor":"1","limit":"2"})");
+        reject(s,"bitget.uta.market.fee-group",R"({"category":"SPOT","group":"GROUP_A","unknown":"x"})");
+        reject(s,"bitget.uta.market.fee-group",R"({"group":"GROUP_A"})");
+        reject(s,"bitget.uta.market.fee-group",R"({"category":true,"group":"GROUP_A"})");
+        reject(s,"bitget.uta.market.fee-group",R"({"category":"SPOT","group":true})");
+        reject(s,"bitget.uta.market.fee-group",R"({"category":"INVALID_ENUM","group":"GROUP_A"})");
+        reject(s,"bitget.uta.market.fee-group",R"({"category":"SPOT","group":"INVALID_ENUM"})");
+        reject(s,"bitget.uta.market.proof-of-reserves",R"({"unknown":"x"})");
+        reject(s,"bitget.uta.market.score-weights",R"({"category":"SPOT","unknown":"x"})");
+        reject(s,"bitget.uta.market.score-weights",R"({"category":true})");
+        reject(s,"bitget.uta.market.score-weights",R"({"category":"INVALID_ENUM"})");
+        reject(s,"bitget.uta.market.split-records",R"({"unknown":"x"})");
+        reject(s,"bitget.uta.public.annoucements",R"({"annType":"api_trading","limit":"2","language":"en_US","unknown":"x"})");
+        reject(s,"bitget.uta.public.annoucements",R"({"annType":"api_trading","limit":"2"})");
+        reject(s,"bitget.uta.public.annoucements",R"({"annType":true,"limit":"2","language":"en_US"})");
+        reject(s,"bitget.uta.public.annoucements",R"({"annType":"api_trading","limit":"2","language":"en_US","startTime":true})");
+        reject(s,"bitget.uta.public.annoucements",R"({"annType":"api_trading","limit":"2","language":"en_US","endTime":true})");
+        reject(s,"bitget.uta.public.annoucements",R"({"annType":"api_trading","limit":"2","language":"en_US","cursor":true})");
+        reject(s,"bitget.uta.public.annoucements",R"({"annType":"api_trading","limit":true,"language":"en_US"})");
+        reject(s,"bitget.uta.public.annoucements",R"({"annType":"api_trading","limit":"2","language":true})");
+        reject(s,"bitget.uta.public.annoucements",R"({"annType":"INVALID_ENUM","limit":"2","language":"en_US"})");
+        reject(s,"bitget.uta.market.discount-rate",R"({"unknown":"x"})");
+        reject(s,"bitget.uta.market.margin-loans",R"({"coin":"BTC","level":"vip0","unknown":"x"})");
+        reject(s,"bitget.uta.market.margin-loans",R"({"level":"vip0"})");
+        reject(s,"bitget.uta.market.margin-loans",R"({"coin":true,"level":"vip0"})");
+        reject(s,"bitget.uta.market.margin-loans",R"({"coin":"BTC","level":true})");
+        reject(s,"bitget.uta.market.margin-loans",R"({"coin":"BTC","level":"INVALID_ENUM"})");
+        reject(s,"bitget.uta.market.margin-loans-all",R"({"coin":"BTC","level":"vip0","unknown":"x"})");
+        reject(s,"bitget.uta.market.margin-loans-all",R"({"coin":true,"level":"vip0"})");
+        reject(s,"bitget.uta.market.margin-loans-all",R"({"coin":"BTC","level":true})");
+        reject(s,"bitget.uta.market.margin-loans-all",R"({"coin":"BTC","level":"INVALID_ENUM"})");
+        reject(s,"bitget.uta.market.oi-limit",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","unknown":"x"})");
+        reject(s,"bitget.uta.market.oi-limit",R"({"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.oi-limit",R"({"category":"USDT-FUTURES","symbol":true})");
+        reject(s,"bitget.uta.market.oi-limit",R"({"category":true,"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.oi-limit",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.position-tier",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","unknown":"x"})");
+        reject(s,"bitget.uta.market.position-tier",R"({"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.position-tier",R"({"category":true,"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.position-tier",R"({"category":"USDT-FUTURES","symbol":true})");
+        reject(s,"bitget.uta.market.position-tier",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","coin":true})");
+        reject(s,"bitget.uta.market.position-tier",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.risk-reserve",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","unknown":"x"})");
+        reject(s,"bitget.uta.market.risk-reserve",R"({"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.risk-reserve",R"({"category":"USDT-FUTURES"})");
+        reject(s,"bitget.uta.market.risk-reserve",R"({"category":true,"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.risk-reserve",R"({"category":"USDT-FUTURES","symbol":true})");
+        reject(s,"bitget.uta.market.risk-reserve",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","marginCoin":true})");
+        reject(s,"bitget.uta.market.risk-reserve",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.risk-reserve-all",R"({"category":"USDT-FUTURES","unknown":"x"})");
+        reject(s,"bitget.uta.market.risk-reserve-all",R"({})");
+        reject(s,"bitget.uta.market.risk-reserve-all",R"({"category":true})");
+        reject(s,"bitget.uta.market.risk-reserve-all",R"({"category":"INVALID_ENUM"})");
+        reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","unknown":"x"})");
+        reject(s,"bitget.uta.market.risk-reserve-hour",R"({"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":"USDT-FUTURES"})");
+        reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":true,"symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":"USDT-FUTURES","symbol":true})");
+        reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","marginCoin":true})");
+        reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT"})");
+        reject(s,"bitget.uta.account.custom-collateral-coins",R"({"unknown":"x"})");
+        constexpr auto funding="bitget.uta.market.current-fund-rate";
+        reject(s,funding,"{}");
+        check(prepare(s,funding,R"({"symbol":"BTCUSDT"})").query=="symbol=BTCUSDT","funding symbol only");
+        check(prepare(s,funding,R"({"category":"USDT-FUTURES"})").query=="category=USDT-FUTURES","funding category only");
+        constexpr auto reserve="bitget.uta.market.risk-reserve";
+        reject(s,reserve,R"({"category":"COIN-FUTURES","symbol":"BTCUSD"})");
+        check(prepare(s,reserve,R"({"category":"COIN-FUTURES","symbol":"BTCUSD","marginCoin":"BTC"})").query=="category=COIN-FUTURES&symbol=BTCUSD&marginCoin=BTC","coin futures conditional marginCoin");
+        reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":"COIN-FUTURES","symbol":"BTCUSD"})");
+        reject(s,"bitget.uta.market.fee-group",R"({"category":"SPOT","group":"GROUP_C"})");
+        (void)prepare(s,"bitget.uta.market.fee-group",R"({"category":"FUTURES","group":"GROUP_C"})");
+        constexpr auto candle="bitget.uta.market.candles",history="bitget.uta.market.history-candles";
+        for(const char* limit:{"0","1001","-1","+1","1.0","1e2","18446744073709551616"," 1","1 ","abc"}){
+            auto params=bj::object{{"category","SPOT"},{"symbol","BTCUSDT"},{"interval","1m"},{"limit",limit}};
+            reject(s,candle,bj::serialize(params));
+        }
+        check(prepare(s,candle,R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":"1000"})").pagination_mode==cat::PaginationMode::time_range,"candles time range mode");
+        reject(s,history,R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","limit":"101"})");
+        reject(s,history,R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"0","endTime":"7776000001"})");
+        (void)prepare(s,history,R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"0","endTime":"7776000000"})");
+        reject(s,candle,R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","startTime":"2","endTime":"1"})");
+        reject(s,candle,R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","startTime":"-1"})");
+        reject(s,"bitget.uta.market.orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"1001"})");
+        reject(s,"bitget.uta.market.rpi-orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"1001"})");
+        reject(s,"bitget.uta.market.fills",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"101"})");
+        reject(s,"bitget.uta.market.liquidations",R"({"category":"USDT-FUTURES","limit":"101"})");
+        reject(s,"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","cursor":"101"})");
+        reject(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLXRPUSDT","type":"paid","cursor":"0"})");
+        check(prepare(s,"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","cursor":"100","limit":"100"})").pagination_mode==cat::PaginationMode::page,"numbered funding page");
+        check(prepare(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLXRPUSDT","type":"paid","cursor":"100"})").pagination_mode==cat::PaginationMode::page,"numbered dividend page");
+        constexpr auto announcements="bitget.uta.public.annoucements";
+        reject(s,announcements,R"({"language":"en_US","limit":"11"})");
+        reject(s,announcements,R"({"language":"en_US","startTime":"9","endTime":"8"})");
+        auto announcement_page=prepare(s,announcements,R"({"language":"en_US","cursor":"abc+="})");
+        check(announcement_page.pagination_mode==cat::PaginationMode::last_item_cursor && announcement_page.cursor && announcement_page.query=="cursor=abc%2B%3D&language=en_US","announcement last ID cursor query");
+        auto ann_next=cat::read_next_cursor(announcement_page,bj::parse(R"({"data":[{"annId":"first"},{"annId":"abc+="}]})"));
+        check(ann_next && *ann_next && **ann_next=="abc+=","last announcement ID exact");
+        auto ann_end=cat::read_next_cursor(announcement_page,bj::parse(R"({"data":[]})"));
+        check(ann_end && !*ann_end,"empty announcement page terminal");
+        check(!cat::read_next_cursor(announcement_page,bj::parse(R"({"data":[{"annId":""}]})")),"empty ID malformed");
+        check(!cat::read_next_cursor(announcement_page,bj::parse(R"({"data":[{}]})")),"missing last ID malformed");
+        check(!cat::read_next_cursor(announcement_page,bj::parse(R"({"data":{}})")),"wrong array type malformed");
+        check(!cat::read_next_cursor(announcement_page,bj::parse(R"({"data":[{"annId":"123"}]})"),2),"last ID bounds");
+        auto liquidation_page=prepare(s,"bitget.uta.market.liquidations",R"({"category":"USDT-FUTURES","cursor":"abc+="})");
+        check(liquidation_page.pagination_mode==cat::PaginationMode::cursor && liquidation_page.query=="category=USDT-FUTURES&cursor=abc%2B%3D","liquidation opaque cursor query");
+        auto liquidation_next=cat::read_next_cursor(liquidation_page,bj::parse(R"({"data":{"cursor":"next+="}})"));
+        check(liquidation_next && *liquidation_next && **liquidation_next=="next+=","liquidation opaque cursor");
+        check(!cat::read_next_cursor(liquidation_page,bj::parse(R"({"data":{"list":[]}})")),"missing liquidation cursor not terminal");
+        auto liquidation_end=cat::read_next_cursor(liquidation_page,bj::parse(R"({"data":{"cursor":""}})"));
+        check(liquidation_end && !*liquidation_end,"explicit empty liquidation cursor terminal");
+        const auto public_revision=s.exchange("bitget");
+        const auto wrong_book=bj::parse(R"({"code":"00000","msg":"success","requestTime":1,"data":{"a":[[1,2,3]],"b":[],"ts":"1"}})");
+        check(public_revision->validate_response("bitget.uta.market.orderbook","success",wrong_book)==cat::Verdict::invalid,"ordinary orderbook pair width");
+        check(public_revision->validate_response("bitget.uta.market.rpi-orderbook","success",wrong_book)==cat::Verdict::valid,"RPI triple width");
+        const auto wrong_candle=bj::parse(R"({"code":"00000","msg":"success","requestTime":1,"data":[["1","2"]]})");
+        check(public_revision->validate_response(candle,"success",wrong_candle)==cat::Verdict::invalid,"candle tuple width");
+        check(s.resolve("bitget.uta.market.interest-rate-history").has_value(),"UID endpoint registered only as private");
+        reject(s,"bitget.uta.market.interest-rate-history",R"({"coin":"USDT"})",E::unsupported);
+
+        reject(s,"bitget.uta.market.futures-account-long-short",R"({"symbol":"BTCUSDT","period":"1d"})");
+        reject(s,"bitget.uta.market.futures-position-long-short",R"({"symbol":"BTCUSDT","period":"1d"})");
         fixtures(root,s);synthetic(root,*registry);
     }
 }

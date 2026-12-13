@@ -1,0 +1,28 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1233319323918499840",
+    "list": [
+      {
+        "actionType": "decrease",
+        "announcementDate": "2026-08-16",
+        "designatedExerciseDate": "",
+        "endDate": "2026-08-15",
+        "holdingType": "direct",
+        "indirectHoldingStatement": "",
+        "innerTradeType": "S",
+        "innerType": "Director",
+        "issueOrgName": "Micron Technology Inc",
+        "position": "Chief Financial Officer",
+        "postTradeQuantity": "45000",
+        "reporterName": "John Smith",
+        "securityTitle": "Common Stock",
+        "tradeDate": "2026-08-14",
+        "tradePrice": "120.50",
+        "tradeVolume": "5000"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

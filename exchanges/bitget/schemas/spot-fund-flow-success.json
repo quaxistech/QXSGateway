@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "dolphinBuyRatio": {
+          "type": "string"
+        },
+        "dolphinBuyVolume": {
+          "type": "string"
+        },
+        "dolphinSellRatio": {
+          "type": "string"
+        },
+        "dolphinSellVolume": {
+          "type": "string"
+        },
+        "fishBuyRatio": {
+          "type": "string"
+        },
+        "fishBuyVolume": {
+          "type": "string"
+        },
+        "fishSellRatio": {
+          "type": "string"
+        },
+        "fishSellVolume": {
+          "type": "string"
+        },
+        "whaleBuyRatio": {
+          "type": "string"
+        },
+        "whaleBuyVolume": {
+          "type": "string"
+        },
+        "whaleSellRatio": {
+          "type": "string"
+        },
+        "whaleSellVolume": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ],
+  "additionalProperties": true
+}

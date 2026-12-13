@@ -1,0 +1,16 @@
+{
+  "code": "00000",
+  "data": {
+    "deltaEquityRatio": "0.15",
+    "deltaThreshold": "0.2",
+    "list": [
+      {
+        "coin": "BTC",
+        "positionRatio": "0.03"
+      }
+    ],
+    "positionThreshold": "0.05"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

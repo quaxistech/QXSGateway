@@ -1,0 +1,39 @@
+{
+  "code": "00000",
+  "data": {
+    "accountLevel": "advanced",
+    "accountMode": "hybrid",
+    "assetMode": "multi_assets",
+    "coinConfigList": [
+      {
+        "coin": "USDT",
+        "leverage": "6"
+      },
+      {
+        "coin": "BTC",
+        "leverage": "3"
+      }
+    ],
+    "deltaSwitch": "no",
+    "holdMode": "one_way_mode",
+    "repayMode": "manual",
+    "stpMode": "none",
+    "symbolConfigList": [
+      {
+        "category": "USDT-FUTURES",
+        "leverage": "20",
+        "marginMode": "crossed",
+        "symbol": "BGBUSDT"
+      },
+      {
+        "category": "USDT-FUTURES",
+        "leverage": "1",
+        "marginMode": "crossed",
+        "symbol": "BTCUSDT"
+      }
+    ],
+    "uid": "1111111111"
+  },
+  "msg": "success",
+  "requestTime": 1753787749280
+}

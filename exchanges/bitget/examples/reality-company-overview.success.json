@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": {
+    "ListingDate": "1984-06-01",
+    "code": "MU",
+    "companyAddress": "8000 S. Federal Way, Boise, ID 83716-9632",
+    "employees": "48000",
+    "high52Week": "150.00",
+    "low52Week": "60.00",
+    "marketCap": "120000000000",
+    "name": "Micron Technology, Inc.",
+    "pbRatio": "3.2",
+    "peRatio": "12.5",
+    "totalShares": "1100000000"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

@@ -23,12 +23,16 @@ namespace quaxis::gateway::catalog
         // Только явно доверенные прикладные заголовки (не auth/transport).
         std::set<std::string,std::less<>> parameter_headers{};
     };
+    struct Operation;
+    using RequestCheck = bool (*)(const Operation&,const boost::json::object&) noexcept;
     struct Trust {
         std::string exchange;
         std::map<std::string, TrustedRestProfile, std::less<>> rest_profiles;
         std::set<std::string, std::less<>> signed_auth;
         std::set<std::string, std::less<>> documentation_prefixes;
         ProtocolTrust protocol_trust{};
+        // Только доверенный код адаптера, может лишь отклонить запрос после schema validation.
+        RequestCheck request_check=nullptr;
     };
     enum class Method { get, post, put, patch, delete_, head, options };
     enum class Location { query, body, path, header };
@@ -47,12 +51,17 @@ namespace quaxis::gateway::catalog
         std::uint64_t per_item;
         bool operator==(const CountWeight&) const = default;
     };
+    enum class PaginationMode { none, cursor, page, time_range, last_item_cursor, min_item_cursor };
     struct CursorPagination {
         std::string request_parameter;
         std::vector<std::string> response_path;
         // Пустой cursor означает последнюю страницу; недостающий или
         // неправильный тип не принимается автоматически за конец.
         std::optional<std::pair<std::string,std::string>> disabled_when{};
+        bool last_array_item=false;
+        bool min_array_item=false;
+        // Optional explicit boolean continuation flag in the validated response.
+        std::vector<std::string> has_more_path{};
     };
     struct RateLimit {
         std::string group;
@@ -86,6 +95,7 @@ namespace quaxis::gateway::catalog
         Coverage coverage;
         BodyFormat body_format = BodyFormat::none;
         std::optional<CursorPagination> cursor{};
+        PaginationMode pagination_mode=PaginationMode::none;
     };
     struct CoverageRecord {
         Coverage status;
@@ -131,6 +141,7 @@ namespace quaxis::gateway::catalog
             : id_(std::move(id)), exchange_(std::move(exchange)), schemas_(std::move(schemas)) {}
         std::string id_, exchange_;
         Schemas schemas_;
+        RequestCheck request_check_=nullptr;
         ProtocolCatalog protocols_;
         std::map<std::string,Profile,std::less<>> profiles_;
         std::map<std::string,Operation,std::less<>> operations_;

@@ -1,0 +1,158 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "list": {
+          "items": {
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "avgPrice": {
+                "type": "string"
+              },
+              "cancelReason": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "channelCode": {
+                "type": "string"
+              },
+              "clientOid": {
+                "type": "string"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "cumExecQty": {
+                "type": "string"
+              },
+              "cumExecValue": {
+                "type": "string"
+              },
+              "delegateType": {
+                "type": "string"
+              },
+              "execType": {
+                "type": "string"
+              },
+              "feeDetail": {
+                "items": {
+                  "properties": {
+                    "fee": {
+                      "type": "string"
+                    },
+                    "feeCoin": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "type": "array"
+              },
+              "holdMode": {
+                "type": "string"
+              },
+              "marginMode": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "orderStatus": {
+                "type": "string"
+              },
+              "orderType": {
+                "type": "string"
+              },
+              "posSide": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "string"
+              },
+              "reduceOnly": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string"
+              },
+              "slLimitPrice": {
+                "type": "string"
+              },
+              "slOrderType": {
+                "type": "string"
+              },
+              "slTriggerBy": {
+                "type": "string"
+              },
+              "stopLoss": {
+                "type": "string"
+              },
+              "stpMode": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "takeProfit": {
+                "type": "string"
+              },
+              "timeInForce": {
+                "type": "string"
+              },
+              "tpLimitPrice": {
+                "type": "string"
+              },
+              "tpOrderType": {
+                "type": "string"
+              },
+              "tpTriggerBy": {
+                "type": "string"
+              },
+              "updatedTime": {
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "additionalProperties": true
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "cursor",
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

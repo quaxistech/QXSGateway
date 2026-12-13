@@ -1,0 +1,12 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "limit": "100000",
+      "masterSubLimit": "500000",
+      "platformRemaingQuota": "10000000"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1784618341109
+}

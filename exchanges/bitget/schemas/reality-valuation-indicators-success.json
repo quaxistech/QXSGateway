@@ -1,0 +1,109 @@
+{
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "cirTmvUsd": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "dividendYieldTtm": {
+          "type": "string"
+        },
+        "equityValue": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evEbitda": {
+          "type": "string"
+        },
+        "grossEv": {
+          "type": "string"
+        },
+        "netEv": {
+          "type": "string"
+        },
+        "pb": {
+          "type": "string"
+        },
+        "pbEd": {
+          "type": "string"
+        },
+        "pbMrq": {
+          "type": "string"
+        },
+        "pbPd": {
+          "type": "string"
+        },
+        "pcf": {
+          "type": "string"
+        },
+        "pcfNet": {
+          "type": "string"
+        },
+        "pcfNetTtmEd": {
+          "type": "string"
+        },
+        "pcfNetTtmPd": {
+          "type": "string"
+        },
+        "pcfTtmEd": {
+          "type": "string"
+        },
+        "pcfTtmPd": {
+          "type": "string"
+        },
+        "pe": {
+          "type": "string"
+        },
+        "peLyr": {
+          "type": "string"
+        },
+        "peTtmEd": {
+          "type": "string"
+        },
+        "peTtmPd": {
+          "type": "string"
+        },
+        "ps": {
+          "type": "string"
+        },
+        "psLyr": {
+          "type": "string"
+        },
+        "psTtmEd": {
+          "type": "string"
+        },
+        "psTtmPd": {
+          "type": "string"
+        },
+        "tmvUsd": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

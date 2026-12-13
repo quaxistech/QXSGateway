@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string"
+        },
+        "autoCopy": {
+          "type": "string"
+        },
+        "leverage": {
+          "type": "string"
+        },
+        "marginPerOrder": {
+          "type": "string"
+        },
+        "maxEntrySlippage": {
+          "type": "string"
+        },
+        "maxMarginRatio": {
+          "type": "string"
+        },
+        "maxPostionValue": {
+          "type": "string"
+        },
+        "tradingPairList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

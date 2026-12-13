@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"symbol":{"type":"string","minLength":1},"type":{"type":"string","enum":["pending","paid"]},"cursor":{"type":"string","minLength":1},"limit":{"type":"string","minLength":1}},"required":["symbol","type"],"additionalProperties":false}

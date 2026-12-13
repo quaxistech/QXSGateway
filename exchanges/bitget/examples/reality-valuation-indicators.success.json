@@ -1,0 +1,33 @@
+{
+  "code": "00000",
+  "data": {
+    "cirTmvUsd": "118000000000",
+    "date": "2026-08-25",
+    "dividendYieldTtm": "0.45",
+    "equityValue": "120000000000",
+    "evEbitda": "8.5",
+    "grossEv": "130000000000",
+    "netEv": "125000000000",
+    "pb": "3.2",
+    "pbEd": "3.1",
+    "pbMrq": "3.2",
+    "pbPd": "3.3",
+    "pcf": "10.5",
+    "pcfNet": "10.6",
+    "pcfNetTtmEd": "10.4",
+    "pcfNetTtmPd": "10.7",
+    "pcfTtmEd": "10.3",
+    "pcfTtmPd": "10.8",
+    "pe": "12.5",
+    "peLyr": "13.0",
+    "peTtmEd": "12.4",
+    "peTtmPd": "12.6",
+    "ps": "2.1",
+    "psLyr": "2.2",
+    "psTtmEd": "2.0",
+    "psTtmPd": "2.3",
+    "tmvUsd": "120000000000"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

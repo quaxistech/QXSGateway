@@ -1,0 +1,460 @@
+[
+  {
+    "id": "bitget.uta.reality.company-overview",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/company-overview",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-company-overview-request.json",
+    "response_variants": {
+      "success": "reality-company-overview-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.company-overview",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/basic-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.dividends",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/dividends",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-dividends-request.json",
+    "response_variants": {
+      "success": "reality-dividends-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.dividends",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/reality/basic-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.earnings-forecast",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/earnings-forecast",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-earnings-forecast-request.json",
+    "response_variants": {
+      "success": "reality-earnings-forecast-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.earnings-forecast",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/basic-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.executive-shareholdings",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/executive-shareholdings",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-executive-shareholdings-request.json",
+    "response_variants": {
+      "success": "reality-executive-shareholdings-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.executive-shareholdings",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/reality/basic-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.inner-trades",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/inner-trades",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-inner-trades-request.json",
+    "response_variants": {
+      "success": "reality-inner-trades-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.inner-trades",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/reality/basic-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.share-capital-change",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/share-capital-change",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-share-capital-change-request.json",
+    "response_variants": {
+      "success": "reality-share-capital-change-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.share-capital-change",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/basic-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.sharehold-detail",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/sharehold-detail",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-sharehold-detail-request.json",
+    "response_variants": {
+      "success": "reality-sharehold-detail-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.sharehold-detail",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/reality/basic-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.suspension-resumption-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/suspension-resumption-info",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-suspension-resumption-info-request.json",
+    "response_variants": {
+      "success": "reality-suspension-resumption-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.suspension-resumption-info",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/basic-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.valuation-indicators",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/valuation-indicators",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-valuation-indicators-request.json",
+    "response_variants": {
+      "success": "reality-valuation-indicators-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.valuation-indicators",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/basic-info",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.calendar",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/calendar",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "reality-calendar-request.json",
+    "response_variants": {
+      "success": "reality-calendar-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.calendar",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/market-data",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.states",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/states",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "reality-states-request.json",
+    "response_variants": {
+      "success": "reality-states-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.states",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/market-data",
+    "verified_at": "2026-12-13"
+  },
+  {
+    "id": "bitget.uta.reality.stock-info",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/reality/market/stock-info",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "reality-stock-info-request.json",
+    "response_variants": {
+      "success": "reality-stock-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.reality.stock-info",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/market-data",
+    "verified_at": "2026-12-13"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": {
+    "amount": "1000.00",
+    "autoCopy": "on",
+    "leverage": "",
+    "marginPerOrder": "",
+    "maxEntrySlippage": "1",
+    "maxMarginRatio": "90",
+    "maxPostionValue": "2000000",
+    "tradingPairList": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ],
+    "type": "fixed_ratio"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

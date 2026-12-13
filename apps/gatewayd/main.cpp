@@ -137,7 +137,7 @@ namespace
         // Явная локальная диагностика. Не запускает listener, не принимает
         // ключи, не разрешает произвольный URL/метод. Одна engine и один
         // connection cache для всей серии запросов всех пяти бирж.
-        struct Probe {const char* id;const char* params;};
+        struct Probe {const char* id;const char* params;bool variant=false;};
         const std::array probes{
             Probe{"bitget.uta.market.time","{}"},
             Probe{"bitget.uta.market.instruments",R"({"category":"SPOT","symbol":"BTCUSDT"})"},
@@ -153,7 +153,56 @@ namespace
             Probe{"bybit.v5.market.tickers",R"({"category":"spot","symbol":"BTCUSDT"})"},
             Probe{"gate.v4.spot.time","{}"},
             Probe{"gate.v4.spot.currency-pair",R"({"currency_pair":"BTC_USDT"})"},
-            Probe{"gate.v4.spot.tickers",R"({"currency_pair":"BTC_USDT"})"}
+            Probe{"gate.v4.spot.tickers",R"({"currency_pair":"BTC_USDT"})"},
+            Probe{"bitget.uta.market.futures-account-long-short",R"({"symbol":"BTCUSDT","period":"5m"})"},
+            Probe{"bitget.uta.market.futures-active-buy-sell",R"({"symbol":"BTCUSDT","period":"1d"})"},
+            Probe{"bitget.uta.market.futures-long-short",R"({"symbol":"BTCUSDT","period":"1Dutc"})"},
+            Probe{"bitget.uta.market.futures-position-long-short",R"({"symbol":"BTCUSDT","period":"5m"})"},
+            Probe{"bitget.uta.market.margin-isolated-borrow",R"({"symbol":"BTCUSDT","period":"30d"})"},
+            Probe{"bitget.uta.market.margin-loan-growth",R"({"symbol":"BTCUSDT","period":"30d","coin":"BTC"})"},
+            Probe{"bitget.uta.market.margin-long-short",R"({"symbol":"BTCUSDT","period":"30d","coin":"BTC"})"},
+            Probe{"bitget.uta.market.spot-fund-flow",R"({"symbol":"BTCUSDT","period":"1d"})"},
+            Probe{"bitget.uta.market.spot-net-flow",R"({"symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.spot-whale-flow",R"({"symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.current-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","cursor":"1","limit":"2"})"},
+            Probe{"bitget.uta.market.index-components",R"({"symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.liquidations",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","limit":"2"})"},
+            Probe{"bitget.uta.market.open-interest",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.open-interest-history",R"({"symbol":"BTCUSDT","period":"5m"})"},
+            Probe{"bitget.uta.market.candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1m","limit":"5"})"},
+            Probe{"bitget.uta.market.coins",R"({"coin":"BTC"})"},
+            Probe{"bitget.uta.market.fills",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})"},
+            Probe{"bitget.uta.market.history-candles",R"({"category":"SPOT","symbol":"BTCUSDT","interval":"1D","startTime":"1687708800000","endTime":"1688313600000","limit":"5"})"},
+            Probe{"bitget.uta.market.orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})"},
+            Probe{"bitget.uta.market.rpi-orderbook",R"({"category":"SPOT","symbol":"BTCUSDT","limit":"5"})"},
+            Probe{"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLUSDT","type":"paid","cursor":"1","limit":"2"})"},
+            Probe{"bitget.uta.market.fee-group",R"({"category":"SPOT","group":"GROUP_A"})"},
+            Probe{"bitget.uta.market.proof-of-reserves",R"({})"},
+            Probe{"bitget.uta.market.score-weights",R"({"category":"SPOT"})"},
+            Probe{"bitget.uta.market.split-records",R"({})"},
+            Probe{"bitget.uta.public.annoucements",R"({"annType":"api_trading","limit":"2","language":"en_US"})"},
+            Probe{"bitget.uta.market.discount-rate",R"({})"},
+            Probe{"bitget.uta.market.margin-loans",R"({"coin":"BTC","level":"vip0"})"},
+            Probe{"bitget.uta.market.margin-loans-all",R"({"coin":"BTC","level":"vip0"})"},
+            Probe{"bitget.uta.market.oi-limit",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.position-tier",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.risk-reserve",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.risk-reserve-all",R"({"category":"USDT-FUTURES"})"},
+            Probe{"bitget.uta.market.risk-reserve-hour",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})"},
+            Probe{"bitget.uta.market.rpi-symbols","{}"},
+            Probe{"bitget.uta.reality.company-overview",R"({"code":"MU"})"},
+            Probe{"bitget.uta.reality.dividends",R"({"code":"MU","limit":"2"})"},
+            Probe{"bitget.uta.reality.earnings-forecast",R"({"code":"MU"})"},
+            Probe{"bitget.uta.reality.executive-shareholdings",R"({"code":"MU","limit":"2"})"},
+            Probe{"bitget.uta.reality.inner-trades",R"({"code":"MU","limit":"2"})"},
+            Probe{"bitget.uta.reality.share-capital-change",R"({"code":"MU"})"},
+            Probe{"bitget.uta.reality.sharehold-detail",R"({"code":"MU","limit":"2"})"},
+            Probe{"bitget.uta.reality.suspension-resumption-info",R"({"code":"MU"})"},
+            Probe{"bitget.uta.reality.valuation-indicators",R"({"code":"MU"})"},
+            Probe{"bitget.uta.reality.calendar",R"({})"},
+            Probe{"bitget.uta.reality.states",R"({})"},
+            Probe{"bitget.uta.reality.stock-info",R"({"symbol":"RAAPLUSDT"})"}
         };
         auto registry=exchanges::builtin_registry();
         if(!registry)return reject_catalog(registry.error());
@@ -167,29 +216,43 @@ namespace
         if(!engine)return fail("HTTP engine initialization failed");
         // По одному запросу на origin; пять бирж параллельно, не очередь из
         // пятнадцати запросов к одной бирже. Engine решает quota/cancellation.
-        std::size_t passed=0;
-        for(std::size_t phase_index=0;phase_index<3;++phase_index){
+        std::size_t passed=0,variants_passed=0;
+        constexpr std::size_t variant_count=0;
+        for(std::size_t phase_index=0;phase_index<3+probes.size()-15;++phase_index){
+            const std::size_t width=phase_index<3?5U:1U;
+            const auto index=[phase_index](std::size_t e){return phase_index<3?e*3+phase_index:15+phase_index-3;};
             std::array<std::optional<std::future<ex::HttpResult>>,5> futures;
             const auto deadline=ex::Clock::now()+15s;
-            for(std::size_t e=0;e<5;++e){
-                const auto& probe=probes[e*3+phase_index];
+            for(std::size_t e=0;e<width;++e){
+                const auto& probe=probes[index(e)];
                 auto submitted=(*engine)->submit(probe.id,probe.params,{"operator-probe",deadline});
                 if(submitted)futures[e].emplace(std::move(*submitted));
                 else {
                     boost::json::object out;out["operation"]=probe.id;
                     out["status"]=std::string(wire_name(submitted.error()));out["admitted"]=false;
+                    out["variant"]=probe.variant;out["public_probe_params"]=probe.params;
                     std::cout<<boost::json::serialize(out)<<std::endl;
                 }
             }
-            for(std::size_t e=0;e<5;++e){
+            for(std::size_t e=0;e<width;++e){
                 if(!futures[e])continue;
-                const auto& probe=probes[e*3+phase_index];
+                const auto& probe=probes[index(e)];
                 auto r=futures[e]->get();boost::json::object out;
                 out["operation"]=probe.id;out["status"]=std::string(wire_name(r.status));
+                out["variant"]=probe.variant;out["public_probe_params"]=probe.params;
                 out["delivery"]=std::string(wire_name(r.delivery));out["attempts"]=r.attempts;
                 if(r.payload){
                     out["http_status"]=r.payload->http_status;out["raw_bytes"]=r.payload->raw.size();
                     if(r.payload->exchange_code)out["exchange_code"]=*r.payload->exchange_code;
+                    // Только ограниченное поле msg публичного Bitget probe при ошибке; не RAW.
+                    if(r.status!=Status::ok && std::string_view(probe.id).starts_with("bitget.") && r.payload->raw.size()<=16384U){
+                        qxs::JsonLimits limits;limits.max_bytes=16384U;limits.max_depth=8;
+                        const auto decoded=qxs::parse_json(r.payload->raw,limits);
+                        if(decoded && decoded->is_object()){
+                            const auto* msg=decoded->as_object().if_contains("msg");
+                            if(msg && msg->is_string() && msg->as_string().size()<=512U)out["exchange_message"]=*msg;
+                        }
+                    }
                     if(r.payload->retry_after)out["retry_after_ms"]=r.payload->retry_after->count();
                     if(r.payload->new_connections)out["new_connections"]=*r.payload->new_connections;
                     if(r.payload->server_time){out["server_time_ms"]=r.payload->server_time->server_ms;
@@ -197,16 +260,17 @@ namespace
                         out["uncertainty_ms"]=r.payload->server_time->uncertainty.count();}
                 }
                 if(r.cause){out["error_category"]=r.cause.category().name();out["error_value"]=r.cause.value();}
-                if(r.status==Status::ok)++passed;
+                if(r.status==Status::ok){if(probe.variant)++variants_passed;else ++passed;}
                 std::cout<<boost::json::serialize(out)<<std::endl;
             }
         }
         (*engine)->shutdown();const auto stats=(*engine)->statistics();
-        boost::json::object result;result["probe_passed"]=passed;result["probe_total"]=probes.size();
+        boost::json::object result;result["probe_passed"]=passed;result["probe_total"]=probes.size()-variant_count;
+        result["diagnostic_passed"]=variants_passed;result["diagnostic_total"]=variant_count;
         result["dispatches"]=stats.dispatches;result["retries"]=stats.retries;
         result["pending"]=stats.pending;result["active"]=stats.active;result["listener_active"]=false;
         std::cout<<boost::json::serialize(result)<<std::endl;
-        return passed==probes.size()&&stats.pending==0&&stats.active==0&&std::cout?0:1;
+        return passed==probes.size()-variant_count&&variants_passed==variant_count&&stats.pending==0&&stats.active==0&&std::cout?0:1;
     }
     std::string_view ws_stage_name(execution::WsTransportStage stage) noexcept
     {
