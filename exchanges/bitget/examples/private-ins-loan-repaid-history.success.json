@@ -1,0 +1,25 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "businessType": "liquidation",
+      "coin": "USDT",
+      "repaidTime": "1745654869294",
+      "repayAmount": "5092.45423168",
+      "repayInterest": "0",
+      "repayOrderId": "xxxxxxx",
+      "repayType": "part"
+    },
+    {
+      "businessType": "normal",
+      "coin": "USDT",
+      "repaidAmount": "1",
+      "repaidInterest": "1.1",
+      "repaidTime": "1713645576789",
+      "repayOrderId": "xxxxxxx",
+      "repayType": "all"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1711697588556
+}

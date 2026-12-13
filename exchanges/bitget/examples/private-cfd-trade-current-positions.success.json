@@ -1,0 +1,20 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "interest": "0",
+      "openPrice": "2610.00",
+      "orderType": "limit",
+      "positionId": "111111111111111111",
+      "qty": "1",
+      "side": "buy",
+      "stopLoss": "2600.00",
+      "symbol": "XAUUSD",
+      "takeProfit": "2650.00",
+      "totalProfit": "10.5",
+      "unrealizedPnl": "10.5"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

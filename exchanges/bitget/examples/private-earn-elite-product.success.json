@@ -1,0 +1,58 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "coin": "BGUSD",
+      "maxApr": "4.00",
+      "minApr": "4.00",
+      "productId": "1216935633797513220",
+      "sellOut": "NO",
+      "subscriptionCoinList": [
+        {
+          "exchangeRate": "1",
+          "feeRate": "0",
+          "precision": "8",
+          "subscriptionCoin": "USDC"
+        },
+        {
+          "exchangeRate": "0.99963927",
+          "feeRate": "0",
+          "precision": "8",
+          "subscriptionCoin": "USDT"
+        }
+      ]
+    },
+    {
+      "coin": "BGBTC",
+      "maxApr": "0.80",
+      "minApr": "0.80",
+      "productId": "1216935633797513219",
+      "sellOut": "NO",
+      "subscriptionCoinList": [
+        {
+          "exchangeRate": "1",
+          "feeRate": "0",
+          "precision": "",
+          "subscriptionCoin": "BTC"
+        }
+      ]
+    },
+    {
+      "coin": "BGSOL",
+      "maxApr": "5.93",
+      "minApr": "5.93",
+      "productId": "1216935633797513218",
+      "sellOut": "NO",
+      "subscriptionCoinList": [
+        {
+          "exchangeRate": "1.14251924",
+          "feeRate": "0",
+          "precision": "",
+          "subscriptionCoin": "SOL"
+        }
+      ]
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1774530922891
+}

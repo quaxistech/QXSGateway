@@ -1,0 +1,107 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "accountType": {
+                "type": "string"
+              },
+              "feeDetail": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fee": {
+                          "type": "string"
+                        },
+                        "feeCoin": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "fee": {
+                        "type": "string"
+                      },
+                      "feeCoin": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                ]
+              },
+              "fromAmount": {
+                "type": "string"
+              },
+              "fromCoin": {
+                "type": "string"
+              },
+              "fromCoinPrice": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "toAmount": {
+                "type": "string"
+              },
+              "toCoin": {
+                "type": "string"
+              },
+              "toCoinPrice": {
+                "type": "string"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "orderId"
+            ]
+          }
+        },
+        "cursor": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

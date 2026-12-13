@@ -1,0 +1,15 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "execId": "1234567890",
+      "execVenue": "internal_market",
+      "price": "227.50",
+      "side": "buy",
+      "size": "10",
+      "ts": "1740000000000"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

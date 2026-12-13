@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "fromType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "spot",
+        "p2p",
+        "coin_futures",
+        "usdt_futures",
+        "usdc_futures",
+        "crossed_margin",
+        "isolated_margin",
+        "uta"
+      ]
+    },
+    "toType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "spot",
+        "p2p",
+        "coin_futures",
+        "usdt_futures",
+        "usdc_futures",
+        "crossed_margin",
+        "isolated_margin",
+        "uta"
+      ]
+    }
+  },
+  "required": [
+    "fromType",
+    "toType"
+  ],
+  "additionalProperties": false
+}

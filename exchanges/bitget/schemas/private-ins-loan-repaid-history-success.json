@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "businessType": {
+            "type": "string"
+          },
+          "coin": {
+            "type": "string"
+          },
+          "repaidTime": {
+            "type": "string"
+          },
+          "repayAmount": {
+            "type": "string"
+          },
+          "repayInterest": {
+            "type": "string"
+          },
+          "repayOrderId": {
+            "type": "string"
+          },
+          "repayType": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

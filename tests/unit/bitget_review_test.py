@@ -78,9 +78,9 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(len({r['id'] for r in self.ops}),10)
         manifest=d.load(EX/'manifest.json')
         self.assertIn(STATS,manifest['operations'])
-        self.assertEqual(manifest['revision'],'bitget-2026-12-13-r9')
+        self.assertEqual(manifest['revision'],'bitget-2026-12-13-r10')
         coverage={r['id']:r for r in d.load(EX/'coverage.json')}
-        self.assertEqual(len(coverage),95)
+        self.assertEqual(len(coverage),151)
         for op in self.ops:
             slug=op['path'].rsplit('/',1)[1]
             with self.subTest(operation=slug):
@@ -110,10 +110,10 @@ class ReviewTest(unittest.TestCase):
 
     def test_coverage_and_no_false_activation(self):
         ledger=d.ledger(EX,self.records)
-        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(338,95,243))
+        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(338,151,187))
         self.assertIs(ledger['full_review_complete'],False)
         self.assertIs(ledger['mcp_tools_verified'],False)
-        self.assertEqual(Counter(x['catalog_status'] for r in ledger['rest'] for x in r['runtime_records']),{'DOCUMENTED':95})
+        self.assertEqual(Counter(x['catalog_status'] for r in ledger['rest'] for x in r['runtime_records']),{'DOCUMENTED':151})
         self.assertTrue(all(not r['executable'] for r in ledger['rest']))
 
 if __name__=='__main__':unittest.main(verbosity=2)

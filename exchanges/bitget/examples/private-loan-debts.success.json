@@ -1,0 +1,21 @@
+{
+  "code": "00000",
+  "data": {
+    "loanInfos": [
+      {
+        "amount": "2.00009297",
+        "amountUsdt": "2.01",
+        "coin": "USDT"
+      }
+    ],
+    "pledgeInfos": [
+      {
+        "amount": "1.02556765",
+        "amountUsdt": "3.03",
+        "coin": "BGB"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1770266637419
+}

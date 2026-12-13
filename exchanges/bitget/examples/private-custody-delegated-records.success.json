@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1029384",
+    "hasNext": false,
+    "list": [
+      {
+        "amount": "200000",
+        "coin": "USDT",
+        "custodyChannel": "copper",
+        "ts": "1761959553000",
+        "type": "in",
+        "uid": "19845521"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1761980000000
+}

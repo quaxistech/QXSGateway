@@ -408,20 +408,25 @@ namespace quaxis::gateway::catalog
                     } else {
                         const auto& pg=object(pagination);
                         fields(pg,{{"kind",F::string},{"request_parameter",F::string},{"response_path",F::array},
-                            {"disabled_when",F::object,false},{"has_more_path",F::array,false}});
+                            {"disabled_when",F::object,false},{"has_more_path",F::array,false},{"cursor_value_type",F::string,false}});
                         const auto kind=text(pg,"kind");
-                        if(kind!="cursor" && kind!="last_item_cursor" && kind!="min_item_cursor")throw Unsupported{};
+                        if(kind!="cursor" && kind!="last_item_cursor" && kind!="min_item_cursor" && kind!="uniform_item_cursor")throw Unsupported{};
                         CursorPagination value{identifier(pg,"request_parameter"),{}};
                         value.last_array_item=kind=="last_item_cursor";
                         value.min_array_item=kind=="min_item_cursor";
+                        value.uniform_array_item=kind=="uniform_item_cursor";
+                        if(const auto* type=pg.if_contains("cursor_value_type")){
+                            require(kind=="cursor"&&string(*type)=="uint64");value.uint64_value=true;
+                        }
                         pagination_mode=value.last_array_item?PaginationMode::last_item_cursor:
-                            value.min_array_item?PaginationMode::min_item_cursor:PaginationMode::cursor;
+                            value.min_array_item?PaginationMode::min_item_cursor:
+                            value.uniform_array_item?PaginationMode::uniform_item_cursor:PaginationMode::cursor;
                         const auto found=std::ranges::find_if(parameters,[&](const Parameter& p){
                             return p.name==value.request_parameter && p.location==Location::query && p.serialization==Serialization::scalar;
                         });
                         require(found!=parameters.end());
                         const auto& response=array(at(pg,"response_path"));
-                        require(!response.empty() && response.size()<=16 && (!(value.last_array_item||value.min_array_item) || response.size()>=2));
+                        require(!response.empty() && response.size()<=16 && (!(value.last_array_item||value.min_array_item||value.uniform_array_item) || response.size()>=2));
                         for (const auto& entry:response) {
                             auto segment=string(entry); require(valid_identifier(segment));
                             value.response_path.push_back(std::move(segment));

@@ -51,7 +51,7 @@ namespace quaxis::gateway::catalog
         std::uint64_t per_item;
         bool operator==(const CountWeight&) const = default;
     };
-    enum class PaginationMode { none, cursor, page, time_range, last_item_cursor, min_item_cursor };
+    enum class PaginationMode { none, cursor, page, time_range, last_item_cursor, min_item_cursor, uniform_item_cursor };
     struct CursorPagination {
         std::string request_parameter;
         std::vector<std::string> response_path;
@@ -62,6 +62,10 @@ namespace quaxis::gateway::catalog
         bool min_array_item=false;
         // Optional explicit boolean continuation flag in the validated response.
         std::vector<std::string> has_more_path{};
+        // Новый режим требует одинаковый token во всех элементах.
+        bool uniform_array_item=false;
+        // Точный беззнаковый целочисленный cursor, без double.
+        bool uint64_value=false;
     };
     struct RateLimit {
         std::string group;

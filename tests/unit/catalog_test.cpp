@@ -65,7 +65,7 @@ namespace
         using V=cat::Verdict;
         const auto trust=bg::catalog_trust();
         auto loaded=cat::Revision::load(source,trust); check(loaded.has_value(),"load baseline");
-        auto first=*loaded; check(first->operation_count()==95,"descriptor count");
+        auto first=*loaded; check(first->operation_count()==151,"descriptor count");
         const auto* op=first->find(uta); check(op && op->path=="/api/v3/market/time" && op->coverage==cat::Coverage::documented,"UTA time");
         check(op->rate_limits.size()==1 && op->rate_limits.front().maximum==20,"UTA rate");
         const auto* rpi_op=first->find(rpi);

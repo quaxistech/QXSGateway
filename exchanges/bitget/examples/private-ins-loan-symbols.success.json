@@ -1,0 +1,35 @@
+{
+  "code": "00000",
+  "data": {
+    "coinContractLeverage": "3",
+    "coinContractSymbols": [],
+    "marginLeverage": "",
+    "productId": "xxxxxxxx",
+    "spotSymbols": [
+      "USDCUSDT",
+      "BTCUSDT",
+      "ETHUSDT",
+      "BGBUSDT"
+    ],
+    "usdcContractLeverage": "3",
+    "usdcContractSymbols": [
+      {
+        "leverage": "5",
+        "symbol": "BTCUSD"
+      }
+    ],
+    "usdtContractLeverage": "3",
+    "usdtContractSymbols": [
+      {
+        "leverage": "15",
+        "symbol": "BTCUSDT"
+      },
+      {
+        "leverage": "5",
+        "symbol": "ETHUSDT"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1711697588556
+}

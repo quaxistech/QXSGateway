@@ -1,0 +1,112 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "arbitrageAPR": {
+          "type": "string"
+        },
+        "autoTransferProfits": {
+          "type": "string"
+        },
+        "botId": {
+          "type": "string"
+        },
+        "createdTime": {
+          "type": "string"
+        },
+        "gridNum": {
+          "type": "string"
+        },
+        "gridOrderMode": {
+          "type": "string"
+        },
+        "gridProfit": {
+          "type": "string"
+        },
+        "gridProfitRate": {
+          "type": "string"
+        },
+        "gridStartPrice": {
+          "type": "string"
+        },
+        "holdPosition": {
+          "type": "string"
+        },
+        "leverage": {
+          "type": "string"
+        },
+        "margin": {
+          "type": "string"
+        },
+        "maxPrice": {
+          "type": "string"
+        },
+        "minPrice": {
+          "type": "string"
+        },
+        "oneGridMaxProfit": {
+          "type": "string"
+        },
+        "oneGridMinProfit": {
+          "type": "string"
+        },
+        "roi": {
+          "type": "string"
+        },
+        "runningTime": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "stopLoss": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "takeProfit": {
+          "type": "string"
+        },
+        "totalAPR": {
+          "type": "string"
+        },
+        "totalProfit": {
+          "type": "string"
+        },
+        "triggerPrice": {
+          "type": "string"
+        },
+        "unpairedProfit": {
+          "type": "string"
+        },
+        "unpairedProfitRate": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "botId"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

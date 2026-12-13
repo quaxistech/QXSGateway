@@ -1,0 +1,19 @@
+{
+  "code": "00000",
+  "data": {
+    "items": [
+      {
+        "accountType": "funding",
+        "amount": "100",
+        "coin": "USDT",
+        "createdTime": 1789368447497,
+        "recordId": "1483284264811290624",
+        "recordType": "subscribe",
+        "status": "success"
+      }
+    ],
+    "nextCursor": "1483284264811290623"
+  },
+  "msg": "success",
+  "requestTime": 1789368447497
+}

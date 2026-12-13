@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "recordType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "subscribe",
+        "redeem",
+        "compound_interest",
+        "liquidation_redeem"
+      ]
+    },
+    "limit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

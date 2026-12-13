@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "closeExecId": {
+                "type": "string"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "fromUid": {
+                "type": "string"
+              },
+              "openExecId": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "posSide": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "toUid": {
+                "type": "string"
+              },
+              "updatedTime": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "orderId",
+              "fromUid",
+              "toUid"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list",
+        "cursor"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

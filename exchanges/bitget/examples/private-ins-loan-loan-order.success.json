@@ -1,0 +1,21 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "loanAmount": "8400",
+      "loanCoin": "USDT",
+      "loanTime": "1713645576789",
+      "orderId": "xxxxxxx",
+      "orderProductId": "xxxxxx",
+      "repaidAmount": "1",
+      "repaidInterest": "1.1",
+      "reserve": "168",
+      "status": "not_paid_off",
+      "uid": "xxxxxx",
+      "unpaidAmount": "8400",
+      "unpaidInterest": "0"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1711697588556
+}

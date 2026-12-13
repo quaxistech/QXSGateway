@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "borrowTime": "1770185278083",
+      "daily": "FLEXIBLE",
+      "hourRate": "0.000338",
+      "initLoanAmount": "1.00032276",
+      "initPledgeAmount": "0.42325892",
+      "loanCoin": "USDT",
+      "orderId": "12353453556666555111",
+      "pledgeCoin": "BGB",
+      "status": "repay"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1770185989134
+}

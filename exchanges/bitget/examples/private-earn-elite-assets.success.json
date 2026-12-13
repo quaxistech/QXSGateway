@@ -1,0 +1,22 @@
+{
+  "code": "00000",
+  "data": {
+    "resultList": [
+      {
+        "apr": "4.00",
+        "exchangeAmount": "3.23436056",
+        "exchangeRate": "1",
+        "holdingAmount": "3.23436056",
+        "interestCoin": "BGUSD",
+        "productCoin": "BGUSD",
+        "productId": "1216935633797513220",
+        "subscriptionCoin": "USDC",
+        "totalProfit": "0.16769105",
+        "unsettledBGPoints": "",
+        "usdtHoldingAmount": "3.23553532"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1774531452270
+}

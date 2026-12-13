@@ -1,0 +1,73 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "cashPlusApr": {
+          "type": "string"
+        },
+        "interestTime": {
+          "type": "string"
+        },
+        "payInterestTime": {
+          "type": "string"
+        },
+        "profitSourceCoin": {
+          "type": "string"
+        },
+        "subscribeCoinList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "coin": {
+                "type": "string"
+              },
+              "conversionRate": {
+                "type": "string"
+              },
+              "minAmount": {
+                "type": "string"
+              },
+              "productSubId": {
+                "type": "string"
+              },
+              "profitScale": {
+                "type": "string"
+              },
+              "soldOut": {
+                "type": "string"
+              },
+              "subscribeScale": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "subscribeTime": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "code": "00000",
+  "data": {
+    "channelList": [
+      {
+        "bindStatus": "bound",
+        "bindTime": "1736908200000",
+        "custodyChannel": "copper",
+        "subAccountList": [
+          {
+            "accountType": "virtual",
+            "isCustodyManaged": "yes",
+            "subUid": "19845521"
+          },
+          {
+            "accountType": "virtual",
+            "isCustodyManaged": "no",
+            "subUid": "19845530"
+          }
+        ]
+      },
+      {
+        "bindStatus": "unbound",
+        "bindTime": "",
+        "custodyChannel": "oasis",
+        "subAccountList": []
+      }
+    ],
+    "configType": "sub"
+  },
+  "msg": "success",
+  "requestTime": 1761980000000
+}

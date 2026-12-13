@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "custodyChannel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "copper",
+        "oasis",
+        "sinohope",
+        "fireblocks",
+        "osl"
+      ]
+    }
+  },
+  "required": [
+    "custodyChannel"
+  ],
+  "additionalProperties": false
+}

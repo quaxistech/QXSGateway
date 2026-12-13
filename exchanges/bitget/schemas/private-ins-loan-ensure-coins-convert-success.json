@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "coinInfo": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "coin": {
+                "type": "string"
+              },
+              "convertRatio": {
+                "type": "string"
+              },
+              "convertRatioList": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "convertRatio": {
+                      "type": "string"
+                    },
+                    "ladder": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "maxConvertValue": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "productId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

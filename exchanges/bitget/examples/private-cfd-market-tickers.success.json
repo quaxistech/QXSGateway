@@ -1,0 +1,17 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "ask1": "2620.60",
+      "askOpenPriceChange": "0.001",
+      "bid1": "2620.50",
+      "bidOpenPriceChange": "0.001",
+      "highPrice": "2650.12",
+      "lowPrice": "2610.34",
+      "quoteTime": "1740000000000",
+      "symbol": "XAUUSD"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

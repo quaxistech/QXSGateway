@@ -1,0 +1,26 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1234567890123456789",
+    "list": [
+      {
+        "accountType": "uta",
+        "createdTime": "1740000000000",
+        "feeDetail": {
+          "fee": "0.0008",
+          "feeCoin": "BGB"
+        },
+        "fromAmount": "12.5",
+        "fromCoin": "DOGE",
+        "fromCoinPrice": "0.064",
+        "orderId": "1234567890123456789",
+        "status": "success",
+        "toAmount": "0.8",
+        "toCoin": "BGB",
+        "toCoinPrice": "0.8"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

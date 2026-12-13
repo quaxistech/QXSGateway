@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "coinContractOpenLine": {
+          "type": "string"
+        },
+        "deltaThreshold": {
+          "type": "string"
+        },
+        "leverage": {
+          "type": "string"
+        },
+        "leverageThreshold": {
+          "type": "string"
+        },
+        "liquidationLine": {
+          "type": "string"
+        },
+        "productId": {
+          "type": "string"
+        },
+        "spotBuyLine": {
+          "type": "string"
+        },
+        "stopLiquidationLine": {
+          "type": "string"
+        },
+        "supportCoinContract": {
+          "type": "string"
+        },
+        "supportUsdcContract": {
+          "type": "string"
+        },
+        "supportUsdtContract": {
+          "type": "string"
+        },
+        "transferLine": {
+          "type": "string"
+        },
+        "usdcContractOpenLine": {
+          "type": "string"
+        },
+        "usdtContractOpenLine": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

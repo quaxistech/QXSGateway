@@ -1,0 +1,20 @@
+{
+  "code": "00000",
+  "data": {
+    "groups": [
+      {
+        "createdTime": "1729760000000",
+        "groupId": "1001",
+        "groupName": "Team-A",
+        "members": [
+          {
+            "joinedTime": "1729760100000",
+            "uid": "1122334455"
+          }
+        ]
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1729760000000
+}

@@ -1,0 +1,17 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "loanCoin": "USDT",
+      "orderId": "1402828485131935745",
+      "payInterest": "0.00000712",
+      "pledgeCoin": "BGB",
+      "repayAmount": "1.00000713",
+      "repayLoanAmount": "1.00000001",
+      "repayTime": "1770191055789",
+      "repayUnlockAmount": "0.50791233"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1770191679104
+}

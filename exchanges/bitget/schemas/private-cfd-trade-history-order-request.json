@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "subUid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "limit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "pageNo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [
+    "symbol"
+  ],
+  "additionalProperties": false
+}

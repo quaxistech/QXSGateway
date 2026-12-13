@@ -1,0 +1,21 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "loanCoin": "ETH",
+      "orderId": "1382228549318361088",
+      "pledgeAmount": "100",
+      "pledgeCoin": "USDT",
+      "pledgePrice": "0.00016108",
+      "pledgeRate": "60",
+      "reduceFee": "0.00030606",
+      "reduceTime": "1765274978412",
+      "repayLoanAmount": "0.0096652",
+      "residueAmount": "0",
+      "runlockAmount": "0",
+      "status": "complete"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1711697588556
+}

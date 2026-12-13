@@ -1,0 +1,21 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "borrowTime": "1770185278083",
+      "expireTime": "0",
+      "forceRate": "91",
+      "hourInterestRate": "0.000338",
+      "interestAmount": "0.00000339",
+      "loanAmount": "1.00032276",
+      "loanCoin": "USDT",
+      "orderId": "123456789010111",
+      "pledgeAmount": "0.42325892",
+      "pledgeCoin": "BGB",
+      "pledgeRate": "77.97",
+      "supRate": "85"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1770185712179
+}

@@ -1,0 +1,36 @@
+{
+  "code": "00000",
+  "data": {
+    "list": [
+      {
+        "assetList": [
+          {
+            "coin": "USDT",
+            "collateralAmount": "100000",
+            "mappedAmount": "100000",
+            "usdtValue": "100000"
+          },
+          {
+            "coin": "BTC",
+            "collateralAmount": "0.02",
+            "mappedAmount": "0.02",
+            "usdtValue": "1500"
+          }
+        ],
+        "collateralTotalUsdt": "101500",
+        "custodyChannel": "copper",
+        "mappedTotalUsdt": "101500",
+        "updateTime": "1761976800000"
+      },
+      {
+        "assetList": [],
+        "collateralTotalUsdt": null,
+        "custodyChannel": "oasis",
+        "mappedTotalUsdt": null,
+        "updateTime": null
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1761980000000
+}

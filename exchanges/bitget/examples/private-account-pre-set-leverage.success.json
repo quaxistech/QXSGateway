@@ -1,0 +1,11 @@
+{
+  "code": "00000",
+  "data": {
+    "estMaxBorrowable": "100",
+    "estMaxOpen": "1.2345",
+    "marginChange": "10.5",
+    "requiredMargin": "200.5"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

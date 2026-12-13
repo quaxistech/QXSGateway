@@ -1,0 +1,47 @@
+{
+  "code": "00000",
+  "data": {
+    "bgusdReceiveCoinList": [
+      {
+        "bgusdExchangeRate": "1",
+        "bgusdReceiveCoin": "USDC"
+      },
+      {
+        "bgusdExchangeRate": "1.00035041",
+        "bgusdReceiveCoin": "USDT"
+      }
+    ],
+    "exchangeRate": "",
+    "preSettleApr": "",
+    "productCoin": "BGUSD",
+    "productId": "1216935633797513220",
+    "productSubId": "1216935633814290435",
+    "profitCoin": "",
+    "receivedCoin": "",
+    "redeemModeList": [
+      {
+        "minRedeemAmount": "0.00000001",
+        "redeemDelayDate": "10",
+        "redeemFeeRate": "0.0005",
+        "redeemScale": "8",
+        "redeemTime": "1774537288495",
+        "redeemType": "fast",
+        "remainQuota": "9999.00000000"
+      },
+      {
+        "minRedeemAmount": "0.00000001",
+        "redeemDelayDate": "3",
+        "redeemFeeRate": "0.0005",
+        "redeemScale": "8",
+        "redeemTime": "1774795888542",
+        "redeemType": "standard",
+        "remainQuota": "10000000.00000000"
+      }
+    ],
+    "subscriptionCoin": "",
+    "totalUnPayInterestAmount": "",
+    "unsettledPoints": ""
+  },
+  "msg": "success",
+  "requestTime": 1774536688556
+}

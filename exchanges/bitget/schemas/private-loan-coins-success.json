@@ -1,0 +1,107 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "loanInfos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "coin": {
+                "type": "string"
+              },
+              "hourRate30D": {
+                "type": "string"
+              },
+              "hourRate7D": {
+                "type": "string"
+              },
+              "hourRateFlexible": {
+                "type": "string"
+              },
+              "maxBorrowAmount": {
+                "type": "string"
+              },
+              "maxBorrowLimit": {
+                "type": "string"
+              },
+              "minBorrowAmount": {
+                "type": "string"
+              },
+              "minBorrowLimit": {
+                "type": "string"
+              },
+              "rate30D": {
+                "type": "string"
+              },
+              "rate7D": {
+                "type": "string"
+              },
+              "rateFlexible": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "coin"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "pledgeInfos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "coin": {
+                "type": "string"
+              },
+              "forceRate": {
+                "type": "string"
+              },
+              "initRate": {
+                "type": "string"
+              },
+              "maxPledgeAmount": {
+                "type": "string"
+              },
+              "minPledgeAmount": {
+                "type": "string"
+              },
+              "supRate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "coin"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "loanInfos",
+        "pledgeInfos"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

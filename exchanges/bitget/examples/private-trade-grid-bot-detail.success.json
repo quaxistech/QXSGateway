@@ -1,0 +1,64 @@
+{
+  "code": "00000",
+  "data": {
+    "arbitrageAPR": "1",
+    "arbitrageCount": "1",
+    "autoTransferProfits": "1",
+    "baseInvestmentAmount": "1",
+    "baseInvestmentCoin": "1",
+    "botId": "123456789",
+    "createdTime": "1",
+    "currentBaseBalance": "1",
+    "currentQuoteBalance": "1",
+    "gridNum": "1",
+    "gridOrderMode": "1",
+    "gridProfit": "1",
+    "gridProfitRate": "1",
+    "gridStartPrice": "1",
+    "gridType": "1",
+    "hodlMode": "1",
+    "initialBaseHoldings": "1",
+    "initialQuoteHoldings": "1",
+    "margin": "1",
+    "maxPrice": "1",
+    "minPrice": "1",
+    "quoteInvestmentAmount": "1",
+    "quoteInvestmentCoin": "1",
+    "reservedBaseTradingFee": "1",
+    "reservedQuoteTradingFee": "1",
+    "roi": "1",
+    "runningTime": "1",
+    "slippage": "1",
+    "status": "1",
+    "stopLoss": "1",
+    "symbol": "BTCUSDT",
+    "takeProfit": "1",
+    "terminationCondition": "1",
+    "terminationParams": [
+      {
+        "indicatorLength": "1",
+        "interval": "1",
+        "multiplier": "1",
+        "threshold": "1"
+      }
+    ],
+    "terminationReason": "1",
+    "terminationSell": "1",
+    "totalAPR": "1",
+    "totalProfit": "1",
+    "triggerCondition": "1",
+    "triggerParams": [
+      {
+        "indicatorLength": "1",
+        "interval": "1",
+        "multiplier": "1",
+        "threshold": "1"
+      }
+    ],
+    "triggerPrice": "1",
+    "unpairedProfit": "1",
+    "unpairedProfitRate": "1"
+  },
+  "msg": "1",
+  "requestTime": 1700000000000
+}

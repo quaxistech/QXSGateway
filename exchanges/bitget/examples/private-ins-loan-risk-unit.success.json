@@ -1,0 +1,35 @@
+{
+  "code": "00000",
+  "data": {
+    "riskUnitId": [
+      "1222222222",
+      "1222222223"
+    ],
+    "riskUnitList": [
+      {
+        "clientType": "HFT",
+        "fundCustodySubAccountUids": [
+          "4444444441"
+        ],
+        "loanTradingAccountUids": [
+          "3333333331",
+          "3333333332"
+        ],
+        "unitId": "1222222222"
+      },
+      {
+        "clientType": "Hedge",
+        "fundCustodySubAccountUids": [
+          "4444444442",
+          "4444444443"
+        ],
+        "loanTradingAccountUids": [
+          "3333333333"
+        ],
+        "unitId": "1222222223"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1745725444960
+}

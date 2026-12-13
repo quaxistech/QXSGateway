@@ -38,6 +38,123 @@ namespace quaxis::gateway::bitget
             constexpr std::uint64_t ninety_days_ms=90ULL*24ULL*60ULL*60ULL*1000ULL;
             return !bounded_history || b-a<=ninety_days_ms;
         }
+        // Ограничения отдельных проверенных GET. Ноль для limit/page означает
+        // отсутствие этого параметра в правиле; time=true проверяет даты.
+        struct ReadRule {
+            std::string_view path;
+            std::uint64_t limit=0,page_num=0,page_size=0,page_no=0,days=0;
+            bool time=false,paired=false,numeric_cursor=false,leverage=false,
+                positive_amount=false,uta_transfer=false,reality_symbol=false,cfd_page=false;
+        };
+        constexpr ReadRule r10_reads[]{
+            {"/api/v3/account/pre-set-leverage",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,true,false,false,false,false},
+            {"/api/v3/account/sub-transfer-record",100ULL,0ULL,0ULL,0ULL,90ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/account/sub-deposit-records",100ULL,0ULL,0ULL,0ULL,0ULL,true,false,true,false,false,false,false,false},
+            {"/api/v3/account/transferable-coins",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,true,false,false},
+            {"/api/v3/user/sub-api-list",100ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/account/sub-unified-assets",50ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/convert/small-assets-history",100ULL,0ULL,0ULL,0ULL,30ULL,true,false,true,false,false,false,false,false},
+            {"/api/v3/user/rate-limit-quota",100ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/trade/grid/bot-detail",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/trade/grid/list-details",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/trade/grid/neutral-bot-detail",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/trade/grid/neutral-list-details",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/trade/history-strategy-orders",100ULL,0ULL,0ULL,0ULL,0ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/trade/strategy-sub-orders",100ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/trade/unfilled-strategy-orders",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/account/move-position-history",100ULL,0ULL,0ULL,0ULL,90ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/loan/borrow-history",0ULL,18446744073709551615ULL,100ULL,0ULL,0ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/loan/borrow-ongoing",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/loan/coins",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/loan/debts",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/loan/interest",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,true,false,false,false},
+            {"/api/v3/loan/reduces",0ULL,18446744073709551615ULL,100ULL,0ULL,0ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/loan/pledge-rate-history",0ULL,18446744073709551615ULL,100ULL,0ULL,0ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/loan/repay-history",0ULL,18446744073709551615ULL,100ULL,0ULL,0ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/earn/cashplus/history-orders",100ULL,0ULL,0ULL,0ULL,0ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/earn/cashplus/positions",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/earn/cashplus/redeem-info",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/earn/cashplus/redeem-result",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/earn/cashplus/subscribe-info",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/earn/cashplus/subscribe-result",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/earn/elite-assets",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/earn/elite-product",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/earn/elite-records",100ULL,0ULL,0ULL,0ULL,90ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/earn/elite-subscribe-info",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/earn/elite-subscribe-result",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/earn/elite-redeem-info",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/ins-loan/loan-order",0ULL,0ULL,0ULL,0ULL,0ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/ins-loan/ensure-coins-convert",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/ins-loan/product-infos",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/ins-loan/repaid-history",100ULL,0ULL,0ULL,0ULL,0ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/ins-loan/risk-unit",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/ins-loan/symbols",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/custody/assets",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/custody/binding-info",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/custody/delegated-records",100ULL,0ULL,0ULL,0ULL,90ULL,true,true,false,false,false,false,false,false},
+            {"/api/v3/custody/settlement-records",20ULL,0ULL,0ULL,0ULL,90ULL,true,true,false,false,false,false,false,false},
+            {"/api/v3/account/reality-fills",100ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,true,false},
+            {"/api/v3/account/reality-orderbook",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,true,false},
+            {"/api/v3/account/reality-orderbook-segmented",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,true,false},
+            {"/api/v3/account/stp-groups",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/cfd/account/instruments",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/cfd/market/history-candlestick",100ULL,0ULL,0ULL,0ULL,90ULL,true,false,false,false,false,false,false,false},
+            {"/api/v3/cfd/market/tickers",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/cfd/trade/current-positions",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+            {"/api/v3/cfd/trade/history-order",50ULL,0ULL,0ULL,18446744073709551615ULL,30ULL,true,false,false,false,false,false,false,true},
+            {"/api/v3/cfd/trade/unfilled-order",0ULL,0ULL,0ULL,0ULL,0ULL,false,false,false,false,false,false,false,false},
+        };
+        std::string_view text_field(const bj::object& params,std::string_view key) noexcept {
+            const auto* v=params.if_contains(key);
+            if(!v||!v->is_string())return {};
+            const auto& s=v->as_string();return {s.data(),s.size()};
+        }
+        bool positive_decimal(std::string_view s) noexcept {
+            // Не округляем денежные величины. Только положительная десятичная
+            // строка без знака, экспоненты или лишних символов.
+            if(s.empty()||s.front()=='.'||s.back()=='.')return false;
+            bool point=false,nonzero=false;
+            for(char c:s){
+                if(c=='.'&&!point){point=true;continue;}
+                if(c<'0'||c>'9')return false;
+                nonzero=nonzero||c!='0';
+            }
+            return nonzero;
+        }
+        bool validate_r10(const ReadRule& r,const bj::object& params) noexcept {
+            if((r.limit&&!bounded(params,"limit",r.limit))||
+                (r.page_num&&!bounded(params,"pageNum",r.page_num))||
+                (r.page_size&&!bounded(params,"pageSize",r.page_size))||
+                (r.page_no&&!bounded(params,"pageNo",r.page_no)))return false;
+            if(r.time){
+                const auto* start=params.if_contains("startTime"),*end=params.if_contains("endTime");
+                std::uint64_t a=0,b=0;
+                if((start&&!unsigned_decimal(start,a))||(end&&!unsigned_decimal(end,b)))return false;
+                if(r.paired&&bool(start)!=bool(end))return false;
+                if(start&&end&&(b<a||(r.days&&b-a>r.days*86400000ULL)))return false;
+            }
+            if(r.numeric_cursor&&params.if_contains("cursor")){
+                const auto token=text_field(params,"cursor");
+                if(token.empty()||!std::ranges::all_of(token,[](char c){return c>='0'&&c<='9';}))return false;
+            }
+            if(r.leverage){
+                const auto category=text_field(params,"category"),mode=text_field(params,"marginMode");
+                if(category=="MARGIN"?text_field(params,"coin").empty():text_field(params,"symbol").empty())return false;
+                const bool general=params.if_contains("leverage")!=nullptr;
+                const bool long_side=params.if_contains("longLeverage")!=nullptr;
+                const bool short_side=params.if_contains("shortLeverage")!=nullptr;
+                if(mode=="cross"&&(!general||long_side||short_side))return false;
+                if(mode=="isolated"&&!general&&!long_side&&!short_side)return false;
+                for(const char* key:{"leverage","longLeverage","shortLeverage"})
+                    if(params.if_contains(key)&&!positive_decimal(text_field(params,key)))return false;
+            }
+            if(r.positive_amount&&!positive_decimal(text_field(params,"pledgeAmount")))return false;
+            if(r.uta_transfer&&((text_field(params,"fromType")=="uta")== (text_field(params,"toType")=="uta")))return false;
+            if(r.reality_symbol){const auto symbol=text_field(params,"symbol");if(symbol.size()<2||(symbol.front()!='R'&&symbol.front()!='r'))return false;}
+            if(r.cfd_page){std::uint64_t page=0;const auto* field=params.if_contains("pageNo");
+                if(field&&(!unsigned_decimal(field,page)||(page>1&&text_field(params,"cursor").empty())))return false;}
+            return true;
+        }
     }
 
     bool validate_market_request(const catalog::Operation& op,const bj::object& params) noexcept {
@@ -46,6 +163,7 @@ namespace quaxis::gateway::bitget
         // операции сохраняют действующие правила и не получают разрешения.
         if(op.identity.profile!="uta-v3" || op.method!=catalog::Method::get)return true;
         const std::string_view path=op.path;
+        for(const auto& rule:r10_reads)if(path==rule.path)return validate_r10(rule,params);
         // Дополнительные reviewed GET. Все даты — unsigned decimal ms;
         // сравнение и ограничения без floating point. Для выписок/истории
         // сохраняем документированные 30/90-дневные пределы окна, не вводим

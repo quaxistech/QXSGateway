@@ -1,0 +1,41 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "commissionRate": "0",
+      "commissionType": "0",
+      "contractSize": "100",
+      "currency": "USD",
+      "currentTimezone": "+2",
+      "digits": "2",
+      "enable": "2",
+      "exchangeRate": "1",
+      "initialMargin": "200",
+      "initialMarginRateBuy": "0.004",
+      "initialMarginRateSell": "0.004",
+      "leverage": "500",
+      "maintMargin": "100",
+      "maintMarginRateBuy": "0.002",
+      "maintMarginRateSell": "0.002",
+      "marginCurrency": "USD",
+      "marginMode": "Forex",
+      "marginPercent": "1",
+      "marginUsdRate": "1",
+      "maxVolume": "100",
+      "minVolume": "0.01",
+      "onlineTime": "1740000000000",
+      "priceCurrency": "USD",
+      "profitCurrency": "USD",
+      "spread": "3",
+      "stepVolume": "0.01",
+      "stopLevel": "0",
+      "symbol": "XAUUSD",
+      "symbolCategory": "XAUUSD",
+      "tickSize": "0.01",
+      "tickValue": "1",
+      "tradeTime": "24/5"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

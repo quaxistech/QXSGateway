@@ -1,0 +1,127 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "commissionRate": {
+            "type": "string"
+          },
+          "commissionType": {
+            "type": "string"
+          },
+          "contractSize": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "currentTimezone": {
+            "type": "string"
+          },
+          "digits": {
+            "type": "string"
+          },
+          "enable": {
+            "type": "string"
+          },
+          "exchangeRate": {
+            "type": "string"
+          },
+          "initialMargin": {
+            "type": "string"
+          },
+          "initialMarginRateBuy": {
+            "type": "string"
+          },
+          "initialMarginRateSell": {
+            "type": "string"
+          },
+          "leverage": {
+            "type": "string"
+          },
+          "maintMargin": {
+            "type": "string"
+          },
+          "maintMarginRateBuy": {
+            "type": "string"
+          },
+          "maintMarginRateSell": {
+            "type": "string"
+          },
+          "marginCurrency": {
+            "type": "string"
+          },
+          "marginMode": {
+            "type": "string"
+          },
+          "marginPercent": {
+            "type": "string"
+          },
+          "marginUsdRate": {
+            "type": "string"
+          },
+          "maxVolume": {
+            "type": "string"
+          },
+          "minVolume": {
+            "type": "string"
+          },
+          "onlineTime": {
+            "type": "string"
+          },
+          "priceCurrency": {
+            "type": "string"
+          },
+          "profitCurrency": {
+            "type": "string"
+          },
+          "spread": {
+            "type": "string"
+          },
+          "stepVolume": {
+            "type": "string"
+          },
+          "stopLevel": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "symbolCategory": {
+            "type": "string"
+          },
+          "tickSize": {
+            "type": "string"
+          },
+          "tickValue": {
+            "type": "string"
+          },
+          "tradeTime": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

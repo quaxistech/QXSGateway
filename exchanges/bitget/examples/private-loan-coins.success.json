@@ -1,0 +1,32 @@
+{
+  "code": "00000",
+  "data": {
+    "loanInfos": [
+      {
+        "coin": "USDT",
+        "hourRate30D": "0.00000383",
+        "hourRate7D": "0.00000366",
+        "hourRateFlexible": "0.00000349",
+        "maxBorrowAmount": "20000000",
+        "maxBorrowLimit": "20000000",
+        "minBorrowAmount": "1",
+        "minBorrowLimit": "1",
+        "rate30D": "0.033549934",
+        "rate7D": "0.032024937",
+        "rateFlexible": "0.0305"
+      }
+    ],
+    "pledgeInfos": [
+      {
+        "coin": "BGB",
+        "forceRate": "0.91",
+        "initRate": "0.65",
+        "maxPledgeAmount": "400000",
+        "minPledgeAmount": "0",
+        "supRate": "0.75"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1770092353766
+}

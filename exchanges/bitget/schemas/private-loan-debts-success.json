@@ -1,0 +1,74 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "loanInfos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "coin": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "string"
+              },
+              "amountUsdt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "coin"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "pledgeInfos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "coin": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "string"
+              },
+              "amountUsdt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "coin"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "loanInfos",
+        "pledgeInfos"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

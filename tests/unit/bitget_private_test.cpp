@@ -42,7 +42,7 @@ struct Negative {const char* id;const char* params;bool is_private;};
 std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,bool master=false){
     const auto key=tmp.root/"credential";write_secret(key,material);
     bj::array grants;
-    for(auto op:{assets_id,funding_id,fee_id,"bitget.uta.user.sub-list","bitget.uta.position.current-position","bitget.uta.position.adl-rank","bitget.uta.position.history-position"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
+    for(auto op:{assets_id,funding_id,fee_id,"bitget.uta.user.sub-list","bitget.uta.position.current-position","bitget.uta.position.adl-rank","bitget.uta.position.history-position","bitget.uta.account.move-position-history"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     if(with_info)grants.push_back(bj::object{{"operation",info_id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     const bj::object config{
         {"accounts",bj::array{bj::object{{"id","master"},{"master","master"},{"exchange","bitget"},{"uid","100"},{"profile","uta-v3"},{"environment","live"}},bj::object{{"id","sub"},{"master","master"},{"exchange","bitget"},{"uid","101"},{"profile","uta-v3"},{"environment","live"}}}},
@@ -75,6 +75,7 @@ public:
         else if(p.path=="/api/v3/position/current-position")body=read(root_/"private-position-current-position.success.json");
         else if(p.path=="/api/v3/position/history-position")body=read(root_/"private-position-history-position.success.json");
         else if(p.path=="/api/v3/position/adlRank")body=read(root_/"private-position-adl-rank.success.json");
+        else if(p.path=="/api/v3/account/move-position-history")body=read(root_/"private-account-move-position-history.success.json");
         else throw std::runtime_error("unexpected private operation");
         done(ex::WireResponse{200,{{"Content-Type","application/json"}},std::move(body),0L});return {};
     }
@@ -105,8 +106,8 @@ void executor_case(const cat::MultiRevision& snapshot,const fs::path& examples,c
 // Дополнительные права должны проверяться и при cache hit, а не только
 // при первом proof. Ни один synthetic test не использует реальные ключи.
 void claim_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
-    for(int scenario=0;scenario<4;++scenario){
-        const bool master=scenario==1;
+    for(int scenario=0;scenario<6;++scenario){
+        const bool master=scenario==1||scenario==5;
         Temp tmp;auto admitted=policy(tmp,true,master);ac::PolicySlot slot(admitted);ac::SigningClock clock;ex::RateLimiter limiter;Fake transport(examples);
         if(master){transport.uid="100";transport.parent="";}
         if(scenario>=2)transport.permission="uta_trade";
@@ -119,8 +120,8 @@ void claim_cases(const cat::MultiRevision& snapshot,const fs::path& examples,con
         // Prepopulate proof via ordinary read, then exercise stronger claim.
         const auto first=scenario<2?call(assets_id,"{}"):call("bitget.uta.position.current-position",R"({"category":"USDT-FUTURES"})");
         check(first.result.status==g::Status::ok&&transport.paths.size()==2,"ordinary read with proof");
-        auto second=scenario<2?call("bitget.uta.user.sub-list","{}"):call("bitget.uta.position.adl-rank","{}");
-        const bool allowed=scenario==1||scenario==3;
+        auto second=scenario<2?call("bitget.uta.user.sub-list","{}"):scenario<4?call("bitget.uta.position.adl-rank","{}"):call("bitget.uta.account.move-position-history",R"({"category":"USDT-FUTURES"})");
+        const bool allowed=scenario==1||scenario==3||scenario==5;
         check(second.result.status==(allowed?g::Status::ok:g::Status::access_denied),"strong claim enforced on cache hit");
         check(transport.paths.size()==(allowed?3U:2U),"no send with insufficient master/write permission");
         check(allowed||!second.result.payload,"denial without payload");
@@ -149,6 +150,17 @@ void cursor_cases(const cat::MultiRevision& snapshot){
         check(!read_cursor(sub,bad),"malformed hasNext");
     auto copy=prepare("bitget.uta.copy.copy-profit-details",R"({"projectId":"123"})");
     eq(copy,R"({"data":{"nextCursor":"abc"}})","abc");end(copy,R"({"data":{"nextCursor":""}})");
+    auto numeric=prepare("bitget.uta.trade.strategy-sub-orders",R"({"orderId":"123"})");
+    eq(numeric,R"({"data":{"cursor":18446744073709551615}})","18446744073709551615");
+    eq(numeric,R"({"data":{"cursor":0}})","0");
+    for(const char* bad:{R"({"data":{"cursor":-1}})",R"({"data":{"cursor":1.5}})",R"({"data":{"cursor":"9"}})",R"({"data":{}})"})
+        check(!read_cursor(numeric,bad),"numeric cursor malformed");
+    check(!read_cursor(numeric,R"({"data":{"cursor":123}})",2),"numeric cursor size");
+    auto uniform=prepare("bitget.uta.account.sub-unified-assets","{}");
+    eq(uniform,R"({"data":[{"cursor":"a"},{"cursor":"a"}]})","a");end(uniform,R"({"data":[]})");
+    for(const char* bad:{R"({"data":[{"cursor":"a"},{"cursor":"b"}]})",R"({"data":[{"cursor":""}]})",R"({"data":[{}]})",R"({"data":[{"cursor":1}]})"})
+        check(!read_cursor(uniform,bad),"ambiguous per-row cursor");
+    check(!read_cursor(uniform,R"({"data":[{"cursor":"abc"}]})",2),"per-row cursor size");
 }
 void replay_public_evidence(const cat::MultiRevision& snapshot,const fs::path& root){
     const auto dir=root.parent_path()/"tests/unit/fixtures/bitget/live-r8";
@@ -175,12 +187,22 @@ void replay_public_evidence(const cat::MultiRevision& snapshot,const fs::path& r
         check(result.result.status==g::Status::schema_mismatch,"native mismatch classification");
     }
 }
+void r10_response_negatives(const cat::MultiRevision& snapshot,const fs::path& root){
+    qxs::JsonLimits limits;limits.max_bytes=2U*1024U*1024U;limits.max_depth=32;limits.max_nodes=65536U;
+    auto rows=qxs::parse_json(read(root.parent_path()/"tests/unit/fixtures/bitget/r10-negative-response.json"),limits);
+    check(rows&&rows->is_array()&&rows->as_array().size()==224U,"r10 negative response fixtures");
+    for(const auto& row:rows->as_array()){
+        const auto& object=row.as_object();const auto& text=object.at("id").as_string();
+        const std::string_view id(text.data(),text.size());auto op=snapshot.resolve(id);check(op.has_value(),"r10 negative resolve");
+        check(op->revision->validate_response(id,"success",object.at("payload"))==cat::Verdict::invalid,id);
+    }
+}
 }
 int main(int argc,char** argv){
     try{
         check(argc==2,"exchanges directory required");const fs::path root=argv[1],examples=root/"bitget"/"examples";
         auto registry=g::exchanges::builtin_registry();check(registry.has_value(),"registry");cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(root);check(snapshot.has_value(),"catalogue load");
-        const auto contracts=bg::private_read_contracts();check(contracts&&contracts->size()==42,"42 static read contracts");
+        const auto contracts=bg::private_read_contracts();check(contracts&&contracts->size()==98,"98 static read contracts");
         for(const auto& c:cases){auto op=(*snapshot)->resolve(c.id);check(op.has_value(),c.id);
             auto request=c.is_private?cat::prepare_private_http(*op->revision,c.id,c.params):cat::prepare_public_http(*op->revision,c.id,c.params);
             check(request&&request->target()==c.target&&request->body.empty(),c.id);
@@ -206,7 +228,7 @@ int main(int argc,char** argv){
         check(!bg::sign_rest_read(*request,qxs::encoding::bytes(material),{1700000000000LL,3s}),"clock uncertainty");
         request->query="symbol=BTCUSDT&symbol=ETHUSDT";check(!bg::sign_rest_read(*request,qxs::encoding::bytes(material),{1700000000000LL,1ms}),"duplicate query key");
         for(int i=0;i<7;++i)executor_case(**snapshot,examples,*contracts,i);
-        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);
+        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);
         std::cout<<"Bitget reviewed read contracts, signatures, account proof and denial tests passed\n";return 0;
     }catch(const std::exception& e){std::cerr<<"BITGET TEST FAILED: "<<e.what()<<'\n';return 1;}
 }

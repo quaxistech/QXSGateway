@@ -1,0 +1,30 @@
+{
+  "code": "00000",
+  "data": {
+    "endId": "1421055235278839808",
+    "recordList": [
+      {
+        "actualReceivingAccount": "",
+        "bizTime": "1774531930360",
+        "coin": "BGSOL",
+        "exchangeRate": "0.87525878",
+        "fee": "0",
+        "feeRate": "",
+        "investAmount": "0.01",
+        "paymentAccount": [
+          "spot"
+        ],
+        "productId": "1216935633797513218",
+        "receivedAmount": "0.00875258",
+        "receivedCoin": "BGSOL",
+        "receivingAccount": "",
+        "recordId": "1421055362391416832",
+        "redeemType": "",
+        "settlePoints": "",
+        "status": "settled"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1774531930360
+}

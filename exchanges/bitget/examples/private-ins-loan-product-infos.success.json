@@ -1,0 +1,21 @@
+{
+  "code": "00000",
+  "data": {
+    "coinContractOpenLine": "0.8",
+    "deltaThreshold": "0.5",
+    "leverage": "2",
+    "leverageThreshold": "5",
+    "liquidationLine": "0.9",
+    "productId": "xxxxxxxx",
+    "spotBuyLine": "0.8",
+    "stopLiquidationLine": "0.75",
+    "supportCoinContract": "YES",
+    "supportUsdcContract": "YES",
+    "supportUsdtContract": "YES",
+    "transferLine": "0.6667",
+    "usdcContractOpenLine": "0.8",
+    "usdtContractOpenLine": "0.8"
+  },
+  "msg": "success",
+  "requestTime": 1711697573019
+}

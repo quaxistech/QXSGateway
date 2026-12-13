@@ -1,0 +1,960 @@
+{
+  "activated": false,
+  "review_complete": false,
+  "records": [
+    {
+      "group": "account",
+      "source_id": "accountSettingsPreSetLeverage",
+      "source_sha256": "8c1666c2d703600e1dc0fc00759da144bda077fad23fbfeb8567a706a7669c9a",
+      "id": "bitget.uta.account.pre-set-leverage",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+      "fixture": "private-account-pre-set-leverage",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "leverage": true
+      },
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "depositWithdrawalGetSubAccountTransferRecords",
+      "source_sha256": "f11bdfa5755886eb87b3b98cd5926a0a1cc98db3ac5daf0012b8c12a9f2e1046",
+      "id": "bitget.uta.account.sub-transfer-record",
+      "permission": "uta_mgt_master",
+      "rate": 5,
+      "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+      "fixture": "private-account-sub-transfer-record",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 90
+      },
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "depositWithdrawalGetSubDepositRecords",
+      "source_sha256": "6535ad3aeb44bbc1665cff416476b47d23034ed9f7634d91678b57466f7c7e37",
+      "id": "bitget.uta.account.sub-deposit-records",
+      "permission": "uta_mgt_master",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+      "fixture": "private-account-sub-deposit-records",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 0,
+        "numeric_cursor": true
+      },
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "depositWithdrawalGetTransferableCoins",
+      "source_sha256": "2f54e337aa31036986d5accd0f924566789f4845ecb35e0d06548395d825689e",
+      "id": "bitget.uta.account.transferable-coins",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+      "fixture": "private-account-transferable-coins",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "uta_transfer": true
+      },
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "subAccountsGetSubAccountApiKeyList",
+      "source_sha256": "73e0126d7ebee299335dc22736b2473ef65df5c641a27b85b1967833e88d2245",
+      "id": "bitget.uta.user.sub-api-list",
+      "permission": "uta_mgt_master",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+      "fixture": "private-user-sub-api-list",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100
+      },
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "subAccountsGetSubAccountUnifiedAssets",
+      "source_sha256": "36d73052bca5a47938e72169010067c7f6fafb2f15b2cfa68945a3fdf5440e8c",
+      "id": "bitget.uta.account.sub-unified-assets",
+      "permission": "uta_mgt_master",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+      "fixture": "private-account-sub-unified-assets",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 50
+      },
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential.",
+        "Multiple row cursors lack documented selection rule: only a uniform non-empty token or empty page is automatic; differing cursors fail closed."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "utaAccountSmallAssetsGetSmallAssetsHistory",
+      "source_sha256": "0ce3a7b35380fa400171151ac079f3597b65f22a8ffb68c049d49d9f14f2d582",
+      "id": "bitget.uta.convert.small-assets-history",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/small-assets",
+      "fixture": "private-convert-small-assets-history",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 30,
+        "numeric_cursor": true
+      },
+      "notes": [
+        "Official example includes feeDetail object and row createdTime/status; document array alternative retained; min orderId cursor, not wrapper cursor."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "account",
+      "source_id": "utaUserRateLimitGetRateLimitQuota",
+      "source_sha256": "80b616744696f8218f3e7ab98ba25ef66be826823c538a22e13522fb77ea725a",
+      "id": "bitget.uta.user.rate-limit-quota",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/account/rate-limit-quota",
+      "fixture": "private-user-rate-limit-quota",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100
+      },
+      "notes": [
+        "MM/PRO entitlement remains server-side; docs state subaccount UID filter is ignored for its own key."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaGridBotDetail",
+      "source_sha256": "7244e4e00e9fe6e4f3f1eea6338a14e93828377b9cc01679d2746f16efe0f915",
+      "id": "bitget.uta.trade.grid.bot-detail",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+      "fixture": "private-trade-grid-bot-detail",
+      "fixture_kind": "synthetic-from-schema",
+      "request_rules": {},
+      "notes": [
+        "No official response example in source: fixture is synthetic from documented schema, not live or source evidence."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaGridListDetails",
+      "source_sha256": "0e8b8f4b73218c823c11ea8a7ae7796e7b381214b8dfa43be18f45dbd773c93a",
+      "id": "bitget.uta.trade.grid.list-details",
+      "permission": "uta_trade",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+      "fixture": "private-trade-grid-list-details",
+      "fixture_kind": "synthetic-from-schema",
+      "request_rules": {},
+      "notes": [
+        "No official response example in source: fixture is synthetic from documented schema, not live or source evidence."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaGridNeutralBotDetail",
+      "source_sha256": "13913f6b49e12c37641ee55e5ab3e9ddcedecda1c4e420eb750d3e96719cf13f",
+      "id": "bitget.uta.trade.grid.neutral-bot-detail",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+      "fixture": "private-trade-grid-neutral-bot-detail",
+      "fixture_kind": "synthetic-from-schema",
+      "request_rules": {},
+      "notes": [
+        "No official response example in source: fixture is synthetic from documented schema, not live or source evidence."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaGridNeutralListDetails",
+      "source_sha256": "2826f0995cdeeaf41901eaa11097cb0640536742061b6935d58e869738945b6f",
+      "id": "bitget.uta.trade.grid.neutral-list-details",
+      "permission": "uta_trade",
+      "rate": 1,
+      "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+      "fixture": "private-trade-grid-neutral-list-details",
+      "fixture_kind": "synthetic-from-schema",
+      "request_rules": {},
+      "notes": [
+        "No official response example in source: fixture is synthetic from documented schema, not live or source evidence."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaStrategyGetHistoryStrategyOrders",
+      "source_sha256": "624e127e741bf6f71c443af036a5badb5a31e59c0d3714ee25c4887865622f9e",
+      "id": "bitget.uta.trade.history-strategy-orders",
+      "permission": "uta_trade",
+      "rate": 20,
+      "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
+      "fixture": "private-trade-history-strategy-orders",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 0
+      },
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaStrategyGetStrategySubOrders",
+      "source_sha256": "fe1d56a12f7cefd28550aa81434507479a8cc9f2f3e595293c6b1254cfc02d30",
+      "id": "bitget.uta.trade.strategy-sub-orders",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
+      "fixture": "private-trade-strategy-sub-orders",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100
+      },
+      "notes": [
+        "Numeric cursor: exact integer, nonnegative, reject floating point and overflow at cursor reader; no zero-as-terminal assumption."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaStrategyGetUnfilledStrategyOrders",
+      "source_sha256": "2d0f9e0136bf54aa275b92a6408927c43e7d96e453d2e0585d1c140b842a44f9",
+      "id": "bitget.uta.trade.unfilled-strategy-orders",
+      "permission": "uta_trade",
+      "rate": 20,
+      "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
+      "fixture": "private-trade-unfilled-strategy-orders",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "trading",
+      "source_id": "utaTradePositionGetMovePositionHistory",
+      "source_sha256": "52879c4102b841780550f6c6e975f0cfdf20da5961e4c5d7611c2806143436df",
+      "id": "bitget.uta.account.move-position-history",
+      "permission": "uta_trade_master",
+      "rate": 5,
+      "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+      "fixture": "private-account-move-position-history",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 90
+      },
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential.",
+        "Flattened > fields moved inside list items, matching official example."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "crypto-loans",
+      "source_id": "cryptoLoansGetBorrowHistory",
+      "source_sha256": "3e39f124577c7ba0b20d4320dbfe3441084b37ef0618f101cee365037c70b33b",
+      "id": "bitget.uta.loan.borrow-history",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
+      "fixture": "private-loan-borrow-history",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "pageNum": 18446744073709551615,
+        "pageSize": 100,
+        "time": 0
+      },
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "crypto-loans",
+      "source_id": "cryptoLoansGetBorrowOngoing",
+      "source_sha256": "a8a0a1dcc9ca31f9c3da90770ec025a42f03ea5d6a68525d84e40572b591e4b7",
+      "id": "bitget.uta.loan.borrow-ongoing",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
+      "fixture": "private-loan-borrow-ongoing",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "crypto-loans",
+      "source_id": "cryptoLoansGetLoanCoins",
+      "source_sha256": "0a87349bd508c8081a9919ca18de95c2d90df1a5790ac1a45c95079b41e29368",
+      "id": "bitget.uta.loan.coins",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
+      "fixture": "private-loan-coins",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Flattened > fields assigned to distinct coin arrays per official example."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "crypto-loans",
+      "source_id": "cryptoLoansGetLoanDebts",
+      "source_sha256": "4ecc352ec77ec2b1e95b1b30e6f05bc52333c7c0a4d8e796b8b686c2673f2ba8",
+      "id": "bitget.uta.loan.debts",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
+      "fixture": "private-loan-debts",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Flattened > fields assigned to distinct coin arrays per official example."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "crypto-loans",
+      "source_id": "cryptoLoansGetLoanInterest",
+      "source_sha256": "6dfcd6649db57cdf39365110f877fe5c2b3f45d6861bc21d8a63c872807538ac",
+      "id": "bitget.uta.loan.interest",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
+      "fixture": "private-loan-interest",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "positive_amount": true
+      },
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "crypto-loans",
+      "source_id": "cryptoLoansGetLoanReduces",
+      "source_sha256": "66ac1886a244aba8ea73b94be977e8b11eb3dcb23a1dd65bcecc097dbc5808ec",
+      "id": "bitget.uta.loan.reduces",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
+      "fixture": "private-loan-reduces",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "pageNum": 18446744073709551615,
+        "pageSize": 100,
+        "time": 0
+      },
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "crypto-loans",
+      "source_id": "cryptoLoansGetPledgeRateHistory",
+      "source_sha256": "90e1e475570b64eae98f2b9f144ca6359db34d5dddf39c73b1e912161c7eca94",
+      "id": "bitget.uta.loan.pledge-rate-history",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
+      "fixture": "private-loan-pledge-rate-history",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "pageNum": 18446744073709551615,
+        "pageSize": 100,
+        "time": 0
+      },
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "crypto-loans",
+      "source_id": "cryptoLoansGetRepayHistory",
+      "source_sha256": "1d0bdfab63b594f7897a4a6e43074ad21a3cb9787af75c1a940b693919d4b033",
+      "id": "bitget.uta.loan.repay-history",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
+      "fixture": "private-loan-repay-history",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "pageNum": 18446744073709551615,
+        "pageSize": 100,
+        "time": 0
+      },
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getCashPlusHistoryOrders",
+      "source_sha256": "fdfcae0eac02f8e3fce366154b54cd2e410a177a6042d35b7ed49c8682a5e4c6",
+      "id": "bitget.uta.earn.cashplus.history-orders",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
+      "fixture": "private-earn-cashplus-history-orders",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 0
+      },
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getCashPlusPositions",
+      "source_sha256": "70e6860518eb5ef41c195293c3621fe362a0f3e272961d0d916ef39f2f718a53",
+      "id": "bitget.uta.earn.cashplus.positions",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
+      "fixture": "private-earn-cashplus-positions",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getCashPlusRedeemInfo",
+      "source_sha256": "88a71a7321d563c6618c21286b9671abc59722855101271ecd2643f34674eab4",
+      "id": "bitget.uta.earn.cashplus.redeem-info",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
+      "fixture": "private-earn-cashplus-redeem-info",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getCashPlusRedeemResult",
+      "source_sha256": "478745cc6bb5a044400ba0fbcfdc5d530d39c19ca2d5a3e4d74194d34d849b9b",
+      "id": "bitget.uta.earn.cashplus.redeem-result",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
+      "fixture": "private-earn-cashplus-redeem-result",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getCashPlusSubscribeInfo",
+      "source_sha256": "12a922eb92a0c94ede22597fdd4f50d7af5f4667f69250769305580db936ef6c",
+      "id": "bitget.uta.earn.cashplus.subscribe-info",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
+      "fixture": "private-earn-cashplus-subscribe-info",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getCashPlusSubscribeResult",
+      "source_sha256": "8f16db7a9856d6b886ed4f6cdce8fe178ab3f5b79eb8277c84722b358651df59",
+      "id": "bitget.uta.earn.cashplus.subscribe-result",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
+      "fixture": "private-earn-cashplus-subscribe-result",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getEliteAssets",
+      "source_sha256": "462cfbcf7dbd24ef72ed9471cead533bde5ea479f219dd077f310d323fa30088",
+      "id": "bitget.uta.earn.elite-assets",
+      "permission": "uta_mgt",
+      "rate": 5,
+      "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
+      "fixture": "private-earn-elite-assets",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getEliteProduct",
+      "source_sha256": "fd6ef3fe1a7e49a46b9db4626d8cdc06f3e00489b63e65ff7f8c5012c3c59c4d",
+      "id": "bitget.uta.earn.elite-product",
+      "permission": "uta_mgt",
+      "rate": 5,
+      "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
+      "fixture": "private-earn-elite-product",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getEliteRecords",
+      "source_sha256": "24f6dd26e14be4de0eb0ecbe617e7b83b1587a08060874c4decbd4c32f050944",
+      "id": "bitget.uta.earn.elite-records",
+      "permission": "uta_mgt",
+      "rate": 5,
+      "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
+      "fixture": "private-earn-elite-records",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 90
+      },
+      "notes": [
+        "Official example empty redeemType string accepted alongside documented array, not arbitrary string."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getEliteSubscribeInfo",
+      "source_sha256": "9f27211d3d11e0b13dfe547acc427c59bbc27a58bfa53d19f828bd3c376a594a",
+      "id": "bitget.uta.earn.elite-subscribe-info",
+      "permission": "uta_mgt",
+      "rate": 5,
+      "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
+      "fixture": "private-earn-elite-subscribe-info",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getEliteSubscribeResult",
+      "source_sha256": "ea4671d36857d3713d65fa38cdc106bbf984354fd642f37ae55ad4d637ea6378",
+      "id": "bitget.uta.earn.elite-subscribe-result",
+      "permission": "uta_mgt",
+      "rate": 5,
+      "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
+      "fixture": "private-earn-elite-subscribe-result",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "earn",
+      "source_id": "getRedeemInfo",
+      "source_sha256": "121e8400f26cdd1f813ad1928fd8adbe43b397df25ca6e2cdbf8490d85d9467f",
+      "id": "bitget.uta.earn.elite-redeem-info",
+      "permission": "uta_mgt",
+      "rate": 5,
+      "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
+      "fixture": "private-earn-elite-redeem-info",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [],
+      "review_complete": false
+    },
+    {
+      "group": "institutional-loan",
+      "source_id": "institutionalLoanGetLoanOrders",
+      "source_sha256": "3ca792ea02f11c0c07e25c90e6eafe4b3a1140530181857ab5bcd0fafadc5a57",
+      "id": "bitget.uta.ins-loan.loan-order",
+      "permission": "uta_mgt",
+      "rate": 3,
+      "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
+      "fixture": "private-ins-loan-loan-order",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "time": 0
+      },
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "institutional-loan",
+      "source_id": "institutionalLoanGetMarginCoinInfo",
+      "source_sha256": "3ddd63cc6a62e9441d698caad1c910b06993981ed043b6ccd6d39d0b7873318b",
+      "id": "bitget.uta.ins-loan.ensure-coins-convert",
+      "permission": "uta_mgt",
+      "rate": 3,
+      "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
+      "fixture": "private-ins-loan-ensure-coins-convert",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "institutional-loan",
+      "source_id": "institutionalLoanGetProductInfo",
+      "source_sha256": "92414ca3f6aa818f7ddf726289aa8e8ea083cf9461582d295d7bca14a05f5765",
+      "id": "bitget.uta.ins-loan.product-infos",
+      "permission": "uta_mgt",
+      "rate": 3,
+      "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
+      "fixture": "private-ins-loan-product-infos",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "institutional-loan",
+      "source_id": "institutionalLoanGetRepaymentOrders",
+      "source_sha256": "f12bccb903dffcf2cca66210792a9d4c578bb27c8950fba5e453f0065c97f882",
+      "id": "bitget.uta.ins-loan.repaid-history",
+      "permission": "uta_mgt",
+      "rate": 3,
+      "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
+      "fixture": "private-ins-loan-repaid-history",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 0
+      },
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "institutional-loan",
+      "source_id": "institutionalLoanGetRiskUnit",
+      "source_sha256": "42faba2d17436f1bd69663fc66e625a3441b828d344784ee35737cda51610986",
+      "id": "bitget.uta.ins-loan.risk-unit",
+      "permission": "uta_mgt_master",
+      "rate": 3,
+      "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
+      "fixture": "private-ins-loan-risk-unit",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential.",
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "institutional-loan",
+      "source_id": "institutionalLoanGetTradeSymbols",
+      "source_sha256": "8a561184580d3af2faf1966b9fd22a82629d7087c399ff3f14b7e14444cfea9b",
+      "id": "bitget.uta.ins-loan.symbols",
+      "permission": "uta_mgt",
+      "rate": 3,
+      "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
+      "fixture": "private-ins-loan-symbols",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "custody",
+      "source_id": "custodyGetAssets",
+      "source_sha256": "2c05d442712cfbd6cc2cc3242ca32002238726cdce5889203cc94cc978f38edf",
+      "id": "bitget.uta.custody.assets",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/custody/custody",
+      "fixture": "private-custody-assets",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Custody role/channel restrictions enforced by provider in addition to local explicit grant and account proof; no claim of custody enrollment.",
+        "Nullable unbound-channel fields are explicitly documented and present in example."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "custody",
+      "source_id": "custodyGetBindingInfo",
+      "source_sha256": "4281e70cd7f43269e1f6c2872f66d938df8e324794048ad77a5cea5d2d579f70",
+      "id": "bitget.uta.custody.binding-info",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/custody/custody",
+      "fixture": "private-custody-binding-info",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Custody role/channel restrictions enforced by provider in addition to local explicit grant and account proof; no claim of custody enrollment."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "custody",
+      "source_id": "custodyGetDelegatedRecords",
+      "source_sha256": "7f925799478e31f64e7d4768290d21c6cd535237cd6745239aee17b4bc994d40",
+      "id": "bitget.uta.custody.delegated-records",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/custody/custody",
+      "fixture": "private-custody-delegated-records",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 90,
+        "paired": true
+      },
+      "notes": [
+        "Custody role/channel restrictions enforced by provider in addition to local explicit grant and account proof; no claim of custody enrollment."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "custody",
+      "source_id": "custodyGetSettlementRecords",
+      "source_sha256": "08b858c3e829f64d7d1a6c27ba8de0991d183b05a27a1f1368d2057f1a2133c9",
+      "id": "bitget.uta.custody.settlement-records",
+      "permission": "uta_mgt",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/custody/custody",
+      "fixture": "private-custody-settlement-records",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 20,
+        "time": 90,
+        "paired": true
+      },
+      "notes": [
+        "Custody role/channel restrictions enforced by provider in addition to local explicit grant and account proof; no claim of custody enrollment."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "reality",
+      "source_id": "realityMarketDataGetFills",
+      "source_sha256": "0574cce535ebf643c36a090746c3eb55c01ce6ee86abb760c48d3c27169a4afd",
+      "id": "bitget.uta.account.reality-fills",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/reality/market-data",
+      "fixture": "private-account-reality-fills",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "reality_symbol": true
+      },
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "reality",
+      "source_id": "realityMarketDataGetOrderBook",
+      "source_sha256": "9e6af4b33167259fb69b9777b25f8f9c7bb524ddc1d772c6162d117866afad23",
+      "id": "bitget.uta.account.reality-orderbook",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/reality/market-data",
+      "fixture": "private-account-reality-orderbook",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "reality_symbol": true
+      },
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim.",
+        "Exact tuple width from source example and field descriptions."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "reality",
+      "source_id": "realityMarketDataGetOrderBookSegmented",
+      "source_sha256": "8de0a5938d7ad646a29f65260e28a84599e70a041181ac1e33ffce319b51b8f9",
+      "id": "bitget.uta.account.reality-orderbook-segmented",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/reality/market-data",
+      "fixture": "private-account-reality-orderbook-segmented",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "reality_symbol": true
+      },
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim.",
+        "Exact tuple width from source example and field descriptions."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "stp-group",
+      "source_id": "utaAccountGetStpGroupList",
+      "source_sha256": "7812f897aae9c9230c0d4c384368b3c3ef203be82dee06b13221cb5aac5cfc91",
+      "id": "bitget.uta.account.stp-groups",
+      "permission": "uta_mgt_master",
+      "rate": 20,
+      "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group",
+      "fixture": "private-account-stp-groups",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential.",
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "cfd-account",
+      "source_id": "cfdAccountGetInstruments",
+      "source_sha256": "5cc288ab241e2e6666d12b474a58e25f0758c3e890f1dccaeafa8de9cd979883",
+      "id": "bitget.uta.cfd.account.instruments",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/cfd-account/cfd-account",
+      "fixture": "private-cfd-account-instruments",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "cfd-market",
+      "source_id": "cfdMarketGetHistoryCandlestick",
+      "source_sha256": "02730362a063bfb765cd980946b80f07256f3dc2ccbd17884a1182bbc4e97dcc",
+      "id": "bitget.uta.cfd.market.history-candlestick",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/cfd-market/cfd-market",
+      "fixture": "private-cfd-market-history-candlestick",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 100,
+        "time": 90
+      },
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim.",
+        "Five-column candle tuple from official response."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "cfd-market",
+      "source_id": "cfdMarketGetTickers",
+      "source_sha256": "f10e20530e16defa5e28af6ff53a52bd60d2c55510f9a26c5eb1a05d64ddb9f0",
+      "id": "bitget.uta.cfd.market.tickers",
+      "permission": "uta_trade",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/cfd-market/cfd-market",
+      "fixture": "private-cfd-market-tickers",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "cfd-trade",
+      "source_id": "cfdTradeGetCurrentPositions",
+      "source_sha256": "7c5356b0876254c0ba7e59ad1fe40a27248eee124c071122905d5298d31e1a47",
+      "id": "bitget.uta.cfd.trade.current-positions",
+      "permission": "uta_trade_master",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+      "fixture": "private-cfd-trade-current-positions",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential.",
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "cfd-trade",
+      "source_id": "cfdTradeGetOrderHistory",
+      "source_sha256": "073dffb4fbecab3decd8235c1a9de2e73ce970c8b97b30bb8470267aa94266bd",
+      "id": "bitget.uta.cfd.trade.history-order",
+      "permission": "uta_trade_master",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+      "fixture": "private-cfd-trade-history-order",
+      "fixture_kind": "official-example",
+      "request_rules": {
+        "limit": 50,
+        "pageNo": 18446744073709551615,
+        "cfd_page": true,
+        "time": 30
+      },
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential.",
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    },
+    {
+      "group": "cfd-trade",
+      "source_id": "cfdTradeGetUnfilledOrders",
+      "source_sha256": "85c5f22cb435258840d3fcfce7dc6207b2d2103973bf38e22d072d56c7e64f73",
+      "id": "bitget.uta.cfd.trade.unfilled-order",
+      "permission": "uta_trade_master",
+      "rate": 10,
+      "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+      "fixture": "private-cfd-trade-unfilled-order",
+      "fixture_kind": "official-example",
+      "request_rules": {},
+      "notes": [
+        "Local master-only scope, enforced by verified UID/parent proof; no fallback to master credential.",
+        "Product/whitelist/institutional eligibility must be verified by provider; no live claim."
+      ],
+      "review_complete": false
+    }
+  ],
+  "base": "4e5552279a440bce5317d125784568584a29bb60",
+  "unresolved": [
+    "No private live; product-specific rights not mapped by account.info remain blocked",
+    "Deposit address GET may allocate address / Lightning invoice; requires effect and retry review",
+    "Affiliate, broker, stock-plus, tax, lead copy, P2P permissions not mapped to verified claims",
+    "Institutional cross-risk-unit UID operations need explicit scope proof",
+    "Financial writes remain unactivated"
+  ]
+}

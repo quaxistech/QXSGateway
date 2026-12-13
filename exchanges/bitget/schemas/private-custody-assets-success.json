@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assetList": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "coin": {
+                      "type": "string"
+                    },
+                    "collateralAmount": {
+                      "type": "string"
+                    },
+                    "mappedAmount": {
+                      "type": "string"
+                    },
+                    "usdtValue": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "collateralTotalUsdt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "custodyChannel": {
+                "type": "string"
+              },
+              "mappedTotalUsdt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updateTime": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

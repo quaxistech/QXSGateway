@@ -1,0 +1,103 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "bgusdReceiveCoinList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "bgusdExchangeRate": {
+                "type": "string"
+              },
+              "bgusdReceiveCoin": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "exchangeRate": {
+          "type": "string"
+        },
+        "preSettleApr": {
+          "type": "string"
+        },
+        "productCoin": {
+          "type": "string"
+        },
+        "productId": {
+          "type": "string"
+        },
+        "productSubId": {
+          "type": "string"
+        },
+        "profitCoin": {
+          "type": "string"
+        },
+        "receivedCoin": {
+          "type": "string"
+        },
+        "redeemModeList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "minRedeemAmount": {
+                "type": "string"
+              },
+              "redeemDelayDate": {
+                "type": "string"
+              },
+              "redeemFeeRate": {
+                "type": "string"
+              },
+              "redeemScale": {
+                "type": "string"
+              },
+              "redeemTime": {
+                "type": "string"
+              },
+              "redeemType": {
+                "type": "string"
+              },
+              "remainQuota": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "subscriptionCoin": {
+          "type": "string"
+        },
+        "totalUnPayInterestAmount": {
+          "type": "string"
+        },
+        "unsettledPoints": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

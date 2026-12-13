@@ -1,0 +1,84 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "avgPrice": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "cumExecQty": {
+                "type": "string"
+              },
+              "posSide": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "subClientOid": {
+                "type": "string"
+              },
+              "subOrderId": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "updatedTime": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list",
+        "cursor"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

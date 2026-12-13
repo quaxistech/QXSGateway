@@ -148,6 +148,25 @@ namespace quaxis::gateway::catalog
             // Сравниваем orderId как десятичные целые произвольной длины,
             // без uint64 overflow и без преобразования в double. Не считаем
             // последний элемент минимальным: биржа не обещает сортировку.
+            // У некоторых ответов cursor повторяется в каждой записи. Без
+            // документированной сортировки нельзя выбирать произвольный.
+            if(cursor.uniform_array_item && i+1==cursor.response_path.size()){
+                if(!value->is_array())return std::unexpected(CursorIssue::malformed);
+                const auto& entries=value->as_array();
+                if(entries.empty())return std::optional<std::string>{};
+                std::string_view token;
+                for(const auto& entry:entries){
+                    if(!entry.is_object())return std::unexpected(CursorIssue::malformed);
+                    const auto* field=entry.as_object().if_contains(cursor.response_path[i]);
+                    if(!field||!field->is_string())return std::unexpected(CursorIssue::malformed);
+                    const auto candidate=view(field->as_string());
+                    if(candidate.size()>max_bytes||candidate.size()>4096)return std::unexpected(CursorIssue::too_large);
+                    if(candidate.empty()||(!token.empty()&&token!=candidate))return std::unexpected(CursorIssue::malformed);
+                    token=candidate;
+                }
+                try{return std::optional<std::string>{std::string(token)};}
+                catch(const std::bad_alloc&){return std::unexpected(CursorIssue::memory_limit);}
+            }
             if(cursor.min_array_item && i+1==cursor.response_path.size()){
                 if(!value->is_array())return std::unexpected(CursorIssue::malformed);
                 const auto& entries=value->as_array();
@@ -175,6 +194,18 @@ namespace quaxis::gateway::catalog
             if (!value->is_object()) return std::unexpected(CursorIssue::malformed);
             value=value->as_object().if_contains(cursor.response_path[i]);
             if (!value) return std::unexpected(CursorIssue::malformed);
+        }
+        // Числовой cursor строго целочисленный, не конвертируем double.
+        if(cursor.uint64_value){
+            std::uint64_t numeric=0;
+            if(value->is_uint64())numeric=value->as_uint64();
+            else if(value->is_int64()&&value->as_int64()>=0)numeric=static_cast<std::uint64_t>(value->as_int64());
+            else return std::unexpected(CursorIssue::malformed);
+            try{
+                auto token=std::to_string(numeric);
+                if(token.size()>max_bytes||token.size()>4096)return std::unexpected(CursorIssue::too_large);
+                return std::optional<std::string>{std::move(token)};
+            }catch(const std::bad_alloc&){return std::unexpected(CursorIssue::memory_limit);}
         }
         if (!value->is_string()) return std::unexpected(CursorIssue::malformed);
         const auto token=view(value->as_string());

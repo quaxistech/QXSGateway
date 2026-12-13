@@ -1,0 +1,32 @@
+{
+  "code": "00000",
+  "data": {
+    "cashPlusApr": "0.04",
+    "interestTime": "1789368447497",
+    "payInterestTime": "1789454847497",
+    "profitSourceCoin": "USDGO",
+    "subscribeCoinList": [
+      {
+        "coin": "USDT",
+        "conversionRate": "1",
+        "minAmount": "10",
+        "productSubId": "1358292433724211201",
+        "profitScale": "8",
+        "soldOut": "no",
+        "subscribeScale": "2"
+      },
+      {
+        "coin": "USDC",
+        "conversionRate": "1",
+        "minAmount": "10",
+        "productSubId": "1358292433724211202",
+        "profitScale": "8",
+        "soldOut": "no",
+        "subscribeScale": "2"
+      }
+    ],
+    "subscribeTime": "1789368447497"
+  },
+  "msg": "success",
+  "requestTime": 1789368447497
+}

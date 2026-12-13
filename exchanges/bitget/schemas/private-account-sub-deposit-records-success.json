@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "coin": {
+            "type": "string"
+          },
+          "createdTime": {
+            "type": "string"
+          },
+          "dest": {
+            "type": "string"
+          },
+          "fromAddress": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "toAddress": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updatedTime": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "orderId"
+        ]
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "botId": {
+          "type": "string"
+        },
+        "buyOrderList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "changeRequired": {
+                "type": "integer"
+              },
+              "delegateCount": {
+                "type": "string"
+              },
+              "delegatePrice": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "sellOrderList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "changeRequired": {
+                "type": "integer"
+              },
+              "delegateCount": {
+                "type": "string"
+              },
+              "delegatePrice": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "symbol": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "botId",
+        "buyOrderList",
+        "sellOrderList"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

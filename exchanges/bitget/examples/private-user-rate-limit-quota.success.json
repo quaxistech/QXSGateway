@@ -1,0 +1,17 @@
+{
+  "code": "00000",
+  "data": {
+    "category": "futures",
+    "cursor": "1",
+    "masterSubCap": "80000",
+    "masterSubQuota": "10000",
+    "quotaList": [
+      {
+        "quota": "100",
+        "uid": "123456"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1753987234567
+}

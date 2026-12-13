@@ -1,0 +1,25 @@
+{
+  "code": "00000",
+  "data": {
+    "botId": "123456789",
+    "buyOrderList": [
+      {
+        "changeRequired": 1,
+        "delegateCount": "1",
+        "delegatePrice": "1",
+        "orderId": "123456789"
+      }
+    ],
+    "sellOrderList": [
+      {
+        "changeRequired": 1,
+        "delegateCount": "1",
+        "delegatePrice": "1",
+        "orderId": "123456789"
+      }
+    ],
+    "symbol": "BTCUSDT"
+  },
+  "msg": "1",
+  "requestTime": 1700000000000
+}

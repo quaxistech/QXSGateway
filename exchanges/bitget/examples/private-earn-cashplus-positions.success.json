@@ -1,0 +1,11 @@
+{
+  "code": "00000",
+  "data": {
+    "apr": "0.04",
+    "balance": "100.00",
+    "totalProfit": "0.05",
+    "yesterdayProfit": "0.01"
+  },
+  "msg": "success",
+  "requestTime": 1789368447497
+}

@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "orderId": "111111111111111112",
+      "orderType": "limit",
+      "price": "2620.00",
+      "qty": "1",
+      "side": "buy",
+      "stopLoss": "2600.00",
+      "symbol": "XAUUSD",
+      "takeProfit": "2650.00",
+      "trxId": "111111111111111111"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1740000000000
+}

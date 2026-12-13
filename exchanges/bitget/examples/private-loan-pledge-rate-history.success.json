@@ -1,0 +1,17 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "afterPledgeRate": "64.97",
+      "beforePledgeRate": "15.17",
+      "loanCoin": "USDT",
+      "orderId": "1403131499696791555",
+      "pledgeCoin": "BGB",
+      "reviseAmount": "1.7",
+      "reviseSide": "up",
+      "reviseTime": "1770258582049"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1770266423848
+}

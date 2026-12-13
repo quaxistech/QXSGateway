@@ -1,0 +1,25 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "1233319323918499840",
+    "list": [
+      {
+        "category": "USDT-FUTURES",
+        "closeExecId": "343434343435",
+        "createdTime": "1730181468493",
+        "fromUid": "111111111",
+        "openExecId": "343434343434",
+        "orderId": "121211212122",
+        "posSide": "long",
+        "price": "61000",
+        "qty": "0.5",
+        "status": "completed",
+        "symbol": "BTCUSDT",
+        "toUid": "222222222",
+        "updatedTime": "1730181468593"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1730186348272
+}

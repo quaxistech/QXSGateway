@@ -1,0 +1,196 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "arbitrageAPR": {
+          "type": "string"
+        },
+        "arbitrageCount": {
+          "type": "string"
+        },
+        "autoTransferProfits": {
+          "type": "string"
+        },
+        "baseInvestmentAmount": {
+          "type": "string"
+        },
+        "baseInvestmentCoin": {
+          "type": "string"
+        },
+        "botId": {
+          "type": "string"
+        },
+        "createdTime": {
+          "type": "string"
+        },
+        "currentBaseBalance": {
+          "type": "string"
+        },
+        "currentQuoteBalance": {
+          "type": "string"
+        },
+        "gridNum": {
+          "type": "string"
+        },
+        "gridOrderMode": {
+          "type": "string"
+        },
+        "gridProfit": {
+          "type": "string"
+        },
+        "gridProfitRate": {
+          "type": "string"
+        },
+        "gridStartPrice": {
+          "type": "string"
+        },
+        "gridType": {
+          "type": "string"
+        },
+        "hodlMode": {
+          "type": "string"
+        },
+        "initialBaseHoldings": {
+          "type": "string"
+        },
+        "initialQuoteHoldings": {
+          "type": "string"
+        },
+        "margin": {
+          "type": "string"
+        },
+        "maxPrice": {
+          "type": "string"
+        },
+        "minPrice": {
+          "type": "string"
+        },
+        "quoteInvestmentAmount": {
+          "type": "string"
+        },
+        "quoteInvestmentCoin": {
+          "type": "string"
+        },
+        "reservedBaseTradingFee": {
+          "type": "string"
+        },
+        "reservedQuoteTradingFee": {
+          "type": "string"
+        },
+        "roi": {
+          "type": "string"
+        },
+        "runningTime": {
+          "type": "string"
+        },
+        "slippage": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "stopLoss": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "takeProfit": {
+          "type": "string"
+        },
+        "terminationCondition": {
+          "type": "string"
+        },
+        "terminationParams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "indicatorLength": {
+                "type": "string"
+              },
+              "interval": {
+                "type": "string"
+              },
+              "multiplier": {
+                "type": "string"
+              },
+              "threshold": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "terminationReason": {
+          "type": "string"
+        },
+        "terminationSell": {
+          "type": "string"
+        },
+        "totalAPR": {
+          "type": "string"
+        },
+        "totalProfit": {
+          "type": "string"
+        },
+        "triggerCondition": {
+          "type": "string"
+        },
+        "triggerParams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "indicatorLength": {
+                "type": "string"
+              },
+              "interval": {
+                "type": "string"
+              },
+              "multiplier": {
+                "type": "string"
+              },
+              "threshold": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "triggerPrice": {
+          "type": "string"
+        },
+        "unpairedProfit": {
+          "type": "string"
+        },
+        "unpairedProfitRate": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "botId"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "resultList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "apr": {
+                "type": "string"
+              },
+              "exchangeAmount": {
+                "type": "string"
+              },
+              "exchangeRate": {
+                "type": "string"
+              },
+              "holdingAmount": {
+                "type": "string"
+              },
+              "interestCoin": {
+                "type": "string"
+              },
+              "maxApy": {
+                "type": "string"
+              },
+              "minApy": {
+                "type": "string"
+              },
+              "productCoin": {
+                "type": "string"
+              },
+              "productId": {
+                "type": "string"
+              },
+              "projectList": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "projectName": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "subscriptionCoin": {
+                "type": "string"
+              },
+              "totalProfit": {
+                "type": "string"
+              },
+              "unsettledBGPoints": {
+                "type": "string"
+              },
+              "usdtHoldingAmount": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

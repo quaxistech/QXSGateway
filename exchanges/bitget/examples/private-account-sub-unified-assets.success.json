@@ -1,0 +1,22 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "assets": [
+        {
+          "available": "1",
+          "balance": "1",
+          "coin": "USDT",
+          "debt": "0",
+          "equity": "1",
+          "locked": "0",
+          "usdValue": "0.99996985"
+        }
+      ],
+      "cursor": "5832862",
+      "subUid": "1111111111"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1751970047603
+}

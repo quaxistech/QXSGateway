@@ -1,0 +1,40 @@
+{
+  "code": "00000",
+  "data": {
+    "coinInfo": [
+      {
+        "coin": "USDC",
+        "convertRatio": "1",
+        "convertRatioList": [
+          {
+            "convertRatio": "1",
+            "ladder": "0-100000000"
+          },
+          {
+            "convertRatio": "0.99",
+            "ladder": "100000000-200000000"
+          }
+        ],
+        "maxConvertValue": "1000"
+      },
+      {
+        "coin": "USDT",
+        "convertRatio": "1",
+        "convertRatioList": [
+          {
+            "convertRatio": "1",
+            "ladder": "0-100000000"
+          },
+          {
+            "convertRatio": "0.99",
+            "ladder": "100000000-200000000"
+          }
+        ],
+        "maxConvertValue": "1000"
+      }
+    ],
+    "productId": "xxxxxxxx"
+  },
+  "msg": "success",
+  "requestTime": 1711697581815
+}

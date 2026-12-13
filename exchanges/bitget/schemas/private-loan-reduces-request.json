@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "loanCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "pledgeCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "COMPLETE",
+        "WAIT"
+      ]
+    },
+    "startTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "endTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "pageNum": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "pageSize": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    }
+  },
+  "required": [
+    "startTime",
+    "endTime"
+  ],
+  "additionalProperties": false
+}

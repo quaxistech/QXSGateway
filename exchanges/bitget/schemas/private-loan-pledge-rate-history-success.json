@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "afterPledgeRate": {
+            "type": "string"
+          },
+          "beforePledgeRate": {
+            "type": "string"
+          },
+          "loanCoin": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "pledgeCoin": {
+            "type": "string"
+          },
+          "reviseAmount": {
+            "type": "string"
+          },
+          "reviseSide": {
+            "type": "string"
+          },
+          "reviseTime": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

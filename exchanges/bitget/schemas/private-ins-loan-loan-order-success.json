@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "loanAmount": {
+            "type": "string"
+          },
+          "loanCoin": {
+            "type": "string"
+          },
+          "loanTime": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderProductId": {
+            "type": "string"
+          },
+          "repaidAmount": {
+            "type": "string"
+          },
+          "repaidInterest": {
+            "type": "string"
+          },
+          "reserve": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "unpaidAmount": {
+            "type": "string"
+          },
+          "unpaidInterest": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

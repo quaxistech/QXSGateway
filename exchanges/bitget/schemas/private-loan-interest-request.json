@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "loanCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "pledgeCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "daily": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "SEVEN",
+        "THIRTY",
+        "FLEXIBLE"
+      ]
+    },
+    "pledgeAmount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "loanCoin",
+    "pledgeCoin",
+    "daily",
+    "pledgeAmount"
+  ],
+  "additionalProperties": false
+}

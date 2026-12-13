@@ -1,0 +1,32 @@
+{
+  "code": "00000",
+  "data": [
+    {
+      "category": "USDT-FUTURES",
+      "clientOid": "111111111111111111",
+      "createdTime": "1730186725663",
+      "marginMode": "crossed",
+      "orderId": "111111111111111111",
+      "posSide": "long",
+      "qty": "0.01",
+      "side": "sell",
+      "slLimitPrice": "111000",
+      "slOrderType": "market",
+      "slTriggerBy": "market",
+      "status": "pending",
+      "stopLoss": "90000",
+      "symbol": "BTCUSDT",
+      "takeProfit": "110000",
+      "tpLimitPrice": "91000",
+      "tpOrderType": "market",
+      "tpTriggerBy": "market",
+      "triggerBy": "market",
+      "triggerOrderPrice": "100500",
+      "triggerOrderType": "limit",
+      "triggerPrice": "100000",
+      "updatedTime": "1730186725691"
+    }
+  ],
+  "msg": "success",
+  "requestTime": 1730186730084
+}

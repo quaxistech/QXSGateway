@@ -1,0 +1,20 @@
+{
+  "code": "00000",
+  "data": {
+    "redeemCoinList": [
+      {
+        "coin": "USDT",
+        "conversionRate": "1",
+        "productSubId": "1358292433724211201",
+        "receivedTime": "1789372047497",
+        "redeemAvailable": "100.00000000",
+        "redeemMinAmount": "0.01",
+        "redeemScale": "2",
+        "redeemTime": "1789368447497"
+      }
+    ],
+    "userRemainingQuota": "50000"
+  },
+  "msg": "success",
+  "requestTime": 1789368447497
+}

@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "loanCoin": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "pledgeAmount": {
+            "type": "string"
+          },
+          "pledgeCoin": {
+            "type": "string"
+          },
+          "pledgePrice": {
+            "type": "string"
+          },
+          "pledgeRate": {
+            "type": "string"
+          },
+          "reduceFee": {
+            "type": "string"
+          },
+          "reduceTime": {
+            "type": "string"
+          },
+          "repayLoanAmount": {
+            "type": "string"
+          },
+          "residueAmount": {
+            "type": "string"
+          },
+          "runlockAmount": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

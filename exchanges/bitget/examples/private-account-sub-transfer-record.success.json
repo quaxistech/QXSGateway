@@ -1,0 +1,38 @@
+{
+  "code": "00000",
+  "data": {
+    "cursor": "2",
+    "list": [
+      {
+        "amount": "20.00000000",
+        "clientOid": "1320888751047921664",
+        "coin": "USDT",
+        "createdTime": "1750650339853",
+        "fromType": "spot",
+        "fromUserId": "6841950428",
+        "oldTransferId": "182797214",
+        "status": "Successful",
+        "toType": "uta",
+        "toUserId": "6841950428",
+        "transferId": "1320888751047921664",
+        "updatedTime": "1750650339853"
+      },
+      {
+        "amount": "1.00000000",
+        "clientOid": "1314821589514407936",
+        "coin": "USDT",
+        "createdTime": "1749203815821",
+        "fromType": "spot",
+        "fromUserId": "6841950428",
+        "oldTransferId": "175609331",
+        "status": "Successful",
+        "toType": "isolated_margin",
+        "toUserId": "6841950428",
+        "transferId": "1314821589514407936",
+        "updatedTime": "1749203815821"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1751453670468
+}

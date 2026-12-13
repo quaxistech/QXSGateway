@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "interest": {
+            "type": "string"
+          },
+          "openPrice": {
+            "type": "string"
+          },
+          "orderType": {
+            "type": "string"
+          },
+          "positionId": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "stopLoss": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "takeProfit": {
+            "type": "string"
+          },
+          "totalProfit": {
+            "type": "string"
+          },
+          "unrealizedPnl": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}
