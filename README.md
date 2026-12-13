@@ -18,7 +18,7 @@ acceptance_passed=true. BingX r6 устраняет ранее обнаруже�
 Diagnostic capture доступен только через
 `gatewayd --probe-ws-bingx exchanges --capture-public-frames`;
 обычный probe и daemon не выводят RAW кадры. Текущая разработка — Secure Execution + Client Access (этап 6).
-Кандидат private REST gate, durable intent, time refresh и read-only recovery прошёл 82/82 offline, 15/15 HTTP, 5/5 WS + RPC на commit `397631c4d97c9d42686fed88ed9e38a79d5bdca4`. Текущая поставка интегрирует Foundation Runtime, ресурсный admission, CredentialStore, safe private read retry и async streaming SDK; целевая приёмка ещё не выполнена. Production private endpoints не активированы; этап 6 не завершён.
+Кандидат private REST gate, durable intent, time refresh и read-only recovery прошёл 82/82 offline, 15/15 HTTP, 5/5 WS + RPC на commit `397631c4d97c9d42686fed88ed9e38a79d5bdca4`. Текущая поставка интегрирует Foundation Runtime, ресурсный admission, CredentialStore, safe private read retry и async streaming SDK; миграция на QXSLib v0.2.0 принята (85/85 offline, 15/15 HTTP, 5/5 WS и RPC на 198c95b). Новые private WS/RPC и binary сценарии ещё не приняты. Production private endpoints не активированы; этап 6 не завершён.
 Границы и запуск — [docs/secure-execution.md](docs/secure-execution.md).
 Пять бирж, 18 REST, 5 WS, 1 WS RPC, 39 профилей и advanced contracts сохраняются.
 Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
@@ -35,8 +35,8 @@ shared RateLimiter и public RPC correlation. Публичный build-tree targ
 
 ## Зависимость QXSLib
 
-Нужен чистый локальный checkout `v0.1.0`, commit
-`1f0703d459774571bc2e94d3539dd73ed07e4f70`. По умолчанию соседний каталог
+Нужен чистый локальный checkout `v0.2.0`, commit
+`6ecfd3a908aad2d6e89d1acf7f9e3f7dfb7870c3`. По умолчанию соседний каталог
 `../QXSLib`. CMake проверяет HEAD, локальный тег, состояние tracked и
 untracked файлов на configure и build. Ignored build-артефакты допустимы.
 Используется `add_subdirectory`; автоматического скачивания и повторного
@@ -44,7 +44,7 @@ untracked файлов на configure и build. Ignored build-артефакты
 `-DQXSLIB_SOURCE_DIR=/absolute/path/to/QXSLib` при конфигурации каждого
 нужного preset. Требуются установленные зависимости принятой QXSLib:
 Boost.JSON, spdlog, CLI11 и C++23 toolchain, а для тестов — Python 3.
-Для HTTP нужны принятые QXSLib зависимости: libcurl >= 8.10 с OpenSSL backend, OpenSSL >= 3, Boost.URL; для локальных TLS-тестов openssl CLI. Для gzip — zlib development headers/library (Ubuntu: zlib1g-dev). Для кандидата этапа 6 дополнительно нужны SQLite development headers/library (Ubuntu: libsqlite3-dev) и libcurl с включённым WS/WSS для потокового SDK. PostgreSQL не нужен.
+Для HTTP нужны принятые QXSLib зависимости: libcurl >= 8.10 с OpenSSL backend, OpenSSL >= 3, Boost.URL; для локальных TLS-тестов openssl CLI. Для gzip — zlib development headers/library (Ubuntu: zlib1g-dev). Для кандидата этапа 6 дополнительно нужны SQLite development headers/library (Ubuntu: libsqlite3-dev) ; потоковый SDK использует нативный QXS::websocket (libcurl WS API не требуется). PostgreSQL не нужен.
 
 ## Сборка и тестирование
 

@@ -17,6 +17,9 @@ namespace quaxis::gateway::access {
         [[nodiscard]] bool publish(const std::shared_ptr<const Policy>& expected,std::shared_ptr<const Policy> next);
         [[nodiscard]] bool still_authorized(const Policy& admitted,std::string_view principal,
             const OperationIdentity&,std::string_view account_ref) const;
+        // Линеаризация revoke и nonblocking transport admission.
+        [[nodiscard]] bool authorize_dispatch(const Policy&,std::string_view,const OperationIdentity&,
+            std::string_view,const std::function<bool()>&) const;
     private:
         friend class PrivateExecutor;
         mutable std::shared_mutex mutex_;std::shared_ptr<const Policy> current_;
@@ -90,6 +93,8 @@ namespace quaxis::gateway::access {
         // актуальная ACL и доказанный terminal result.
         [[nodiscard]] std::expected<CommandState,Status> reconcile(const RecoveryCommand&,
             const catalog::MultiRevision&,const PrivateContracts&,qxs::ops::Control);
+        [[nodiscard]] std::expected<CommandState,Status> reconcile_known(const RecoveryCommand&,
+            const catalog::MultiRevision&,const PrivateContracts&,const OperationIdentity&,const ReconciliationRule&,qxs::ops::Control);
     private:
         PolicySlot& policies_;SigningClock& clock_;execution::RateLimiter& limiter_;
         execution::Transport& transport_;CommandJournal* journal_;TimeRefresh refresh_;

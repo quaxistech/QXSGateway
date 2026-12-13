@@ -1,3 +1,64 @@
+# Secure Execution + Client Access — кандидат завершения этапа 6
+
+## Подтверждённая основа
+
+Коммит `198c95bffc0c2eb1fbe7de545a358d18132dc438`: QXSLib v0.2.0
+(`6ecfd3a908aad2d6e89d1acf7f9e3f7dfb7870c3`), 85/85 offline
+(27 Debug, 27 Release, 27 ASan/UBSan, 4 TSan), 15/15 live HTTP,
+5/5 public WS, 1/1 public RPC. Этот результат относится только к коммиту,
+а не к новому коду.
+
+## Новый кандидат: общий private WebSocket/RPC
+
+- Статический реестр доверенных C++ wire-контрактов: точный exchange/profile/
+  revision/environment/effect, проверка unsigned parameters, корреляция,
+  terminal evidence. Не DSL, не разрешение произвольного URL.
+- Session auth до subscribe/RPC: bounded login deadline, ACK/NACK, срок жизни
+  авторизации, смена generation через новый transport, время через общий
+  HttpEngine/SigningClock. При revoke закрытие соответствующего контекста.
+- Account допускает явный `additional_profiles` (до 32, без дубликатов).
+  Не создаёт новые accounts/UID, не расширяет ACL или credential effects.
+  Shared rate limiter использует тот же account/master/UID/key scope.
+- Private RPC через `/v1/call`, `account_ref` обязателен, `command_id` для
+  write; native QXS journal begin до engine admission. One-shot разрешение,
+  no replay, независимая REST reconciliation по точному trusted contract.
+  До доказательства исхода ambiguous остаётся UNKNOWN_OUTCOME.
+- Private subscription: `account_ref` в subscribe и SDK
+  `AsyncStream::subscribe_private(operation, account_ref, params, timeout)`.
+  Неподтверждённые подписки не replay; подтверждённые восстанавливаются
+  после IPC disconnect только с повторной ACL. При rotation закрывается IPC
+  соединение, содержащее отозванную подписку (другие подключения не затронуты).
+- RAW binary: BE u32 длина UTF-8 JSON metadata (1..65536 bytes), затем bytes
+  payload. Metadata: type=data, subscription_id, epoch, sequence,
+  received_at_ms, catalog_revision, format=binary. SDK возвращает metadata
+  и exact raw bytes отдельно. CLI subscribe-frames: type byte 0 (JSON) или
+  1 (binary), BE u32 длина записи, затем неизменённый IPC frame.
+- Unix group: `local_group: {gid, allowed_uids}`. Подготовить каталог 0750
+  или 0710, владелец daemon UID, группа GID. Socket 0660; UID allowlist и
+  principal ACL проверяются независимо. Для SDK задаются ожидаемые
+  server UID/GID, не выводятся из pathname. По умолчанию остаётся 0700/0600.
+- Synthetic fixture: private signed login, two subaccounts/keys, binary
+  payload, RPC ACK/evidence, duplicate/conflict, reconnect/revoke/rotation,
+  journal recovery, actual Unix/WSS SDK. `group_ipc.py` — отдельный fixture
+  с разными непривилегированными UID, запускается привилегированным runner.
+
+## Ограничения текущего кандидата
+
+Нет подтверждённой целевой сборки нового кода. Нельзя объявлять этап 6
+принятым или активировать реальные private endpoints. Регистрации в
+production остаются пустыми; synthetic fixture не является Binance API.
+Полноценные request/upgrade auth, provisioning/renewal listen keys и OAuth
+provider flow, расширение TSan на весь secure runtime, exhaustive fault
+injection, доказательство fairness/control reserve и тесты lifecycle
+нового private контура не закрыты. Никаких обещаний exactly-once внешнего
+исполнения. Существующий TSan scope сохраняется, не расширен фиктивно.
+
+Ниже — исторический отчёт по разработке предыдущих кандидатов. Утверждения
+о старой версии библиотеки и непройденных проверках в нём относятся к тем
+ревизиям, а не к принятому коммиту 198c95b.
+
+---
+
 # Secure Execution + Client Access — кандидат этапа 6
 
 Нормативные требования SPEC v1.5 и ROADMAP.md остаются неизменными. Baseline

@@ -36,8 +36,8 @@ namespace quaxis::gateway::client::detail {
     }
     struct StreamWorker::Impl {
         enum class Kind{subscribe,unsubscribe,next};
-        struct Job{Kind kind;std::uint64_t id=0;std::string operation,params;Clock::time_point deadline;std::stop_token stop;std::promise<StreamOutcome> result;};
-        struct Subscription{std::string operation,params,remote;};
+        struct Job{Kind kind;std::uint64_t id=0;std::string operation,params;Clock::time_point deadline;std::stop_token stop;std::promise<StreamOutcome> result;std::string account_ref{};};
+        struct Subscription{std::string operation,params,remote,account_ref;};
         const AsyncStreamOptions options;const WireFactory factory;
         std::mutex mutex;std::condition_variable_any cv;std::deque<Job> incoming;std::size_t outstanding=0;bool accepting=true;
         // Всё ниже (кроме worker) принадлежит исключительно worker thread.
@@ -52,11 +52,12 @@ namespace quaxis::gateway::client::detail {
         }
         ~Impl(){stop();if(worker.joinable())worker.join();}
         void stop()noexcept{{std::lock_guard lock(mutex);accepting=false;}worker.request_stop();cv.notify_all();}
-        StreamFuture submit(Kind kind,std::uint64_t id,std::string op,std::string params,std::chrono::milliseconds timeout,std::stop_token token){
+        StreamFuture submit(Kind kind,std::uint64_t id,std::string op,std::string params,std::chrono::milliseconds timeout,std::stop_token token,std::string ref={}){
+            if(!ref.empty()&&!identifier(ref))return std::unexpected(fail(FailureKind::invalid_request));
             if(timeout<=0ms||timeout>120s||(kind==Kind::subscribe&&(!identifier(op)||params.empty()||params.size()>max_params))||(kind==Kind::unsubscribe&&!id))return std::unexpected(fail(FailureKind::invalid_request));
             if(token.stop_requested())return std::unexpected(fail(FailureKind::canceled));
             try{std::lock_guard lock(mutex);if(!accepting)return std::unexpected(fail(FailureKind::canceled));if(outstanding>=options.endpoint.queue_limit)return std::unexpected(fail(FailureKind::overloaded));
-                Job job{kind,id,std::move(op),std::move(params),Clock::now()+timeout,token,{}};auto result=job.result.get_future();incoming.push_back(std::move(job));++outstanding;cv.notify_one();return result;
+                Job job{kind,id,std::move(op),std::move(params),Clock::now()+timeout,token,{},std::move(ref)};auto result=job.result.get_future();incoming.push_back(std::move(job));++outstanding;cv.notify_one();return result;
             }catch(...){return std::unexpected(fail(FailureKind::overloaded));}
         }
         void finish(Job& j,StreamOutcome result)noexcept{
@@ -108,7 +109,9 @@ namespace quaxis::gateway::client::detail {
             if(!wire||next_request==std::numeric_limits<std::uint64_t>::max())return std::unexpected(fail(FailureKind::transport));
             const auto req="sdk-"+std::to_string(next_request++);
             std::string message;
-            if(subscribe){message=bj::serialize(bj::object{{"type","subscribe"},{"request_id",req},{"operation",sub.operation}});message.pop_back();message+=",\"params\":";message+=sub.params;message+='}';}
+            if(subscribe){bj::object request{{"type","subscribe"},{"request_id",req},{"operation",sub.operation}};
+                if(!sub.account_ref.empty())request["account_ref"]=sub.account_ref;
+                message=bj::serialize(request);message.pop_back();message+=",\"params\":";message+=sub.params;message+='}';}
             else message=bj::serialize(bj::object{{"type","unsubscribe"},{"request_id",req},{"subscription_id",sub.remote}});
             auto left=remaining(deadline);if(left<=0ms||token.stop_requested())return std::unexpected(fail(token.stop_requested()?FailureKind::canceled:FailureKind::timeout));
             auto sent=wire->send(message,std::min(left,60000ms),token);
@@ -170,7 +173,7 @@ namespace quaxis::gateway::client::detail {
             if(!connect(j.deadline,j.stop,owner)||!restore(j.deadline,j.stop,owner)){finish(j,std::unexpected(expired(j,owner).value_or(fail(FailureKind::transport))));return;}
             if(auto f=expired(j,owner)){finish(j,std::unexpected(*f));return;}
             const auto id=next_id++;
-            auto [it,ok]=subscriptions.emplace(id,Subscription{std::move(j.operation),std::move(j.params),{}});(void)ok;
+            auto [it,ok]=subscriptions.emplace(id,Subscription{std::move(j.operation),std::move(j.params),{},std::move(j.account_ref)});(void)ok;
             auto result=command(true,id,it->second,j.deadline,j.stop,owner);
             if(!result||result->kind!=StreamEventKind::subscribed)subscriptions.erase(id);
             finish(j,std::move(result));
@@ -193,6 +196,10 @@ namespace quaxis::gateway::client::detail {
     };
     StreamWorker::StreamWorker(AsyncStreamOptions options,WireFactory factory):impl_(std::make_unique<Impl>(std::move(options),std::move(factory))){}
     StreamWorker::~StreamWorker()=default;
+    StreamFuture StreamWorker::subscribe_private(std::string op,std::string ref,std::string params,std::chrono::milliseconds timeout,std::stop_token stop){
+        if(!identifier(ref))return std::unexpected(fail(FailureKind::invalid_request));
+        return impl_->submit(Impl::Kind::subscribe,0,std::move(op),std::move(params),timeout,stop,std::move(ref));
+    }
     StreamFuture StreamWorker::subscribe(std::string op,std::string params,std::chrono::milliseconds timeout,std::stop_token stop){return impl_->submit(Impl::Kind::subscribe,0,std::move(op),std::move(params),timeout,stop);}
     StreamFuture StreamWorker::unsubscribe(std::uint64_t id,std::chrono::milliseconds timeout,std::stop_token stop){return impl_->submit(Impl::Kind::unsubscribe,id,{},{},timeout,stop);}
     StreamFuture StreamWorker::next(std::chrono::milliseconds timeout,std::stop_token stop){return impl_->submit(Impl::Kind::next,0,{},{},timeout,stop);}
@@ -201,6 +208,9 @@ namespace quaxis::gateway::client::detail {
 namespace quaxis::gateway::client {
     AsyncStream::AsyncStream(std::unique_ptr<detail::StreamWorker> worker):worker_(std::move(worker)){}
     AsyncStream::~AsyncStream()=default;
+    StreamFuture AsyncStream::subscribe_private(std::string op,std::string ref,std::string params,std::chrono::milliseconds timeout,std::stop_token stop){
+        return worker_->subscribe_private(std::move(op),std::move(ref),std::move(params),timeout,stop);
+    }
     StreamFuture AsyncStream::subscribe(std::string op,std::string params,std::chrono::milliseconds timeout,std::stop_token stop){return worker_->subscribe(std::move(op),std::move(params),timeout,stop);}
     StreamFuture AsyncStream::unsubscribe(std::uint64_t id,std::chrono::milliseconds timeout,std::stop_token stop){return worker_->unsubscribe(id,timeout,stop);}
     StreamFuture AsyncStream::next(std::chrono::milliseconds timeout,std::stop_token stop){return worker_->next(timeout,stop);}

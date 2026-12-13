@@ -1,0 +1,89 @@
+#pragma once
+
+#include "execution/ws_transport.hpp"
+#include <functional>
+#include <atomic>
+#include <map>
+
+namespace quaxis::gateway::execution {
+    // Только statically registered adapter. JSON/SDK не могут создавать
+    // этот объект, выбирать endpoint, credential, quota или classifier.
+    enum class WsFrameClass { unrelated, ack, nack, snapshot, event,
+        rpc_success, rpc_rejected, rpc_unknown, malformed };
+    struct WsWireCommand {
+        std::uint64_t token=0;
+        std::string message, correlation;
+        bool unsubscribe=false;
+    };
+    struct WsLoginRequest {
+        std::uint64_t token=0;
+        std::string message, correlation;
+        std::chrono::milliseconds lifetime{0};
+    };
+    struct WsOperationContract {
+        OperationIdentity identity;
+        // Bounded validation & wire compilation, without network or DB I/O.
+        // Для session auth вызывается только после подтверждения login.
+        std::function<std::expected<WsWireCommand,Status>(std::string_view,
+            std::uint64_t,bool)> prepare;
+        std::function<WsFrameClass(const WsWireCommand&,std::string_view,bool)> classify;
+        // Функция для определения durable outcome: success RPC не всегда
+        // доказывает исполнение. Only reviewed adapter supplies evidence.
+        std::function<CommandState(std::string_view,bool)> evidence;
+        std::function<std::expected<std::string,Status>(std::string_view,std::string_view)> reconciliation_ref;
+    };
+    using WsOperationContracts=std::map<std::string,WsOperationContract,std::less<>>;
+    // Immutable binding создаёт только слой доступа после ACL. Отдельная
+    // generation для auth context, stable IDs для shared REST/WS quota.
+    // Ни raw key, ни token не входят в session key или diagnostics.
+    struct WsBinding {
+        QuotaContext quota;
+        std::string principal, account_ref;
+        std::uint64_t generation=0;
+        std::atomic<bool> write_admitted{false};
+        std::atomic<bool> wire_admitted{false};
+        OperationIdentity operation;
+        // Тот же statically registered session-auth contract при sharing.
+        std::shared_ptr<const void> auth_identity;
+        std::function<bool()> authorized;
+        // Atomic policy check around nonblocking transport admission.
+        // Callback never performs DB I/O or waits for network completion.
+        std::function<bool(const std::function<bool()>&)> gate;
+        // Poll-based preparation: may initiate/poll a public time request,
+        // never blocks the WS scheduler. Empty optional means not ready.
+        std::function<std::expected<std::optional<WsLoginRequest>,Status>(
+            std::uint64_t,Clock::time_point)> login;
+        std::function<WsFrameClass(const WsLoginRequest&,std::string_view,bool)> login_result;
+        std::function<std::expected<std::string,Status>(const WsWireCommand&)> sign;
+    };
+    [[nodiscard]] inline bool same_binding(const WsBinding& a,const WsBinding& b) noexcept {
+        return a.principal==b.principal&&a.account_ref==b.account_ref&&a.generation==b.generation&&
+            a.auth_identity==b.auth_identity&&a.quota.exchange==b.quota.exchange&&
+            a.quota.environment==b.quota.environment&&a.quota.egress==b.quota.egress&&
+            a.quota.uid==b.quota.uid&&a.quota.account==b.quota.account&&
+            a.quota.credential==b.quota.credential&&a.quota.master_account==b.quota.master_account;
+    }
+    [[nodiscard]] inline bool same_capacity_scope(catalog::Scope scope,
+        const QuotaContext& a,const QuotaContext& b) noexcept {
+        if(a.exchange!=b.exchange||a.environment!=b.environment)return false;
+        switch(scope){
+        case catalog::Scope::ip:return !a.egress.empty()&&a.egress==b.egress;
+        case catalog::Scope::connection:return !a.connection.empty()&&a.connection==b.connection;
+        case catalog::Scope::uid:return !a.uid.empty()&&a.uid==b.uid;
+        case catalog::Scope::account:return !a.account.empty()&&a.account==b.account;
+        case catalog::Scope::api_key:return !a.credential.empty()&&a.credential==b.credential;
+        case catalog::Scope::master_account:return !a.master_account.empty()&&a.master_account==b.master_account;
+        }
+        return false;
+    }
+    [[nodiscard]] inline bool valid_binding(const WsBinding& b,const OperationIdentity& id) noexcept {
+        const auto environment=id.environment==Environment::live?"live":id.environment==Environment::demo?"demo":"";
+        return b.operation.id==id.id&&b.operation.profile==id.profile&&b.operation.catalog_revision==id.catalog_revision&&
+            b.operation.kind==id.kind&&b.operation.effect==id.effect&&b.operation.access==id.access&&
+            id.environment!=Environment::unspecified&&valid_identifier(b.principal)&&valid_identifier(b.account_ref)&&b.generation>0&&
+            b.quota.exchange==id.exchange&&b.quota.environment==environment&&valid_identifier(b.quota.egress)&&
+            valid_identifier(b.quota.uid)&&valid_identifier(b.quota.account)&&valid_identifier(b.quota.credential)&&
+            valid_identifier(b.quota.master_account)&&b.quota.connection.empty()&&b.auth_identity&&b.authorized&&
+            b.gate&&b.login&&b.login_result;
+    }
+}

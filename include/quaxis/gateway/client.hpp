@@ -90,6 +90,9 @@ namespace quaxis::gateway::client {
         ~AsyncStream();AsyncStream(const AsyncStream&)=delete;AsyncStream& operator=(const AsyncStream&)=delete;
         [[nodiscard]] StreamFuture subscribe(std::string operation,std::string params,
             std::chrono::milliseconds timeout=std::chrono::milliseconds(20000),std::stop_token={});
+        // Private account alias is resolved exclusively by daemon ACL.
+        [[nodiscard]] StreamFuture subscribe_private(std::string operation,std::string account_ref,std::string params,
+            std::chrono::milliseconds timeout=std::chrono::milliseconds(20000),std::stop_token={});
         [[nodiscard]] StreamFuture unsubscribe(std::uint64_t subscription,
             std::chrono::milliseconds timeout=std::chrono::milliseconds(20000),std::stop_token={});
         [[nodiscard]] StreamFuture next(std::chrono::milliseconds timeout=std::chrono::milliseconds(20000),std::stop_token={});

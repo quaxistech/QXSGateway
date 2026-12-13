@@ -70,8 +70,18 @@ namespace quaxis::gateway::execution {
             }
             ~QxsTransport()override{shutdown();}
             bool connect(std::uint64_t session,const catalog::ProtocolProfile& profile)override{
-                if(closed_||handles_.contains(session)||profile.auth!=catalog::SessionAuth::none||
-                    profile.access!=Access::public_data||profile.environment!=Environment::live)return false;
+                if(profile.auth!=catalog::SessionAuth::none||profile.access!=Access::public_data||profile.environment!=Environment::live)return false;
+                return connect_impl(session,profile);
+            }
+            bool connect_authenticated(std::uint64_t session,const catalog::ProtocolProfile& profile)override{
+                if(profile.access!=Access::private_account||profile.auth==catalog::SessionAuth::none||
+                    profile.auth==catalog::SessionAuth::unreviewed||
+                    (profile.environment!=Environment::live&&profile.environment!=Environment::demo))return false;
+                return connect_impl(session,profile);
+            }
+        private:
+            bool connect_impl(std::uint64_t session,const catalog::ProtocolProfile& profile){
+                if(closed_||handles_.contains(session))return false;
                 // Только точный доверенный origin из C++ catalog policy.
                 // Не разрешаем loopback/частные IP даже при DNS rebinding.
                 auto url=qxs::net::parse_url(profile.endpoint);if(!url||url->scheme()!=qxs::net::Scheme::wss)return false;

@@ -1,4 +1,5 @@
 #include "client/stream_worker.hpp"
+#include "core/stream_wire.hpp"
 #include <boost/json.hpp>
 #include <atomic>
 #include <deque>
@@ -62,19 +63,22 @@ int main(){
     int failures=0;auto check=[&](bool ok,const char* message){if(!ok){std::cerr<<message<<'\n';++failures;}};
     try{
         // Binary framing and exact payload incl. NUL, high bytes, no base64.
-        const std::string raw("\0\xff",2);std::string frame("\0\0\0\2{}",6);frame+=raw;
-        auto split=d::split_frame(frame,true,64);check(split&&split->json=="{}"&&split->payload==raw&&split->binary,"binary framing");
+        const std::string raw("\0\xff",2);const std::string meta=R"({"type":"data","format":"binary"})";
+        auto encoded=quaxis::gateway::stream_wire::encode(meta,raw,64);if(!encoded)return 1;auto frame=*encoded;
+        auto split=d::split_frame(frame,true,64);check(split&&split->json==meta&&split->payload==raw&&split->binary,"binary framing");
+        check(!d::split_frame(std::string("\0\0\0\2{}",6)+raw,true,64),"invalid binary metadata");
         check(!d::split_frame(frame,true,4)&&!d::split_frame(std::string("\0\0\0\x7f{}",6),true,64)&&!d::split_frame(std::string(4,'\0'),true,64),"binary bounds");
         Shared state;d::StreamWorker worker(options(),factory(state));
         const std::string params=R"({ "symbol":"BTCUSDT", "amount":0.00000000000000000001 })";
-        auto sub=result(worker.subscribe("binance.spot.ws.book-ticker",params,2s,{}));
+        auto sub=result(worker.subscribe_private("binance.spot.ws.book-ticker","account-a",params,2s,{}));
         check(sub&&sub->kind==c::StreamEventKind::subscribed&&sub->subscription!=0,"subscribe ACK");if(!sub)return 1;const auto id=sub->subscription;const auto epoch=sub->connection_epoch;
-        {std::lock_guard lock(state.mutex);check(state.exact_params.find(params)!=std::string::npos,"exact params bytes");}
+        {std::lock_guard lock(state.mutex);check(state.exact_params.find(params)!=std::string::npos,"exact params bytes");check(bj::parse(state.exact_params).as_object().at("account_ref").as_string()=="account-a","private alias retained");}
         auto data=result(worker.next(2s,{}));check(data&&data->kind==c::StreamEventKind::data&&data->subscription==id&&data->frame.json.find("9007199254740993")!=std::string::npos,"text data");
         auto binary=result(worker.next(2s,{}));check(binary&&binary->frame.binary&&binary->frame.payload==raw&&binary->subscription==id,"binary data");
         state.disconnect=true;auto gap=result(worker.next(2s,{}));check(gap&&gap->kind==c::StreamEventKind::disconnected&&gap->connection_epoch==epoch,"explicit discontinuity");
         auto restored=result(worker.next(2s,{}));check(restored&&restored->kind==c::StreamEventKind::subscribed&&restored->subscription==id&&restored->connection_epoch>epoch,"stable ID on restore");
         check(state.connections==2&&state.subscribes==2,"one restored subscription");
+        {std::lock_guard lock(state.mutex);check(bj::parse(state.exact_params).as_object().at("account_ref").as_string()=="account-a","private restore retains alias");}
         auto unsub=result(worker.unsubscribe(id,2s,{}));check(unsub&&unsub->kind==c::StreamEventKind::unsubscribed&&state.unsubscribes==1,"unsubscribe ACK despite in-flight data");
         // После отписки не выдаём старые queued packets.
         auto after=result(worker.next(100ms,{}));check(!after&&after.error().kind==c::FailureKind::timeout,"no queued data after unsubscribe");

@@ -17,6 +17,7 @@ namespace quaxis::gateway::client::detail {
     public:
         StreamWorker(AsyncStreamOptions,WireFactory);
         ~StreamWorker();StreamWorker(const StreamWorker&)=delete;StreamWorker& operator=(const StreamWorker&)=delete;
+        StreamFuture subscribe_private(std::string,std::string,std::string,std::chrono::milliseconds,std::stop_token);
         StreamFuture subscribe(std::string,std::string,std::chrono::milliseconds,std::stop_token);
         StreamFuture unsubscribe(std::uint64_t,std::chrono::milliseconds,std::stop_token);
         StreamFuture next(std::chrono::milliseconds,std::stop_token);

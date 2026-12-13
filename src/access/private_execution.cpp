@@ -82,6 +82,10 @@ namespace quaxis::gateway::access {
     bool PolicySlot::still_authorized(const Policy& admitted,std::string_view principal,const OperationIdentity& identity,std::string_view ref)const{
         std::shared_lock lock(mutex_);return current_&&same_access(admitted,*current_,principal,identity,ref);
     }
+    bool PolicySlot::authorize_dispatch(const Policy& admitted,std::string_view principal,
+        const OperationIdentity& identity,std::string_view ref,const std::function<bool()>& dispatch)const{
+        std::shared_lock lock(mutex_);return current_&&same_access(admitted,*current_,principal,identity,ref)&&dispatch&&dispatch();
+    }
     bool SigningClock::publish(const OperationIdentity& identity,const ex::TimeSample& sample){
         if(identity.access!=Access::public_data||identity.effect!=Effect::read||identity.kind!=OperationKind::rest||env(identity.environment).empty()||
             !valid_identifier(identity.exchange)||!valid_identifier(identity.profile)||sample.server_ms<946684800000LL||sample.server_ms>4102444800000LL||
@@ -159,7 +163,7 @@ namespace quaxis::gateway::access {
             WipePrepared wipe_prepared{*prepared};
             std::string ref;if(write&&contract.reconciliation_ref){auto r=contract.reconciliation_ref(*prepared,call.command_id);if(!r)return failure(r.error());ref=std::move(*r);if(!ref.empty()&&!valid_identifier(ref))return failure(Status::config_error);}
             const auto& a=*authorized->account;const auto& c=*authorized->credential;
-            CommandScope scope{call.principal,a.exchange,a.profile,a.id,std::string(env(a.environment)),call.command_id};
+            CommandScope scope{call.principal,a.exchange,identity.profile,a.id,std::string(env(a.environment)),call.command_id};
             std::string unsigned_bytes;
             if(write){
                 if(!journal_)return failure(Status::unavailable);
@@ -249,6 +253,13 @@ namespace quaxis::gateway::access {
     }
     std::expected<CommandState,Status> PrivateExecutor::reconcile(const RecoveryCommand& item,
         const cat::MultiRevision& snapshot,const PrivateContracts& contracts,qxs::ops::Control control){
+        auto write=snapshot.resolve(item.operation_id);auto rule=contracts.find(item.operation_id);
+        if(!write||rule==contracts.end()||!rule->second.matches(*write)||!rule->second.reconciliation)return CommandState::unknown_outcome;
+        return reconcile_known(item,snapshot,contracts,write->operation->identity,*rule->second.reconciliation,control);
+    }
+    std::expected<CommandState,Status> PrivateExecutor::reconcile_known(const RecoveryCommand& item,
+        const cat::MultiRevision& snapshot,const PrivateContracts& contracts,const OperationIdentity& id,
+        const ReconciliationRule& rec,qxs::ops::Control control){
         try{
             if(!journal_)return std::unexpected(Status::unavailable);
             if(item.active)return CommandState::pending;
@@ -257,14 +268,12 @@ namespace quaxis::gateway::access {
             if(item.operation.state!=qxs::db::OperationState::uncertain||item.reconciliation_ref.empty()||item.revision.empty()||item.uid.empty()||item.master.empty())return CommandState::unknown_outcome;
             if(!qxs::ops::check(control))return std::unexpected(stopped(control));
             auto scope=decode_scope(item.scope);if(!scope)return CommandState::unknown_outcome;
-            auto write=snapshot.resolve(item.operation_id);auto rule=contracts.find(item.operation_id);
-            if(!write||rule==contracts.end()||!rule->second.matches(*write)||!rule->second.reconciliation)return CommandState::unknown_outcome;
-            const auto& id=write->operation->identity;const auto& rec=*rule->second.reconciliation;
-            if(id.effect==Effect::read||id.exchange!=scope->exchange||id.profile!=scope->profile||id.catalog_revision!=item.revision||env(id.environment)!=scope->environment||!rec.parameters||!rec.evidence)return CommandState::unknown_outcome;
+            if(id.id!=item.operation_id||id.access!=Access::private_account||
+                (id.kind!=OperationKind::rest&&id.kind!=OperationKind::websocket_rpc)||id.effect==Effect::unspecified||id.effect==Effect::read||id.exchange!=scope->exchange||id.profile!=scope->profile||id.catalog_revision!=item.revision||env(id.environment)!=scope->environment||!rec.parameters||!rec.evidence)return CommandState::unknown_outcome;
             auto read=snapshot.resolve(rec.read_operation);auto read_contract=contracts.find(rec.read_operation);
             if(!read||read_contract==contracts.end()||!read_contract->second.matches(*read))return CommandState::unknown_outcome;
             const auto& ri=read->operation->identity;
-            if(ri.effect!=Effect::read||ri.exchange!=id.exchange||ri.profile!=id.profile||ri.environment!=id.environment||ri.catalog_revision!=id.catalog_revision)return CommandState::unknown_outcome;
+            if(ri.effect!=Effect::read||ri.exchange!=id.exchange||(id.kind==OperationKind::rest&&ri.profile!=id.profile)||ri.environment!=id.environment||ri.catalog_revision!=id.catalog_revision)return CommandState::unknown_outcome;
             auto policy=policies_.snapshot();if(!policy)return CommandState::unknown_outcome;
             const auto* principal=policy->principal(scope->principal);if(!principal)return CommandState::unknown_outcome;
             // Используем только исходный principal и текущие явные read/write

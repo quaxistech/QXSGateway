@@ -28,7 +28,7 @@ namespace quaxis::gateway::access {
         std::filesystem::path absolute(std::string_view v){std::filesystem::path p(v);require(p.is_absolute()&&v.size()<=4096&&v.find('\0')==v.npos);for(const auto& c:p)require(c!="."&&c!="..");return p;}
         const bj::array& array(const bj::object& o,const char* name,std::size_t max){const auto& a=o.at(name).as_array();require(a.size()<=max);return a;}
         bool equal_secret(std::string_view a,std::string_view b){return qxs::crypto::constant_time_equal(qxs::encoding::bytes(a),qxs::encoding::bytes(b));}
-        bool same_account(const Account& a,const Account& b){return a.id==b.id&&a.master==b.master&&a.exchange==b.exchange&&a.uid==b.uid&&a.profile==b.profile&&a.environment==b.environment;}
+        bool same_account(const Account& a,const Account& b){return a.id==b.id&&a.master==b.master&&a.exchange==b.exchange&&a.uid==b.uid&&a.profile==b.profile&&a.environment==b.environment&&a.additional_profiles==b.additional_profiles;}
     }
     std::expected<std::string,Status> digest(std::string_view bytes){
         auto h=qxs::crypto::hash(qxs::crypto::Digest::sha256,qxs::encoding::bytes(bytes));
@@ -73,8 +73,14 @@ namespace quaxis::gateway::access {
             auto root=qxs::parse_json(text,limits);require(root&&root->is_object());const auto& o=root->as_object();
             fields(o,{"accounts","account_refs","credentials","principals","local_group","remote"});Policy p;
             for(const auto& item:array(o,"accounts",4096)){
-                const auto& a=item.as_object();fields(a,{"id","master","exchange","uid","profile","environment"});
+                const auto& a=item.as_object();fields(a,{"id","master","exchange","uid","profile","environment","additional_profiles"});
                 Account v{identifier(a,"id"),identifier(a,"master"),identifier(a,"exchange"),identifier(a,"uid"),identifier(a,"profile"),env(get(a,"environment"))};
+                if(const auto* profiles=a.if_contains("additional_profiles")){
+                    require(profiles->is_array()&&profiles->as_array().size()<=32);
+                    for(const auto& profile_item:profiles->as_array()){
+                        const auto profile=str(profile_item);require(valid_identifier(profile)&&profile!=v.profile&&v.additional_profiles.insert(profile).second);
+                    }
+                }
                 require(p.accounts_.accounts_.emplace(v.id,v).second);
             }
             for(const auto& [key,a]:p.accounts_.accounts_){const auto m=p.accounts_.accounts_.find(a.master);require(m!=p.accounts_.accounts_.end()&&m->second.master==m->second.id&&m->second.exchange==a.exchange&&m->second.environment==a.environment);(void)key;}
@@ -146,7 +152,7 @@ namespace quaxis::gateway::access {
             if(op.access==Access::public_data&&op.effect==Effect::read&&ref.empty())return Authorization{};
             if(op.access!=Access::private_account||ref.empty())break;
             const auto* a=accounts_.resolve(ref);const auto* c=credentials_.find(g.credential);
-            if(!a||!c||a->exchange!=op.exchange||a->profile!=op.profile||a->environment!=op.environment||c->account!=a->id||!c->effects.contains(op.effect))break;
+            if(!a||!c||a->exchange!=op.exchange||(a->profile!=op.profile&&!a->additional_profiles.contains(op.profile))||a->environment!=op.environment||c->account!=a->id||!c->effects.contains(op.effect))break;
             return Authorization{a,c};
         }
         return std::unexpected(Status::access_denied);

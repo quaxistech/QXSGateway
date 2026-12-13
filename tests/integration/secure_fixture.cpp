@@ -18,6 +18,75 @@ namespace {
         if(!mac)return std::unexpected(g::Status::auth_failed);
         auto hex=qxs::encoding::hex_encode(*mac);if(!hex)return std::unexpected(g::Status::auth_failed);return std::move(*hex);
     }
+    // Только synthetic wire contract: не используется ни одной реальной биржей.
+    constexpr auto ws_write="binance.fixture.ws.write";
+    constexpr auto ws_stream="binance.fixture.ws.stream";
+    constexpr auto ws_rpc_profile="fixture-ws-rpc";
+    constexpr auto ws_stream_profile="fixture-ws-stream";
+    constexpr auto fixture_source="https://fixture.invalid/";
+    std::string get_text(const bj::object& o,const char* key){const auto* v=o.if_contains(key);return v&&v->is_string()?std::string(v->as_string()):std::string{};}
+    std::shared_ptr<const g::access::PrivateWsSessionContract> auth_contract(const char* profile){
+        auto c=std::make_shared<g::access::PrivateWsSessionContract>();
+        c->exchange="binance";c->profile=profile;c->revision="binance-fixture-r1";c->time_operation="binance.spot.market.time";c->time_profile="spot-v3";
+        c->environment=g::Environment::live;c->auth=g::catalog::SessionAuth::signed_login;c->max_sample_age=30s;c->max_uncertainty=2s;
+        c->login=[profile](qxs::crypto::ByteView key,g::access::SigningTime time,std::uint64_t token)->std::expected<ex::WsLoginRequest,g::Status>{
+            auto timestamp=std::to_string(time.timestamp_ms);auto correlation=std::to_string(token);
+            auto mac=signature(key,timestamp,"LOGIN",profile,correlation);if(!mac)return std::unexpected(mac.error());
+            return ex::WsLoginRequest{token,bj::serialize(bj::object{{"method","LOGIN"},{"id",correlation},{"timestamp",timestamp},{"mac",*mac}}),correlation,60s};
+        };
+        c->classify_login=[](const ex::WsLoginRequest& request,std::string_view bytes,bool text){
+            if(!text)return ex::WsFrameClass::unrelated;
+            boost::system::error_code ec;auto v=bj::parse(bytes,ec);if(ec||!v.is_object())return ex::WsFrameClass::malformed;
+            const auto& o=v.as_object();if(get_text(o,"id")!=request.correlation)return ex::WsFrameClass::unrelated;
+            return get_text(o,"kind")=="login"&&get_text(o,"status")=="ok"?ex::WsFrameClass::ack:ex::WsFrameClass::nack;
+        };
+        return c;
+    }
+    ex::WsOperationContract operation_contract(bool write){
+        ex::WsOperationContract c;c.identity.id=write?ws_write:ws_stream;c.identity.exchange="binance";
+        c.identity.profile=write?ws_rpc_profile:ws_stream_profile;c.identity.catalog_revision="binance-fixture-r1";
+        c.identity.environment=g::Environment::live;c.identity.access=g::Access::private_account;
+        c.identity.kind=write?g::OperationKind::websocket_rpc:g::OperationKind::websocket_subscription;
+        c.identity.effect=write?g::Effect::write:g::Effect::read;
+        c.prepare=[write](std::string_view params,std::uint64_t token,bool remove)->std::expected<ex::WsWireCommand,g::Status>{
+            boost::system::error_code ec;auto v=bj::parse(params,ec);if(ec||!v.is_object())return std::unexpected(g::Status::invalid_request);
+            const auto& o=v.as_object();const auto cid=get_text(o,write?"clientId":"topic");const auto mode=get_text(o,"mode");
+            if(!g::valid_identifier(cid)||(write?(remove||o.size()!=2||(mode!="ok"&&mode!="unknown"&&mode!="reject")):(o.size()!=1||cid!="binary")))return std::unexpected(g::Status::invalid_request);
+            auto id=std::to_string(token);
+            return ex::WsWireCommand{token,bj::serialize(bj::object{{"method",write?"WRITE":remove?"PRIVATE_UNSUB":"PRIVATE_SUB"},{"id",id},{"ref",cid},{"mode",mode}}),cid,remove};
+        };
+        c.classify=[write](const ex::WsWireCommand& cmd,std::string_view raw,bool text){
+            if(!text){if(write||cmd.unsubscribe)return ex::WsFrameClass::unrelated;
+                return raw.size()==3&&raw[0]=='\0'&&static_cast<unsigned char>(raw[1])==255U?ex::WsFrameClass::snapshot:ex::WsFrameClass::malformed;}
+            boost::system::error_code ec;auto v=bj::parse(raw,ec);if(ec||!v.is_object())return ex::WsFrameClass::malformed;
+            const auto& o=v.as_object();if(get_text(o,"id")!=std::to_string(cmd.token))return ex::WsFrameClass::unrelated;
+            const auto status=get_text(o,"status");if(get_text(o,"ref")!=cmd.correlation)return ex::WsFrameClass::malformed;
+            if(!write)return status=="ok"?ex::WsFrameClass::ack:ex::WsFrameClass::nack;
+            return status=="ok"?ex::WsFrameClass::rpc_success:status=="reject"?ex::WsFrameClass::rpc_rejected:ex::WsFrameClass::rpc_unknown;
+        };
+        if(write){
+            c.reconciliation_ref=[](std::string_view params,std::string_view cid)->std::expected<std::string,g::Status>{
+                boost::system::error_code ec;auto v=bj::parse(params,ec);if(ec||!v.is_object()||get_text(v.as_object(),"clientId")!=cid)return std::unexpected(g::Status::invalid_request);return std::string(cid);};
+            c.evidence=[](std::string_view raw,bool binary){if(binary)return g::CommandState::unknown_outcome;
+                boost::system::error_code ec;auto v=bj::parse(raw,ec);if(ec||!v.is_object())return g::CommandState::unknown_outcome;
+                const auto proof=get_text(v.as_object(),"terminal");return proof=="confirmed"?g::CommandState::confirmed:proof=="rejected"?g::CommandState::rejected:g::CommandState::unknown_outcome;};
+        }
+        return c;
+    }
+    g::catalog::ProtocolProfile fixture_profile(bool rpc){
+        namespace cat=g::catalog;using QA=cat::QuotaAction;using Scope=cat::Scope;
+        cat::ProtocolProfile p;p.id=rpc?ws_rpc_profile:ws_stream_profile;p.endpoint=std::string("wss://fixture.invalid/")+p.id;p.source=fixture_source;
+        p.protocol=rpc?cat::Protocol::websocket_rpc:cat::Protocol::websocket_stream;p.encoding=rpc?cat::FrameEncoding::json:cat::FrameEncoding::json_sbe;
+        p.auth=cat::SessionAuth::signed_login;p.heartbeat=cat::Heartbeat::websocket_control;p.access=g::Access::private_account;
+        p.quotas.push_back({QA::connect,{{{"local.fixture.ws.connect",Scope::ip,100,1,1s}},{{"local.fixture.ws.connections",Scope::account,8,1}}},fixture_source});
+        p.quotas.push_back({QA::login,{{{"local.fixture.ws.login",Scope::account,100,1,1s}},{}},fixture_source});
+        if(rpc)p.quotas.push_back({QA::rpc,{{{"local.fixture.account",Scope::account,3,1,60s}},{}},fixture_source});
+        else{
+            p.quotas.push_back({QA::subscribe,{{{"local.fixture.ws.subscription",Scope::account,100,1,1s}},{{"local.fixture.ws.channels",Scope::account,8,1}}},fixture_source});
+            p.quotas.push_back({QA::unsubscribe,{{{"local.fixture.ws.subscription",Scope::account,100,1,1s}},{}},fixture_source});
+        }
+        return p;
+    }
     class Http final:public ex::Transport{
         std::atomic<unsigned> dispatches_{0},retry_reads_{0};
         std::filesystem::path clock_disabled_;
@@ -55,7 +124,7 @@ namespace {
                 // Контролируемый transient read: повтор требует новой подписи и квоты.
                 if(ref=="retry"&&retry_reads_.fetch_add(1)==0){done(std::unexpected(ex::WireFailure{g::Status::network_error,g::DeliveryState::possibly_sent,{},true}));return {};}
                 // Контролируемый read fixture: только three известен бирже.
-                done(ex::WireResponse{200,{{"Content-Type","application/json"}},bj::serialize(bj::object{{"clientId",ref},{"terminal",ref=="three"?"confirmed":"unknown"}}),0L});return {};
+                done(ex::WireResponse{200,{{"Content-Type","application/json"}},bj::serialize(bj::object{{"clientId",ref},{"terminal",(ref=="three"||ref=="ws-recover")?"confirmed":"unknown"}}),0L});return {};
             }
             if(p.identity.id!="binance.spot.market.time")return std::unexpected(ex::WireFailure{g::Status::unsupported_operation});
             if(std::filesystem::exists(clock_disabled_)){done(ex::WireResponse{200,{},R"({"serverTime":0})",0L});return {};}
@@ -65,15 +134,39 @@ namespace {
         void request_stop()noexcept override{}
     };
     class Ws final:public ex::WsTransport{
-        struct Session{std::string profile;bool subscribed=false;};
+        struct Session{std::string profile;bool subscribed=false;std::string key{};};
         std::mutex mutex_;std::condition_variable cv_;std::vector<ex::WsTransportEvent> events_;std::map<std::uint64_t,Session> sessions_;bool dirty_=false;
         void push(ex::WsTransportEvent e){events_.push_back(std::move(e));dirty_=true;cv_.notify_one();}
     public:
         bool connect(std::uint64_t id,const g::catalog::ProtocolProfile& profile)override{
             std::lock_guard lock(mutex_);sessions_.emplace(id,Session{profile.id,false});push({ex::WsEventKind::opened,id,1});return true;}
+        bool connect_authenticated(std::uint64_t id,const g::catalog::ProtocolProfile& profile)override{
+            if(profile.id!=ws_rpc_profile&&profile.id!=ws_stream_profile)return false;
+            return connect(id,profile);
+        }
         bool send(std::uint64_t id,std::uint64_t token,std::string bytes,ex::Clock::time_point)override{
             std::lock_guard lock(mutex_);auto session=sessions_.find(id);if(session==sessions_.end())return false;
             const auto v=bj::parse(bytes);const auto& o=v.as_object();auto method=o.at("method").as_string();push({ex::WsEventKind::sent,id,token});
+            if(session->second.profile==ws_rpc_profile||session->second.profile==ws_stream_profile){
+                auto& state=session->second;const auto request_id=get_text(o,"id");
+                if(method=="LOGIN"){
+                    const auto timestamp=get_text(o,"timestamp");const auto mac=get_text(o,"mac");
+                    for(const char* key:{"fixture-key-A","fixture-key-B","fixture-key-C","fixture-key-D"}){
+                        auto expected=signature(qxs::encoding::bytes(key),timestamp,"LOGIN",state.profile,request_id);
+                        if(expected&&*expected==mac)state.key=std::string(1,std::string_view(key).back());
+                    }
+                    push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",request_id},{"kind","login"},{"status",state.key.empty()?"reject":"ok"}})});return true;
+                }
+                if(state.key.empty())return false;
+                const auto ref=get_text(o,"ref");const auto mode=get_text(o,"mode");
+                if(method=="WRITE"&&state.profile==ws_rpc_profile){
+                    if(mode=="unknown"){push({ex::WsEventKind::disconnected,id,1});return true;}
+                    push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",request_id},{"ref",ref},{"key",state.key},{"status",mode=="reject"?"reject":"ok"},{"terminal",mode=="reject"?"rejected":"confirmed"}})});return true;
+                }
+                if(state.profile!=ws_stream_profile||(method!="PRIVATE_SUB"&&method!="PRIVATE_UNSUB"))return false;
+                state.subscribed=method=="PRIVATE_SUB";
+                push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",request_id},{"ref",ref},{"status","ok"}})});return true;
+            }
             if(method=="time"){push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",o.at("id")},{"status",200},{"result",bj::object{{"serverTime",123456}}}})});return true;}
             if(method=="SUBSCRIBE")session->second.subscribed=true;else if(method=="UNSUBSCRIBE")session->second.subscribed=false;else return false;
             push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",o.at("id")},{"result",nullptr}})});return true;
@@ -83,7 +176,7 @@ namespace {
         void notify()noexcept override{std::lock_guard lock(mutex_);dirty_=true;cv_.notify_one();}
         void wait_for(std::chrono::milliseconds timeout)override{
             std::unique_lock lock(mutex_);if(cv_.wait_for(lock,std::min(timeout,100ms),[&]{return dirty_;}))return;
-            if(events_.empty())for(const auto& [id,s]:sessions_)if(s.subscribed)push({ex::WsEventKind::message,id,1,R"({"stream":"btcusdt@bookTicker","data":{"u":9007199254740993,"s":"BTCUSDT","b":"1.00000000000000000001","B":"2","a":"1.2","A":"3"}})"});
+            if(events_.empty())for(const auto& [id,s]:sessions_)if(s.subscribed){if(s.profile==ws_stream_profile){push({ex::WsEventKind::message,id,1,std::string("\0\xff",2)+s.key,false});continue;}push({ex::WsEventKind::message,id,1,R"({"stream":"btcusdt@bookTicker","data":{"u":9007199254740993,"s":"BTCUSDT","b":"1.00000000000000000001","B":"2","a":"1.2","A":"3"}})"});}
         }
         void shutdown()noexcept override{std::lock_guard lock(mutex_);sessions_.clear();}
     };
@@ -119,14 +212,24 @@ int main(int argc,char** argv){
         auto timestamp=std::to_string(time.timestamp_ms);auto mac=signature(key,timestamp,"GET",p.target(),{});if(!mac)return std::unexpected(mac.error());
         ac::SignedFields result{p.query,p.body,p.headers};result.headers.emplace_back("X-Fixture-Timestamp",std::move(timestamp));result.headers.emplace_back("X-Fixture-Mac",std::move(*mac));return result;
     };
+    auto ws_contracts=std::make_shared<const ex::WsOperationContracts>(ex::WsOperationContracts{{ws_write,operation_contract(true)},{ws_stream,operation_contract(false)}});
+    auto ws_sessions=std::make_shared<const ac::PrivateWsSessions>(ac::PrivateWsSessions{
+        {ac::ws_session_key("binance",ws_rpc_profile),auth_contract(ws_rpc_profile)},
+        {ac::ws_session_key("binance",ws_stream_profile),auth_contract(ws_stream_profile)}});
+    auto ws_recs=std::make_shared<const ac::WsReconciliations>(ac::WsReconciliations{{ws_write,*contract.reconciliation}});
     auto contracts=std::make_shared<const ac::PrivateContracts>(ac::PrivateContracts{{fixture_operation,std::move(contract)},{fixture_reconcile,std::move(reader)}});
-    auto registry=[]()->std::expected<cat::Registry,cat::LoadError>{
+    auto registry=[root=std::filesystem::path(argv[1])]()->std::expected<cat::Registry,cat::LoadError>{
         auto builtin=g::exchanges::builtin_registry();if(!builtin)return std::unexpected(builtin.error());
         std::vector<cat::AdapterDefinition> definitions;for(const auto& [name,definition]:builtin->entries()){
-            auto d=definition;if(name=="binance")d.trust.signed_auth.insert("fixture-hmac");definitions.push_back(std::move(d));}
+            auto d=definition;if(name=="binance"){
+                d.trust.signed_auth.insert("fixture-hmac");
+                if(std::filesystem::exists(root/"fixture-ws-enabled")){
+                    for(const bool rpc:{false,true}){auto p=fixture_profile(rpc);auto id=p.id;d.trust.protocol_trust.profiles.emplace(std::move(id),std::move(p));}
+                }
+            }definitions.push_back(std::move(d));}
         return cat::Registry::create(std::move(definitions));
     };
     return ac::serve_with_transports(argv[1],argv[2],argv[3],{
         [disabled=std::filesystem::path(argv[2]).parent_path()/"clock-disabled"]()->std::expected<std::unique_ptr<ex::Transport>,g::Status>{return std::make_unique<Http>(disabled);},
-        []()->std::expected<std::unique_ptr<ex::WsTransport>,g::Status>{return std::make_unique<Ws>();},std::move(contracts),registry});
+        []()->std::expected<std::unique_ptr<ex::WsTransport>,g::Status>{return std::make_unique<Ws>();},std::move(contracts),registry,{},std::move(ws_contracts),std::move(ws_sessions),std::move(ws_recs)});
 }

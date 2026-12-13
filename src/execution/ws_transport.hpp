@@ -27,6 +27,9 @@ namespace quaxis::gateway::execution {
     public:
         virtual ~WsTransport()=default;
         virtual bool connect(std::uint64_t,const catalog::ProtocolProfile&)=0;
+        // Separate trusted admission. Existing transports stay fail-closed
+        // until they explicitly implement private connection support.
+        virtual bool connect_authenticated(std::uint64_t,const catalog::ProtocolProfile&){return false;}
         virtual bool send(std::uint64_t,std::uint64_t,std::string,Clock::time_point)=0;
         virtual void abort(std::uint64_t) noexcept=0;
         virtual WsTransportBatch drain()=0;

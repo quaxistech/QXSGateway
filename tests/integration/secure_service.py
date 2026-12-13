@@ -15,7 +15,7 @@ import sys
 import tempfile
 import time
 
-DAEMON, CLI, ROOT, OPENSSL, FIXTURE = sys.argv[1:]
+DAEMON, CLI, ROOT, OPENSSL, FIXTURE, NATIVE = sys.argv[1:]
 
 def check(condition, message):
     if not condition:
@@ -74,14 +74,19 @@ def ws_send(sock, obj):
 
 def ws_read(sock):
     head = read_exact(sock, 2)
-    check(head[0] == 0x81 and head[1] < 128, 'unexpected server frame')
+    check(head[0] in (0x81,0x82) and head[1] < 128, 'unexpected server frame')
     n = head[1]
     if n == 126:
         n = struct.unpack('!H',read_exact(sock,2))[0]
     elif n == 127:
         n = struct.unpack('!Q',read_exact(sock,8))[0]
     check(n < 1024*1024, 'oversized frame')
-    return json.loads(read_exact(sock,n))
+    raw=read_exact(sock,n)
+    if head[0]==0x82:
+        check(len(raw)>=4,'binary prefix');size=struct.unpack('!I',raw[:4])[0]
+        check(0<size<=65536 and size<=len(raw)-4,'binary metadata length')
+        obj=json.loads(raw[4:4+size]);check(obj['format']=='binary','binary format');obj['payload']=raw[4+size:];return obj
+    return json.loads(raw)
 
 def write_policy(path, data):
     path.write_text(json.dumps(data), encoding='utf-8')
@@ -241,6 +246,9 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     def load(path): return json.loads(path.read_text())
     def save(path,obj): path.write_text(json.dumps(obj),encoding='utf-8')
     m=load(manifest);m['revision']='binance-fixture-r1';m['schemas'].extend(['fixture-request.json','fixture-reconcile-request.json','fixture-reconcile-success.json']);save(manifest,m)
+    (root/'fixture-ws-enabled').touch()
+    protocols=bd/'protocols.json';protocol_doc=load(protocols)
+    protocol_doc['profiles'].extend(['fixture-ws-rpc','fixture-ws-stream']);save(protocols,protocol_doc)
     save(bd/'schemas/fixture-request.json',{'type':'object','properties':{'clientId':{'type':'string'},'amount':{'type':'string'},'mode':{'type':'string'}},'required':['clientId','amount','mode'],'additionalProperties':False})
     save(bd/'schemas/fixture-reconcile-request.json',{'type':'object','properties':{'clientId':{'type':'string'}},'required':['clientId'],'additionalProperties':False})
     save(bd/'schemas/fixture-reconcile-success.json',{'type':'object','properties':{'clientId':{'type':'string'},'terminal':{'type':'string'}},'required':['clientId','terminal'],'additionalProperties':False})
@@ -258,12 +266,32 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     def key(name,value):
         file=directory/name;file.write_text(value);file.chmod(0o600);return str(file)
     policy['accounts']=[{'id':i,'master':'master','exchange':'binance','uid':uid,'profile':'spot-v3','environment':'live'} for i,uid in [('master','100'),('sub-a','101'),('sub-b','102')]]
+    for account in policy['accounts']:account['additional_profiles']=['fixture-ws-rpc','fixture-ws-stream']
     policy['account_refs']=[{'ref':'a','account':'sub-a'},{'ref':'b','account':'sub-b'}]
     policy['credentials']=[{'id':i,'account':a,'generation':1,'file':key(i,'fixture-key-'+k),'effects':['read','trade']} for i,a,k in [('key-a','sub-a','A'),('key-b','sub-a','B'),('key-c','sub-b','C')]]
     policy['principals'][0]['grants']=[{'operation':public_ops[0],'effect':'read'},{'operation':op,'account_ref':'a','credential':'key-a','effect':'trade'},{'operation':op,'account_ref':'b','credential':'key-c','effect':'trade'}]
     policy['principals'][0]['grants'].extend([{'operation':read_op,'account_ref':'a','credential':'key-a','effect':'read'},{'operation':read_op,'account_ref':'b','credential':'key-c','effect':'read'}])
     policy['principals'][1]['grants']=[{'operation':op,'account_ref':'a','credential':'key-b','effect':'trade'},{'operation':read_op,'account_ref':'a','credential':'key-b','effect':'read'}]
     write_policy(config,policy)
+    ws_op='binance.fixture.ws.write';ws_stream='binance.fixture.ws.stream'
+    for principal,ref,cred in [(0,'a','key-a'),(0,'b','key-c'),(1,'a','key-b')]:
+        policy['principals'][principal]['grants'].extend([{'operation':ws_op,'account_ref':ref,'credential':cred,'effect':'trade'},
+            {'operation':ws_stream,'account_ref':ref,'credential':cred,'effect':'read'}])
+    write_policy(config,policy)
+    def ws_command(cid,account='a',mode='ok',auth=OWNER):
+        body=json.dumps({'request_id':'req-'+cid,'operation':ws_op,'account_ref':account,'command_id':cid,'params':{'clientId':cid,'mode':mode}})
+        return req(sock,'POST','/v1/call',body,{'Authorization':'Bearer '+auth})[1]
+    def ws_sub(conn,account):
+        ws_send(conn,{'type':'subscribe','request_id':'private','operation':ws_stream,'account_ref':account,'params':{'topic':'binary'}})
+        accepted=None
+        for _ in range(32):
+            frame=ws_read(conn)
+            if frame['type']=='subscribed':accepted=frame['subscription_id']
+            if frame['type']=='data':
+                check(accepted==frame['subscription_id'],'data only after subscription ACK')
+                check(frame['format']=='binary' and frame['epoch']>0 and frame['sequence']>0,'binary metadata');return frame['payload']
+            if frame['type']=='error':raise RuntimeError(f'private subscribe error {frame}')
+        raise RuntimeError('private stream data missing')
     def command(cid,account='a',mode='ok',amount='0.00000000000000000001',auth=OWNER):
         body=json.dumps({'request_id':'req-'+cid,'operation':op,'account_ref':account,'command_id':cid,'params':{'clientId':cid,'amount':amount,'mode':mode}})
         return req(sock,'POST','/v1/call',body,{'Authorization':'Bearer '+auth})[1]
@@ -310,4 +338,44 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         write_policy(config,policy);check(run_cli(sock,'reload')['status']=='OK','private revoke')
         check(command('new-key')['status']=='ACCESS_DENIED','revoked principal gets no old private result')
     finally: stop(p,sock)
+    # New session after existing REST revoke tests. Owner retains b, limited retains a.
+    p=start(sock,config,fake=True,root=root)
+    try:
+        check(ws_command('ws-deny',account='a')['status']=='ACCESS_DENIED','RPC revoked account')
+        first=ws_command('ws-ok',account='b');check(first['command_state']=='CONFIRMED' and json.loads(first['raw_json'])['key']=='C','authenticated durable WS RPC')
+        check(ws_command('ws-ok',account='b')['attempts']==0,'WS duplicate not sent')
+        check(ws_command('ws-ok',account='b',mode='reject')['status']=='COMMAND_CONFLICT','WS conflicting command')
+        rejected=ws_command('ws-reject',account='b',mode='reject');check(rejected['command_state']=='REJECTED','WS rejection evidence')
+        lost=ws_command('ws-recover',account='b',mode='unknown');check(lost['command_state']=='UNKNOWN_OUTCOME','WS ambiguous result')
+        check(ws_command('ws-recover',account='b',mode='unknown')['attempts']==0,'ambiguous WS not replayed')
+        native=subprocess.run([NATIVE,str(sock),str(owner_file),'b','C'],capture_output=True,text=True,timeout=40)
+        check(native.returncode==0,'native Unix SDK: '+native.stderr)
+        with ws_connect(sock,'Bearer '+OWNER) as a, ws_connect(sock,'Bearer '+token) as b:
+            check(ws_sub(a,'b')==b'\x00\xffC','binary upstream bytes account b')
+            check(ws_sub(b,'a')==b'\x00\xffB','private key isolation')
+            # Rotate one credential without exposing payload from other account.
+            policy['credentials'][2]['file']=key('key-c-v2','fixture-key-D');policy['credentials'][2]['generation']=2
+            write_policy(config,policy);check(run_cli(sock,'reload')['status']=='OK','WS credential rotation')
+            with ws_connect(sock,'Bearer '+OWNER) as fresh:
+                check(ws_sub(fresh,'b')==b'\x00\xffD','rotated WS login')
+            for _ in range(32):
+                frame=ws_read(b)
+                if frame['type']=='data':check(frame['payload']==b'\x00\xffB','unaffected private session');break
+            else:raise RuntimeError('unaffected stream missing')
+    finally:stop(p,sock)
+    policy['remote']={'address':'127.0.0.1','port':port,'host':f'127.0.0.1:{port}','certificate':str(server_cert),'key':str(server_key),'ca':str(ca)}
+    policy['principals'].append({'id':'remote-good','certificate_sha256':fingerprint,'grants':[
+        {'operation':ws_stream,'account_ref':'b','credential':'key-c','effect':'read'}]})
+    write_policy(config,policy)
+    p=start(sock,config,fake=True,root=root)
+    try:
+        native=subprocess.run([NATIVE,f'https://127.0.0.1:{port}',str(ca),str(good_cert),str(good_key),'b','D'],capture_output=True,text=True,timeout=40)
+        check(native.returncode==0,'native WSS mTLS SDK: '+native.stderr)
+        check(ws_command('ws-ok',account='b')['attempts']==0,'WS dedup after restart')
+        listing=run_cli(sock,'recovery',input_text=json.dumps({'after':'','limit':100}))
+        item=next(x for x in listing['commands'] if x['reference']=='ws-recover')
+        result=run_cli(sock,'reconcile',input_text=json.dumps({'id':item['id']}))
+        check(result.get('command_state')=='CONFIRMED','WS independent REST read reconciliation')
+        check(ws_command('ws-recover',account='b',mode='unknown')['attempts']==0,'reconciled WS no replay')
+    finally:stop(p,sock)
 print('Unix IPC / principals / mTLS / shared WS / private gate / durable dedup / rotation / quotas / shutdown OK')

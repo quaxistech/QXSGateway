@@ -12,6 +12,7 @@ namespace quaxis::gateway::access {
     struct Account {
         std::string id, master, exchange, uid, profile;
         Environment environment=Environment::unspecified;
+        std::set<std::string,std::less<>> additional_profiles{};
     };
     struct Credential {
         std::string id, account;

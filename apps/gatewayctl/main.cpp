@@ -1,4 +1,5 @@
 #include <quaxis/gateway/client.hpp>
+#include "core/stream_wire.hpp"
 #include <charconv>
 #include <chrono>
 #include <cstdlib>
@@ -20,7 +21,7 @@ namespace {
     void usage() {
         std::cerr << "Usage: gatewayctl [--socket PATH | --remote HTTPS_ORIGIN CA CERT KEY]\n"
             " [--token-file PATH] [--server-uid UID] [--server-gid GID] [--allow-ip IP]...\n"
-            " health|status|capabilities|call|reload|subscribe|recovery|reconcile\n"
+            " health|status|capabilities|call|reload|subscribe|subscribe-frames|recovery|reconcile\n"
             "Call/subscribe/recovery/reconcile JSON from stdin.\n";
     }
 }
@@ -54,7 +55,7 @@ int main(int argc, char** argv) {
         const std::string_view cmd = argv[i++];
         if (i != argc) return 2;
         std::string input;
-        if (cmd == "call" || cmd == "subscribe" || cmd == "recovery" || cmd == "reconcile") {
+        if (cmd == "call" || cmd == "subscribe" || cmd == "subscribe-frames" || cmd == "recovery" || cmd == "reconcile") {
             char ch;
             while (std::cin.get(ch)) {
                 if (input.size() >= 2U*1024U*1024U) return 2;
@@ -62,17 +63,33 @@ int main(int argc, char** argv) {
             }
             if (input.empty()) return 2;
         }
-        if (cmd == "subscribe") {
+        if (cmd == "subscribe" || cmd == "subscribe-frames") {
             auto s = c::Stream::open(options);
             if (!s) { std::cerr << "Stream open failed\n"; return 1; }
             if (!(*s)->send(input, 10s)) { std::cerr << "Stream send failed\n"; return 1; }
             while (true) {
-                auto message = (*s)->next(60s);
+                auto message = (*s)->next_frame(60s);
                 if (!message) {
                     if (message.error().kind == c::FailureKind::timeout) continue;
                     std::cerr << "Stream closed\n"; return 1;
                 }
-                std::cout << *message << std::endl;
+                if(cmd=="subscribe"){
+                    if(message->binary){std::cerr<<"Binary stream requires subscribe-frames\n";return 1;}
+                    std::cout<<message->json<<std::endl;
+                }else{
+                    // CLI record: type byte (0 JSON,1 binary), BE u32 length,
+                    // then unchanged IPC text or binary frame. Never base64.
+                    std::string bytes;
+                    if(message->binary){auto encoded=quaxis::gateway::stream_wire::encode(message->json,message->payload,options.response_limit);
+                        if(!encoded)return 1;
+                        bytes=std::move(*encoded);}
+                    else bytes=std::move(message->json);
+                    if(bytes.size()>std::numeric_limits<std::uint32_t>::max())return 1;
+                    const auto n=static_cast<std::uint32_t>(bytes.size());
+                    std::cout.put(message->binary?'\1':'\0');
+                    for(const unsigned shift:{24U,16U,8U,0U})std::cout.put(static_cast<char>(static_cast<unsigned char>((n>>shift)&0xffU)));
+                    std::cout.write(bytes.data(),static_cast<std::streamsize>(bytes.size()));std::cout.flush();
+                }
                 if (!std::cout) return 1;
             }
         }

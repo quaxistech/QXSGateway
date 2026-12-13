@@ -1,5 +1,5 @@
 #pragma once
-#include "access/private_execution.hpp"
+#include "access/private_ws.hpp"
 #include "execution/ws_transport.hpp"
 #include <filesystem>
 #include <functional>
@@ -13,6 +13,9 @@ namespace quaxis::gateway::access {
         std::shared_ptr<const PrivateContracts> private_contracts{};
         std::function<std::expected<catalog::Registry,catalog::LoadError>()> registry{};
         Settings settings{};
+        std::shared_ptr<const execution::WsOperationContracts> ws_contracts{};
+        std::shared_ptr<const PrivateWsSessions> ws_sessions{};
+        std::shared_ptr<const WsReconciliations> ws_reconciliations{};
     };
     int serve_with_transports(const std::filesystem::path& catalog_root,const std::filesystem::path& policy_path,
               const std::filesystem::path& socket_path,ServiceTransports);

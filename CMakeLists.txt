@@ -98,16 +98,17 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     add_library(QXSGateway::websocket ALIAS gateway_ws_execution)
     # QXS::server/journal остаются владельцами сетевых и DB протоколов.
     find_package(OpenSSL 3.0 REQUIRED)
-    add_library(gateway_access STATIC src/access/policy.cpp src/access/command_journal.cpp src/access/private_execution.cpp src/access/service.cpp)
+    add_library(gateway_access STATIC src/access/policy.cpp src/access/command_journal.cpp src/access/private_execution.cpp src/access/private_ws.cpp src/access/service.cpp)
     target_link_libraries(gateway_access PUBLIC gateway_config gateway_http_execution gateway_ws_execution
         QXS::server QXS::journal QXS::crypto QXS::concurrency gateway_runtime PRIVATE OpenSSL::Crypto gateway_build_options)
     add_library(QXSGateway::access ALIAS gateway_access)
     add_library(quaxis-gateway-client STATIC src/client/client.cpp src/client/async_stream.cpp src/client/stream_frame.cpp)
-    target_include_directories(quaxis-gateway-client PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+    target_include_directories(quaxis-gateway-client PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include" PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
     target_link_libraries(quaxis-gateway-client PRIVATE QXS::json QXS::core QXS::http QXS::websocket OpenSSL::Crypto Threads::Threads gateway_build_options)
     add_library(QXSGateway::client ALIAS quaxis-gateway-client)
     if(QXSGATEWAY_BUILD_DAEMON)
         add_executable(gatewayctl apps/gatewayctl/main.cpp)
+        target_include_directories(gatewayctl PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
         target_link_libraries(gatewayctl PRIVATE QXSGateway::client gateway_build_options)
         add_executable(gatewayd apps/gatewayd/main.cpp)
         target_compile_definitions(gatewayd PRIVATE QXS_GATEWAY_VERSION="${PROJECT_VERSION}")
@@ -222,10 +223,12 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
         if(TARGET gatewayd)
             add_executable(gateway_secure_fixture tests/integration/secure_fixture.cpp)
             target_link_libraries(gateway_secure_fixture PRIVATE gateway_access gateway_build_options)
+            add_executable(gateway_native_stream tests/integration/native_stream.cpp)
+            target_link_libraries(gateway_native_stream PRIVATE QXSGateway::client QXS::json gateway_build_options)
             add_test(NAME gateway.secure_service COMMAND ${Python3_EXECUTABLE}
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/secure_service.py"
-                "$<TARGET_FILE:gatewayd>" "$<TARGET_FILE:gatewayctl>" "${CMAKE_CURRENT_SOURCE_DIR}/exchanges" "${GATEWAY_OPENSSL_EXECUTABLE}" "$<TARGET_FILE:gateway_secure_fixture>")
-            set_tests_properties(gateway.secure_service PROPERTIES TIMEOUT 120)
+                "$<TARGET_FILE:gatewayd>" "$<TARGET_FILE:gatewayctl>" "${CMAKE_CURRENT_SOURCE_DIR}/exchanges" "${GATEWAY_OPENSSL_EXECUTABLE}" "$<TARGET_FILE:gateway_secure_fixture>" "$<TARGET_FILE:gateway_native_stream>")
+            set_tests_properties(gateway.secure_service PROPERTIES TIMEOUT 240)
             add_test(NAME gateway.lifecycle COMMAND ${Python3_EXECUTABLE}
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/lifecycle.py"
                 "$<TARGET_FILE:gatewayd>" "${CMAKE_CURRENT_SOURCE_DIR}/config/gateway.example.json"

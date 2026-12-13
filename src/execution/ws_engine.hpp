@@ -1,6 +1,6 @@
 #pragma once
 #include "catalog/registry.hpp"
-#include "execution/ws_transport.hpp"
+#include "execution/ws_contract.hpp"
 #include <set>
 #include <map>
 
@@ -14,6 +14,7 @@ namespace quaxis::gateway::execution {
         std::size_t max_reconnects=8;
         std::string egress="default-egress";
         std::set<std::string,std::less<>> enabled_operations;
+        std::shared_ptr<const WsOperationContracts> trusted_operations{};
     };
     struct WsPacket {
         std::uint64_t epoch=0,sequence=0;
@@ -22,6 +23,8 @@ namespace quaxis::gateway::execution {
         Clock::time_point received{};
         bool rpc=false;
         Status status=Status::ok;
+        bool binary=false;
+        std::int64_t received_at_ms=0;
     };
     struct WsConsumerState {
         StreamState state=StreamState::connecting;
@@ -65,6 +68,11 @@ namespace quaxis::gateway::execution {
         // Public read RPC без автоматического replay, deadline абсолютный.
         [[nodiscard]] std::expected<std::uint64_t,Status> rpc(std::string_view principal,
             std::string_view operation,std::string_view params,Clock::time_point deadline);
+        // Допуск только статически зарегистрированного trusted contract.
+        // Для private обязателен binding от PolicySlot; RPC никогда не replay.
+        [[nodiscard]] std::expected<std::uint64_t,Status> trusted(std::string_view principal,
+            std::string_view operation,std::string_view params,Clock::time_point deadline,
+            std::shared_ptr<WsBinding> binding={});
         [[nodiscard]] std::optional<WsConsumerState> state(std::string_view principal,std::uint64_t consumer) const;
         [[nodiscard]] std::optional<WsPacket> next(std::string_view principal,std::uint64_t consumer);
         [[nodiscard]] bool unsubscribe(std::string_view principal,std::uint64_t consumer);
