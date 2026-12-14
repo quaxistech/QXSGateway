@@ -1,0 +1,290 @@
+[
+  {
+    "id": "bitget.uta.account.transfer",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/account/transfer",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_master_write"
+    ],
+    "effect": "transfer",
+    "parameters": [
+      {
+        "name": "allowBorrow",
+        "in": "body"
+      },
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "clientOid",
+        "in": "body"
+      },
+      {
+        "name": "coin",
+        "in": "body"
+      },
+      {
+        "name": "fromType",
+        "in": "body"
+      },
+      {
+        "name": "toType",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-account-transfer-request.json",
+    "response_variants": {
+      "success": "private-account-transfer-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.transfer",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.account.sub-transfer",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/account/sub-transfer",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_master_write"
+    ],
+    "effect": "transfer",
+    "parameters": [
+      {
+        "name": "allowBorrow",
+        "in": "body"
+      },
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "clientOid",
+        "in": "body"
+      },
+      {
+        "name": "coin",
+        "in": "body"
+      },
+      {
+        "name": "fromType",
+        "in": "body"
+      },
+      {
+        "name": "fromUserId",
+        "in": "body"
+      },
+      {
+        "name": "toType",
+        "in": "body"
+      },
+      {
+        "name": "toUserId",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-account-sub-transfer-request.json",
+    "response_variants": {
+      "success": "private-account-sub-transfer-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.sub-transfer",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.account.set-hold-mode",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/account/set-hold-mode",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "effect": "admin",
+    "parameters": [
+      {
+        "name": "holdMode",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-account-set-hold-mode-request.json",
+    "response_variants": {
+      "success": "private-account-set-hold-mode-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.set-hold-mode",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.account.set-repay-mode",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/account/set-repay-mode",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "effect": "admin",
+    "parameters": [
+      {
+        "name": "repayMode",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-account-set-repay-mode-request.json",
+    "response_variants": {
+      "success": "private-account-set-repay-mode-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.set-repay-mode",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.account.switch-deduct",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/account/switch-deduct",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "effect": "admin",
+    "parameters": [
+      {
+        "name": "deduct",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-account-switch-deduct-request.json",
+    "response_variants": {
+      "success": "private-account-switch-deduct-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.switch-deduct",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.account.withdraw-address",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/withdraw-address",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      },
+      {
+        "name": "type",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-withdraw-address-request.json",
+    "response_variants": {
+      "success": "private-account-withdraw-address-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.withdraw-address",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-14"
+  }
+]

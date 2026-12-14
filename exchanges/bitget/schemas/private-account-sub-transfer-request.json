@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "allowBorrow": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "clientOid": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32
+    },
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "fromType": {
+      "type": "string",
+      "enum": [
+        "spot",
+        "uta"
+      ]
+    },
+    "fromUserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "toType": {
+      "type": "string",
+      "enum": [
+        "spot",
+        "uta"
+      ]
+    },
+    "toUserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    }
+  },
+  "required": [
+    "fromType",
+    "toType",
+    "amount",
+    "coin",
+    "fromUserId",
+    "toUserId"
+  ],
+  "additionalProperties": false
+}

@@ -24,7 +24,7 @@ namespace quaxis::gateway::access {
         bool same_access(const Policy& old,const Policy& next,std::string_view principal,const OperationIdentity& identity,std::string_view ref){
             if(!old.same_authentication(principal,next))return false;
             auto a=old.authorize(principal,identity,ref);auto b=next.authorize(principal,identity,ref);
-            return a&&b&&same_binding(*a,*b);
+            return a&&b&&same_binding(*a,*b)&&a->grant&&b->grant&&*a->grant==*b->grant;
         }
         bool same_invocation(const Policy& old,const Policy& next,const PrivateInvocation& call,const OperationIdentity& id){
             if(!same_access(old,next,call.principal,id,call.account_ref))return false;
@@ -179,6 +179,7 @@ namespace quaxis::gateway::access {
                 const CommandScope scope{call.principal,auth->account->exchange,id.profile,auth->account->id,std::string(env(auth->account->environment)),call.command_id};
                 auto reference=contract.bind_write(*request,scope,auth->account->uid);
                 if(!reference)return failure(reference.error());
+                if(contract.reconciliation->authorize_reference&&!contract.reconciliation->authorize_reference(*auth,*reference))return failure(Status::access_denied);
                 if(!valid_identifier(*reference,contract.reconciliation->expand_references?
                     reconciliation_reference_limit:single_reference_limit))return failure(Status::config_error);
             }
@@ -290,6 +291,8 @@ namespace quaxis::gateway::access {
             std::string ref;
             if(write&&contract.bind_write){auto r=contract.bind_write(*prepared,scope,a.uid);if(!r)return failure(r.error());ref=std::move(*r);if(!valid_identifier(ref,reference_limit))return failure(Status::config_error);}
             else if(write&&contract.reconciliation_ref){auto r=contract.reconciliation_ref(*prepared,call.command_id);if(!r)return failure(r.error());ref=std::move(*r);if(!ref.empty()&&!valid_identifier(ref,reference_limit))return failure(Status::config_error);}
+            if(write&&contract.reconciliation&&contract.reconciliation->authorize_reference&&
+                !contract.reconciliation->authorize_reference(*authorized,ref))return failure(Status::access_denied);
             std::string unsigned_bytes;
             if(write){
                 if(!journal_)return failure(Status::unavailable);
@@ -424,6 +427,16 @@ namespace quaxis::gateway::access {
                 if(!auth||!auth->account||!auth->credential||auth->account->id!=scope->account||auth->account->uid!=item.uid||auth->account->master!=item.master)continue;
                 auto& ref=w?write_ref:read_ref;if(ref.empty()||grant.account_ref<ref)ref=grant.account_ref;
             }
+            if(rec.authorize_reference){
+                write_ref.clear();read_ref.clear();
+                for(const auto& grant:principal->grants){
+                    if(grant.operation!=id.id)continue;
+                    auto a=policy->authorize(principal->id,id,grant.account_ref);
+                    auto b=policy->authorize(principal->id,ri,grant.account_ref);
+                    if(!a||!b||!same_binding(*a,*b)||a->account->id!=scope->account||a->account->uid!=item.uid||a->account->master!=item.master||!rec.authorize_reference(*a,item.reconciliation_ref))continue;
+                    if(write_ref.empty()||grant.account_ref<write_ref)write_ref=read_ref=grant.account_ref;
+                }
+            }
             if(write_ref.empty()||read_ref.empty())return CommandState::unknown_outcome;
             auto refs=rec.expand_references?rec.expand_references(item.reconciliation_ref):
                 std::expected<std::vector<std::string>,Status>{std::vector<std::string>{item.reconciliation_ref}};
@@ -435,6 +448,7 @@ namespace quaxis::gateway::access {
                 if(!qxs::ops::check(control))return CommandState::unknown_outcome;
                 auto params=rec.parameters(ref);if(!params)return CommandState::unknown_outcome;
                 PrivateInvocation read_call{*read,policy,principal->id,read_ref,{},std::move(*params)};
+                if(rec.authorize_reference)read_call.session_guards.push_back(id);
                 auto result=execute(read_call,read_contract->second,control);
                 if(result.result.status!=Status::ok||result.result.delivery!=DeliveryState::response_received)return CommandState::unknown_outcome;
                 if(!policies_.still_authorized(*policy,principal->id,id,write_ref)||!policies_.still_authorized(*policy,principal->id,ri,read_ref))return CommandState::unknown_outcome;

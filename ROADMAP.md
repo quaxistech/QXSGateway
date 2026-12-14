@@ -93,3 +93,5 @@
 > r13 candidate: r12 checkpoint 9448e2d accepted (118 offline, 64 HTTP, 5 WS, 1 RPC); batch place/cancel and P2P fee simulation; bounded multi-reference journal reconciliation and r11/r12 fingerprint replay; 218/338 REST. Stage 7 open. See `docs/bitget-stage7-r13.md`.
 
 > r14 candidate: r13 checkpoint aa0a214 accepted (121 offline, 64 HTTP, 5 WS, 1 RPC); 21 Stock+ signed GET contracts, bounded concurrent quotes and trade pacing; 239/338 REST. Stage 7 open. See `docs/bitget-stage7-r14.md`.
+
+> r15 candidate: r14 checkpoint 14bdc0e accepted (124 offline, 64 HTTP, 5 WS, 1 RPC); master-authorized UTA transfers, desired-state account settings and withdrawal address book; 245/338 REST. Stage 7 open. See `docs/bitget-stage7-r15.md`.

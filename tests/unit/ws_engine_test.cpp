@@ -21,6 +21,8 @@ namespace {
         std::vector<ex::WsTransportEvent> events_;
         std::map<std::uint64_t,std::string> sessions_;
         std::vector<std::pair<std::uint64_t,std::string>> commands_;
+        bool defer_rpc_=false;
+        std::optional<ex::WsTransportEvent> rpc_reply_;
         void push(ex::WsTransportEvent e){events_.push_back(std::move(e));dirty_=true;cv_.notify_one();}
     public:
         bool connect(std::uint64_t id,const cat::ProtocolProfile& profile)override{
@@ -31,7 +33,8 @@ namespace {
             const auto v=bj::parse(bytes);const auto& obj=v.as_object();
             if(auto* method=obj.if_contains("method");method&&method->as_string()=="time"){
                 push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id","unrelated"},{"status",200},{"result",bj::object{{"serverTime",123456}}}})});
-                push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",obj.at("id")},{"status",200},{"result",bj::object{{"serverTime",123456}}}})});return true;}
+                ex::WsTransportEvent reply{ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",obj.at("id")},{"status",200},{"result",bj::object{{"serverTime",123456}}}})};
+                if(defer_rpc_)rpc_reply_.emplace(std::move(reply));else push(std::move(reply));return true;}
             push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"id",obj.at("id")},{"result",nullptr}})});
             return true;
         }
@@ -45,6 +48,14 @@ namespace {
         std::uint64_t stream_session(){std::lock_guard lock(mutex_);for(const auto& [id,name]:sessions_)if(name=="spot-ws-json")return id;return 0;}
         void snapshot(std::uint64_t id,std::string_view symbol,std::string_view topic){std::lock_guard lock(mutex_);
             push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"stream",topic},{"data",bj::object{{"u",9007199254740993ULL},{"s",symbol},{"b","1.00000000000000000001"},{"B","2"},{"a","1.2"},{"A","3"}}}})});}
+        void defer_rpc(){std::lock_guard lock(mutex_);defer_rpc_=true;}
+        bool reply_pending(){std::lock_guard lock(mutex_);return rpc_reply_.has_value();}
+        void release_rpc(bool disconnect_before_reply=false){
+            std::lock_guard lock(mutex_);check(rpc_reply_.has_value(),"deferred RPC reply");
+            if(disconnect_before_reply)push({ex::WsEventKind::disconnected,rpc_reply_->session,1,{},true,false});
+            else push(std::move(*rpc_reply_));
+            rpc_reply_.reset();defer_rpc_=false;
+        }
         void disconnect(std::uint64_t id){std::lock_guard lock(mutex_);push({ex::WsEventKind::disconnected,id,1,{},true,false});}
     };
     void run(const std::filesystem::path& root){auto registry=g::exchanges::builtin_registry();check(registry.has_value(),"registry");
@@ -75,9 +86,30 @@ namespace {
         wire->snapshot(new_sid,"BTCUSDT","btcusdt@bookTicker");wire->snapshot(new_sid,"ETHUSDT","ethusdt@bookTicker");
         until([&]{return e.state("a",*a)->state==g::StreamState::live;},"new snapshot required");
         auto fresh=e.next("a",*a);check(fresh&&fresh->epoch>epoch&&fresh->sequence==1,"epoch and local sequence reset");
+        // Детерминированная граница между pending и финальным ответом.
+        wire->defer_rpc();
         auto rpc=e.rpc("a","binance.spot.ws.time","{}",ex::Clock::now()+5s);check(rpc.has_value(),"RPC admit");
-        until([&]{return e.state("a",*rpc)->terminal;},"RPC response");auto packet=e.next("a",*rpc);check(packet&&packet->rpc&&packet->status==g::Status::ok&&packet->raw->find("unrelated")==std::string::npos,"RPC correlation");
-        check(e.unsubscribe("a",*rpc)&&e.unsubscribe("a",*a)&&e.unsubscribe("c",*c),"remove consumers");
+        until([&]{return wire->reply_pending();},"RPC request sent");
+        check(!e.poll_rpc("b",*rpc)&&!e.poll_rpc("a",*a),"RPC handle ownership and type");
+        auto pending=e.poll_rpc("a",*rpc);
+        check(pending&&!pending->state.terminal&&!pending->packet,"pending observation without packet");
+        wire->release_rpc();
+        std::optional<ex::WsRpcPoll> completed;
+        until([&]{completed=e.poll_rpc("a",*rpc);return completed&&completed->state.terminal;},"atomic RPC response");
+        check(completed->packet&&completed->packet->rpc&&completed->packet->status==g::Status::ok&&
+            completed->packet->raw&&completed->packet->raw->find("unrelated")==std::string::npos&&completed->state.queued==0,"RPC terminal retains correlated packet");
+        auto consumed=e.poll_rpc("a",*rpc);
+        check(consumed&&consumed->state.terminal&&!consumed->packet,"RPC delivered exactly once");
+        check(e.unsubscribe("a",*rpc)&&!e.poll_rpc("a",*rpc),"RPC handle removed");
+        // Отключение до ответа не создаёт ложного успеха.
+        wire->defer_rpc();
+        auto lost=e.rpc("a","binance.spot.ws.time","{}",ex::Clock::now()+5s);check(lost.has_value(),"lost RPC admit");
+        until([&]{return wire->reply_pending();},"lost RPC request sent");
+        wire->release_rpc(true);
+        std::optional<ex::WsRpcPoll> failed;
+        until([&]{failed=e.poll_rpc("a",*lost);return failed&&failed->state.terminal;},"RPC disconnected");
+        check(!failed->packet&&failed->state.status!=g::Status::ok,"no invented response after disconnect");
+        check(e.unsubscribe("a",*lost)&&e.unsubscribe("a",*a)&&e.unsubscribe("c",*c),"remove consumers");
         until([&]{return e.statistics().sessions==0;},"unsubscribe ACK and idle close");
         check(e.statistics().unsubscribes==2&&wire->command_count("SUBSCRIBE")==4&&wire->command_count("UNSUBSCRIBE")==2,"wire accounting");
         e.shutdown();check(e.statistics().queued_bytes==0&&e.statistics().sessions==0,"drained");

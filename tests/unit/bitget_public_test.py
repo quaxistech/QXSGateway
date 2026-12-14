@@ -30,9 +30,9 @@ class PublicContracts(unittest.TestCase):
         cls.report=d.load(CORPUS/'public-rest-review-20261213.json')
 
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r14')
-        self.assertEqual(len(self.ops),239)
-        self.assertEqual(len(self.by_id),239)
+        self.assertEqual(self.manifest['revision'],'bitget-2026-12-14-r15')
+        self.assertEqual(len(self.ops),245)
+        self.assertEqual(len(self.by_id),245)
         self.assertEqual(set(self.by_id),set(self.coverage))
         # В рамках принятого snapshot market/прочих групп сверяем публичный
         # IP-контур отдельно. Не делаем из null security разрешение private.
@@ -43,9 +43,9 @@ class PublicContracts(unittest.TestCase):
         self.assertEqual(expected,actual)
         self.assertNotIn(('GET','/api/v3/market/interest-rate-history'),actual)
         self.assertIn(('GET','/api/v3/account/custom-collateral-coins'),actual)
-        self.assertEqual(Counter(x['status'] for x in self.coverage.values()),{'DOCUMENTED':239})
+        self.assertEqual(Counter(x['status'] for x in self.coverage.values()),{'DOCUMENTED':245})
         ledger=d.ledger(EX,self.groups)
-        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(338,239,99))
+        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(338,245,93))
         self.assertFalse(ledger['full_review_complete'])
         self.assertFalse(self.report['activated'])
         self.assertFalse(self.report['semantic_review_complete'])

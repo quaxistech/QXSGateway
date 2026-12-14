@@ -19,8 +19,15 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def run(*args, expected=0):
-    result = subprocess.run([EXE, *args], capture_output=True, text=True, timeout=10)
+# Проверка каталога читает и валидирует все схемы; под ASan это существенно
+# дороже обычных CLI-команд. Отдельный конечный бюджет не меняет таймауты
+# запуска/остановки демона и не отменяет проверку кода возврата или JSON.
+CATALOG_TIMEOUT_SECONDS = 60
+CLI_TIMEOUT_SECONDS = 10
+
+
+def run(*args, expected=0, timeout=CLI_TIMEOUT_SECONDS):
+    result = subprocess.run([EXE, *args], capture_output=True, text=True, timeout=timeout)
     if expected == 0:
         require(result.returncode == 0, f"unexpected exit {result.returncode}: {result.stderr}")
     else:
@@ -70,8 +77,8 @@ def main():
     require("0.1.0" in run("--version").stdout, "wrong gateway version")
     require("--check-config" in run("--help").stdout, "missing CLI option")
     run(expected=1)
-    checked = json.loads(run("--check-catalog", CATALOG).stdout)
-    require(checked["catalog_revision"] == "bitget-2026-12-13-r14" and checked["documented_operations"] == 239 and checked["executable_operations"] == 0
+    checked = json.loads(run("--check-catalog", CATALOG, timeout=CATALOG_TIMEOUT_SECONDS).stdout)
+    require(checked["catalog_revision"] == "bitget-2026-12-14-r15" and checked["documented_operations"] == 245 and checked["executable_operations"] == 0
             and checked["activated"] is False, "false catalog readiness")
     run("--check-catalog", CATALOG, "--config", CONFIG, expected=1)
     run("--check-catalog", CATALOG, "--diagnostics", expected=1)

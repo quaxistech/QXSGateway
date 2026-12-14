@@ -44,6 +44,8 @@ namespace quaxis::gateway::execution {
         struct Consumer {
             std::string principal;std::uint64_t channel=0;WsConsumerState state;
             std::deque<WsPacket> queue;std::size_t bytes=0;
+            // Тип сохраняется после удаления завершённого канала RPC.
+            bool rpc=false;
         };
         struct Channel {
             std::uint64_t id=0,session=0,epoch=1,sequence=0;
@@ -655,7 +657,7 @@ namespace quaxis::gateway::execution {
                 if(channels.size()>=options.max_consumers+options.max_sessions*options.max_channels_per_session)return std::unexpected(Status::overloaded);
                 ch.id=next_id++;found=channels.emplace(ch.id,std::move(ch)).first;
             }
-            const auto id=next_id++;Consumer c;c.principal=principal;c.channel=found->first;c.state.epoch=found->second.epoch;
+            const auto id=next_id++;Consumer c;c.principal=principal;c.channel=found->first;c.rpc=rpc;c.state.epoch=found->second.epoch;
             c.state.state=found->second.stage==Stage::live?StreamState::syncing:StreamState::connecting;
             consumers.emplace(id,std::move(c));try{found->second.consumers.insert(id);}catch(...){consumers.erase(id);throw;}
             transport->notify();return id;
@@ -687,6 +689,25 @@ namespace quaxis::gateway::execution {
             }
         }
         auto packet=std::move(c.queue.front());c.queue.pop_front();c.bytes-=packet.raw->size();p.stats.queued_bytes-=packet.raw->size();return packet;}
+    std::optional<WsRpcPoll> WsEngine::poll_rpc(std::string_view principal,std::uint64_t id){
+        auto& p=*impl_;
+        std::lock_guard lock(p.mutex);
+        auto i=p.consumers.find(id);
+        if(i==p.consumers.end()||i->second.principal!=principal||!i->second.rpc)return {};
+        auto& c=i->second;
+        // deliver() публикует пакет и terminal под тем же mutex. При
+        // раздельном next()/state() можно потерять уже полученный ACK.
+        WsRpcPoll out{c.state,{}};
+        if(!c.queue.empty()){
+            auto packet=std::move(c.queue.front());c.queue.pop_front();
+            c.bytes-=packet.raw->size();p.stats.queued_bytes-=packet.raw->size();
+            out.packet.emplace(std::move(packet));
+        }
+        out.state.queued=c.queue.size();
+        // Durable evidence доступен доверенному worker после revoke;
+        // выдача результата наружу по-прежнему проверяет актуальный ACL.
+        return out;
+    }
     bool WsEngine::unsubscribe(std::string_view principal,std::uint64_t id){auto& p=*impl_;std::lock_guard lock(p.mutex);auto i=p.consumers.find(id);if(i==p.consumers.end()||i->second.principal!=principal)return false;
         if(auto ch=p.channels.find(i->second.channel);ch!=p.channels.end()){ch->second.consumers.erase(id);if(ch->second.consumers.empty())ch->second.empty_since=Clock::now();}p.clear(i->second);p.consumers.erase(i);p.transport->notify();return true;}
     WsStats WsEngine::statistics()const{auto& p=*impl_;std::lock_guard lock(p.mutex);auto s=p.stats;s.sessions=p.sessions.size();s.channels=p.channels.size();s.consumers=p.consumers.size();return s;}

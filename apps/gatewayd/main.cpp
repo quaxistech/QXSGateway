@@ -390,9 +390,9 @@ namespace
                     (void)e.unsubscribe("probe-a",p.a);(void)e.unsubscribe("probe-b",p.b);p.done=true;
                 }
             }
-            if(!rpc_done&&rpc){const auto state=e.state("probe-a",*rpc);if(auto packet=e.next("probe-a",*rpc)){
-                    rpc_ok=packet->rpc&&packet->status==Status::ok;rpc_done=true;
-                }else if(state&&state->terminal)rpc_done=true;
+            if(!rpc_done&&rpc){const auto observed=e.poll_rpc("probe-a",*rpc);if(observed&&observed->packet){
+                    rpc_ok=observed->packet->rpc&&observed->packet->status==Status::ok;rpc_done=true;
+                }else if(!observed||observed->state.terminal)rpc_done=true;
                 if(rpc_done)(void)e.unsubscribe("probe-a",*rpc);}
             if(all&&rpc_done)break;
             std::this_thread::sleep_for(10ms);

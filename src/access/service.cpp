@@ -364,10 +364,10 @@ namespace quaxis::gateway::access {
                         it=pending_.erase(it);continue;
                     }
                     if(p.http&&p.http->wait_for(0ms)==std::future_status::ready){auto result=p.http->get();deliver_http(p,result);it=pending_.erase(it);continue;}
-                    if(p.rpc){auto packet=bundle_.ws->next(p.principal,*p.rpc);auto state=bundle_.ws->state(p.principal,*p.rpc);
-                        if(packet){auto o=base(p,packet->status,DeliveryState::response_received);if(packet->raw){if(!packet->binary)o["raw_json"]=*packet->raw;
+                    if(p.rpc){auto observed=bundle_.ws->poll_rpc(p.principal,*p.rpc);
+                        if(observed&&observed->packet){const auto& packet=observed->packet;auto o=base(p,packet->status,DeliveryState::response_received);if(packet->raw){if(!packet->binary)o["raw_json"]=*packet->raw;
                             else if(auto encoded=qxs::encoding::base64_encode(qxs::encoding::bytes(*packet->raw));encoded){o["raw_base64"]=std::move(*encoded);o["content_type"]="application/octet-stream";}}reply(p.reply,200,std::move(o));(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);it=pending_.erase(it);continue;}
-                        if(!state||state->terminal){reply(p.reply,http_status(state?state->status:Status::unavailable),base(p,state?state->status:Status::unavailable,DeliveryState::possibly_sent));(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);it=pending_.erase(it);continue;}}
+                        if(!observed||observed->state.terminal){const auto status=observed?observed->state.status:Status::unavailable;reply(p.reply,http_status(status),base(p,status,DeliveryState::possibly_sent));(void)bundle_.ws->unsubscribe(p.principal,*p.rpc);it=pending_.erase(it);continue;}}
                     ++it;
                 }
                 dispatch_private();

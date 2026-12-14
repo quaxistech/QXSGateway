@@ -516,7 +516,7 @@ void r13_revision_replay(const cat::MultiRevision& snapshot,const fs::path& exam
     const std::string id="bitget.uta.trade.place-order",params=R"({"category":"SPOT","symbol":"BTCUSDT","qty":"1","side":"buy","orderType":"limit","price":"100"})";
     const auto resolved=snapshot.resolve(id);check(resolved.has_value(),"legacy command resolve");
     const auto time=snapshot.resolve("bitget.uta.market.time");check(time.has_value(),"legacy clock");
-    for(const std::string& revision:std::vector<std::string>{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13"}){
+    for(const std::string& revision:std::vector<std::string>{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14"}){
         Temp tmp;auto p=policy(tmp,true,false,true);ac::PolicySlot slot(p);ac::SigningClock clock;ex::RateLimiter limiter;Fake transport(examples);transport.allow_post=true;transport.permission="uta_trade";transport.perm_type="read-and-write";
         check(clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"legacy clock seed");
         auto journal=ac::CommandJournal::open(tmp.root/"commands.sqlite");check(journal.has_value(),"legacy journal");
@@ -605,12 +605,97 @@ void r14_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const
 
 }
 
+// Реальный ACL и журнал, транспорт заменён детерминированным стендом без денег.
+bj::object transfer_config(const Temp& tmp,bool recovery=true){
+    const auto key=tmp.root/"credential";write_secret(key,material);
+    bj::array grants;
+    for(auto op:{info_id,"bitget.uta.account.settings","bitget.uta.account.deduct-info","bitget.uta.account.withdraw-address"})grants.push_back(bj::object{{"operation",op},{"account_ref","master-ref"},{"credential","master-key"},{"effect","read"}});
+    if(recovery)grants.push_back(bj::object{{"operation","bitget.uta.account.sub-transfer-record"},{"account_ref","master-ref"},{"credential","master-key"},{"effect","read"}});
+    grants.push_back(bj::object{{"operation","bitget.uta.account.transfer"},{"account_ref","master-ref"},{"credential","master-key"},{"effect","transfer"}});
+    grants.push_back(bj::object{{"operation","bitget.uta.account.sub-transfer"},{"account_ref","master-ref"},{"credential","master-key"},{"effect","transfer"},{"transfer_pairs",bj::array{bj::object{{"from_uid","101"},{"to_uid","100"}}}}});
+    for(auto op:{"bitget.uta.account.set-hold-mode","bitget.uta.account.set-repay-mode","bitget.uta.account.switch-deduct"})grants.push_back(bj::object{{"operation",op},{"account_ref","master-ref"},{"credential","master-key"},{"effect","admin"}});
+    return {{"accounts",bj::array{bj::object{{"id","master"},{"master","master"},{"exchange","bitget"},{"uid","100"},{"profile","uta-v3"},{"environment","live"}},bj::object{{"id","sub"},{"master","master"},{"exchange","bitget"},{"uid","101"},{"profile","uta-v3"},{"environment","live"}},bj::object{{"id","sub2"},{"master","master"},{"exchange","bitget"},{"uid","102"},{"profile","uta-v3"},{"environment","live"}}}},
+        {"account_refs",bj::array{bj::object{{"ref","master-ref"},{"account","master"}}}},
+        {"credentials",bj::array{bj::object{{"id","master-key"},{"account","master"},{"generation",1},{"file",key.string()},{"effects",bj::array{"read","transfer","admin"}}}}},
+        {"principals",bj::array{bj::object{{"id","reader"},{"uid",static_cast<std::uint32_t>(::geteuid())},{"grants",std::move(grants)}}}}};
+}
+class TransferFake final:public ex::Transport{
+public:
+    explicit TransferFake(fs::path root):root_(std::move(root)){}
+    std::string permission="read-and-write",state="Successful",mutate;
+    bool lose_ack=true,duplicate=false;
+    unsigned posts=0,reads=0;bj::object sent;
+    std::expected<void,ex::WireFailure> send(const cat::PreparedHttp& p,ex::Clock::time_point,std::stop_token,Completion done)override{
+        const bool post=p.method==cat::Method::post;
+        auto mac=qxs::crypto::hmac(qxs::crypto::Mac::hmac_sha256,qxs::encoding::bytes("fixture-secret"),qxs::encoding::bytes(header(p,"ACCESS-TIMESTAMP")+(post?"POST":"GET")+p.target()+p.body));
+        check(mac.has_value(),"transfer MAC");auto encoded=qxs::encoding::base64_encode(*mac);check(encoded&&*encoded==header(p,"ACCESS-SIGN"),"transfer exact wire signature");
+        bj::value data;
+        if(post){++posts;auto parsed=qxs::parse_json(p.body);check(parsed&&parsed->is_object(),"transfer body");sent=parsed->as_object();if(lose_ack){done(std::unexpected(ex::WireFailure{g::Status::timeout,g::DeliveryState::possibly_sent,{},true}));return {};}
+            data=bj::object{{"transferId","123"},{"clientOid",sent.at("clientOid")}};
+        }else{++reads;
+            if(p.path=="/api/v3/account/info")data=bj::object{{"userId","100"},{"parentId",""},{"permType",permission},{"permissions",bj::array{"uta_mgt"}}};
+            else if(p.path=="/api/v3/account/sub-transfer-record"){
+                auto row=sent;row.erase("allowBorrow");row["transferId"]="123";row["status"]=state;row["amount"]="10.250000";
+                if(!row.if_contains("fromUserId")){row["fromUserId"]="100";row["toUserId"]="100";}
+                if(row.at("fromType")=="uta")row["fromType"]="unified";
+                if(row.at("toType")=="uta")row["toType"]="unified";
+                if(!mutate.empty())row[mutate]="999";
+                bj::array rows{row};if(duplicate)rows.push_back(row);data=bj::object{{"list",std::move(rows)},{"cursor",""}};
+                check(p.query.find("clientOid=")!=std::string::npos,"history exact client ID filter");
+            }else if(p.path=="/api/v3/account/settings")data=bj::object{{"uid","100"},{"holdMode",state},{"repayMode",state}};
+            else if(p.path=="/api/v3/account/deduct-info")data=bj::object{{"deduct",state}};
+            else if(p.path=="/api/v3/account/withdraw-address"){done(ex::WireResponse{200,{{"Content-Type","application/json"}},read(root_/"private-account-withdraw-address.success.json"),0L});return {};}
+            else throw std::runtime_error("unexpected account mutation path");
+        }
+        done(ex::WireResponse{200,{{"Content-Type","application/json"}},bj::serialize(bj::object{{"code","00000"},{"msg","success"},{"requestTime",1700000000000LL},{"data",std::move(data)}}),0L});return {};
+    }
+    void request_stop()noexcept override{}
+private:fs::path root_;
+};
+void r15_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
+    for(const auto* leaf:{"transfer","sub-transfer","set-hold-mode","set-repay-mode","switch-deduct","withdraw-address"}){
+        const auto id=std::string("bitget.uta.account.")+leaf;auto op=snapshot.resolve(id);check(op.has_value(),"r15 operation");const auto stem=std::string("private-account-")+leaf;
+        auto req=cat::prepare_private_http(*op->revision,id,read(examples/(stem+".request.json")));check(req&&contracts.at(id).matches(*op),"r15 request and contract");
+        auto response=qxs::parse_json(read(examples/(stem+".success.json")));check(response&&op->revision->validate_response(id,"success",*response)==cat::Verdict::valid,"r15 response");
+        check(bg::sign_rest(*req,qxs::encoding::bytes(material),{1700000000000LL,1ms}).has_value(),"r15 signer");
+    }
+    for(int scenario=0;scenario<8;++scenario){
+        Temp tmp;auto cfg=transfer_config(tmp,scenario!=4);auto& grants=cfg.at("principals").as_array()[0].as_object().at("grants").as_array();
+        auto pair=std::ranges::find_if(grants,[](const auto& v){return v.as_object().at("operation")=="bitget.uta.account.sub-transfer";});check(pair!=grants.end(),"pair fixture");
+        auto bad=cfg;for(auto& v:bad.at("principals").as_array()[0].as_object().at("grants").as_array())if(v.as_object().at("operation")=="bitget.uta.account.sub-transfer")v.as_object()["transfer_pairs"]=bj::array{bj::object{{"from_uid","999"},{"to_uid","100"}}};
+        check(!ac::Policy::parse(bj::serialize(bad)),"unregistered UID denied");
+        const auto path=tmp.root/"policy.json";write_secret(path,bj::serialize(cfg));auto loaded=ac::Policy::load(path);check(loaded.has_value(),"transfer policy load");auto admitted=std::make_shared<const ac::Policy>(std::move(*loaded));
+        ac::PolicySlot slot(admitted);ac::SigningClock clock;auto time=snapshot.resolve("bitget.uta.market.time");check(time&&clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"transfer clock");
+        TransferFake transport(examples);transport.lose_ack=scenario!=1;if(scenario==5)transport.permission="read-only";
+        auto journal=ac::CommandJournal::open(tmp.root/"commands.sqlite");check(journal.has_value(),"transfer journal");
+        const std::string leaf=scenario==1?"transfer":"sub-transfer",id="bitget.uta.account."+leaf;auto params=read(examples/("private-account-"+leaf+".request.json"));auto op=snapshot.resolve(id);check(op.has_value(),"transfer resolve");
+        if(scenario==2||scenario==3){auto v=qxs::parse_json(params);v->as_object()["fromUserId"]=scenario==2?"102":"100";v->as_object()["toUserId"]=scenario==2?"100":"101";params=bj::serialize(*v);}
+        auto invoke=[&](std::string args){ex::RateLimiter limiter;ac::PrivateExecutor exec(slot,clock,limiter,transport,journal->get(),{},0);return exec.execute(ac::PrivateInvocation{*op,admitted,"reader","master-ref","transfer-command",std::move(args)},contracts.at(id),{ex::Clock::now()+5s,{}});};
+        auto result=invoke(params);
+        if(scenario>=2&&scenario<=5){check(transport.posts==0U&&!result.command_state,"denied transfer no intent or POST");if(scenario!=5)check(transport.reads==0U,"denied before proof");continue;}
+        check(result.command_state==g::CommandState::unknown_outcome&&transport.posts==1U,"transfer ACK/timeout uncertain");
+        check(transport.sent.at("allowBorrow")=="no"&&transport.sent.at("clientOid").as_string().size()==32U,"bound transfer ID and no implicit borrow");
+        journal->reset();journal=ac::CommandJournal::open(tmp.root/"commands.sqlite");check(journal.has_value(),"transfer journal reopen");auto pending=(*journal)->recovery_page("",100);check(pending&&pending->size()==1U,"transfer durable intent");
+        auto recover=[&](){ex::RateLimiter limiter;ac::PrivateExecutor exec(slot,clock,limiter,transport,journal->get(),{},0);return exec.reconcile(pending->front(),snapshot,contracts,{ex::Clock::now()+5s,{}});};
+        if(scenario==6){auto& a=cfg.at("principals").as_array()[0].as_object().at("grants").as_array();auto it=std::ranges::find_if(a,[](const auto& v){return v.as_object().at("operation")=="bitget.uta.account.sub-transfer";});a.erase(it);write_secret(path,bj::serialize(cfg));auto next=ac::Policy::load(path);check(next&&admitted->reload_compatible(*next),"revoke grant");auto changed=std::make_shared<const ac::Policy>(std::move(*next));check(slot.publish(admitted,changed),"publish revoke");const auto reads=transport.reads;auto s=recover();check(s&&*s==g::CommandState::unknown_outcome&&transport.reads==reads,"revoked pair recovery denied");continue;}
+        for(auto field:{"amount","coin","fromType","toUserId","clientOid"}){transport.mutate=field;auto s=recover();check(s&&*s==g::CommandState::unknown_outcome,"mismatched transfer evidence");}
+        transport.mutate.clear();transport.duplicate=true;auto s=recover();check(s&&*s==g::CommandState::unknown_outcome,"duplicate transfer evidence");transport.duplicate=false;transport.state="Processing";s=recover();check(s&&*s==g::CommandState::unknown_outcome,"processing not terminal");
+        transport.state=scenario==7?"Failed":"Successful";s=recover();auto expected=scenario==7?g::CommandState::rejected:g::CommandState::confirmed;check(s&&*s==expected,"exact terminal transfer evidence");
+        check(invoke(params).command_state==expected&&transport.posts==1U,"transfer replay no POST");
+        auto changed=qxs::parse_json(params);changed->as_object()["amount"]="11";check(invoke(bj::serialize(*changed)).result.status==g::Status::command_conflict&&transport.posts==1U,"transfer changed amount conflict");
+    }
+    for(auto leaf:{"set-hold-mode","set-repay-mode","switch-deduct"}){
+        Temp tmp;auto cfg=transfer_config(tmp);auto path=tmp.root/"policy.json";write_secret(path,bj::serialize(cfg));auto p=ac::Policy::load(path);check(p.has_value(),"setting policy");auto admitted=std::make_shared<const ac::Policy>(std::move(*p));ac::PolicySlot slot(admitted);ac::SigningClock clock;auto time=snapshot.resolve("bitget.uta.market.time");check(time&&clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"setting clock");TransferFake transport(examples);auto journal=ac::CommandJournal::open(tmp.root/"commands.sqlite");check(journal.has_value(),"setting journal");const auto id=std::string("bitget.uta.account.")+leaf;auto op=snapshot.resolve(id);check(op.has_value(),"setting resolve");
+        ex::RateLimiter limiter;ac::PrivateExecutor exec(slot,clock,limiter,transport,journal->get(),{},0);auto r=exec.execute(ac::PrivateInvocation{*op,admitted,"reader","master-ref","setting-command",read(examples/(std::string("private-account-")+leaf+".request.json"))},contracts.at(id),{ex::Clock::now()+5s,{}});check(r.command_state==g::CommandState::unknown_outcome&&transport.posts==1U,"setting uncertain");auto pending=(*journal)->recovery_page("",100);check(pending&&pending->size()==1U,"setting intent");auto s=exec.reconcile(pending->front(),snapshot,contracts,{ex::Clock::now()+5s,{}});check(s&&*s==g::CommandState::unknown_outcome,"wrong state not confirmed");transport.state=std::string(transport.sent.begin()->value().as_string());ex::RateLimiter again;ac::PrivateExecutor recovery(slot,clock,again,transport,journal->get(),{},0);s=recovery.reconcile(pending->front(),snapshot,contracts,{ex::Clock::now()+5s,{}});check(s&&*s==g::CommandState::confirmed&&transport.posts==1U,"observed target state only");
+    }
+}
+
 }
 int main(int argc,char** argv){
     try{
         check(argc==2,"exchanges directory required");const fs::path root=argv[1],examples=root/"bitget"/"examples";
         auto registry=g::exchanges::builtin_registry();check(registry.has_value(),"registry");cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(root);check(snapshot.has_value(),"catalogue load");
-        const auto contracts=bg::private_rest_contracts();check(contracts&&contracts->size()==186,"186 static private contracts");
+        const auto contracts=bg::private_rest_contracts();check(contracts&&contracts->size()==192,"192 static private contracts");
         for(const auto& c:cases){auto op=(*snapshot)->resolve(c.id);check(op.has_value(),c.id);
             auto request=c.is_private?cat::prepare_private_http(*op->revision,c.id,c.params):cat::prepare_public_http(*op->revision,c.id,c.params);
             check(request&&request->target()==c.target&&request->body.empty(),c.id);
@@ -636,7 +721,7 @@ int main(int argc,char** argv){
         check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,3s}),"clock uncertainty");
         request->query="symbol=BTCUSDT&symbol=ETHUSDT";check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,1ms}),"duplicate query key");
         for(int i=0;i<7;++i)executor_case(**snapshot,examples,*contracts,i);
-        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);r13_cases(**snapshot,examples,*contracts);r13_revision_replay(**snapshot,examples,*contracts);r14_cases(**snapshot,examples,*contracts);
+        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);r13_cases(**snapshot,examples,*contracts);r13_revision_replay(**snapshot,examples,*contracts);r14_cases(**snapshot,examples,*contracts);r15_cases(**snapshot,examples,*contracts);
         std::cout<<"Bitget reviewed read contracts, signatures, account proof and denial tests passed\n";return 0;
     }catch(const std::exception& e){std::cerr<<"BITGET TEST FAILED: "<<e.what()<<'\n';return 1;}
 }

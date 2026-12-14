@@ -394,7 +394,10 @@ namespace quaxis::gateway::access {
             // No replay or automatic resend. A loss after admission is
             // conservatively UNKNOWN until independent read reconciliation.
             while(true){
-                if(auto packet=engine.next(binding->principal,*consumer);packet&&packet->raw){
+                // Атомарно читаем пакет и terminal-state.
+                auto observed=engine.poll_rpc(binding->principal,*consumer);
+                if(observed&&observed->packet&&observed->packet->raw){
+                    const auto& packet=observed->packet;
                     auto r=failure(packet->status,DeliveryState::response_received);r.result.attempts=1;
                     auto payload=std::make_shared<ex::Payload>();payload->raw=*packet->raw;
                     payload->json_valid=!packet->binary&&qxs::parse_json(payload->raw).has_value();
@@ -406,11 +409,10 @@ namespace quaxis::gateway::access {
                            (proof==CommandState::rejected&&packet->status==Status::exchange_rejected))state=proof;}
                     return finish(std::move(r),state);
                 }
-                auto state=engine.state(binding->principal,*consumer);
-                if(!state||state->terminal){
+                if(!observed||observed->state.terminal){
                     (void)engine.unsubscribe(binding->principal,*consumer);
                     const bool sent=binding->wire_admitted.load(std::memory_order_acquire);
-                    return finish(failure(state?state->status:Status::unavailable,sent?DeliveryState::possibly_sent:DeliveryState::not_sent),
+                    return finish(failure(observed?observed->state.status:Status::unavailable,sent?DeliveryState::possibly_sent:DeliveryState::not_sent),
                         sent?CommandState::unknown_outcome:CommandState::not_sent);
                 }
                 if(!qxs::ops::check(control)||!binding->authorized()){

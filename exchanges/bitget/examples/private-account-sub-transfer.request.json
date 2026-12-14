@@ -1,0 +1,8 @@
+{
+  "fromType": "uta",
+  "toType": "spot",
+  "amount": "10.2500",
+  "coin": "USDT",
+  "fromUserId": "101",
+  "toUserId": "100"
+}

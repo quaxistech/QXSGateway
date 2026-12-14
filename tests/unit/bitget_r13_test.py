@@ -18,9 +18,9 @@ class R13(unittest.TestCase):
     def schema(self,n):
         schema=load(EX/'schemas'/n);Validator.check_schema(schema);return Validator(schema)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r14')
-        self.assertEqual(len(self.ops),239);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),239)
-        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):231,('POST','read'):4,('POST','write'):4})
+        self.assertEqual(self.manifest['revision'],'bitget-2026-12-14-r15')
+        self.assertEqual(len(self.ops),245);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),245)
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):232,('POST','read'):4,('POST','write'):4,('POST','transfer'):2,('POST','admin'):3})
         self.assertEqual({r['id'] for r in load(EX/'coverage.json')},set(self.ops))
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated']);self.assertEqual(len(self.new),3)
     def test_sources_and_shapes(self):
@@ -65,8 +65,8 @@ class R13(unittest.TestCase):
     def test_boundaries(self):
         self.assertEqual({id for id,o in self.ops.items() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'})
         self.assertNotIn('bitget.uta.trade.batch-modify-order',self.ops)
-        self.assertNotIn('bitget.uta.account.transfer',self.ops)
+        self.assertEqual(self.ops['bitget.uta.account.transfer']['effect'],'transfer')
         self.assertNotIn('bitget.uta.broker.query-sub-apikey',self.ops)
         registry=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text()
-        self.assertIn('{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13"}',registry)
+        self.assertIn('{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14"}',registry)
 if __name__=='__main__':unittest.main(verbosity=2)

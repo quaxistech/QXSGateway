@@ -25,6 +25,9 @@ namespace quaxis::gateway::access {
     struct Grant {
         std::string operation, account_ref, credential;
         Effect effect=Effect::unspecified;
+        // Направленные UID пары, только для Bitget master sub-transfer.
+        // Пустой набор не предоставляет никаких межаккаунтных прав.
+        std::set<std::pair<std::string,std::string>> transfer_pairs{};
         bool operator==(const Grant&) const=default;
     };
     struct Identity {
@@ -49,6 +52,7 @@ namespace quaxis::gateway::access {
     struct Authorization {
         const Account* account=nullptr;
         const Credential* credential=nullptr;
+        const Grant* grant=nullptr; // borrowed from immutable Policy
     };
     // Отдельные registry и store: account/alias никогда не владеют
     // ключевым материалом. Изменяемые контейнеры доступны только parser;

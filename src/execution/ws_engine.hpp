@@ -33,6 +33,13 @@ namespace quaxis::gateway::execution {
         bool terminal=false;
         std::size_t queued=0;
     };
+    // Состояние и ответ RPC наблюдаются под одной блокировкой.
+    // terminal=true с packet означает финальный ответ, а не обрыв.
+    // queued — число оставшихся пакетов после извлечения.
+    struct WsRpcPoll {
+        WsConsumerState state;
+        std::optional<WsPacket> packet;
+    };
     // Диагностика хранит только доверенные идентификаторы и машинные
     // причины. Ни одного байта полученного или отправленного payload.
     struct WsDiagnostic {
@@ -75,6 +82,8 @@ namespace quaxis::gateway::execution {
             std::shared_ptr<WsBinding> binding={});
         [[nodiscard]] std::optional<WsConsumerState> state(std::string_view principal,std::uint64_t consumer) const;
         [[nodiscard]] std::optional<WsPacket> next(std::string_view principal,std::uint64_t consumer);
+        // Только для RPC; сначала обработать packet, затем terminal.
+        [[nodiscard]] std::optional<WsRpcPoll> poll_rpc(std::string_view principal,std::uint64_t consumer);
         [[nodiscard]] bool unsubscribe(std::string_view principal,std::uint64_t consumer);
         [[nodiscard]] WsStats statistics() const;
         [[nodiscard]] std::vector<WsDiagnostic> diagnostics() const;

@@ -4,6 +4,7 @@
 #include <qxs/json.hpp>
 #include <openssl/crypto.h>
 #include <algorithm>
+#include <array>
 #include <set>
 #include <string_view>
 #include <vector>
@@ -15,7 +16,7 @@ namespace quaxis::gateway::bitget {
         using access::CommandScope;
         namespace bj=boost::json;
         using Claims=std::set<std::string,std::less<>>;
-        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-13-r14";
+        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-14-r15";
         constexpr std::string_view info_id="bitget.uta.account.info", info_path="/api/v3/account/info";
         struct Credentials {std::string_view algorithm,key,passphrase,secret;};
         std::optional<std::string_view> line(std::string_view& input) noexcept {
@@ -95,6 +96,10 @@ namespace quaxis::gateway::bitget {
                 const auto permission=view(item);
                 if(permission=="uta_mgt"){
                     claims.emplace(permission);
+                    if(view(*type)=="read-and-write"){
+                        claims.emplace("uta_mgt_write");
+                        if(account.id==master.id)claims.emplace("uta_mgt_master_write");
+                    }
                     // Только подтверждённая принадлежность ключа master.
                     if(account.id==master.id)claims.emplace("uta_mgt_master");
                 }else if(permission=="copy_futures_order"||permission=="copy_futures_position"){
@@ -291,8 +296,140 @@ namespace quaxis::gateway::bitget {
             const auto hash=access::digest(symbol);
             return hash&&*hash==child->second?CommandState::confirmed:CommandState::unknown_outcome;
         }
+        // Нормализация для evidence; на проводе сохраняется исходная сумма.
+        std::optional<std::string> transfer_amount(std::string_view amount){
+            if(amount.empty()||amount.size()>64U||amount.front()=='.'||amount.back()=='.')return {};
+            bool dot=false,nonzero=false;
+            for(char c:amount){if(c=='.'&&!dot){dot=true;continue;}if(c<'0'||c>'9')return {};nonzero|=c!='0';}
+            if(!nonzero)return {};
+            while(amount.size()>1U&&amount.front()=='0'&&amount[1]!='.')amount.remove_prefix(1);
+            if(dot){while(amount.back()=='0')amount.remove_suffix(1);if(amount.back()=='.')amount.remove_suffix(1);}
+            return std::string(amount);
+        }
+        bool transfer_uid(std::string_view uid) noexcept {
+            return !uid.empty()&&uid.size()<=20U&&std::ranges::all_of(uid,[](char c){return c>='0'&&c<='9';});
+        }
+        std::string_view transfer_type(std::string_view s) noexcept {
+            // В описании history unified, в официальном примере uta.
+            if(s=="uta"||s=="unified")return "uta";
+            return s=="spot"?s:std::string_view{};
+        }
+        std::optional<std::string> transfer_digest(const bj::object& data){
+            const auto from=transfer_type(field(data,"fromType")),to=transfer_type(field(data,"toType"));
+            auto amount=transfer_amount(field(data,"amount"));auto coin=std::string(field(data,"coin"));
+            if(from.empty()||to.empty()||!amount||!valid_identifier(coin,32U))return {};
+            for(char& c:coin)if(c>='a'&&c<='z')c=static_cast<char>(c-'a'+'A');
+            std::string ns="QXG-BITGET-TRANSFER-EVIDENCE-1";
+            for(std::string_view value:{from,to,std::string_view(*amount),std::string_view(coin)})append_scope(ns,value);
+            auto hex=access::digest(ns);if(!hex)return {};
+            auto bytes=qxs::encoding::hex_decode(*hex);if(!bytes)return {};
+            auto result=qxs::encoding::base64_encode(*bytes,qxs::encoding::Base64::url_unpadded);
+            if(!result||result->size()!=43U)return {};
+            return std::move(*result);
+        }
+        struct TransferReference {char kind;std::string_view oid,from,to,hash;};
+        std::optional<TransferReference> parse_transfer_ref(std::string_view ref){
+            if(ref.size()<2U||ref[1]!='.'||(ref[0]!='m'&&ref[0]!='s')||!valid_identifier(ref,access::single_reference_limit))return {};
+            const char kind=ref[0];ref.remove_prefix(2);std::array<std::string_view,4> parts{};
+            for(std::size_t i=0;i<parts.size();++i){const auto dot=ref.find('.');
+                if(i+1U==parts.size()){if(dot!=ref.npos)return {};parts[i]=ref;}
+                else{if(dot==ref.npos)return {};parts[i]=ref.substr(0,dot);ref.remove_prefix(dot+1U);}}
+            if(parts[0].size()!=32U||!std::ranges::all_of(parts[0],[](char c){return hex_digits.find(c)!=hex_digits.npos;})||
+                !transfer_uid(parts[1])||!transfer_uid(parts[2])||parts[3].size()!=43U)return {};
+            auto decoded=qxs::encoding::base64_decode(parts[3],qxs::encoding::Base64::url_unpadded,32U);
+            if(!decoded||decoded->size()!=32U)return {};
+            return TransferReference{kind,parts[0],parts[1],parts[2],parts[3]};
+        }
+        std::expected<std::string,Status> bind_transfer(catalog::PreparedHttp& p,const CommandScope& scope,std::string_view uid){
+            auto doc=qxs::parse_json(p.body);const bool sub=p.path=="/api/v3/account/sub-transfer";
+            if((!sub&&p.path!="/api/v3/account/transfer")||!doc||!doc->is_object()||!transfer_uid(uid)||!valid_identifier(scope.command_id))return std::unexpected(Status::invalid_request);
+            auto& data=doc->as_object();const std::string from(sub?field(data,"fromUserId"):uid),to(sub?field(data,"toUserId"):uid);
+            auto hash=transfer_digest(data);if(!hash||!transfer_uid(from)||!transfer_uid(to))return std::unexpected(Status::invalid_request);
+            std::string ns="QXG-BITGET-TRANSFER-1";
+            for(std::string_view value:{std::string_view(scope.principal),std::string_view(scope.exchange),std::string_view(scope.profile),std::string_view(scope.account),std::string_view(scope.environment),uid,std::string_view(scope.command_id)})append_scope(ns,value);
+            auto digest=access::digest(ns);if(!digest||digest->size()!=64U)return std::unexpected(Status::internal_error);
+            const auto oid=digest->substr(0,32);if(data.if_contains("clientOid")&&field(data,"clientOid")!=oid)return std::unexpected(Status::invalid_request);
+            const auto ref=std::string(from==uid?"m.":"s.")+oid+"."+from+"."+to+"."+*hash;
+            if(!parse_transfer_ref(ref))return std::unexpected(Status::invalid_request);
+            const auto borrow=data.if_contains("allowBorrow")?std::string(field(data,"allowBorrow")):std::string("no");
+            data.stable_erase("clientOid");data.stable_erase("allowBorrow");data["clientOid"]=oid;data["allowBorrow"]=borrow;
+            p.body=bj::serialize(data);return ref;
+        }
+        bool transfer_authorized(const access::Authorization& authz,std::string_view token,bool sub){
+            const auto ref=parse_transfer_ref(token);
+            if(!ref||!authz.account||!authz.grant||authz.account->id!=authz.account->master||(ref->kind=='m')!=(ref->from==authz.account->uid))return false;
+            if(!sub)return ref->from==authz.account->uid&&ref->to==authz.account->uid;
+            return authz.grant->transfer_pairs.contains({std::string(ref->from),std::string(ref->to)});
+        }
+        std::expected<std::string,Status> transfer_query(std::string_view token){
+            auto ref=parse_transfer_ref(token);if(!ref)return std::unexpected(Status::invalid_request);
+            bj::object params{{"clientOid",ref->oid},{"role","initiator"},{"limit","100"}};
+            if(ref->kind=='s')params["subUid"]=ref->from;
+            return bj::serialize(params);
+        }
+        CommandState transfer_evidence(const execution::HttpResult& result,std::string_view token){
+            const auto ref=parse_transfer_ref(token);
+            if(!ref||result.status!=Status::ok||!result.payload||!result.payload->json_valid)return CommandState::unknown_outcome;
+            qxs::JsonLimits limits;limits.max_bytes=1024U*1024U;limits.max_depth=16U;limits.max_nodes=8192U;
+            const auto doc=qxs::parse_json(result.payload->raw,limits);
+            if(!doc||!doc->is_object())return CommandState::unknown_outcome;
+            const auto* data=doc->as_object().if_contains("data");if(!data||!data->is_object())return CommandState::unknown_outcome;
+            const auto* rows=data->as_object().if_contains("list");if(!rows||!rows->is_array()||rows->as_array().size()>100U)return CommandState::unknown_outcome;
+            std::optional<CommandState> terminal;
+            for(const auto& row:rows->as_array()){
+                if(!row.is_object())return CommandState::unknown_outcome;
+                const auto& d=row.as_object();if(field(d,"clientOid")!=ref->oid)continue;
+                if(terminal||field(d,"fromUserId")!=ref->from||field(d,"toUserId")!=ref->to||!order_id_valid(field(d,"transferId")))return CommandState::unknown_outcome;
+                const auto hash=transfer_digest(d);if(!hash||*hash!=ref->hash)return CommandState::unknown_outcome;
+                const auto status=field(d,"status");
+                if(status=="Successful")terminal=CommandState::confirmed;
+                else if(status=="Failed")terminal=CommandState::rejected;
+                else return CommandState::unknown_outcome;
+            }
+            return terminal.value_or(CommandState::unknown_outcome);
+        }
+        // Для setter CONFIRMED означает наблюдение целевого состояния,
+        // а не причинную атрибуцию конкретному HTTP запросу.
+        struct SettingReference {char kind;std::string_view uid,value;};
+        std::optional<SettingReference> parse_setting_ref(std::string_view token){
+            if(token.size()<4U||token[1]!='.')return {};
+            const auto kind=token[0];token.remove_prefix(2);const auto dot=token.find('.');
+            if(dot==token.npos||!transfer_uid(token.substr(0,dot)))return {};
+            const auto uid=token.substr(0,dot),value=token.substr(dot+1U);
+            if((kind=='h'&&(value=="one_way_mode"||value=="hedge_mode"))||(kind=='r'&&(value=="manual"||value=="auto"))||(kind=='d'&&(value=="on"||value=="off")))return SettingReference{kind,uid,value};
+            return {};
+        }
+        std::expected<std::string,Status> bind_setting(catalog::PreparedHttp& p,const CommandScope&,std::string_view uid){
+            auto doc=qxs::parse_json(p.body);if(!doc||!doc->is_object())return std::unexpected(Status::invalid_request);
+            const auto& data=doc->as_object();char kind;std::string_view value;
+            if(p.path=="/api/v3/account/set-hold-mode"){kind='h';value=field(data,"holdMode");}
+            else if(p.path=="/api/v3/account/set-repay-mode"){kind='r';value=field(data,"repayMode");}
+            else if(p.path=="/api/v3/account/switch-deduct"){kind='d';value=field(data,"deduct");}
+            else return std::unexpected(Status::invalid_request);
+            auto token=std::string(1,kind)+"."+std::string(uid)+"."+std::string(value);
+            if(!parse_setting_ref(token))return std::unexpected(Status::invalid_request);
+            return token;
+        }
+        std::expected<std::string,Status> setting_query(std::string_view token){
+            if(!parse_setting_ref(token))return std::unexpected(Status::invalid_request);
+            return std::string("{}");
+        }
+        bool setting_authorized(const access::Authorization& authz,std::string_view token,char kind){
+            const auto ref=parse_setting_ref(token);return ref&&ref->kind==kind&&authz.account&&ref->uid==authz.account->uid;
+        }
+        CommandState setting_evidence(const execution::HttpResult& result,std::string_view token){
+            const auto ref=parse_setting_ref(token);
+            if(!ref||result.status!=Status::ok||!result.payload||!result.payload->json_valid)return CommandState::unknown_outcome;
+            qxs::JsonLimits limits;limits.max_bytes=1024U*1024U;limits.max_depth=16;limits.max_nodes=32768U;
+            const auto doc=qxs::parse_json(result.payload->raw,limits);
+            if(!doc||!doc->is_object())return CommandState::unknown_outcome;
+            const auto* data=doc->as_object().if_contains("data");if(!data||!data->is_object())return CommandState::unknown_outcome;
+            const auto& d=data->as_object();if(ref->kind!='d'&&field(d,"uid")!=ref->uid)return CommandState::unknown_outcome;
+            return field(d,ref->kind=='h'?"holdMode":ref->kind=='r'?"repayMode":"deduct")==ref->value?CommandState::confirmed:CommandState::unknown_outcome;
+        }
         struct Reviewed {const char* id;const char* path;const char* permission;};
         constexpr Reviewed reads[]{
+            {"bitget.uta.account.withdraw-address","/api/v3/account/withdraw-address","signed-key"},
             {"bitget.uta.stockplus.asset.account","/api/v3/stockplus/asset/account","signed-key"},
             {"bitget.uta.stockplus.asset.cash-flow","/api/v3/stockplus/asset/cash-flow","signed-key"},
             {"bitget.uta.stockplus.asset.stock-position","/api/v3/stockplus/asset/stock-position","signed-key"},
@@ -478,6 +615,15 @@ namespace quaxis::gateway::bitget {
             {"bitget.uta.trade.grid.validate-neutral","/api/v3/trade/grid/validate-neutral","uta_trade_write"},
             {"bitget.uta.account.max-open-available","/api/v3/account/max-open-available","uta_trade"},
         };
+        constexpr Reviewed transfers[]{
+            {"bitget.uta.account.transfer","/api/v3/account/transfer","uta_mgt_master_write"},
+            {"bitget.uta.account.sub-transfer","/api/v3/account/sub-transfer","uta_mgt_master_write"},
+        };
+        constexpr Reviewed settings[]{
+            {"bitget.uta.account.set-hold-mode","/api/v3/account/set-hold-mode","uta_mgt_write"},
+            {"bitget.uta.account.set-repay-mode","/api/v3/account/set-repay-mode","uta_mgt_write"},
+            {"bitget.uta.account.switch-deduct","/api/v3/account/switch-deduct","uta_mgt_write"},
+        };
         constexpr Reviewed writes[]{
             {"bitget.uta.trade.place-batch","/api/v3/trade/place-batch","uta_trade_write"},
             {"bitget.uta.trade.cancel-batch","/api/v3/trade/cancel-batch","uta_trade_write"},
@@ -494,8 +640,14 @@ namespace quaxis::gateway::bitget {
             const bool write=p.identity.effect==Effect::write&&p.method==catalog::Method::post&&p.query.empty()&&
                 !p.body.empty()&&p.content_type=="application/json"&&
                 std::ranges::any_of(writes,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;});
+            const bool transfer=p.identity.effect==Effect::transfer&&p.method==catalog::Method::post&&p.query.empty()&&
+                !p.body.empty()&&p.content_type=="application/json"&&
+                std::ranges::any_of(transfers,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;});
+            const bool setting=p.identity.effect==Effect::admin&&p.method==catalog::Method::post&&p.query.empty()&&
+                !p.body.empty()&&p.content_type=="application/json"&&
+                std::ranges::any_of(settings,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;});
             if(p.identity.exchange!="bitget"||p.identity.profile!="uta-v3"||p.identity.environment!=Environment::live||
-                p.identity.access!=Access::private_account||(!read&&!write&&!post_read)||
+                p.identity.access!=Access::private_account||(!read&&!write&&!post_read&&!transfer&&!setting)||
                 p.origin!="https://api.bitget.com"||!p.path.starts_with("/api/v3/")||!p.headers.empty()||
                 time.timestamp_ms<946684800000LL||time.timestamp_ms>4102444800000LL||time.uncertainty<0ms||time.uncertainty>2s)
                 return std::unexpected(Status::config_error);
@@ -569,8 +721,32 @@ namespace quaxis::gateway::bitget {
                 };
                 c.reconciliation->parameters=batch_order_query;c.reconciliation->evidence=batch_order_evidence;
             }
-            else c.reconciliation->compatible_revisions={"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13"};
-            if(batch)c.reconciliation->compatible_revisions={"bitget-2026-12-13-r13"};
+            else c.reconciliation->compatible_revisions={"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14"};
+            if(batch)c.reconciliation->compatible_revisions={"bitget-2026-12-13-r13","bitget-2026-12-13-r14"};
+            out->emplace(c.operation,std::move(c));
+        }
+        for(const auto& row:transfers){
+            access::PrivateContract c;c.operation=row.id;c.exchange="bitget";c.profile="uta-v3";
+            c.revision=revision;c.auth=auth;c.time_profile="uta-v3";c.path=row.path;c.time_operation="bitget.uta.market.time";
+            c.method=catalog::Method::post;c.effect=Effect::transfer;c.environment=Environment::live;
+            c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
+            c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
+            c.bind_write=bind_transfer;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
+            c.reconciliation=access::ReconciliationRule{"bitget.uta.account.sub-transfer-record",transfer_query,transfer_evidence,{}};
+            const bool sub=c.path=="/api/v3/account/sub-transfer";
+            c.reconciliation->authorize_reference=[sub](const access::Authorization& authz,std::string_view ref){return transfer_authorized(authz,ref,sub);};
+            out->emplace(c.operation,std::move(c));
+        }
+        for(const auto& row:settings){
+            access::PrivateContract c;c.operation=row.id;c.exchange="bitget";c.profile="uta-v3";
+            c.revision=revision;c.auth=auth;c.time_profile="uta-v3";c.path=row.path;c.time_operation="bitget.uta.market.time";
+            c.method=catalog::Method::post;c.effect=Effect::admin;c.environment=Environment::live;
+            c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
+            c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
+            c.bind_write=bind_setting;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
+            const char kind=c.path=="/api/v3/account/switch-deduct"?'d':c.path=="/api/v3/account/set-repay-mode"?'r':'h';
+            c.reconciliation=access::ReconciliationRule{kind=='d'?"bitget.uta.account.deduct-info":"bitget.uta.account.settings",setting_query,setting_evidence,{}};
+            c.reconciliation->authorize_reference=[kind](const access::Authorization& authz,std::string_view ref){return setting_authorized(authz,ref,kind);};
             out->emplace(c.operation,std::move(c));
         }
         return out;

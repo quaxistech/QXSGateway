@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "holdMode": {
+      "type": "string",
+      "enum": [
+        "one_way_mode",
+        "hedge_mode"
+      ]
+    }
+  },
+  "required": [
+    "holdMode"
+  ],
+  "additionalProperties": false
+}

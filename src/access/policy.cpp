@@ -104,10 +104,26 @@ namespace quaxis::gateway::access {
                 else if(id.uid)require(!token_uids.contains(*id.uid)&&default_uids.insert(*id.uid).second);
                 if(const auto* v=a.if_contains("admin")){require(v->is_bool());id.admin=v->as_bool();}
                 for(const auto& g:array(a,"grants",4096)){
-                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect"});
+                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs"});
                     Grant v{identifier(go,"operation"),optional(go,"account_ref"),optional(go,"credential"),effect(get(go,"effect"))};
                     if(v.account_ref.empty())require(v.credential.empty()&&v.effect==Effect::read);
                     else{const auto ref=p.accounts_.refs_.find(v.account_ref);const auto cred=p.credentials_.credentials_.find(v.credential);require(ref!=p.accounts_.refs_.end()&&cred!=p.credentials_.credentials_.end()&&cred->second.account==ref->second&&cred->second.effects.contains(v.effect));}
+                    if(const auto* pairs=go.if_contains("transfer_pairs")){
+                        require(v.operation=="bitget.uta.account.sub-transfer"&&v.effect==Effect::transfer&&!v.account_ref.empty());
+                        const auto* owner=p.accounts_.resolve(v.account_ref);
+                        require(owner&&owner->id==owner->master&&owner->exchange=="bitget"&&owner->profile=="uta-v3"&&pairs->is_array()&&pairs->as_array().size()<=4096U&&!pairs->as_array().empty());
+                        const auto valid_uid=[&](std::string_view uid){
+                            return !uid.empty()&&uid.size()<=20U&&std::ranges::all_of(uid,[](char c){return c>='0'&&c<='9';})&&
+                                std::ranges::any_of(p.accounts_.accounts_,[&](const auto& entry){const auto& candidate=entry.second;return candidate.uid==uid&&candidate.master==owner->id&&candidate.exchange==owner->exchange&&candidate.environment==owner->environment&&candidate.profile=="uta-v3";});
+                        };
+                        for(const auto& item_pair:pairs->as_array()){
+                            const auto& pair=item_pair.as_object();fields(pair,{"from_uid","to_uid"});
+                            auto from=get(pair,"from_uid"),to=get(pair,"to_uid");
+                            require(valid_uid(from)&&valid_uid(to)&&!(from==owner->uid&&to==owner->uid)&&v.transfer_pairs.emplace(std::move(from),std::move(to)).second);
+                        }
+                    }
+                    // Никакого неявного wildcard для master key.
+                    if(v.operation=="bitget.uta.account.sub-transfer")require(!v.transfer_pairs.empty());
                     require(std::none_of(id.grants.begin(),id.grants.end(),[&](const Grant& old){return old.operation==v.operation&&old.account_ref==v.account_ref&&old.effect==v.effect;}));id.grants.push_back(std::move(v));
                 }
                 require(p.principals_.emplace(id.id,id).second);
@@ -150,7 +166,7 @@ namespace quaxis::gateway::access {
             if(op.access!=Access::private_account||ref.empty())break;
             const auto* a=accounts_.resolve(ref);const auto* c=credentials_.find(g.credential);
             if(!a||!c||a->exchange!=op.exchange||(a->profile!=op.profile&&!a->additional_profiles.contains(op.profile))||a->environment!=op.environment||c->account!=a->id||!c->effects.contains(op.effect))break;
-            return Authorization{a,c};
+            return Authorization{a,c,&g};
         }
         return std::unexpected(Status::access_denied);
     }
@@ -163,7 +179,10 @@ namespace quaxis::gateway::access {
         // явный контролируемый restart, отзыв и rotation — через reload.
         for(const auto& [id,p]:next.principals_){
             const auto* old=principal(id);if(!old||p.uid!=old->uid||p.certificate!=old->certificate||(!old->admin&&p.admin))return false;
-            for(const auto& g:p.grants)if(std::find(old->grants.begin(),old->grants.end(),g)==old->grants.end())return false;
+            for(const auto& g:p.grants){
+                const auto before=std::find_if(old->grants.begin(),old->grants.end(),[&](const Grant& entry){return entry.operation==g.operation&&entry.account_ref==g.account_ref&&entry.credential==g.credential&&entry.effect==g.effect;});
+                if(before==old->grants.end()||!std::includes(before->transfer_pairs.begin(),before->transfer_pairs.end(),g.transfer_pairs.begin(),g.transfer_pairs.end()))return false;
+            }
         }
         // Нельзя перепривязать стабильный account/credential ID или alias.
         // Новые объекты также требуют restart: это не даёт удалить ID,

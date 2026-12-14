@@ -1,0 +1,72 @@
+{
+  "review_complete": false,
+  "activated": false,
+  "records": [
+    {
+      "id": "bitget.uta.account.transfer",
+      "group": "account",
+      "source_id": "depositWithdrawalTransfer",
+      "source_sha256": "42f516b7442f5f35a63fc445fb211fe11b910627a0671bcb38336fe0142c1fc2",
+      "fixture": "private-account-transfer",
+      "permission": "uta_mgt_master_write",
+      "documented_rate": 5,
+      "review_complete": false,
+      "local_restriction": "Only UTA and funding (spot); master key and explicit pair where applicable; generated clientOid."
+    },
+    {
+      "id": "bitget.uta.account.sub-transfer",
+      "group": "account",
+      "source_id": "depositWithdrawalSubAccountTransfer",
+      "source_sha256": "a64807ac2faac27cea5e941273daec7dd0eb7fbac7b4d4126c96d4468ea048a5",
+      "fixture": "private-account-sub-transfer",
+      "permission": "uta_mgt_master_write",
+      "documented_rate": 5,
+      "review_complete": false,
+      "local_restriction": "Only UTA and funding (spot); master key and explicit pair where applicable; generated clientOid."
+    },
+    {
+      "id": "bitget.uta.account.set-hold-mode",
+      "group": "account",
+      "source_id": "accountSettingsChangePositionMode",
+      "source_sha256": "9fba4edabd153294fedda03383c485be26b56949dedc4e60d1d32144dccbd289",
+      "fixture": "private-account-set-hold-mode",
+      "permission": "uta_mgt_write",
+      "documented_rate": 10,
+      "review_complete": false,
+      "local_restriction": "Desired-state setter, own UID only."
+    },
+    {
+      "id": "bitget.uta.account.set-repay-mode",
+      "group": "account",
+      "source_id": "marginBorrowSetRepayMode",
+      "source_sha256": "530e4dce2177a4855ad8f8add5eb0c0ed4c66a6fa72fae64bf4f990f9494e5bc",
+      "fixture": "private-account-set-repay-mode",
+      "permission": "uta_mgt_write",
+      "documented_rate": 1,
+      "review_complete": false,
+      "local_restriction": "Desired-state setter, own UID only."
+    },
+    {
+      "id": "bitget.uta.account.switch-deduct",
+      "group": "account",
+      "source_id": "accountSettingsSwitchDeduct",
+      "source_sha256": "c8eb2051aa74fc764ba751f0f721fb6657f19f780f1354ed5e421c4dc794c33b",
+      "fixture": "private-account-switch-deduct",
+      "permission": "uta_mgt_write",
+      "documented_rate": 1,
+      "review_complete": false,
+      "local_restriction": "Desired-state setter, own UID only."
+    },
+    {
+      "id": "bitget.uta.account.withdraw-address",
+      "group": "account",
+      "source_id": "depositWithdrawalGetWithdrawAddress",
+      "source_sha256": "448b46d4c7961f29a7230e6029c4a0564d24b3a5a31fed80b0a3306ce4f80edc",
+      "fixture": "private-account-withdraw-address",
+      "permission": "signed-key",
+      "documented_rate": 1,
+      "review_complete": false,
+      "local_restriction": "Explicit read ACL, wallet entitlement verified by provider."
+    }
+  ]
+}

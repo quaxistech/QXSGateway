@@ -68,6 +68,9 @@ namespace quaxis::gateway::access {
         // Пакет разбивается на независимые ссылки только доверенным адаптером.
         // Все дочерние результаты должны быть доказаны; частичный успех не terminal.
         std::function<std::expected<std::vector<std::string>,Status>(std::string_view)> expand_references{};
+        // Дополнительная предметная ACL на durable reference. Выполняется до
+        // proof/intent/send и при восстановлении с актуальной политикой.
+        std::function<bool(const Authorization&,std::string_view)> authorize_reference{};
     };
     struct AccountProofRule {
         std::string read_operation,read_path,permission;

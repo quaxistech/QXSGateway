@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "regular",
+        "EVM",
+        "universal",
+        "internal"
+      ]
+    },
+    "limit": {
+      "type": "string",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ]
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

@@ -18,10 +18,10 @@ class R14(unittest.TestCase):
     def schema(self,n):
         s=load(EX/'schemas'/n);V.check_schema(s);return V(s)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-13-r14')
-        self.assertEqual(len(self.ops),239);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),239)
+        self.assertEqual(self.manifest['revision'],'bitget-2026-12-14-r15')
+        self.assertEqual(len(self.ops),245);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),245)
         self.assertEqual(len(self.new),21);self.assertFalse(self.review['activated']);self.assertFalse(self.review['review_complete'])
-        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):231,('POST','read'):4,('POST','write'):4})
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):232,('POST','read'):4,('POST','write'):4,('POST','transfer'):2,('POST','admin'):3})
         self.assertEqual({o['path'] for o in self.ops.values() if o['path'].startswith('/api/v3/stockplus/')},{r['path'] for (group,_),r in self.source.items() if group=='stock-plus' and r['method']=='GET'})
     def test_sources(self):
         for id,r in self.new.items():

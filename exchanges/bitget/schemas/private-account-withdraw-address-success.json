@@ -1,0 +1,87 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "addressList": {
+          "description": "Address book list",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "address": {
+                "description": "Withdrawal address. When `type=internal`, this field returns UID, phone number, or email",
+                "type": "string",
+                "minLength": 1
+              },
+              "chain": {
+                "description": "Chain name",
+                "type": "string"
+              },
+              "coin": {
+                "description": "Coin name",
+                "type": "string"
+              },
+              "countryCode": {
+                "description": "Country code. Only returned when `internalType=mobile`",
+                "type": "string"
+              },
+              "createdTime": {
+                "description": "Creation time (Unix timestamp in milliseconds)",
+                "type": "string"
+              },
+              "internalType": {
+                "description": "Internal transfer type: `uid` UID / `mobile` Phone number / `email` Email. Only has a value when `type=internal`",
+                "type": "string"
+              },
+              "label": {
+                "description": "Address label (user-defined)",
+                "type": "string"
+              },
+              "memo": {
+                "description": "Memo. Required for some chains (e.g. XRP, EOS). Empty string if not applicable",
+                "type": "string"
+              },
+              "type": {
+                "description": "Address book type: `regular` Regular address / `EVM` EVM address / `universal` Universal address / `internal` Internal address",
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "address",
+              "type"
+            ]
+          }
+        },
+        "cursor": {
+          "description": "Cursor ID for next page pagination",
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "addressList",
+        "cursor"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

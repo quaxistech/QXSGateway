@@ -168,6 +168,17 @@ namespace quaxis::gateway::bitget
         bool validate_order_write(std::string_view path,const bj::object& params) noexcept {
             const auto present=[&](std::string_view field){return params.if_contains(field)!=nullptr;};
             const auto str=[&](std::string_view field){return text_field(params,field);};
+            if(path=="/api/v3/account/transfer"||path=="/api/v3/account/sub-transfer"){
+                const auto type=[](std::string_view s){return s=="uta"||s=="spot";};
+                const auto uid=[](std::string_view s){return !s.empty()&&s.size()<=20U&&std::ranges::all_of(s,[](char c){return c>='0'&&c<='9';});};
+                if(!type(str("fromType"))||!type(str("toType"))||!positive_decimal(str("amount"))||str("amount").size()>64U||!valid_identifier(str("coin"),32U))return false;
+                if(present("clientOid")&&(str("clientOid").size()!=32U||!std::ranges::all_of(str("clientOid"),[](char c){return (c>='0'&&c<='9')||(c>='a'&&c<='f');})))return false;
+                if(path=="/api/v3/account/sub-transfer"){
+                    if(!uid(str("fromUserId"))||!uid(str("toUserId")))return false;
+                    return str("fromUserId")!=str("toUserId")||str("fromType")!=str("toType");
+                }
+                return str("fromType")!=str("toType");
+            }
             if(path=="/api/v3/trade/place-batch"||path=="/api/v3/trade/cancel-batch"){
                 const auto* orders=params.if_contains("orders");
                 if(!orders||!orders->is_array()||orders->as_array().empty()||orders->as_array().size()>20U)return false;
@@ -425,6 +436,8 @@ namespace quaxis::gateway::bitget
             return validate_order_write(path,params);
         }
         if(op.method!=catalog::Method::get)return true;
+        if(path=="/api/v3/account/withdraw-address")return bounded(params,"limit",10U)&&
+            (!params.if_contains("coin")||!params.if_contains("type")||text_field(params,"type")=="regular");
         if(path.starts_with("/api/v3/stockplus/"))return validate_stockplus(path,params);
         for(const auto& rule:r12_reads)if(path==rule.path)return validate_specialized_read(rule,params);
         if(!validate_r11_read(path,params))return false;
