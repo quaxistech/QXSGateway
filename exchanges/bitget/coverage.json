@@ -1818,5 +1818,145 @@
     "verified_at": "2026-12-14",
     "status": "DOCUMENTED",
     "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No separate read-back of permanent deposit routing; do not call deposit-address to infer the outcome."
+  },
+  {
+    "id": "bitget.uta.cfd.account.transfer",
+    "source": "https://www.bitget.com/docs/catalog/cfd-account/cfd-account",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Explicit same-UID internal product transfer only, no target UID or withdrawal address. No pre-dispatch correlated identifier; return schema-validated ACK only to original authorized principal, never replay; external reconciliation."
+  },
+  {
+    "id": "bitget.uta.cfd.trade.cancel-all",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.cfd.trade.cancel-order",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.cfd.trade.close-all-positions",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.cfd.trade.close-positions",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.cfd.trade.modify-order",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.cfd.trade.place-order",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.copy.futures.cancel-tpsl",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.copy.futures.close-all",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.copy.futures.close-positions",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.copy.futures.copy-transfer",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Explicit same-UID internal product transfer only, no target UID or withdrawal address. No pre-dispatch correlated identifier; return schema-validated ACK only to original authorized principal, never replay; external reconciliation."
+  },
+  {
+    "id": "bitget.uta.copy.futures.follower-settings",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target. The exact create-copy grant includes documented automatic allocation from the caller account; separate transfer commands require transfer grant."
+  },
+  {
+    "id": "bitget.uta.copy.futures.modify-follower-settings",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.copy.futures.modify-tpsl",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.copy.futures.place-tpsl",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Explicit same-UID internal product transfer only, no target UID or withdrawal address. No pre-dispatch correlated identifier; return schema-validated ACK only to original authorized principal, never replay; external reconciliation."
+  },
+  {
+    "id": "bitget.uta.copy.futures.unfollow",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target. Structured catalog instant_close vs legacy UTA market_close; explicit immediate-close token not accepted until provider confirmation. Common follow_close and omission accepted."
+  },
+  {
+    "id": "bitget.uta.loan.borrow",
+    "source": "https://www.bitget.com/docs/catalog/crypto-loans",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.loan.repay",
+    "source": "https://www.bitget.com/docs/catalog/crypto-loans",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.loan.revise-pledge",
+    "source": "https://www.bitget.com/docs/catalog/crypto-loans",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
   }
 ]

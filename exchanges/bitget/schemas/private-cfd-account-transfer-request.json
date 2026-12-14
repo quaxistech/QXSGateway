@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "accountType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Account type<br/>`funding`: Spot/Funding account<br/>`uta`: Unified Trading Account",
+      "enum": [
+        "funding",
+        "uta"
+      ]
+    },
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Amount to transfer"
+    },
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Coin to transfer"
+    },
+    "direction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Transfer direction<br/>`in`: Deposit into the CFD account<br/>`out`: Withdraw from the CFD account",
+      "enum": [
+        "in",
+        "out"
+      ]
+    }
+  },
+  "required": [
+    "coin",
+    "amount",
+    "accountType",
+    "direction"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Transfer amount"
+    },
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Transfer coin"
+    },
+    "inAccountType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 15,
+      "description": "Source account type for transfer-in. Multiple values separated by commas.\n\n`funding` Spot/funding account\n\n`uta` Unified account\n\n`otc` OTC account\n\nIf not specified, all account types are selected. Deduction order: funding account → OTC account → unified account."
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Project ID"
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Transfer direction\n\n`in` Transfer in\n\n`out` Transfer out. Only transfers to the spot/funding account are supported.",
+      "enum": [
+        "in",
+        "out"
+      ]
+    }
+  },
+  "required": [
+    "projectId",
+    "type",
+    "coin",
+    "amount"
+  ]
+}

@@ -344,7 +344,54 @@ namespace quaxis::gateway::bitget
                 for(std::size_t j=0;j<i;++j)if(a[i]==a[j])return false;
             }return true;
         }
+        // r18: UTA CFD, Copy Trading и Crypto Loans. Все денежные
+        // параметры проверяются десятичными строками без округления.
+        bool validate_product_command(std::string_view path,const bj::object& params) noexcept {
+            const auto present=[&](std::string_view k){return params.if_contains(k)!=nullptr;};
+            const auto str=[&](std::string_view k){return text_field(params,k);};
+            const auto decimal=[&](std::string_view k){return !present(k)||(str(k).size()<=64U&&positive_decimal(str(k)));};
+            const auto range=[&](std::string_view k,std::string_view low,std::string_view high){
+                return !present(k)||(decimal(k)&&!decimal_less(str(k),low)&&!decimal_less(high,str(k)));};
+            for(const auto* k:{"symbol","coin","loanCoin","pledgeCoin","projectId","strategyId","orderId","positionId"})
+                if(present(k)&&!valid_identifier(str(k),64U))return false;
+            for(const auto* k:{"amount","qty","price","takeProfit","stopLoss","loanAmount","pledgeAmount","marginPerOrder"})
+                if(!decimal(k))return false;
+            const auto leaf=path.substr(path.rfind('/')+1U);
+            if(path=="/api/v3/cfd/account/transfer")return true;
+            if(path.starts_with("/api/v3/cfd/trade/")){
+                if(leaf=="place-order")return (str("orderType")=="limit")==present("price");
+                if(leaf=="modify-order")return present("price")||present("takeProfit")||present("stopLoss");
+                return leaf=="cancel-all"||leaf=="cancel-order"||leaf=="close-all-positions"||leaf=="close-positions";
+            }
+            if(path.starts_with("/api/v3/loan/")){
+                if(leaf=="borrow")return present("loanAmount")!=present("pledgeAmount");
+                if(leaf=="repay")return str("repayAll")=="yes"||present("amount");
+                return leaf=="revise-pledge";
+            }
+            if(!path.starts_with("/api/v3/copy/futures/"))return false;
+            // Списки источников передаются именно одной строкой, не массивом.
+            const auto accounts=[](std::string_view s){
+                unsigned seen=0;
+                for(;;){
+                    const auto comma=s.find(',');const auto item=s.substr(0,comma);
+                    const unsigned bit=item=="funding"?1U:item=="uta"?2U:item=="otc"?4U:0U;
+                    if(bit==0U||(seen&bit)!=0U)return false;
+                    seen|=bit;if(comma==s.npos)return true;s.remove_prefix(comma+1U);
+                }
+            };
+            if(leaf=="transfer"||leaf=="copy-transfer")return !present("inAccountType")||(str("type")=="in"&&accounts(str("inAccountType")));
+            if(leaf=="follower-settings"||leaf=="modify-follower-settings"){
+                if(!range("leverage","1","10")||!range("maxEntrySlippage","0.1","3")||
+                   !range("maxMarginRatio","5","95")||!range("maxPostionValue","0","2000000"))return false;
+                if(present("accountType")&&!accounts(str("accountType")))return false;
+                if(leaf=="follower-settings")return !decimal_less(str("amount"),"50")&&(str("type")!="fixed_margin"||present("marginPerOrder"));
+                return params.size()>1U;
+            }
+            return leaf=="close-all"||leaf=="close-positions"||leaf=="place-tpsl"||leaf=="modify-tpsl"||leaf=="cancel-tpsl"||leaf=="unfollow";
+        }
         bool validate_external(std::string_view path,const bj::object& params) noexcept {
+            if(path.starts_with("/api/v3/cfd/")||path.starts_with("/api/v3/copy/futures/")||path.starts_with("/api/v3/loan/"))
+                return validate_product_command(path,params);
             const auto present=[&](std::string_view key){return params.if_contains(key)!=nullptr;};
             const auto str=[&](std::string_view key){return text_field(params,key);};
             const auto identifier=[&](std::string_view key){return !present(key)||valid_identifier(str(key),64U);};
@@ -496,7 +543,7 @@ namespace quaxis::gateway::bitget
         if(op.method==catalog::Method::post){
             if(op.identity.effect==Effect::read)return validate_read_post(path,params);
             const auto matches=[&](const reviewed::Reviewed& row){return path==row.path&&op.identity.id==row.id;};
-            if(std::ranges::any_of(reviewed::external_write,matches)||std::ranges::any_of(reviewed::external_admin,matches))
+            if(std::ranges::any_of(reviewed::external_write,matches)||std::ranges::any_of(reviewed::external_admin,matches)||std::ranges::any_of(reviewed::external_transfer,matches))
                 return validate_external(path,params);
             return validate_order_write(path,params);
         }

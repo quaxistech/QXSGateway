@@ -100,7 +100,9 @@ namespace quaxis::gateway::access {
         // durable fingerprint и подписи. Никакого изменения origin/method.
         std::function<std::expected<std::string,Status>(catalog::PreparedHttp&,const CommandScope&,std::string_view)> bind_write{};
         // SPEC 11.3: API без достоверной корреляции команды и read-back.
-        // Только явно reviewed side effects; даже валидный ACK не terminal.
+        // Только явно reviewed write/admin/transfer; даже валидный ACK не terminal.
+        // Transfer допускается исключительно для доверенного контракта адаптера;
+        // привязка получателя/области проверяется адаптером до отправки.
         // При наличии ACK RAW возвращается исходному авторизованному клиенту,
         // но не хранится в журнале. Повтор и восстановление не отправляют POST.
         bool external_reconciliation=false;

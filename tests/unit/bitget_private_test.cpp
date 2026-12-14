@@ -40,7 +40,7 @@ struct Case {const char* id;const char* stem;const char* params;const char* targ
 struct Negative {const char* id;const char* params;bool is_private;};
 #include "bitget_private_cases.inc"
 
-std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,bool master=false,bool writes_enabled=false,bool recovery_enabled=true,bool external=false){
+std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,bool master=false,bool writes_enabled=false,bool recovery_enabled=true,bool external=false,bool transfer_enabled=true){
     const auto key=tmp.root/"credential";write_secret(key,material);
     bj::array grants;
     for(auto op:{assets_id,funding_id,fee_id,"bitget.uta.user.sub-list","bitget.uta.position.current-position","bitget.uta.position.adl-rank","bitget.uta.position.history-position","bitget.uta.account.move-position-history"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
@@ -54,11 +54,12 @@ std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,boo
     if(external){
         for(const auto& row:bg::reviewed::external_write)grants.push_back(bj::object{{"operation",row.id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","trade"}});
         for(const auto& row:bg::reviewed::external_admin)grants.push_back(bj::object{{"operation",row.id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","admin"}});
+        if(transfer_enabled)for(const auto& row:bg::reviewed::external_transfer)grants.push_back(bj::object{{"operation",row.id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","transfer"}});
     }
     const bj::object config{
         {"accounts",bj::array{bj::object{{"id","master"},{"master","master"},{"exchange","bitget"},{"uid","100"},{"profile","uta-v3"},{"environment","live"}},bj::object{{"id","sub"},{"master","master"},{"exchange","bitget"},{"uid","101"},{"profile","uta-v3"},{"environment","live"}}}},
         {"account_refs",bj::array{bj::object{{"ref","sub-ref"},{"account",master?"master":"sub"}}}},
-        {"credentials",bj::array{bj::object{{"id","sub-key"},{"account",master?"master":"sub"},{"generation",1},{"file",key.string()},{"effects",external?bj::array{"read","trade","admin"}:writes_enabled?bj::array{"read","trade"}:bj::array{"read"}}}}},
+        {"credentials",bj::array{bj::object{{"id","sub-key"},{"account",master?"master":"sub"},{"generation",1},{"file",key.string()},{"effects",external?(transfer_enabled?bj::array{"read","trade","admin","transfer"}:bj::array{"read","trade","admin"}):writes_enabled?bj::array{"read","trade"}:bj::array{"read"}}}}},
         {"principals",bj::array{bj::object{{"id","reader"},{"uid",static_cast<std::uint32_t>(::geteuid())},{"grants",std::move(grants)}}}}
     };
     const auto cfg=tmp.root/"policy.json";write_secret(cfg,bj::serialize(config));auto value=ac::Policy::load(cfg);check(value.has_value(),"policy load");return std::make_shared<const ac::Policy>(std::move(*value));
@@ -526,7 +527,7 @@ void r13_revision_replay(const cat::MultiRevision& snapshot,const fs::path& exam
     const std::string id="bitget.uta.trade.place-order",params=R"({"category":"SPOT","symbol":"BTCUSDT","qty":"1","side":"buy","orderType":"limit","price":"100"})";
     const auto resolved=snapshot.resolve(id);check(resolved.has_value(),"legacy command resolve");
     const auto time=snapshot.resolve("bitget.uta.market.time");check(time.has_value(),"legacy clock");
-    for(const std::string& revision:std::vector<std::string>{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14","bitget-2026-12-14-r15","bitget-2026-12-14-r16"}){
+    for(const std::string& revision:std::vector<std::string>{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14","bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17"}){
         Temp tmp;auto p=policy(tmp,true,false,true);ac::PolicySlot slot(p);ac::SigningClock clock;ex::RateLimiter limiter;Fake transport(examples);transport.allow_post=true;transport.permission="uta_trade";transport.perm_type="read-and-write";
         check(clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"legacy clock seed");
         auto journal=ac::CommandJournal::open(tmp.root/"commands.sqlite");check(journal.has_value(),"legacy journal");
@@ -702,7 +703,7 @@ void r15_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const
 
 
 // Реальные journal, подпись, ACL и transport dispatch. Upstream только fixture.
-void r17_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
+void external_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
     const auto test=[&](const bg::reviewed::Reviewed& row){
         const std::string id(row.id),path(row.path);auto op=snapshot.resolve(id);check(op.has_value(),"r17 resolve");
         const auto& contract=contracts.at(id);check(contract.matches(*op)&&contract.external_reconciliation&&!contract.reconciliation,"explicit external rule");
@@ -712,9 +713,41 @@ void r17_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const
         auto prepared=cat::prepare_private_http(*op->revision,id,args);check(prepared.has_value(),id+" prepare");
         auto doc=qxs::parse_json(reply);check(doc&&op->revision->validate_response(id,"success",*doc)==cat::Verdict::valid,id+" response");
         check(!cat::prepare_public_http(*op->revision,id,args),"external command never public");
-        for(int scenario=0;scenario<7;++scenario){
-            Temp tmp;auto admitted=policy(tmp,scenario!=4,false,false,true,scenario!=5);ac::PolicySlot slot(admitted);ac::SigningClock clock;Fake transport(examples);
-            transport.allow_post=true;transport.permission=row.permission==std::string_view("uta_trade_write")?"uta_trade":"uta_mgt";
+        {
+            // Независимый wire fingerprint предыдущей принятой ревизии.
+            // Проверяем точный старый intent, без повторного POST, а также
+            // что новая операция r18 не объявлена совместимой с r17.
+            const std::string previous_revision="bitget-2026-12-14-r17";
+            const bool existed=path.starts_with("/api/v3/trade/")||path.starts_with("/api/v3/account/");
+            check(contract.external_compatible_revisions.contains(previous_revision)==existed,"explicit r17 compatibility");
+            Temp tmp;auto admitted=policy(tmp,true,false,false,true,true);ac::PolicySlot slot(admitted);ac::SigningClock clock;Fake transport(examples);
+            const std::string_view permission=row.permission;
+            transport.permission=permission=="uta_trade_write"?"uta_trade":permission=="copy_futures_order_write"?"copy_futures_order":"uta_mgt";
+            transport.perm_type="read-and-write";transport.allow_post=true;transport.external_path=path;transport.external_reply=reply;
+            auto journal=ac::CommandJournal::open(tmp.root/"previous.sqlite");check(journal.has_value(),"previous external journal");
+            auto time=snapshot.resolve("bitget.uta.market.time");check(time&&clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"previous external clock");
+            const ac::CommandScope scope{"reader","bitget","uta-v3","sub","live","prior-external"};
+            auto legacy=cat::prepare_private_http(*op->revision,id,args);check(legacy.has_value(),"legacy external prepared");
+            const auto ref=contract.bind_write(*legacy,scope,"101");check(ref.has_value(),"legacy external reference");
+            std::string bytes;
+            const auto append=[&](std::string_view v){bytes+=std::to_string(v.size())+":"+std::string(v);};
+            for(const std::string_view v:{std::string_view("qxg-private-http-v1"),std::string_view(id),std::string_view("bitget"),std::string_view("uta-v3"),std::string_view(previous_revision),std::string_view("live")})append(v);
+            append(std::to_string(static_cast<int>(contract.effect)));append(std::to_string(static_cast<int>(cat::Method::post)));
+            append(legacy->origin);append(legacy->path);append(legacy->query);append(legacy->body);append(legacy->content_type);append("0");append(*ref);
+            auto intent=(*journal)->begin(scope,bytes,{},id,*ref,previous_revision,"101","master");check(intent&&intent->dispatch,"seed previous external intent");
+            auto saved=(*journal)->finish(intent->ticket,g::CommandState::unknown_outcome);check(saved&&*saved==g::CommandState::unknown_outcome,"seed previous external unknown");
+            ex::RateLimiter limiter;ac::PrivateExecutor exec(slot,clock,limiter,transport,journal->get(),{},0);
+            const auto replay=exec.execute(ac::PrivateInvocation{*op,admitted,"reader","sub-ref","prior-external",args},contract,{ex::Clock::now()+5s,{}});
+            check(replay.result.status==(existed?g::Status::unknown_outcome:g::Status::command_conflict)&&transport.posted==0U,"previous external fingerprint only for exact accepted operation");
+        }
+        for(int scenario=0;scenario<9;++scenario){
+            // С отдельным grant trade и правильным provider permission
+            // transfer все равно запрещен без явного local effect grant.
+            if(scenario==8&&contract.effect!=g::Effect::transfer)continue;
+            Temp tmp;auto admitted=policy(tmp,scenario!=4,false,false,true,scenario!=5,scenario!=8);ac::PolicySlot slot(admitted);ac::SigningClock clock;Fake transport(examples);
+            transport.allow_post=true;const std::string_view permission=row.permission;
+            transport.permission=permission=="uta_trade_write"?"uta_trade":permission=="copy_futures_order_write"?"copy_futures_order":"uta_mgt";
+            if(scenario==7)transport.permission="copy_futures_position";
             transport.perm_type=scenario==3?"read-only":"read-and-write";transport.external_path=path;transport.external_reply=scenario==2?"{}":reply;transport.lose_ack=scenario==1;
             auto journal=ac::CommandJournal::open(tmp.root/"commands.sqlite");check(journal.has_value(),"r17 journal");
             auto time=snapshot.resolve("bitget.uta.market.time");check(time&&clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"r17 clock");
@@ -743,10 +776,23 @@ void r17_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const
     };
     for(const auto& row:bg::reviewed::external_write)test(row);
     for(const auto& row:bg::reviewed::external_admin)test(row);
+    for(const auto& row:bg::reviewed::external_transfer)test(row);
     const auto reject=[&](const char* id,const char* params){auto op=snapshot.resolve(id);check(op.has_value(),"r17 negative resolve");check(!cat::prepare_private_http(*op->revision,id,params),"r17 invalid arguments");};
     reject("bitget.uta.account.borrow",R"({"coin":"USDT","amount":"0"})");
     reject("bitget.uta.trade.countdown-cancel-all",R"({"countdown":"4"})");
     reject("bitget.uta.trade.countdown-cancel-all",R"({"countdown":"61"})");
+    reject("bitget.uta.cfd.trade.place-order",R"({"symbol":"XAUUSD","orderType":"limit","side":"buy","qty":"1"})");
+    reject("bitget.uta.cfd.trade.place-order",R"({"symbol":"XAUUSD","orderType":"market","side":"buy","qty":"-1"})");
+    reject("bitget.uta.cfd.trade.modify-order",R"({"orderId":"123"})");
+    reject("bitget.uta.cfd.account.transfer",R"({"coin":"USDT","amount":"1","accountType":"uta","direction":"in","subUid":"102"})");
+    reject("bitget.uta.copy.futures.copy-transfer",R"({"projectId":"123","coin":"USDT","amount":"1","type":"in","inAccountType":"funding,funding"})");
+    reject("bitget.uta.copy.futures.follower-settings",R"({"projectId":"123","type":"fixed_ratio","amount":"49.9999"})");
+    reject("bitget.uta.copy.futures.follower-settings",R"({"projectId":"123","type":"fixed_margin","amount":"50"})");
+    reject("bitget.uta.copy.futures.modify-follower-settings",R"({"projectId":"123","leverage":"10.00001"})");
+    reject("bitget.uta.copy.futures.unfollow",R"({"projectId":"123","closeType":"instant_close"})");
+    reject("bitget.uta.loan.borrow",R"({"loanCoin":"BTC","pledgeCoin":"ETH","daily":"SEVEN","loanAmount":"1","pledgeAmount":"2"})");
+    reject("bitget.uta.loan.repay",R"({"orderId":"123","repayAll":"no"})");
+    reject("bitget.uta.loan.revise-pledge",R"({"orderId":"123","pledgeCoin":"USDT","amount":"1"})");
 }
 
 }
@@ -780,7 +826,7 @@ int main(int argc,char** argv){
         check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,3s}),"clock uncertainty");
         request->query="symbol=BTCUSDT&symbol=ETHUSDT";check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,1ms}),"duplicate query key");
         for(int i=0;i<7;++i)executor_case(**snapshot,examples,*contracts,i);
-        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);r13_cases(**snapshot,examples,*contracts);r13_revision_replay(**snapshot,examples,*contracts);r14_cases(**snapshot,examples,*contracts);r15_cases(**snapshot,examples,*contracts);r17_cases(**snapshot,examples,*contracts);
+        claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);r13_cases(**snapshot,examples,*contracts);r13_revision_replay(**snapshot,examples,*contracts);r14_cases(**snapshot,examples,*contracts);r15_cases(**snapshot,examples,*contracts);external_cases(**snapshot,examples,*contracts);
         std::cout<<"Bitget reviewed read contracts, signatures, account proof and denial tests passed\n";return 0;
     }catch(const std::exception& e){std::cerr<<"BITGET TEST FAILED: "<<e.what()<<'\n';return 1;}
 }

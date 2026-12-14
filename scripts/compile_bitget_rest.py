@@ -22,7 +22,7 @@ GENERATED = 'src/exchanges/bitget/reviewed_rest.hpp'
 HOOKS = {'reads': ('GET', 'read'), 'post_reads': ('POST', 'read'),
          'writes': ('POST', 'write'), 'transfers': ('POST', 'transfer'),
          'settings': ('POST', 'admin'), 'external_write': ('POST', 'write'),
-         'external_admin': ('POST', 'admin'), 'public_read': ('GET', 'read'),
+         'external_admin': ('POST', 'admin'), 'external_transfer': ('POST', 'transfer'), 'public_read': ('GET', 'read'),
          'blocked': ('GET', 'read')}
 
 def check(condition, message):

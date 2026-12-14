@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "positionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Position ID"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Project ID"
+    },
+    "slTriggerBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Stop-loss trigger type\n\n`market` Market price (default)\n\n`mark` Mark price",
+      "enum": [
+        "market",
+        "mark"
+      ]
+    },
+    "stopLoss": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Stop-loss trigger price"
+    },
+    "takeProfit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Take-profit trigger price"
+    },
+    "tpTriggerBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Take-profit trigger type\n\n`market` Market price (default)\n\n`mark` Mark price",
+      "enum": [
+        "market",
+        "mark"
+      ]
+    }
+  },
+  "required": [
+    "projectId",
+    "positionId",
+    "tpTriggerBy",
+    "slTriggerBy",
+    "takeProfit",
+    "stopLoss"
+  ]
+}

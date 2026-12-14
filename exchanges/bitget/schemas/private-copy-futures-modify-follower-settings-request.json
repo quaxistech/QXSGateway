@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "autoCopy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Auto-follow new trading pairs.\n\n`on` Auto-follow\n\n`off` Do not auto-follow",
+      "enum": [
+        "on",
+        "off"
+      ]
+    },
+    "leverage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Leverage multiplier. Range: [1, 10]. Can only be modified when there are no open positions."
+    },
+    "marginPerOrder": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Margin per order in USDT."
+    },
+    "maxEntrySlippage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Maximum entry slippage. Range: [0.1, 3]. 0.1 represents 0.1%."
+    },
+    "maxMarginRatio": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Maximum single-order margin ratio. Range: [5, 95]."
+    },
+    "maxPostionValue": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Maximum total position value in USDT. Maximum: 2,000,000."
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Project ID"
+    },
+    "tradingPairList": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "description": "List of trading pairs. Pass `all` to follow all pairs."
+    }
+  },
+  "required": [
+    "projectId"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "holdSide": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Position side\n\n`long` Long position\n\n`short` Short position\n\nRequired in hedge mode.",
+      "enum": [
+        "long",
+        "short"
+      ]
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Project ID"
+    },
+    "qty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Quantity to close"
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Trading pair name"
+    }
+  },
+  "required": [
+    "projectId",
+    "symbol",
+    "qty",
+    "holdSide"
+  ]
+}

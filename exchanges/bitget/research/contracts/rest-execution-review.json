@@ -1,7 +1,7 @@
 {
   "format": 1,
   "baseline_commit": "d034ae9468cb9a30b0f21bae7e1cd20fa6f812f2",
-  "revision": "bitget-2026-12-14-r17",
+  "revision": "bitget-2026-12-14-r18",
   "source_baseline_unique": 338,
   "profiles": {
     "uta-v3": "2108f1177739c575172df6d494ce9d8db3ba750d654f95da57b7fbb586181667"
@@ -5210,6 +5210,406 @@
       },
       "status": "DOCUMENTED",
       "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No separate read-back of permanent deposit routing; do not call deposit-address to infer the outcome.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.cfd.account.transfer",
+      "hook": "external_transfer",
+      "descriptor_sha256": "f66fc3d62903a290cd6e4dc2a3716e6a72a274f175cacfc5a7ae42c75e8c8e09",
+      "sources": [
+        {
+          "group": "cfd-account",
+          "id": "cfdAccountTransfer",
+          "sha256": "302e594ce71ce2f7aeceb91474713606cf6f79adae3e03e2e9b99cbc4735553a"
+        }
+      ],
+      "schemas": {
+        "private-cfd-account-transfer-success.json": "db69beefa9be00220d4da2afa6366461fa88f7f2cf39e415e3cd8c39e7d58eee",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-cfd-account-transfer-request.json": "301ad0aef34c400a4776ece7933fa876fc12b9f85c69542caf7eb2479fdd7ec2"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Explicit same-UID internal product transfer only, no target UID or withdrawal address. No pre-dispatch correlated identifier; return schema-validated ACK only to original authorized principal, never replay; external reconciliation.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.cfd.trade.cancel-all",
+      "hook": "external_write",
+      "descriptor_sha256": "2bcb3eefe20a59fd42ceeca1fa79d0cc496e7713cc803c36b12a6ba08ad5a4eb",
+      "sources": [
+        {
+          "group": "cfd-trade",
+          "id": "cfdTradeCancelAllOrders",
+          "sha256": "b09cd35aa8afde9b1adfa49de8192812e7d00a538e5af2473646d9f1975327a7"
+        }
+      ],
+      "schemas": {
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-cfd-trade-cancel-all-request.json": "7349774cbcf9df2441a6c1b598f1bc00f695c3534605ceec382630165c26ae3d",
+        "private-cfd-trade-cancel-all-success.json": "c3ec35c59be07288ab1309f298ac1508b4dd4676fa552c7584467544f131d59c"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.cfd.trade.cancel-order",
+      "hook": "external_write",
+      "descriptor_sha256": "caf03f7f59ae65e8b625297b049d18a75beb674703d2e22f9c3e6c07b313cc86",
+      "sources": [
+        {
+          "group": "cfd-trade",
+          "id": "cfdTradeCancelOrder",
+          "sha256": "8f72826b757318893cc3d6bd26faf2f9a9601892844cdad3e56282506b747835"
+        }
+      ],
+      "schemas": {
+        "private-cfd-trade-cancel-order-success.json": "c3ec35c59be07288ab1309f298ac1508b4dd4676fa552c7584467544f131d59c",
+        "private-cfd-trade-cancel-order-request.json": "cdd0816412ccbcdc0092311b2e1ca51a60d9b9bdc443d09723f05046d2ce8756",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.cfd.trade.close-all-positions",
+      "hook": "external_write",
+      "descriptor_sha256": "3232bdc4136581a4308957b088aa87ed346215ecbef8cd9ecd7ca9654aa6825d",
+      "sources": [
+        {
+          "group": "cfd-trade",
+          "id": "cfdTradeCloseAllPositions",
+          "sha256": "4dcdb3ca87dbbc19a597096ecf8128167ee66393019199bd84bc60450fa75311"
+        }
+      ],
+      "schemas": {
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-cfd-trade-close-all-positions-request.json": "b5559860104faee61df08142b7f9f595ced874ad3ba2b826468e836c5ff8a38c",
+        "private-cfd-trade-close-all-positions-success.json": "c3ec35c59be07288ab1309f298ac1508b4dd4676fa552c7584467544f131d59c"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.cfd.trade.close-positions",
+      "hook": "external_write",
+      "descriptor_sha256": "d0c5812f86a64bdbd87c6f21e3919cd5387c27fbfdbe63e4edcb3e58f2063027",
+      "sources": [
+        {
+          "group": "cfd-trade",
+          "id": "cfdTradeClosePositions",
+          "sha256": "e1139b57de37c67e47a665cda1a160f178c96eae95589e89148ce9f2cf830910"
+        }
+      ],
+      "schemas": {
+        "private-cfd-trade-close-positions-success.json": "c3ec35c59be07288ab1309f298ac1508b4dd4676fa552c7584467544f131d59c",
+        "private-cfd-trade-close-positions-request.json": "f38563efc3a4daa38350755fcd4c3fdad4633a1bcb77611304f6602764a52afc",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.cfd.trade.modify-order",
+      "hook": "external_write",
+      "descriptor_sha256": "2fb1aee6c0d5bf65ee8d2e409346ed1d6c4516ab48bdbf4cf92384763dace863",
+      "sources": [
+        {
+          "group": "cfd-trade",
+          "id": "cfdTradeModifyOrder",
+          "sha256": "26d3d890bf2e6c4b305365fff35442982211b3ad0c5b3025320a5aae70be6f58"
+        }
+      ],
+      "schemas": {
+        "private-cfd-trade-modify-order-success.json": "fc928050e0a1acdde1131af0a4be983d6252cfdcd31aa718595221c7598316c2",
+        "private-cfd-trade-modify-order-request.json": "5e6f371364e738db975007990dcff2c65d2e9c2bead4f4bed0b7ebd4dddf47ca",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.cfd.trade.place-order",
+      "hook": "external_write",
+      "descriptor_sha256": "e262ef58010b34cd1bffb948a7706b36f347d063870d865a7ee0294b197fa577",
+      "sources": [
+        {
+          "group": "cfd-trade",
+          "id": "cfdTradePlaceOrder",
+          "sha256": "9f477569f8425947816ed2a570af0e7cc909f1670e2e2278f0ae85ab0ac1059d"
+        }
+      ],
+      "schemas": {
+        "private-cfd-trade-place-order-request.json": "8a7521cd54a33dc989cdbf0a84d082133b795b3c6e9a434d09707ab6c81a03e8",
+        "private-cfd-trade-place-order-success.json": "f7d5612a5055d2f4342e0bbf3d0e137068300efc265d2f7cd32e91f7577f7d5f",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.cancel-tpsl",
+      "hook": "external_write",
+      "descriptor_sha256": "c6a634b1025ee2193e11d495c14e1f59d4b9bab90528567037eef04af4106fa7",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingFollowerCancelTpsl",
+          "sha256": "56c770db41ca79d0212c71f01e8678c1ae3e0c5f598a22d61ec24e645dec7010"
+        }
+      ],
+      "schemas": {
+        "private-copy-futures-cancel-tpsl-success.json": "96c9d3f1ddfa64e5347b75ee3c823015001ab81dfa621d9bddbc11bec805efa2",
+        "private-copy-futures-cancel-tpsl-request.json": "2f201f6b2b9a912e7bce7dbc658e32b82e99fc2aae5dc778b9f9d1fb54767a86",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.close-all",
+      "hook": "external_write",
+      "descriptor_sha256": "bf2c10ddedbf47adb62d171e2f8dce774d062dc7ebb10f29e8f04add71be3073",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingFollowerCloseAll",
+          "sha256": "ecbbcab7aacc30cbaf7c6c8f51f08a16896596281204d7ea213e258c86608e6e"
+        }
+      ],
+      "schemas": {
+        "private-copy-futures-close-all-success.json": "96c9d3f1ddfa64e5347b75ee3c823015001ab81dfa621d9bddbc11bec805efa2",
+        "private-copy-futures-close-all-request.json": "687bc0e23c4acab1f5a5388c10df378d268b6fb203b5fe6f2ae44942d5c5270f",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.close-positions",
+      "hook": "external_write",
+      "descriptor_sha256": "ee98a556209859668e9e970d68c788f2936fb95bbad3bae8bc2bac4f5f02b978",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingFollowerClosePositions",
+          "sha256": "03fb1ffd1adb5574679c2a8a074fe774154fb2ef4556b870890a18ef3c295e7c"
+        }
+      ],
+      "schemas": {
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-copy-futures-close-positions-request.json": "d77466182e0f72a1c87af8446fe8562718b9ce3151ccdf2d61abde50fe3e2b43",
+        "private-copy-futures-close-positions-success.json": "96c9d3f1ddfa64e5347b75ee3c823015001ab81dfa621d9bddbc11bec805efa2"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.copy-transfer",
+      "hook": "external_transfer",
+      "descriptor_sha256": "5f6f1273fcd80f59d888cb7e5f72d7aba5e700c5bab73cbeee66028d52d2fb1d",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingFollowerCopyTransfer",
+          "sha256": "c9cb972349214565df3e7a6e08412e65895c2f8d322a2ae4bb7cd6e3484b8891"
+        }
+      ],
+      "schemas": {
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-copy-futures-copy-transfer-request.json": "2f39e2c42d54d1f246f09f7e3b0ad4a25ab7233eaa5d2966f6ab661d3f36425a",
+        "private-copy-futures-copy-transfer-success.json": "96c9d3f1ddfa64e5347b75ee3c823015001ab81dfa621d9bddbc11bec805efa2"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Explicit same-UID internal product transfer only, no target UID or withdrawal address. No pre-dispatch correlated identifier; return schema-validated ACK only to original authorized principal, never replay; external reconciliation.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.follower-settings",
+      "hook": "external_write",
+      "descriptor_sha256": "e2ad52a74abff37f0870d7086418e3f283692ecb318042c277853462e24b548e",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingFollowerCreateCopy",
+          "sha256": "8a75eced325191120018dfaa385cd64b17ac05581e7607e25256598caabc5c6a"
+        }
+      ],
+      "schemas": {
+        "private-copy-futures-follower-settings-success.json": "96c9d3f1ddfa64e5347b75ee3c823015001ab81dfa621d9bddbc11bec805efa2",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-copy-futures-follower-settings-request.json": "17337e25a2191c9e9f3cbbeda8dd7a1997117179a46d4da89763f2a9d1bcc8e9"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target. The exact create-copy grant includes documented automatic allocation from the caller account; separate transfer commands require transfer grant.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.modify-follower-settings",
+      "hook": "external_write",
+      "descriptor_sha256": "71dc6a066316cb2e168da4c5d4e67acf64079f357f0606a728da90f5b4a18ddb",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingFollowerModifySettings",
+          "sha256": "b96b201dae8f73fad5c15d62959c03ec082185ea8dee52559250cac9d2f3958c"
+        }
+      ],
+      "schemas": {
+        "private-copy-futures-modify-follower-settings-success.json": "96c9d3f1ddfa64e5347b75ee3c823015001ab81dfa621d9bddbc11bec805efa2",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-copy-futures-modify-follower-settings-request.json": "5d9e1a6f09eebc055533d2d4452a730de3609c98c6645838128d2fc17711e274"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.modify-tpsl",
+      "hook": "external_write",
+      "descriptor_sha256": "245ca13a2ca14ed6e78d61dc98dea37f0b302e61d5dd3f7e9638c1c4ed6b5309",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingFollowerModifyTpsl",
+          "sha256": "9d140886e9673c857a3e70cccc65cc4d1761e867db429484c6cc3e0fd395578a"
+        }
+      ],
+      "schemas": {
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-copy-futures-modify-tpsl-success.json": "cc75861031c7601ca8f3db727b061a1c95e640614261664f4cf9f38fead73020",
+        "private-copy-futures-modify-tpsl-request.json": "aa1fda0456e2c055f8ffa8459921705711c45905b398958053aa2e591a40f0bf"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.place-tpsl",
+      "hook": "external_write",
+      "descriptor_sha256": "b84386d22fe36b87fd1daafc14bb14db7a349e0d6c264007758d73e073e7d693",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingFollowerPlaceTpsl",
+          "sha256": "5529fd72971492e0ae54fd44fa1f61e4e2d71f31f3b916441cc602d5faf6a31d"
+        }
+      ],
+      "schemas": {
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-copy-futures-place-tpsl-success.json": "cc75861031c7601ca8f3db727b061a1c95e640614261664f4cf9f38fead73020",
+        "private-copy-futures-place-tpsl-request.json": "82ad1f2c7ecb71eefd2ecf9c8ba67eb66d7735130cb9b809ea491e75166e0c6f"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.transfer",
+      "hook": "external_transfer",
+      "descriptor_sha256": "774156686f66a548538714343a4861f2c67507e8c9cf5208a6aecd675ae3ad98",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingPublicPrivateTransfer",
+          "sha256": "c8b174d3c685adb589ee9194ba099fdf06d0118ae484588c10cfa2b1fe3473e5"
+        }
+      ],
+      "schemas": {
+        "private-copy-futures-transfer-request.json": "d8134d062d54c62ccce7cf2b92ccd8ad6e6863059dd14c9c56260c3b6bc7429e",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-copy-futures-transfer-success.json": "db69beefa9be00220d4da2afa6366461fa88f7f2cf39e415e3cd8c39e7d58eee"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Explicit same-UID internal product transfer only, no target UID or withdrawal address. No pre-dispatch correlated identifier; return schema-validated ACK only to original authorized principal, never replay; external reconciliation.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.copy.futures.unfollow",
+      "hook": "external_write",
+      "descriptor_sha256": "e9905af8757c32a8a9cce0bad3b2a75329b8a7c2c4612d5177c1844e905745d4",
+      "sources": [
+        {
+          "group": "copy-trading",
+          "id": "copyTradingFollowerUnfollow",
+          "sha256": "79a53efc5f5c2563c2cf4cdae714bbedd4f5aedbd8c6986e9e67da7fcba53456"
+        }
+      ],
+      "schemas": {
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-copy-futures-unfollow-success.json": "96c9d3f1ddfa64e5347b75ee3c823015001ab81dfa621d9bddbc11bec805efa2",
+        "private-copy-futures-unfollow-request.json": "25251667b2fede4b67be2c1e369953026d2bb9d94ac7588b01241b6de32e3e3d"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target. Structured catalog instant_close vs legacy UTA market_close; explicit immediate-close token not accepted until provider confirmation. Common follow_close and omission accepted.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.loan.borrow",
+      "hook": "external_write",
+      "descriptor_sha256": "64e72bc7534562f6b92ead0b7a3d5d13ae1d50766a8dd32f03abfcfde40ccfc7",
+      "sources": [
+        {
+          "group": "crypto-loans",
+          "id": "cryptoLoansBorrowCoins",
+          "sha256": "ea04b1040ce1c85891bddd1474520133f19395e5676e2d6c58f64872179e4017"
+        }
+      ],
+      "schemas": {
+        "private-loan-borrow-request.json": "1613718b4f6b6a4b97efcd0273d1436976830997e15b863e0adf971711305b79",
+        "private-loan-borrow-success.json": "fc928050e0a1acdde1131af0a4be983d6252cfdcd31aa718595221c7598316c2",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.loan.repay",
+      "hook": "external_write",
+      "descriptor_sha256": "cfcdbf7ccc1909e814fafccbea46ddda17bd589fc859046a14bd5952a0a279bc",
+      "sources": [
+        {
+          "group": "crypto-loans",
+          "id": "cryptoLoansRepayCoins",
+          "sha256": "cb3a78437aaa4da7489b2d2610da82e47d61e6db5fbacf6d90ff09766e7266a5"
+        }
+      ],
+      "schemas": {
+        "private-loan-repay-success.json": "0ca6b65b78c3b74509a2208662a63968c4424be3c5adc7a7de71f0ca78eca700",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-loan-repay-request.json": "a2706abf9d890f1373e9a4d12995dc9e300cdf536567c4776ea5c8e397dc2b87"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.loan.revise-pledge",
+      "hook": "external_write",
+      "descriptor_sha256": "0cbed0c9a05ec88123b09e6e9f78eeaeade379b05a85e4e8fb76626f1a87a19c",
+      "sources": [
+        {
+          "group": "crypto-loans",
+          "id": "cryptoLoansRevisePledge",
+          "sha256": "96ea2973e3caa845721471f0b2831ec3d02a05c5dc1544b4b8cb0a1ce1a24d71"
+        }
+      ],
+      "schemas": {
+        "private-loan-revise-pledge-request.json": "202ece716165299286acb3a35e65b93354e34659a8a0f3663b762eac945e7255",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
+        "private-loan-revise-pledge-success.json": "7309b02c265faccc3eb6ab87a318e7de3d936154de7d35613012be9970d3cee3"
+      },
+      "status": "DOCUMENTED",
+      "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
       "source_url_exception": null
     }
   ],

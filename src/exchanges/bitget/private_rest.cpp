@@ -105,6 +105,7 @@ namespace quaxis::gateway::bitget {
                     if(account.id==master.id)claims.emplace("uta_mgt_master");
                 }else if(permission=="copy_futures_order"||permission=="copy_futures_position"){
                     claims.emplace(permission);
+                    if(permission=="copy_futures_order"&&view(*type)=="read-and-write")claims.emplace("copy_futures_order_write");
                 }else if(permission=="uta_trade"){
                     claims.emplace(permission);
                     if(account.id==master.id)claims.emplace("uta_trade_master");
@@ -475,6 +476,7 @@ namespace quaxis::gateway::bitget {
         using reviewed::settings;
         using reviewed::external_write;
         using reviewed::external_admin;
+        using reviewed::external_transfer;
     }
     std::expected<SignedFields,Status> sign_rest(const catalog::PreparedHttp& p,qxs::crypto::ByteView material,access::SigningTime time){
         try{
@@ -488,7 +490,8 @@ namespace quaxis::gateway::bitget {
                  std::ranges::any_of(external_write,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;}));
             const bool transfer=p.identity.effect==Effect::transfer&&p.method==catalog::Method::post&&p.query.empty()&&
                 !p.body.empty()&&p.content_type=="application/json"&&
-                std::ranges::any_of(transfers,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;});
+                (std::ranges::any_of(transfers,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;})||
+                 std::ranges::any_of(external_transfer,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;}));
             const bool setting=p.identity.effect==Effect::admin&&p.method==catalog::Method::post&&p.query.empty()&&
                 !p.body.empty()&&p.content_type=="application/json"&&
                 (std::ranges::any_of(settings,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;})||
@@ -571,6 +574,7 @@ namespace quaxis::gateway::bitget {
             else c.reconciliation->compatible_revisions={"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14","bitget-2026-12-14-r15"};
             if(batch)c.reconciliation->compatible_revisions={"bitget-2026-12-13-r13","bitget-2026-12-13-r14","bitget-2026-12-14-r15"};
             c.reconciliation->compatible_revisions.emplace("bitget-2026-12-14-r16");
+            c.reconciliation->compatible_revisions.emplace("bitget-2026-12-14-r17");
             out->emplace(c.operation,std::move(c));
         }
         for(const auto& row:transfers){
@@ -582,7 +586,7 @@ namespace quaxis::gateway::bitget {
             c.bind_write=bind_transfer;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
             c.reconciliation=access::ReconciliationRule{"bitget.uta.account.sub-transfer-record",transfer_query,transfer_evidence,{}};
             const bool sub=c.path=="/api/v3/account/sub-transfer";
-            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16"};
+            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17"};
             c.reconciliation->authorize_reference=[sub](const access::Authorization& authz,std::string_view ref){return transfer_authorized(authz,ref,sub);};
             out->emplace(c.operation,std::move(c));
         }
@@ -595,7 +599,7 @@ namespace quaxis::gateway::bitget {
             c.bind_write=bind_setting;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
             const char kind=c.path=="/api/v3/account/switch-deduct"?'d':c.path=="/api/v3/account/set-repay-mode"?'r':'h';
             c.reconciliation=access::ReconciliationRule{kind=='d'?"bitget.uta.account.deduct-info":"bitget.uta.account.settings",setting_query,setting_evidence,{}};
-            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16"};
+            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17"};
             c.reconciliation->authorize_reference=[kind](const access::Authorization& authz,std::string_view ref){return setting_authorized(authz,ref,kind);};
             out->emplace(c.operation,std::move(c));
         }
@@ -606,10 +610,28 @@ namespace quaxis::gateway::bitget {
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
             c.bind_write=bind_external;c.external_reconciliation=true;
+            // Только неизменные контракты принятого r17.
+            if(c.operation=="bitget.uta.trade.grid.add-investment"||
+               c.operation=="bitget.uta.trade.grid.close-bot"||
+               c.operation=="bitget.uta.trade.grid.create-bot"||
+               c.operation=="bitget.uta.trade.grid.create-neutral-bot"||
+               c.operation=="bitget.uta.trade.grid.modify-bot"||
+               c.operation=="bitget.uta.trade.grid.modify-grid-interval"||
+               c.operation=="bitget.uta.trade.grid.modify-neutral-bot"||
+               c.operation=="bitget.uta.trade.grid.modify-neutral-grid-interval"||
+               c.operation=="bitget.uta.trade.cancel-symbol-order"||
+               c.operation=="bitget.uta.trade.close-positions"||
+               c.operation=="bitget.uta.trade.countdown-cancel-all"||
+               c.operation=="bitget.uta.account.set-margin"||
+               c.operation=="bitget.uta.account.borrow"||
+               c.operation=="bitget.uta.account.repay"||
+               c.operation=="bitget.uta.account.deposit-account")
+                c.external_compatible_revisions.emplace("bitget-2026-12-14-r17");
             out->emplace(c.operation,std::move(c));
         };
         for(const auto& row:external_write)add_external(row,Effect::write);
         for(const auto& row:external_admin)add_external(row,Effect::admin);
+        for(const auto& row:external_transfer)add_external(row,Effect::transfer);
         return out;
     }
 }

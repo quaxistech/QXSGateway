@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "orderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Order type<br/>`limit`: Limit order<br/>`market`: Market order",
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Order price<br/>Required when `orderType=limit`<br/>The price must be an integer multiple of the trading pair's precision"
+    },
+    "qty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Order quantity"
+    },
+    "side": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Trade side<br/>`buy`: Buy<br/>`sell`: Sell",
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "stopLoss": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Stop-loss price<br/>The price must be an integer multiple of the trading pair's precision"
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Trading pair name"
+    },
+    "takeProfit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Take-profit price<br/>The price must be an integer multiple of the trading pair's precision"
+    }
+  },
+  "required": [
+    "symbol",
+    "orderType",
+    "side",
+    "qty"
+  ]
+}

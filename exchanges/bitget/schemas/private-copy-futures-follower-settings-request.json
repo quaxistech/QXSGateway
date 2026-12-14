@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "accountType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 15,
+      "description": "Account type for auto fund transfer. Multiple values separated by commas (`,`).\n\n`funding` Spot/funding account\n\n`uta` Unified account\n\n`otc` OTC account\n\nIf not specified, all account types are selected by default.\n\nDeduction order: funding account → OTC account → unified account."
+    },
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Copy amount in USDT. Minimum: 50."
+    },
+    "autoCopy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Auto-follow new trading pairs.\n\n`on` Auto-follow (default)\n\n`off` Do not auto-follow",
+      "enum": [
+        "on",
+        "off"
+      ]
+    },
+    "leverage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Leverage multiplier. If not specified, follows the lead trader's leverage. Range: [1, 10]."
+    },
+    "marginPerOrder": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Margin per order in USDT. Required when `type` is `fixed_margin`."
+    },
+    "maxEntrySlippage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Maximum entry slippage. If not specified, the system default applies. Range: [0.1, 3]. For example, 0.1 represents 0.1%."
+    },
+    "maxMarginRatio": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Maximum single-order margin ratio. Range: [5, 95]. For example, 5 represents 5%. When the margin for a single futures order exceeds this percentage of total assets, the order is placed using the maximum ratio."
+    },
+    "maxPostionValue": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Maximum total position value in USDT. Default and maximum: 2,000,000. When the total position value reaches this limit, no new copy orders will be placed."
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Project ID"
+    },
+    "tradingPairList": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "description": "List of trading pairs to copy. If not specified, all pairs are copied. If the lead trader trades a pair outside your selected list, no order will be placed."
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Copy type\n\n`fixed_ratio` Fixed ratio: each order is placed proportionally based on the ratio of the lead trader's order margin to their account equity.\n\n`fixed_margin` Fixed margin: each order uses a fixed margin amount.",
+      "enum": [
+        "fixed_ratio",
+        "fixed_margin"
+      ]
+    }
+  },
+  "required": [
+    "projectId",
+    "type",
+    "amount"
+  ]
+}

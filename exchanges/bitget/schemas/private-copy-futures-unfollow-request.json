@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "closeType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Close type when unfollowing.\n\n`follow_close` Follow the lead trader to close positions\n\n`instant_close` Close positions immediately",
+      "enum": [
+        "follow_close"
+      ]
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Project ID"
+    }
+  },
+  "required": [
+    "projectId"
+  ]
+}

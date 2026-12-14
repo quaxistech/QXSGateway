@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "daily": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Pledge term:\n\n`SEVEN` 7 days\n\n`THIRTY` 30 days\n\n`FLEXIBLE` flexible",
+      "enum": [
+        "SEVEN",
+        "THIRTY",
+        "FLEXIBLE"
+      ]
+    },
+    "loanAmount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Borrow amount\n\nchoose one of `loanAmount` or `pledgeAmount`"
+    },
+    "loanCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Coin to borrow \n\ne.g.`BTC`"
+    },
+    "pledgeAmount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Collateral amount \n\nchoose one of `pledgeAmount` or `loanAmount`"
+    },
+    "pledgeCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Collateral coin \n\ne.g.`ETH`"
+    }
+  },
+  "required": [
+    "loanCoin",
+    "pledgeCoin",
+    "daily"
+  ]
+}

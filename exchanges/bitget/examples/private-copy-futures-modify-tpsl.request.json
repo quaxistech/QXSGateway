@@ -1,0 +1,8 @@
+{
+  "projectId": "123456",
+  "strategyId": "1234567890",
+  "tpTriggerBy": "market",
+  "slTriggerBy": "market",
+  "takeProfit": "56000",
+  "stopLoss": "44000"
+}

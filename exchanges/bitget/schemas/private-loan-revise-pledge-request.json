@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Adjustment amount"
+    },
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Order ID"
+    },
+    "pledgeCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Collateral coin"
+    },
+    "reviseType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Adjustment type\n\n`OUT`: withdraw collateral\n\n`IN` add collateral",
+      "enum": [
+        "IN",
+        "OUT"
+      ]
+    }
+  },
+  "required": [
+    "orderId",
+    "amount",
+    "pledgeCoin",
+    "reviseType"
+  ]
+}

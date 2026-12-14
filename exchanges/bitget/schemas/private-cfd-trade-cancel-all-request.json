@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Trading pair name<br/>If not provided, all orders are canceled<br/>If `symbol` is provided, only orders for the specified trading pair are canceled"
+    }
+  },
+  "required": []
+}

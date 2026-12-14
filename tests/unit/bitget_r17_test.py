@@ -30,7 +30,7 @@ class R17(unittest.TestCase):
     def test_exact_review(self):
         self.assertEqual({r['id'] for r in self.review['records']},{'bitget.uta.'+k for k in EXPECTED})
         self.assertFalse(self.review['activated']);self.assertFalse(self.review['review_complete'])
-        self.assertEqual(expectations.EXTERNAL_WRITES|expectations.EXTERNAL_ADMINS,{'bitget.uta.'+k for k in EXPECTED})
+        self.assertTrue({'bitget.uta.'+k for k in EXPECTED} <= expectations.EXTERNAL_WRITES|expectations.EXTERNAL_ADMINS)
         for r in self.review['records']:
             with self.subTest(id=r['id']):
                 id=r['id'];op=self.ops[id];source=self.source[r['group'],r['source_id']];raw=source['source_operation']

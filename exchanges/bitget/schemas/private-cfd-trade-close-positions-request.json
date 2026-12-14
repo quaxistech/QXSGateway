@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "positionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Position ID<br/>Can be obtained via the position list endpoint"
+    },
+    "qty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Order quantity"
+    }
+  },
+  "required": [
+    "positionId",
+    "qty"
+  ]
+}

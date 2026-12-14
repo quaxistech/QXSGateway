@@ -1,0 +1,10 @@
+{
+  "code": "00000",
+  "data": {
+    "afterPledgeRate": "0.15171614",
+    "loanCoin": "USDT",
+    "pledgeCoin": "BGB"
+  },
+  "msg": "success",
+  "requestTime": 1770258559506
+}

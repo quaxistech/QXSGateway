@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Repayment amount \n\nRequired when `repayAll=no`"
+    },
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Order ID"
+    },
+    "repayAll": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Repay in full\n\n`yes`\n\n`no`\n\nIf `yes`, the repayment `amount` will be ignored",
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "repayUnlock": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Whether to redeem collateral\n\n`yes`redeem\n\n`no`do not redeem\n\nDefault is `no` if omitted.\n\nNot effective when `repayAll=yes`",
+      "enum": [
+        "yes",
+        "no"
+      ]
+    }
+  },
+  "required": [
+    "orderId",
+    "repayAll"
+  ]
+}

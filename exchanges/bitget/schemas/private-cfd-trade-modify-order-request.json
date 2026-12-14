@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Order ID"
+    },
+    "price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Order price<br/>Required when `orderType=limit`"
+    },
+    "stopLoss": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Stop-loss price"
+    },
+    "takeProfit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Take-profit price"
+    }
+  },
+  "required": [
+    "orderId"
+  ]
+}

@@ -1,0 +1,990 @@
+[
+  {
+    "id": "bitget.uta.cfd.account.transfer",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/cfd/account/transfer",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "effect": "transfer",
+    "parameters": [
+      {
+        "name": "accountType",
+        "in": "body"
+      },
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "coin",
+        "in": "body"
+      },
+      {
+        "name": "direction",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-cfd-account-transfer-request.json",
+    "response_variants": {
+      "success": "private-cfd-account-transfer-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.cfd.account.transfer",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/cfd-account/cfd-account",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.cfd.trade.cancel-all",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/cfd/trade/cancel-all",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-cfd-trade-cancel-all-request.json",
+    "response_variants": {
+      "success": "private-cfd-trade-cancel-all-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.cfd.trade.cancel-all",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.cfd.trade.cancel-order",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/cfd/trade/cancel-order",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "orderId",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-cfd-trade-cancel-order-request.json",
+    "response_variants": {
+      "success": "private-cfd-trade-cancel-order-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.cfd.trade.cancel-order",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.cfd.trade.close-all-positions",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/cfd/trade/close-all-positions",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-cfd-trade-close-all-positions-request.json",
+    "response_variants": {
+      "success": "private-cfd-trade-close-all-positions-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.cfd.trade.close-all-positions",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.cfd.trade.close-positions",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/cfd/trade/close-positions",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "positionId",
+        "in": "body"
+      },
+      {
+        "name": "qty",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-cfd-trade-close-positions-request.json",
+    "response_variants": {
+      "success": "private-cfd-trade-close-positions-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.cfd.trade.close-positions",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.cfd.trade.modify-order",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/cfd/trade/modify-order",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "orderId",
+        "in": "body"
+      },
+      {
+        "name": "price",
+        "in": "body"
+      },
+      {
+        "name": "stopLoss",
+        "in": "body"
+      },
+      {
+        "name": "takeProfit",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-cfd-trade-modify-order-request.json",
+    "response_variants": {
+      "success": "private-cfd-trade-modify-order-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.cfd.trade.modify-order",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.cfd.trade.place-order",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/cfd/trade/place-order",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "orderType",
+        "in": "body"
+      },
+      {
+        "name": "price",
+        "in": "body"
+      },
+      {
+        "name": "qty",
+        "in": "body"
+      },
+      {
+        "name": "side",
+        "in": "body"
+      },
+      {
+        "name": "stopLoss",
+        "in": "body"
+      },
+      {
+        "name": "symbol",
+        "in": "body"
+      },
+      {
+        "name": "takeProfit",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-cfd-trade-place-order-request.json",
+    "response_variants": {
+      "success": "private-cfd-trade-place-order-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.cfd.trade.place-order",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.cancel-tpsl",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/cancel-tpsl",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "projectId",
+        "in": "body"
+      },
+      {
+        "name": "strategyId",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-cancel-tpsl-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-cancel-tpsl-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.cancel-tpsl",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.close-all",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/close-all",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "projectId",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-close-all-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-close-all-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.close-all",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.close-positions",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/close-positions",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "holdSide",
+        "in": "body"
+      },
+      {
+        "name": "projectId",
+        "in": "body"
+      },
+      {
+        "name": "qty",
+        "in": "body"
+      },
+      {
+        "name": "symbol",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-close-positions-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-close-positions-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.close-positions",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.copy-transfer",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/copy-transfer",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "effect": "transfer",
+    "parameters": [
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "coin",
+        "in": "body"
+      },
+      {
+        "name": "inAccountType",
+        "in": "body"
+      },
+      {
+        "name": "projectId",
+        "in": "body"
+      },
+      {
+        "name": "type",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-copy-transfer-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-copy-transfer-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.copy-transfer",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.follower-settings",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/follower-settings",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "accountType",
+        "in": "body"
+      },
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "autoCopy",
+        "in": "body"
+      },
+      {
+        "name": "leverage",
+        "in": "body"
+      },
+      {
+        "name": "marginPerOrder",
+        "in": "body"
+      },
+      {
+        "name": "maxEntrySlippage",
+        "in": "body"
+      },
+      {
+        "name": "maxMarginRatio",
+        "in": "body"
+      },
+      {
+        "name": "maxPostionValue",
+        "in": "body"
+      },
+      {
+        "name": "projectId",
+        "in": "body"
+      },
+      {
+        "name": "tradingPairList",
+        "in": "body"
+      },
+      {
+        "name": "type",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-follower-settings-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-follower-settings-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.follower-settings",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.modify-follower-settings",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/modify-follower-settings",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "autoCopy",
+        "in": "body"
+      },
+      {
+        "name": "leverage",
+        "in": "body"
+      },
+      {
+        "name": "marginPerOrder",
+        "in": "body"
+      },
+      {
+        "name": "maxEntrySlippage",
+        "in": "body"
+      },
+      {
+        "name": "maxMarginRatio",
+        "in": "body"
+      },
+      {
+        "name": "maxPostionValue",
+        "in": "body"
+      },
+      {
+        "name": "projectId",
+        "in": "body"
+      },
+      {
+        "name": "tradingPairList",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-modify-follower-settings-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-modify-follower-settings-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.modify-follower-settings",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.modify-tpsl",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/modify-tpsl",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "projectId",
+        "in": "body"
+      },
+      {
+        "name": "slTriggerBy",
+        "in": "body"
+      },
+      {
+        "name": "stopLoss",
+        "in": "body"
+      },
+      {
+        "name": "strategyId",
+        "in": "body"
+      },
+      {
+        "name": "takeProfit",
+        "in": "body"
+      },
+      {
+        "name": "tpTriggerBy",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-modify-tpsl-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-modify-tpsl-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.modify-tpsl",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.place-tpsl",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/place-tpsl",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "positionId",
+        "in": "body"
+      },
+      {
+        "name": "projectId",
+        "in": "body"
+      },
+      {
+        "name": "slTriggerBy",
+        "in": "body"
+      },
+      {
+        "name": "stopLoss",
+        "in": "body"
+      },
+      {
+        "name": "takeProfit",
+        "in": "body"
+      },
+      {
+        "name": "tpTriggerBy",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-place-tpsl-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-place-tpsl-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.place-tpsl",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.transfer",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/transfer",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "copy_futures_order_write"
+    ],
+    "effect": "transfer",
+    "parameters": [
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "coin",
+        "in": "body"
+      },
+      {
+        "name": "inAccountType",
+        "in": "body"
+      },
+      {
+        "name": "type",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-transfer-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-transfer-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.transfer",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.copy.futures.unfollow",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/copy/futures/unfollow",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "closeType",
+        "in": "body"
+      },
+      {
+        "name": "projectId",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-copy-futures-unfollow-request.json",
+    "response_variants": {
+      "success": "private-copy-futures-unfollow-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.copy.futures.unfollow",
+        "scope": "uid",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.loan.borrow",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/loan/borrow",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "daily",
+        "in": "body"
+      },
+      {
+        "name": "loanAmount",
+        "in": "body"
+      },
+      {
+        "name": "loanCoin",
+        "in": "body"
+      },
+      {
+        "name": "pledgeAmount",
+        "in": "body"
+      },
+      {
+        "name": "pledgeCoin",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-loan-borrow-request.json",
+    "response_variants": {
+      "success": "private-loan-borrow-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.loan.borrow",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/crypto-loans",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.loan.repay",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/loan/repay",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "orderId",
+        "in": "body"
+      },
+      {
+        "name": "repayAll",
+        "in": "body"
+      },
+      {
+        "name": "repayUnlock",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-loan-repay-request.json",
+    "response_variants": {
+      "success": "private-loan-repay-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.loan.repay",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/crypto-loans",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.loan.revise-pledge",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/loan/revise-pledge",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "orderId",
+        "in": "body"
+      },
+      {
+        "name": "pledgeCoin",
+        "in": "body"
+      },
+      {
+        "name": "reviseType",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-loan-revise-pledge-request.json",
+    "response_variants": {
+      "success": "private-loan-revise-pledge-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.loan.revise-pledge",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/crypto-loans",
+    "verified_at": "2026-12-14",
+    "body_format": "json"
+  }
+]

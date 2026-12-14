@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Project ID"
+    },
+    "strategyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Strategy ID"
+    }
+  },
+  "required": [
+    "projectId",
+    "strategyId"
+  ]
+}

@@ -48,9 +48,12 @@ class R11(unittest.TestCase):
         for r in requests:self.assertEqual(self.schema(self.ops[r['id']]['request_schema']).is_valid(r['params']),r['semantic'],r['id'])
         for r in responses:self.assertFalse(self.schema(self.ops[r['id']]['response_variants']['success']).is_valid(r['payload']),r['id'])
     def test_boundaries(self):
+        management_writes={'bitget.uta.account.repay','bitget.uta.account.set-margin','bitget.uta.loan.borrow','bitget.uta.loan.repay','bitget.uta.loan.revise-pledge'}
         for o in self.ops.values():
-            if o['effect']=='write':self.assertEqual((o['permissions'],o['pagination'],o['retry']),(['uta_mgt_write' if o['id'] in ('bitget.uta.account.repay','bitget.uta.account.set-margin') else 'uta_trade_write'],'none','none'))
-        lead=[o for o in self.ops.values() if o['id'].startswith('bitget.uta.copy.futures.')];self.assertEqual(len(lead),9)
+            if o['effect']=='write':self.assertEqual((o['permissions'],o['pagination'],o['retry']),(['uta_mgt_write' if o['id'] in management_writes else 'uta_trade_write'],'none','none'))
+        # Исторические девять lead GET сохраняют исходные права. Новые
+        # follower/lead mutations проверяются независимо в r18.
+        lead=[o for o in self.ops.values() if o['id'].startswith('bitget.uta.copy.futures.') and o['effect']=='read'];self.assertEqual(len(lead),9)
         self.assertEqual(Counter(o['permissions'][0] for o in lead),{'copy_futures_order':8,'copy_futures_position':1})
         self.assertEqual(self.ops['bitget.uta.cfd.account.financial-records']['pagination'],'none')
 if __name__=='__main__':unittest.main(verbosity=2)
