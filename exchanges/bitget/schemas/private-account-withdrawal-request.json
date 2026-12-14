@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "accountType": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "address": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "areaCode": {
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "chain": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "clientOid": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "coin": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "companyName": {
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "firstName": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "identityType": {
+      "enum": [
+        "company",
+        "user"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "innerToType": {
+      "enum": [
+        "uid",
+        "email",
+        "mobile"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "lastName": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "memberCode": {
+      "enum": [
+        "bithumb",
+        "korbit",
+        "coinone"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "remark": {
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "size": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tag": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "transferType": {
+      "enum": [
+        "on_chain",
+        "internal_transfer"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "coin",
+    "transferType",
+    "address",
+    "size"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "chain": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "coin": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "size": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "subUid": {
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "coin",
+    "subUid"
+  ],
+  "type": "object"
+}

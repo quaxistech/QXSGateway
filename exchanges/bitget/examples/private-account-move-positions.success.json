@@ -1,0 +1,23 @@
+{
+  "code": "00000",
+  "data": {
+    "closePosition": [
+      {
+        "clientOid": "131311313133",
+        "code": "",
+        "msg": "",
+        "orderId": "121211212122"
+      }
+    ],
+    "openPosition": [
+      {
+        "clientOid": "131311313134",
+        "code": "",
+        "msg": "",
+        "orderId": "121211212123"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1695806875837
+}

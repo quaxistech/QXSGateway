@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "enum": [
+        "SPOT",
+        "MARGIN"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "clientOid": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "orderType": {
+      "enum": [
+        "market",
+        "limit"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "price": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "qty": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "rTokenTimeInForce": {
+      "enum": [
+        "gtd",
+        "gtc"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "side": {
+      "enum": [
+        "buy",
+        "sell"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "symbol": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "venue": {
+      "enum": [
+        "internal_market",
+        "lit_market"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "symbol",
+    "side",
+    "orderType",
+    "qty"
+  ],
+  "type": "object"
+}

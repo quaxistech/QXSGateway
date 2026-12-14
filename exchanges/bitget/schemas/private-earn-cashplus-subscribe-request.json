@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "accountType": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "amount": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "idempotentNo": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "productSubId": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "productSubId",
+    "amount"
+  ],
+  "type": "object"
+}

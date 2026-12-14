@@ -22,15 +22,21 @@ namespace quaxis::gateway::access {
         std::set<Effect> effects;
         std::shared_ptr<const qxs::crypto::Secret> material; // immutable generation
     };
+    struct WithdrawalDestination {
+        std::string sub_uid,coin,method,chain,address,tag,inner_type,area_code;
+        auto operator<=>(const WithdrawalDestination&) const=default;
+    };
     struct Grant {
         std::string operation, account_ref, credential;
         Effect effect=Effect::unspecified;
-        // Направленные UID пары, только для Bitget master sub-transfer.
+        // Направленные UID пары для reviewed Bitget transfers, position moves и risk-unit binding.
         // Пустой набор не предоставляет никаких межаккаунтных прав.
         std::set<std::pair<std::string,std::string>> transfer_pairs{};
         // Явные дочерние UID для reviewed master-admin операций Bitget.
         // Пустой набор разрешает только собственный UID (если API допускает self).
         std::set<std::string,std::less<>> target_uids{};
+        // Exact per-operation destination allowlist, no wildcard/network fallback.
+        std::set<WithdrawalDestination> withdrawal_destinations{};
         bool operator==(const Grant&) const=default;
     };
     struct Identity {

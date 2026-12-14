@@ -1,0 +1,950 @@
+[
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "transfer",
+    "id": "bitget.uta.account.sub-master-transfer",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "fromType"
+      },
+      {
+        "in": "body",
+        "name": "toType"
+      },
+      {
+        "in": "body",
+        "name": "coin"
+      },
+      {
+        "in": "body",
+        "name": "amount"
+      },
+      {
+        "in": "body",
+        "name": "clientOid"
+      }
+    ],
+    "path": "/api/v3/account/sub-master-transfer",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.sub-master-transfer",
+        "max": 5,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-account-sub-master-transfer-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-account-sub-master-transfer-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "transfer",
+    "id": "bitget.uta.account.move-positions",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "fromUid"
+      },
+      {
+        "in": "body",
+        "name": "toUid"
+      },
+      {
+        "in": "body",
+        "name": "category"
+      },
+      {
+        "in": "body",
+        "name": "positionList"
+      }
+    ],
+    "path": "/api/v3/account/move-positions",
+    "permissions": [
+      "uta_trade_master_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.move-positions",
+        "max": 1,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "local.bitget.move-positions.spacing",
+        "max": 1,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 30000
+      },
+      {
+        "group": "local.bitget.move-positions.day",
+        "max": 100,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 86400000
+      }
+    ],
+    "request_schema": "private-account-move-positions-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-account-move-positions-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "write",
+    "id": "bitget.uta.earn.cashplus.subscribe",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "productSubId"
+      },
+      {
+        "in": "body",
+        "name": "amount"
+      },
+      {
+        "in": "body",
+        "name": "accountType"
+      },
+      {
+        "in": "body",
+        "name": "idempotentNo"
+      }
+    ],
+    "path": "/api/v3/earn/cashplus/subscribe",
+    "permissions": [
+      "uta_mgt_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.earn.cashplus.subscribe",
+        "max": 1,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-earn-cashplus-subscribe-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-earn-cashplus-subscribe-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "write",
+    "id": "bitget.uta.trade.place-reality-order",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "category"
+      },
+      {
+        "in": "body",
+        "name": "symbol"
+      },
+      {
+        "in": "body",
+        "name": "side"
+      },
+      {
+        "in": "body",
+        "name": "orderType"
+      },
+      {
+        "in": "body",
+        "name": "qty"
+      },
+      {
+        "in": "body",
+        "name": "price"
+      },
+      {
+        "in": "body",
+        "name": "clientOid"
+      },
+      {
+        "in": "body",
+        "name": "venue"
+      },
+      {
+        "in": "body",
+        "name": "rTokenTimeInForce"
+      }
+    ],
+    "path": "/api/v3/trade/place-reality-order",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.place-reality-order",
+        "max": 5,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "bitget.uta.trade.place-order",
+        "max": 5,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-trade-place-reality-order-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-trade-place-reality-order-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/trading",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "write",
+    "id": "bitget.uta.trade.cancel-reality-order",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "category"
+      },
+      {
+        "in": "body",
+        "name": "symbol"
+      },
+      {
+        "in": "body",
+        "name": "orderId"
+      },
+      {
+        "in": "body",
+        "name": "clientOid"
+      }
+    ],
+    "path": "/api/v3/trade/cancel-reality-order",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.cancel-reality-order",
+        "max": 5,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      },
+      {
+        "group": "bitget.uta.trade.cancel-order",
+        "max": 5,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-trade-cancel-reality-order-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-trade-cancel-reality-order-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/reality/trading",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "write",
+    "id": "bitget.uta.trade.place-strategy-order",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "category"
+      },
+      {
+        "in": "body",
+        "name": "symbol"
+      },
+      {
+        "in": "body",
+        "name": "type"
+      },
+      {
+        "in": "body",
+        "name": "side"
+      },
+      {
+        "in": "body",
+        "name": "qty"
+      },
+      {
+        "in": "body",
+        "name": "posSide"
+      },
+      {
+        "in": "body",
+        "name": "marginMode"
+      },
+      {
+        "in": "body",
+        "name": "clientOid"
+      },
+      {
+        "in": "body",
+        "name": "reduceOnly"
+      },
+      {
+        "in": "body",
+        "name": "slLimitPrice"
+      },
+      {
+        "in": "body",
+        "name": "slOrderType"
+      },
+      {
+        "in": "body",
+        "name": "slTriggerBy"
+      },
+      {
+        "in": "body",
+        "name": "stopLoss"
+      },
+      {
+        "in": "body",
+        "name": "takeProfit"
+      },
+      {
+        "in": "body",
+        "name": "tpLimitPrice"
+      },
+      {
+        "in": "body",
+        "name": "tpOrderType"
+      },
+      {
+        "in": "body",
+        "name": "tpTriggerBy"
+      },
+      {
+        "in": "body",
+        "name": "tpslMode"
+      },
+      {
+        "in": "body",
+        "name": "triggerBy"
+      },
+      {
+        "in": "body",
+        "name": "triggerOrderPrice"
+      },
+      {
+        "in": "body",
+        "name": "triggerOrderType"
+      },
+      {
+        "in": "body",
+        "name": "triggerPrice"
+      },
+      {
+        "in": "body",
+        "name": "ocoParams"
+      },
+      {
+        "in": "body",
+        "name": "trailingStopParams"
+      },
+      {
+        "in": "body",
+        "name": "icebergParams"
+      },
+      {
+        "in": "body",
+        "name": "twapParams"
+      }
+    ],
+    "path": "/api/v3/trade/place-strategy-order",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.trade.place-strategy-order",
+        "max": 10,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-trade-place-strategy-order-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-trade-place-strategy-order-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "admin",
+    "id": "bitget.uta.broker.create-sub",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "label"
+      },
+      {
+        "in": "body",
+        "name": "subaccountName"
+      }
+    ],
+    "path": "/api/v3/broker/create-sub",
+    "permissions": [
+      "uta_mgt_master_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.create-sub",
+        "max": 20,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-broker-create-sub-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-broker-create-sub-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "admin",
+    "id": "bitget.uta.broker.modify-sub",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "subUid"
+      },
+      {
+        "in": "body",
+        "name": "status"
+      },
+      {
+        "in": "body",
+        "name": "permList"
+      }
+    ],
+    "path": "/api/v3/broker/modify-sub",
+    "permissions": [
+      "uta_mgt_master_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.modify-sub",
+        "max": 20,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-broker-modify-sub-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-broker-modify-sub-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "admin",
+    "id": "bitget.uta.broker.modify-subaccount-email",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "subUid"
+      },
+      {
+        "in": "body",
+        "name": "subaccountEmail"
+      }
+    ],
+    "path": "/api/v3/broker/modify-subaccount-email",
+    "permissions": [
+      "uta_mgt_master_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.modify-subaccount-email",
+        "max": 10,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-broker-modify-subaccount-email-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-broker-modify-subaccount-email-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "admin",
+    "id": "bitget.uta.broker.sub-deposit-address",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "subUid"
+      },
+      {
+        "in": "body",
+        "name": "coin"
+      },
+      {
+        "in": "body",
+        "name": "chain"
+      }
+    ],
+    "path": "/api/v3/broker/sub-deposit-address",
+    "permissions": [
+      "uta_mgt_master_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.sub-deposit-address",
+        "max": 20,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-broker-sub-deposit-address-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-broker-sub-deposit-address-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "admin",
+    "id": "bitget.uta.ins-loan.bind-uid",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "uid"
+      },
+      {
+        "in": "body",
+        "name": "operate"
+      },
+      {
+        "in": "body",
+        "name": "riskUnitId"
+      }
+    ],
+    "path": "/api/v3/ins-loan/bind-uid",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.ins-loan.bind-uid",
+        "max": 3,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-ins-loan-bind-uid-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-ins-loan-bind-uid-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/institutional-loan",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "none",
+    "effect": "admin",
+    "id": "bitget.uta.account.deposit-address",
+    "kind": "rest",
+    "method": "GET",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "coin"
+      },
+      {
+        "in": "query",
+        "name": "chain"
+      },
+      {
+        "in": "query",
+        "name": "size"
+      }
+    ],
+    "path": "/api/v3/account/deposit-address",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.deposit-address",
+        "max": 10,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-account-deposit-address-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-account-deposit-address-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "none",
+    "effect": "admin",
+    "id": "bitget.uta.account.sub-deposit-address",
+    "kind": "rest",
+    "method": "GET",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "coin"
+      },
+      {
+        "in": "query",
+        "name": "chain"
+      },
+      {
+        "in": "query",
+        "name": "size"
+      },
+      {
+        "in": "query",
+        "name": "subUid"
+      }
+    ],
+    "path": "/api/v3/account/sub-deposit-address",
+    "permissions": [
+      "uta_mgt_master"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.sub-deposit-address",
+        "max": 10,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-account-sub-deposit-address-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-account-sub-deposit-address-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "withdraw",
+    "id": "bitget.uta.account.cancel-withdrawal",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "orderId"
+      },
+      {
+        "in": "body",
+        "name": "clientOid"
+      }
+    ],
+    "path": "/api/v3/account/cancel-withdrawal",
+    "permissions": [
+      "withdraw_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.cancel-withdrawal",
+        "max": 1,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-account-cancel-withdrawal-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-account-cancel-withdrawal-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "withdraw",
+    "id": "bitget.uta.account.withdrawal",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "coin"
+      },
+      {
+        "in": "body",
+        "name": "transferType"
+      },
+      {
+        "in": "body",
+        "name": "address"
+      },
+      {
+        "in": "body",
+        "name": "chain"
+      },
+      {
+        "in": "body",
+        "name": "innerToType"
+      },
+      {
+        "in": "body",
+        "name": "areaCode"
+      },
+      {
+        "in": "body",
+        "name": "tag"
+      },
+      {
+        "in": "body",
+        "name": "size"
+      },
+      {
+        "in": "body",
+        "name": "remark"
+      },
+      {
+        "in": "body",
+        "name": "clientOid"
+      },
+      {
+        "in": "body",
+        "name": "memberCode"
+      },
+      {
+        "in": "body",
+        "name": "identityType"
+      },
+      {
+        "in": "body",
+        "name": "companyName"
+      },
+      {
+        "in": "body",
+        "name": "firstName"
+      },
+      {
+        "in": "body",
+        "name": "lastName"
+      },
+      {
+        "in": "body",
+        "name": "accountType"
+      }
+    ],
+    "path": "/api/v3/account/withdrawal",
+    "permissions": [
+      "withdraw_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.withdrawal",
+        "max": 1,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-account-withdrawal-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-account-withdrawal-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15"
+  },
+  {
+    "auth": "bitget-rest-v1",
+    "body_format": "json",
+    "effect": "withdraw",
+    "id": "bitget.uta.broker.sub-withdrawal",
+    "kind": "rest",
+    "method": "POST",
+    "pagination": "none",
+    "parameters": [
+      {
+        "in": "body",
+        "name": "subUid"
+      },
+      {
+        "in": "body",
+        "name": "coin"
+      },
+      {
+        "in": "body",
+        "name": "dest"
+      },
+      {
+        "in": "body",
+        "name": "address"
+      },
+      {
+        "in": "body",
+        "name": "amount"
+      },
+      {
+        "in": "body",
+        "name": "chain"
+      },
+      {
+        "in": "body",
+        "name": "tag"
+      },
+      {
+        "in": "body",
+        "name": "clientOid"
+      }
+    ],
+    "path": "/api/v3/broker/sub-withdrawal",
+    "permissions": [
+      "withdraw_master_write"
+    ],
+    "profile": "uta-v3",
+    "rate_limits": [
+      {
+        "group": "bitget.uta.broker.sub-withdrawal",
+        "max": 20,
+        "scope": "uid",
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "request_schema": "private-broker-sub-withdrawal-request.json",
+    "response_variants": {
+      "exchange_error": "rest-error.json",
+      "success": "private-broker-sub-withdrawal-success.json"
+    },
+    "retry": "none",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15"
+  }
+]

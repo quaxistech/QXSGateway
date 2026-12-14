@@ -1,0 +1,7 @@
+{
+  "category": "USDT-FUTURES",
+  "posSide": "long",
+  "stopLoss": "99000",
+  "symbol": "BTCUSDT",
+  "takeProfit": "100800"
+}

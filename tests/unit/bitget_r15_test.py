@@ -53,6 +53,6 @@ class R15(unittest.TestCase):
             self.assertEqual(op['rate_limits'],[{'group':id,'scope':'uid','max':r['documented_rate'],'weight':1,'window_ms':1000}])
             if op['method']=='POST':self.assertEqual(op['retry'],'none');self.assertEqual(op['body_format'],'json')
             else:self.assertEqual(op['effect'],'read');self.assertEqual(op['pagination']['response_path'],['data','cursor'])
-        self.assertNotIn('bitget.uta.account.sub-master-transfer',self.ops)
-        self.assertNotIn('bitget.uta.account.withdrawal',self.ops)
+        self.assertEqual(self.ops['bitget.uta.account.sub-master-transfer']['effect'],'transfer')
+        self.assertEqual(self.ops['bitget.uta.account.withdrawal']['effect'],'withdraw')
 if __name__=='__main__':unittest.main(verbosity=2)

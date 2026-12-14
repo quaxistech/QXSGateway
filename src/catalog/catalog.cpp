@@ -380,7 +380,8 @@ namespace quaxis::gateway::catalog
                     const auto method=choice<Method>(text(o,"method"),{{"GET",Method::get},{"POST",Method::post},
                         {"PUT",Method::put},{"PATCH",Method::patch},{"DELETE",Method::delete_},{"HEAD",Method::head},{"OPTIONS",Method::options}});
                     const bool no_body=method==Method::get || method==Method::head || method==Method::options;
-                    require(effect == Effect::read || !no_body);
+                    require(effect == Effect::read || !no_body || (!public_data&&method==Method::get&&effect==Effect::admin&&
+                        trust.reviewed.contains(op_id)&&trust.reviewed_get_mutations.contains(op_id)));
                     const auto path=text(o,"path");
                     const auto& policy=trust.rest_profiles.at(profile_id);
                     Names placeholders; std::string shape;

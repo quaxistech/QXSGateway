@@ -43,6 +43,9 @@ namespace quaxis::gateway::catalog
         RequestCheck request_check=nullptr;
         std::map<std::string,ReviewedOperation,std::less<>> reviewed{};
         std::string reviewed_errors_sha256{};
+        // Explicit provider-reviewed GET with possible side effects, e.g.
+        // generation of deposit addresses. Never inferred from catalog JSON.
+        std::set<std::string,std::less<>> reviewed_get_mutations{};
     };
     enum class Method { get, post, put, patch, delete_, head, options };
     enum class Location { query, body, path, header };

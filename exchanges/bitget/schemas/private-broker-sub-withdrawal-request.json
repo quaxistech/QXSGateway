@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "address": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "amount": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "chain": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "clientOid": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "coin": {
+      "enum": [
+        "BTC",
+        "ETH",
+        "USDT",
+        "USDC",
+        "TRX",
+        "XRP",
+        "LTC",
+        "SOL",
+        "BNB",
+        "FTM",
+        "DOGE",
+        "ADA",
+        "SHIB",
+        "UNI",
+        "SEI",
+        "SUI",
+        "POL",
+        "FIL",
+        "LINK",
+        "GRAM",
+        "ARB",
+        "OP",
+        "DOT",
+        "AVAX",
+        "BGB"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "dest": {
+      "enum": [
+        "on_chain",
+        "internal_transfer"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "subUid": {
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tag": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "subUid",
+    "coin",
+    "dest",
+    "address",
+    "amount"
+  ],
+  "type": "object"
+}

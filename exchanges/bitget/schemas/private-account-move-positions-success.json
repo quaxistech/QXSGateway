@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "closePosition": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "clientOid": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "clientOid",
+              "code",
+              "msg",
+              "orderId"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
+        "openPosition": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "clientOid": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "clientOid",
+              "code",
+              "msg",
+              "orderId"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10,
+          "type": "array"
+        }
+      },
+      "required": [
+        "closePosition",
+        "openPosition"
+      ],
+      "type": "object"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "code",
+    "data",
+    "msg",
+    "requestTime"
+  ],
+  "type": "object"
+}

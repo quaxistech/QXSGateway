@@ -526,7 +526,150 @@ namespace quaxis::gateway::bitget
             if(path.starts_with("/api/v3/stockplus/"))return r19_stock(path,params);
             return std::nullopt;
         }
+        // Вариант стратегии определяется только documented type. Поля иных
+        // вариантов не игнорируются: такой запрос отклоняется до подписи.
+        bool validate_strategy(const bj::object& p) noexcept {
+            const auto has=[&](std::string_view k){return p.if_contains(k)!=nullptr;};
+            const auto str=[&](std::string_view k){return text_field(p,k);};
+            const auto type=has("type")?str("type"):std::string_view("tpsl");
+            const auto category=str("category");const bool spot=category=="SPOT",cash=spot||category=="MARGIN";
+            if(!valid_identifier(str("symbol"),64U)||(has("clientOid")&&!client_oid(str("clientOid")))||
+                (cash&&(has("marginMode")||has("posSide")||has("reduceOnly"))))return false;
+            if(has("qty")&&!positive_decimal(str("qty")))return false;
+            const auto allowed=[&](std::initializer_list<std::string_view> extra){
+                for(const auto& item:p){const std::string_view k{item.key().data(),item.key().size()};
+                    if(k=="category"||k=="symbol"||k=="type"||k=="side"||k=="qty"||k=="posSide"||k=="marginMode"||k=="clientOid")continue;
+                    if(std::ranges::find(extra,k)==extra.end())return false;
+                }return true;
+            };
+            const auto positive=[&](const bj::object& row,std::initializer_list<std::string_view> names){
+                for(auto name:names)if(row.if_contains(name)&&!positive_decimal(text_field(row,name)))return false;
+                return true;
+            };
+            if(type=="tpsl"){
+                if(!allowed({"reduceOnly","slLimitPrice","slOrderType","slTriggerBy","stopLoss","takeProfit","tpLimitPrice","tpOrderType","tpTriggerBy","tpslMode"})||
+                    (!has("takeProfit")&&!has("stopLoss"))||!positive(p,{"stopLoss","takeProfit","slLimitPrice","tpLimitPrice"}))return false;
+                if((str("slOrderType")=="limit")!=has("slLimitPrice")||(str("tpOrderType")=="limit")!=has("tpLimitPrice"))return false;
+                if(!has("stopLoss")&&(has("slOrderType")||has("slTriggerBy")))return false;
+                if(!has("takeProfit")&&(has("tpOrderType")||has("tpTriggerBy")))return false;
+                if(str("tpslMode")=="partial"&&!has("qty"))return false;
+                if(cash&&(str("slTriggerBy")=="mark"||str("tpTriggerBy")=="mark"))return false;
+                return true;
+            }
+            if(!has("side")||!has("qty"))return false;
+            if(type=="trigger")return allowed({"reduceOnly","triggerBy","triggerOrderPrice","triggerOrderType","triggerPrice"})&&
+                has("triggerPrice")&&has("triggerOrderType")&&positive(p,{"triggerPrice","triggerOrderPrice"})&&
+                (str("triggerOrderType")=="limit")==has("triggerOrderPrice")&&(!cash||str("triggerBy")!="mark");
+            if(type=="oco"&&!cash)return false;
+            if(type!="oco"&&(category=="MARGIN"||category=="COIN-FUTURES"))return false;
+            const auto key=type=="oco"?"ocoParams":type=="trailing_stop"?"trailingStopParams":type=="iceberg"?"icebergParams":type=="twap"?"twapParams":"";
+            if(*key=='\0'||!allowed({key}))return false;
+            const auto* v=p.if_contains(key);if(!v||!v->is_array()||v->as_array().size()!=1U)return false;
+            const auto* o=v->as_array().front().if_object();if(!o)return false;
+            const auto nested=[&](std::string_view k){return text_field(*o,k);};
+            const auto present=[&](std::string_view k){return o->if_contains(k)!=nullptr;};
+            if(type=="oco")return positive(*o,{"ocoLimitPrice","ocoTriggerPrice","ocoOrderPrice"})&&
+                (nested("ocoOrderType")=="limit")==present("ocoOrderPrice");
+            if(type=="trailing_stop")return positive(*o,{"activationPrice","trailVariance","preOrderPrice"})&&
+                (nested("preOrderType")=="limit")==present("preOrderPrice")&&(!spot||nested("activationType")=="market")&&
+                (nested("trailType")!="ratio"||(!decimal_less(nested("trailVariance"),"0.1")&&!decimal_less(spot?"20":"10",nested("trailVariance"))));
+            if(type=="iceberg"){
+                const bool quantity=nested("splitMode")=="quantity";
+                if(quantity!=present("qtyPerOrder")||quantity==present("splitOrderNumbers")||
+                    !positive(*o,{"qtyPerOrder","distance","fixedPrice","priceLimit"}))return false;
+                if(!quantity){std::uint64_t n=0;if(!unsigned_decimal(o->if_contains("splitOrderNumbers"),n)||n<1U||n>100U)return false;}
+                const auto preference=nested("orderPreference");
+                if(preference=="fixed_price")return present("fixedPrice")&&!present("distance")&&!present("fixedDistanceType")&&!present("executionStrategy")&&!present("priceLimit");
+                if(present("fixedPrice"))return false;
+                if(preference=="fixed_distance")return present("distance")&&!present("executionStrategy");
+                return !present("distance")&&!present("fixedDistanceType");
+            }
+            std::uint64_t duration=0;if(!unsigned_decimal(o->if_contains("duration"),duration)||duration<1U||duration>1440U)return false;
+            for(const auto* k:{"limitOffsetPercentage","limitOffsetSpread","twapTerminationPrice","twapTriggerPrice"}){
+                const auto num=nested(k);if(present(k)&&(!positive_decimal(num)||(num.size()>1U&&num.front()=='0'&&num[1]!='.')))return false;
+            }
+            if(nested("orderType")!="limit")return !present("limitOffsetType")&&!present("limitOffsetPercentage")&&!present("limitOffsetSpread");
+            if(nested("limitOffsetType")=="spread")return present("limitOffsetSpread")&&!present("limitOffsetPercentage");
+            return present("limitOffsetPercentage")&&!present("limitOffsetSpread")&&
+                !decimal_less(nested("limitOffsetPercentage"),"0.001")&&!decimal_less("0.1",nested("limitOffsetPercentage"));
+        }
+        std::optional<bool> validate_r20(std::string_view path,const bj::object& p) noexcept {
+            const auto has=[&](std::string_view k){return p.if_contains(k)!=nullptr;};
+            const auto str=[&](std::string_view k){return text_field(p,k);};
+            const auto uid=[&](std::string_view k){return order_id(str(k))&&str(k).size()<=20U;};
+            if(path=="/api/v3/account/deposit-address"||path=="/api/v3/account/sub-deposit-address"){
+                if(!valid_identifier(str("coin"),32U)||(has("chain")&&!valid_identifier(str("chain"),64U))||(has("subUid")&&!uid("subUid")))return false;
+                if(has("size"))return (str("coin")=="BTC"||str("coin")=="btc")&&(str("chain")=="LIGHTNING"||str("chain")=="lightning")&&
+                    positive_decimal(str("size"))&&!decimal_less(str("size"),"0.000001")&&!decimal_less("0.001",str("size"));
+                // Invoice amount is explicitly required locally for Lightning.
+                return str("chain")!="LIGHTNING"&&str("chain")!="lightning";
+            }
+            if(path=="/api/v3/account/cancel-withdrawal")return has("orderId")!=has("clientOid")&&
+                (!has("orderId")||order_id(str("orderId")))&&(!has("clientOid")||valid_identifier(str("clientOid"),64U));
+            if(path=="/api/v3/account/withdrawal"||path=="/api/v3/broker/sub-withdrawal"){
+                const bool broker=path=="/api/v3/broker/sub-withdrawal";const auto method=str(broker?"dest":"transferType");
+                const auto address=str("address");const auto amount=str(broker?"amount":"size");
+                if(!valid_identifier(str("coin"),32U)||!positive_decimal(amount)||address.empty()||
+                    !std::ranges::all_of(address,[](char c){return c>='!'&&c<='~';})||(broker&&!uid("subUid")))return false;
+                if(has("clientOid")&&!client_oid(str("clientOid")))return false;
+                if(method=="on_chain"){
+                    if(!has("chain")||!valid_identifier(str("chain"),64U)||has("innerToType")||has("areaCode"))return false;
+                }else{
+                    if(has("chain")||has("tag"))return false;
+                    const auto inner=str("innerToType");
+                    if(inner.empty()||inner=="uid"){if(!order_id(address)||has("areaCode"))return false;}
+                    else if(inner=="email"){const auto at=address.find('@');if(has("areaCode")||at==0U||at==address.npos||at+1U==address.size()||address.find('@',at+1U)!=address.npos)return false;}
+                    else if(inner=="mobile"){if(!has("areaCode")||!order_id(address)||!order_id(str("areaCode")))return false;}
+                }
+                if(has("identityType")){
+                    if(str("identityType")=="company"){if(!has("companyName")||has("firstName")||has("lastName"))return false;}
+                    else if(!has("firstName")||!has("lastName")||has("companyName"))return false;
+                }else if(has("companyName")||has("firstName")||has("lastName"))return false;
+                if(has("accountType")){auto types=str("accountType");if(!unique_csv(types,3U,false))return false;
+                    for(;;){const auto comma=types.find(',');const auto t=types.substr(0,comma);if(t!="funding"&&t!="uta"&&t!="otc")return false;
+                        if(comma==types.npos)break;
+                        types.remove_prefix(comma+1U);}}
+                return true;
+            }
+            if(path=="/api/v3/account/sub-master-transfer")return valid_identifier(str("coin"),32U)&&positive_decimal(str("amount"))&&(!has("clientOid")||client_oid(str("clientOid")));
+            if(path=="/api/v3/account/move-positions"){
+                if(!uid("fromUid")||!uid("toUid")||str("fromUid")==str("toUid"))return false;
+                const auto* v=p.if_contains("positionList");if(!v||!v->is_array())return false;const auto& a=v->as_array();
+                if(a.empty()||a.size()>10U)return false;
+                for(std::size_t i=0;i<a.size();++i){const auto* row=a[i].if_object();if(!row)return false;
+                    const auto symbol=text_field(*row,"symbol"),side=text_field(*row,"side");
+                    if(!valid_identifier(symbol,64U)||!positive_decimal(text_field(*row,"qty")))return false;
+                    for(std::size_t j=0;j<i;++j)if(text_field(a[j].as_object(),"symbol")==symbol&&text_field(a[j].as_object(),"side")==side)return false;
+                }return true;
+            }
+            if(path=="/api/v3/earn/cashplus/subscribe"){
+                const auto amount=str("amount");if(!positive_decimal(amount)||(amount.size()>1U&&amount.front()=='0'&&amount[1]!='.')||!valid_identifier(str("productSubId"),64U))return false;
+                if(has("idempotentNo")&&!client_oid(str("idempotentNo")))return false;
+                if(has("accountType")){auto types=str("accountType");if(!unique_csv(types,3U,false))return false;
+                    for(;;){const auto comma=types.find(',');const auto t=types.substr(0,comma);if(t!="funding"&&t!="uta"&&t!="otc")return false;
+                        if(comma==types.npos)break;
+                        types.remove_prefix(comma+1U);}}
+                return true;
+            }
+            if(path=="/api/v3/trade/place-strategy-order")return validate_strategy(p);
+            if(path=="/api/v3/trade/place-reality-order"||path=="/api/v3/trade/cancel-reality-order"){
+                const auto symbol=str("symbol");if(!valid_identifier(symbol,64U)||symbol.size()<2U||(symbol.front()!='r'&&symbol.front()!='R'))return false;
+                if(has("clientOid")&&!client_oid(str("clientOid")))return false;
+                if(path.ends_with("cancel-reality-order"))return has("orderId")!=has("clientOid")&&(!has("orderId")||order_id(str("orderId")));
+                return positive_decimal(str("qty"))&&(str("orderType")=="limit")==has("price")&&(!has("price")||positive_decimal(str("price")))&&(!has("rTokenTimeInForce")||str("orderType")=="limit");
+            }
+            if(path=="/api/v3/broker/create-sub")return valid_identifier(str("subaccountName"),64U);
+            if(path=="/api/v3/broker/modify-sub")return uid("subUid")&&(has("status")||has("permList"));
+            if(path=="/api/v3/broker/modify-subaccount-email"){
+                const auto email=str("subaccountEmail");const auto at=email.find('@');return uid("subUid")&&at!=email.npos&&at>0U&&at+1U<email.size()&&
+                    email.find('@',at+1U)==email.npos&&std::ranges::all_of(email,[](char c){return c>' '&&c<='~';});
+            }
+            if(path=="/api/v3/broker/sub-deposit-address")return uid("subUid")&&valid_identifier(str("coin"),32U)&&(!has("chain")||valid_identifier(str("chain"),64U));
+            if(path=="/api/v3/ins-loan/bind-uid")return uid("uid")&&(!has("riskUnitId")||(uid("riskUnitId")&&str("uid")!=str("riskUnitId")));
+            return std::nullopt;
+        }
         bool validate_external(std::string_view path,const bj::object& params) noexcept {
+            if(const auto r=validate_r20(path,params);r.has_value())return *r;
             if(const auto r=validate_r19(path,params);r.has_value())return *r;
             if(path.starts_with("/api/v3/cfd/")||path.starts_with("/api/v3/copy/futures/")||path.starts_with("/api/v3/loan/"))
                 return validate_product_command(path,params);
@@ -681,11 +824,15 @@ namespace quaxis::gateway::bitget
         if(op.method==catalog::Method::post){
             if(op.identity.effect==Effect::read)return validate_read_post(path,params);
             const auto matches=[&](const reviewed::Reviewed& row){return path==row.path&&op.identity.id==row.id;};
-            if(std::ranges::any_of(reviewed::external_write,matches)||std::ranges::any_of(reviewed::external_admin,matches)||std::ranges::any_of(reviewed::external_transfer,matches))
+            if(std::ranges::any_of(reviewed::external_write,matches)||std::ranges::any_of(reviewed::external_admin,matches)||std::ranges::any_of(reviewed::external_transfer,matches)||std::ranges::any_of(reviewed::external_withdraw,matches))
                 return validate_external(path,params);
             return validate_order_write(path,params);
         }
         if(op.method!=catalog::Method::get)return true;
+        if(op.identity.effect!=Effect::read){
+            const auto matches=[&](const reviewed::Reviewed& row){return path==row.path&&op.identity.id==row.id;};
+            return std::ranges::any_of(reviewed::external_get_admin,matches)&&validate_external(path,params);
+        }
         if(path=="/api/v3/account/withdraw-address")return bounded(params,"limit",10U)&&
             (!params.if_contains("coin")||!params.if_contains("type")||text_field(params,"type")=="regular");
         if(path.starts_with("/api/v3/stockplus/"))return validate_stockplus(path,params);

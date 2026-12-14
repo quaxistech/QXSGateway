@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "enum": [
+        "USDT-FUTURES",
+        "USDC-FUTURES"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "fromUid": {
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    },
+    "positionList": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "qty": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "buy",
+              "sell"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "symbol": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "side",
+          "qty"
+        ],
+        "type": "object"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "type": "array"
+    },
+    "toUid": {
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "fromUid",
+    "toUid",
+    "category",
+    "positionList"
+  ],
+  "type": "object"
+}

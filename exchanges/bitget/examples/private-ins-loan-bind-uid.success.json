@@ -1,0 +1,10 @@
+{
+  "code": "00000",
+  "data": {
+    "operate": "bind",
+    "riskUnitId": "12345678",
+    "uid": "12345678"
+  },
+  "msg": "success",
+  "requestTime": 1745725444960
+}

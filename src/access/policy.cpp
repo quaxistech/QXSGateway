@@ -104,29 +104,40 @@ namespace quaxis::gateway::access {
                 else if(id.uid)require(!token_uids.contains(*id.uid)&&default_uids.insert(*id.uid).second);
                 if(const auto* v=a.if_contains("admin")){require(v->is_bool());id.admin=v->as_bool();}
                 for(const auto& g:array(a,"grants",4096)){
-                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs","target_uids"});
+                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs","target_uids","withdrawal_destinations"});
                     Grant v{identifier(go,"operation"),optional(go,"account_ref"),optional(go,"credential"),effect(get(go,"effect"))};
                     if(v.account_ref.empty())require(v.credential.empty()&&v.effect==Effect::read);
                     else{const auto ref=p.accounts_.refs_.find(v.account_ref);const auto cred=p.credentials_.credentials_.find(v.credential);require(ref!=p.accounts_.refs_.end()&&cred!=p.credentials_.credentials_.end()&&cred->second.account==ref->second&&cred->second.effects.contains(v.effect));}
                     if(const auto* pairs=go.if_contains("transfer_pairs")){
-                        require(v.operation=="bitget.uta.account.sub-transfer"&&v.effect==Effect::transfer&&!v.account_ref.empty());
+                        const bool old_transfer=v.operation=="bitget.uta.account.sub-transfer";
+                        const bool move=v.operation=="bitget.uta.account.move-positions";
+                        const bool sub_master=v.operation=="bitget.uta.account.sub-master-transfer";
+                        const bool risk=v.operation=="bitget.uta.ins-loan.bind-uid";
+                        require(!v.account_ref.empty()&&(((old_transfer||move||sub_master)&&v.effect==Effect::transfer)||(risk&&v.effect==Effect::admin)));
                         const auto* owner=p.accounts_.resolve(v.account_ref);
-                        require(owner&&owner->id==owner->master&&owner->exchange=="bitget"&&owner->profile=="uta-v3"&&pairs->is_array()&&pairs->as_array().size()<=4096U&&!pairs->as_array().empty());
+                        require(owner&&(risk||(sub_master?owner->id!=owner->master:owner->id==owner->master))&&owner->exchange=="bitget"&&owner->profile=="uta-v3"&&pairs->is_array()&&pairs->as_array().size()<=4096U&&!pairs->as_array().empty());
                         const auto valid_uid=[&](std::string_view uid){
                             return !uid.empty()&&uid.size()<=20U&&std::ranges::all_of(uid,[](char c){return c>='0'&&c<='9';})&&
-                                std::ranges::any_of(p.accounts_.accounts_,[&](const auto& entry){const auto& candidate=entry.second;return candidate.uid==uid&&candidate.master==owner->id&&candidate.exchange==owner->exchange&&candidate.environment==owner->environment&&candidate.profile=="uta-v3";});
+                                std::ranges::any_of(p.accounts_.accounts_,[&](const auto& entry){const auto& candidate=entry.second;return candidate.uid==uid&&candidate.master==owner->master&&candidate.exchange==owner->exchange&&candidate.environment==owner->environment&&candidate.profile=="uta-v3";});
                         };
                         for(const auto& item_pair:pairs->as_array()){
                             const auto& pair=item_pair.as_object();fields(pair,{"from_uid","to_uid"});
                             auto from=get(pair,"from_uid"),to=get(pair,"to_uid");
-                            require(valid_uid(from)&&valid_uid(to)&&!(from==owner->uid&&to==owner->uid)&&v.transfer_pairs.emplace(std::move(from),std::move(to)).second);
+                            require(valid_uid(from)&&valid_uid(to)&&(old_transfer?!(from==owner->uid&&to==owner->uid):from!=to));
+                            if(sub_master){const auto* parent=p.accounts_.find(owner->master);require(parent&&from==owner->uid&&to==parent->uid);}
+                            if(risk){
+                                const auto* parent=p.accounts_.find(owner->master);require(parent&&to!=parent->uid);
+                                if(owner->id!=owner->master)require(from==owner->uid);
+                            }
+                            require(v.transfer_pairs.emplace(std::move(from),std::move(to)).second);
                         }
                     }
                     if(const auto* targets=go.if_contains("target_uids")){
                         require(v.effect==Effect::admin&&!v.account_ref.empty()&&
                             (v.operation=="bitget.uta.account.adjust-account-mode"||v.operation=="bitget.uta.user.delete-sub"||
                              v.operation=="bitget.uta.user.freeze-sub"||v.operation=="bitget.uta.account.add-groups-members"||
-                             v.operation=="bitget.uta.account.remove-groups-members"||v.operation=="bitget.uta.user.set-rate-limit-quota"));
+                             v.operation=="bitget.uta.account.remove-groups-members"||v.operation=="bitget.uta.user.set-rate-limit-quota"||
+                             v.operation=="bitget.uta.broker.modify-sub"||v.operation=="bitget.uta.broker.modify-subaccount-email"||v.operation=="bitget.uta.broker.sub-deposit-address"||v.operation=="bitget.uta.account.sub-deposit-address"));
                         const auto* owner=p.accounts_.resolve(v.account_ref);
                         require(owner&&owner->id==owner->master&&owner->exchange=="bitget"&&owner->profile=="uta-v3"&&
                             targets->is_array()&&!targets->as_array().empty()&&targets->as_array().size()<=4096U);
@@ -135,6 +146,26 @@ namespace quaxis::gateway::access {
                             require(uid!=owner->uid&&std::ranges::any_of(p.accounts_.accounts_,[&](const auto& entry){
                                 const auto& child=entry.second;return child.uid==uid&&child.master==owner->id&&child.exchange==owner->exchange&&
                                     child.environment==owner->environment&&child.profile==owner->profile;})&&v.target_uids.emplace(uid).second);
+                        }
+                    }
+                    if(const auto* destinations=go.if_contains("withdrawal_destinations")){
+                        const bool broker=v.operation=="bitget.uta.broker.sub-withdrawal";
+                        require(v.effect==Effect::withdraw&&(broker||v.operation=="bitget.uta.account.withdrawal")&&!v.account_ref.empty());
+                        const auto* owner=p.accounts_.resolve(v.account_ref);require(owner&&owner->exchange=="bitget"&&owner->profile=="uta-v3"&&
+                            (!broker||owner->id==owner->master)&&destinations->is_array()&&!destinations->as_array().empty()&&destinations->as_array().size()<=4096U);
+                        const auto safe=[](std::string_view value,std::size_t maximum){return value.size()<=maximum&&std::ranges::all_of(value,[](char c){return c>='!'&&c<='~';});};
+                        for(const auto& destination_item:destinations->as_array()){
+                            const auto& d=destination_item.as_object();fields(d,{"sub_uid","coin","method","chain","address","tag","inner_type","area_code"});
+                            WithdrawalDestination target{optional(d,"sub_uid"),get(d,"coin"),get(d,"method"),optional(d,"chain"),get(d,"address"),optional(d,"tag"),optional(d,"inner_type"),optional(d,"area_code")};
+                            require(!target.coin.empty()&&valid_identifier(target.coin,32U)&&!target.address.empty()&&safe(target.address,4096U)&&safe(target.tag,128U)&&safe(target.area_code,16U));
+                            if(broker)require(!target.sub_uid.empty()&&target.sub_uid!=owner->uid&&std::ranges::any_of(p.accounts_.accounts_,[&](const auto& entry){const auto& child=entry.second;
+                                return child.uid==target.sub_uid&&child.master==owner->id&&child.exchange==owner->exchange&&child.environment==owner->environment&&child.profile==owner->profile;}));
+                            else require(target.sub_uid.empty());
+                            if(target.method=="on_chain")require(valid_identifier(target.chain,64U)&&target.inner_type.empty()&&target.area_code.empty());
+                            else{require(target.method=="internal_transfer"&&target.chain.empty()&&target.tag.empty()&&
+                                (target.inner_type=="uid"||(!broker&&(target.inner_type=="email"||target.inner_type=="mobile")))&&
+                                (target.inner_type=="mobile")==!target.area_code.empty());}
+                            require(v.withdrawal_destinations.insert(std::move(target)).second);
                         }
                     }
                     // Никакого неявного wildcard для master key.
@@ -196,7 +227,8 @@ namespace quaxis::gateway::access {
             const auto* old=principal(id);if(!old||p.uid!=old->uid||p.certificate!=old->certificate||(!old->admin&&p.admin))return false;
             for(const auto& g:p.grants){
                 const auto before=std::find_if(old->grants.begin(),old->grants.end(),[&](const Grant& entry){return entry.operation==g.operation&&entry.account_ref==g.account_ref&&entry.credential==g.credential&&entry.effect==g.effect;});
-                if(before==old->grants.end()||!std::includes(before->transfer_pairs.begin(),before->transfer_pairs.end(),g.transfer_pairs.begin(),g.transfer_pairs.end())||!std::includes(before->target_uids.begin(),before->target_uids.end(),g.target_uids.begin(),g.target_uids.end()))return false;
+                if(before==old->grants.end()||!std::includes(before->transfer_pairs.begin(),before->transfer_pairs.end(),g.transfer_pairs.begin(),g.transfer_pairs.end())||!std::includes(before->target_uids.begin(),before->target_uids.end(),g.target_uids.begin(),g.target_uids.end())||
+                    !std::includes(before->withdrawal_destinations.begin(),before->withdrawal_destinations.end(),g.withdrawal_destinations.begin(),g.withdrawal_destinations.end()))return false;
             }
         }
         // Нельзя перепривязать стабильный account/credential ID или alias.

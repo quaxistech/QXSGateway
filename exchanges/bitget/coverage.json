@@ -2140,5 +2140,117 @@
     "verified_at": "2026-12-14",
     "status": "DOCUMENTED",
     "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.account.sub-master-transfer",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.account.move-positions",
+    "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.earn.cashplus.subscribe",
+    "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.trade.place-reality-order",
+    "source": "https://www.bitget.com/docs/catalog/reality/trading",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.trade.cancel-reality-order",
+    "source": "https://www.bitget.com/docs/catalog/reality/trading",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.trade.place-strategy-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.broker.create-sub",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.broker.modify-sub",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.broker.modify-subaccount-email",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.broker.sub-deposit-address",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.ins-loan.bind-uid",
+    "source": "https://www.bitget.com/docs/catalog/institutional-loan",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.account.deposit-address",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed GET may generate address/invoice. Local admin effect, durable command and no retry; no live private evidence."
+  },
+  {
+    "id": "bitget.uta.account.sub-deposit-address",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed GET may generate address/invoice. Local admin effect, durable command and no retry; no live private evidence."
+  },
+  {
+    "id": "bitget.uta.account.cancel-withdrawal",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.account.withdrawal",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.broker.sub-withdrawal",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
   }
 ]

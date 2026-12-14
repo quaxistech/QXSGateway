@@ -1,0 +1,7 @@
+{
+  "address": "555",
+  "amount": "1",
+  "coin": "USDT",
+  "dest": "internal_transfer",
+  "subUid": "101"
+}

@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": {
+    "cTime": "1766476082509",
+    "label": "hunterusersub123121",
+    "permList": [
+      "uta_spot_trade",
+      "transfer",
+      "deposit"
+    ],
+    "status": "freeze",
+    "subUid": "1234567891",
+    "subaccountName": "hun****@broker",
+    "uTime": "1766476102463"
+  },
+  "msg": "success",
+  "requestTime": 1767150632929
+}

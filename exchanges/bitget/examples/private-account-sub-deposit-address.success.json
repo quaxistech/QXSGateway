@@ -1,0 +1,12 @@
+{
+  "code": "00000",
+  "data": {
+    "address": "0x51xxx",
+    "chain": "erc20",
+    "coin": "USDT",
+    "tag": "",
+    "url": ""
+  },
+  "msg": "success",
+  "requestTime": 1740213448866
+}

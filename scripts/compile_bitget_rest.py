@@ -22,7 +22,8 @@ GENERATED = 'src/exchanges/bitget/reviewed_rest.hpp'
 HOOKS = {'reads': ('GET', 'read'), 'post_reads': ('POST', 'read'),
          'writes': ('POST', 'write'), 'transfers': ('POST', 'transfer'),
          'settings': ('POST', 'admin'), 'external_write': ('POST', 'write'),
-         'external_admin': ('POST', 'admin'), 'external_transfer': ('POST', 'transfer'), 'public_read': ('GET', 'read'),
+         'external_admin': ('POST', 'admin'), 'external_transfer': ('POST', 'transfer'),
+         'external_get_admin': ('GET', 'admin'), 'external_withdraw': ('POST', 'withdraw'), 'public_read': ('GET', 'read'),
          'blocked': ('GET', 'read')}
 
 def check(condition, message):
@@ -120,6 +121,8 @@ def render_header(manifest, ops, decisions, review):
         op=ops[id];status={'DOCUMENTED':'documented','LIVE_VERIFIED':'live_verified'}[row['status']]
         schemas=','.join('{'+literal(n)+','+literal(h)+'}' for n,h in sorted(row['schemas'].items()))
         out.append('        trust.reviewed.emplace('+literal(id)+',catalog::ReviewedOperation{catalog::Coverage::'+status+','+literal(row['descriptor_sha256'])+','+literal(review['profiles'][op['profile']])+',{'+schemas+'}});')
+    for id,row in sorted(decisions.items()):
+        if row['hook']=='external_get_admin':out.append('        trust.reviewed_get_mutations.emplace('+literal(id)+');')
     out.append('    }')
     out.append('    struct PublicReview {std::string_view id,path;};')
     out.append('    inline constexpr PublicReview public_reads[]{')

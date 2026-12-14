@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "amount": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "clientOid": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "coin": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "fromType": {
+      "enum": [
+        "spot",
+        "uta"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "toType": {
+      "enum": [
+        "spot",
+        "p2p",
+        "uta"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "fromType",
+    "toType",
+    "coin",
+    "amount"
+  ],
+  "type": "object"
+}

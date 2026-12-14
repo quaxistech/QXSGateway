@@ -1,7 +1,7 @@
 {
   "format": 1,
   "baseline_commit": "d034ae9468cb9a30b0f21bae7e1cd20fa6f812f2",
-  "revision": "bitget-2026-12-14-r19",
+  "revision": "bitget-2026-12-15-r20",
   "source_baseline_unique": 338,
   "profiles": {
     "uta-v3": "2108f1177739c575172df6d494ce9d8db3ba750d654f95da57b7fbb586181667"
@@ -6136,6 +6136,336 @@
       "status": "DOCUMENTED",
       "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
       "source_url_exception": null
+    },
+    {
+      "descriptor_sha256": "6d801d721f0d65c644b67a6547b95dcaf51cf2d24b22f51e03f87e25b7a135c9",
+      "hook": "external_withdraw",
+      "id": "bitget.uta.account.cancel-withdrawal",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-account-cancel-withdrawal-request.json": "f288abe0daeac3eb8ad0ad0a0a485638879fa5466b5636983ee8347dcd918eef",
+        "private-account-cancel-withdrawal-success.json": "5e6b5e6f1183d4ab5bd1490dd0b2f4072c05f4030c2d543a84ba3f396f5685da",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "account",
+          "id": "depositWithdrawalCancelWithdrawal",
+          "sha256": "679f661a411e05283e806970aeb36f83ac9b443614c5af2775ca507526bb646f"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "db0b4bb27e0a8e969bbca2b7f903d4e6dd63303a21d593b74033c6f303a8750e",
+      "hook": "external_get_admin",
+      "id": "bitget.uta.account.deposit-address",
+      "reason": "Reviewed GET may generate address/invoice. Local admin effect, durable command and no retry; no live private evidence.",
+      "schemas": {
+        "private-account-deposit-address-request.json": "d79ea7bcf241824c3440d30aed2f9f555e0286c7cc325303376d2e84726344f3",
+        "private-account-deposit-address-success.json": "02f597146ad7b648263ae826e48ab968e7f9c9c2ac3d33644ce61c7dc958dfa0",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "account",
+          "id": "depositWithdrawalGetDepositAddress",
+          "sha256": "e7233f66b1efc52dba812e40bb2e114cb271ead68ad52090546b7c2e6b35fb2f"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "67462e4ac9d311b41e986eeab0722028b2645b3580439db1a2f045be8159f7c6",
+      "hook": "external_transfer",
+      "id": "bitget.uta.account.move-positions",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-account-move-positions-request.json": "542f9132f70dc45aa1cfe48b001d379c465f0cd7ce44430aa40ad6958defac5d",
+        "private-account-move-positions-success.json": "2ff6a7a2ac78a86358f3443a6ad1f624f06a9c787f7474b8693650786bb499d7",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaTradePositionMovePositions",
+          "sha256": "2e1435b9e8c0398ded43b205c3ab4891d6ec1af5037650975544ccd9dce6d224"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "6a017a4070af945d05d60a50b0ba7a39d2e754e1ac5b34c4d1a912731c426185",
+      "hook": "external_get_admin",
+      "id": "bitget.uta.account.sub-deposit-address",
+      "reason": "Reviewed GET may generate address/invoice. Local admin effect, durable command and no retry; no live private evidence.",
+      "schemas": {
+        "private-account-sub-deposit-address-request.json": "8a4e2e783650aad327cbb08dcc2b88b4bc76b588be6fe78c215ff449cd0b1f54",
+        "private-account-sub-deposit-address-success.json": "02f597146ad7b648263ae826e48ab968e7f9c9c2ac3d33644ce61c7dc958dfa0",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "account",
+          "id": "depositWithdrawalGetSubDepositAddress",
+          "sha256": "e3317d3af8c0661b401bf4556cc8ea4924ddc85b8540390bc42e3eb3eaa305d1"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "d79ca9db64c06fdbd8bca34e629485ddda5f89867b03a44e7475bbd9bd146246",
+      "hook": "external_transfer",
+      "id": "bitget.uta.account.sub-master-transfer",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-account-sub-master-transfer-request.json": "df218318686d363d2a5553a398f34404af2bf81a173ae8e88b60014380b61514",
+        "private-account-sub-master-transfer-success.json": "56c01a204d270bf78b57f65d5deb9a74faa051aef4bebb5741e270bc6907f498",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "account",
+          "id": "depositWithdrawalSubMasterTransfer",
+          "sha256": "18856db1159d5a725d4c14e202a5b7ac8c9ad23d27d732d1954f73d181c71260"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "37b8009d24fd8588976ed729c84cb165144e2b08fcf2afaf8bffa271d0dffb3f",
+      "hook": "external_withdraw",
+      "id": "bitget.uta.account.withdrawal",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-account-withdrawal-request.json": "8bc8e91bb26ba103e64bde13dadf44fae2308941f8bcaf31556cad6a311f054a",
+        "private-account-withdrawal-success.json": "44487df89eea17f28dca2a126df62993c2281e7b45536307aa67a72c4edcce1c",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "account",
+          "id": "depositWithdrawalWithdrawal",
+          "sha256": "839f01791c112fa11aef5b033e2041e4b1184c9b8253ef186b7daab1bd0957f9"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "cd0687322c87a0cbb58747026fc71e676b8d77a9c580375382d04eea8d15cc1e",
+      "hook": "external_admin",
+      "id": "bitget.uta.broker.create-sub",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-broker-create-sub-request.json": "e77b404a1ea703abe9bed9cb3ad664a30da697596950e0f9ef7b4d9e9df2ba33",
+        "private-broker-create-sub-success.json": "29e05020df20392278bfa9883a5d4a90ca3bb800c9b341404c8f2f6bac5d0e68",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "broker",
+          "id": "brokerCreateSubaccount",
+          "sha256": "653e5b1c6fb399e7e4b42173c89d6011436ac01b41abb41a974795dc98652751"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "b761cb8e9fbce0b996300244f51e737f9a64917dc8d17c2ff7fe79c2c8bb0026",
+      "hook": "external_admin",
+      "id": "bitget.uta.broker.modify-sub",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-broker-modify-sub-request.json": "a2fad040336639b5180cd2df983049a02368e49cb8692e55066d9f91509ac1aa",
+        "private-broker-modify-sub-success.json": "2fc9de6697078de0ff3f6d4caf16185921d866bc0b08e56cde7c587784de3dde",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "broker",
+          "id": "brokerModifySubaccount",
+          "sha256": "4df44bd40689d70f307500762ff23f4ad5c4928a8a95fe0dcb0ddc20908f00c9"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "104ed19872d1a8af3325a9f67ae534f871c17952a679035c522eba5a14dbb3b6",
+      "hook": "external_admin",
+      "id": "bitget.uta.broker.modify-subaccount-email",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-broker-modify-subaccount-email-request.json": "ad410fd561b4f6e89dce794666d9de93fb2f4de87d3168ce009e42090ebb11e5",
+        "private-broker-modify-subaccount-email-success.json": "5e6b5e6f1183d4ab5bd1490dd0b2f4072c05f4030c2d543a84ba3f396f5685da",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "broker",
+          "id": "brokerModifySubaccountEmail",
+          "sha256": "7525f6061010d9f5bfef0b07587449a5c002eb61945b730171bc3c72a506a515"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "e269f0ea8887afd600d0c1393709adb43dcd233179dc76b367c6b66513cae429",
+      "hook": "external_admin",
+      "id": "bitget.uta.broker.sub-deposit-address",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-broker-sub-deposit-address-request.json": "0d371587fa5026fa2ee13bcea127695ec6be3834dc4d25d1f8a45e3919b6343d",
+        "private-broker-sub-deposit-address-success.json": "0e41f816e6c09c147bf9838a632936c96582fcb39624f75eed01fd83497a8ce8",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "broker",
+          "id": "brokerSubaccountDepositAddress",
+          "sha256": "858349d94f1c41d203af1be11d19b4ac4122fc7ebc0d55d7756103fc0ae114fd"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "58d00c04e23c50f3b3288d0a833bd7b0b1c6c0be51f08a7db64ecc9137c8941e",
+      "hook": "external_withdraw",
+      "id": "bitget.uta.broker.sub-withdrawal",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-broker-sub-withdrawal-request.json": "b03f8a86e681a51b63837535fc50318b93124fe2a1e7ec70d3ae567e9738502a",
+        "private-broker-sub-withdrawal-success.json": "44487df89eea17f28dca2a126df62993c2281e7b45536307aa67a72c4edcce1c",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "broker",
+          "id": "brokerSubaccountWithdrawal",
+          "sha256": "53be6022dae0274f0063bea5935acaa8924ae2a9244753c3a0afb80bdbd2d014"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "a388ee6f43d569537d5df5754094d8444b88cb490e3a97fa3b4c7d5dedb091d0",
+      "hook": "external_write",
+      "id": "bitget.uta.earn.cashplus.subscribe",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-earn-cashplus-subscribe-request.json": "20f756eb24435f60226ebd1beb4099a0c3722ce4862fe1d382f5e38cec093e16",
+        "private-earn-cashplus-subscribe-success.json": "adfc9ffeeeefe39a30e4e69fc571bd7362f733545fdf0aa09391e90749eadc06",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "earn",
+          "id": "cashPlusSubscribe",
+          "sha256": "8d9a23fd442281d4051d080bcc961a90645aadfbe87f763c381b3fad99e24113"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "6b5f20cb33c1ab1fa03d120501e327a6c725a58bc992ec84941b07a18c6497a8",
+      "hook": "external_admin",
+      "id": "bitget.uta.ins-loan.bind-uid",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-ins-loan-bind-uid-request.json": "7c56f1fba01f9f6bc211d4cb7e7f9beb0f37a2aafe4a3e6b55df134c7274a9e4",
+        "private-ins-loan-bind-uid-success.json": "cebe8949b42578a189901d3a9a0021768aecab59862e7698e0fab712bd6a266c",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "institutional-loan",
+          "id": "institutionalLoanBindUid",
+          "sha256": "98b65723c7ae31202bc01544122bd3ceb50b184d074f62d32a91988e6d02ccf8"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "5ebf668a62ce030dfc92d37e4814014e1aab5cd0e5fd1fd4339d379b3ad180de",
+      "hook": "external_write",
+      "id": "bitget.uta.trade.cancel-reality-order",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-trade-cancel-reality-order-request.json": "acb684946e20e59ad1fa485cb785d8d63dd1d7c882736cdd15fa2848e189f741",
+        "private-trade-cancel-reality-order-success.json": "44487df89eea17f28dca2a126df62993c2281e7b45536307aa67a72c4edcce1c",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "reality",
+          "id": "realityTradingCancelOrder",
+          "sha256": "85a7bb4632f7e9260ebe2361574f7a7f828d968afbf0bb9cb556295142349f52"
+        },
+        {
+          "group": "trading",
+          "id": "utaTradeOrderCancelRealityOrder",
+          "sha256": "6f66e071e26e7119b6f3d5e89b679ef136e62ddcd7ce67d77ba267c218c7cf0a"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "4027b86a128df41c27a49ecdad0e0cdffe12462c3275bb33eb8dfc7912d10375",
+      "hook": "external_write",
+      "id": "bitget.uta.trade.place-reality-order",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-trade-place-reality-order-request.json": "fde5d334fd6cb274c4340dc8597c68a14c4ad83942cfd3fc6b1a003f7d5b6258",
+        "private-trade-place-reality-order-success.json": "44487df89eea17f28dca2a126df62993c2281e7b45536307aa67a72c4edcce1c",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "reality",
+          "id": "realityTradingPlaceOrder",
+          "sha256": "0bb33844eb3d2637661d09f1c3d33866b8f4db21e14ed4879c79e4c41652665a"
+        },
+        {
+          "group": "trading",
+          "id": "utaTradeOrderPlaceRealityOrder",
+          "sha256": "f9579ba0f38951673f403053d0e527ee727ed34d06dca4e59fa8b2eea73d41e7"
+        }
+      ],
+      "status": "DOCUMENTED"
+    },
+    {
+      "descriptor_sha256": "5bbc2478bd2cdc0001aff250b3d45e862cb97343d88490961c9dce40572025e7",
+      "hook": "external_write",
+      "id": "bitget.uta.trade.place-strategy-order",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "schemas": {
+        "private-trade-place-strategy-order-request.json": "237b079e950b0f0d3efdfa656b52e689a501857a4a88c415634883cd080fe3d6",
+        "private-trade-place-strategy-order-success.json": "44487df89eea17f28dca2a126df62993c2281e7b45536307aa67a72c4edcce1c",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "source_url_exception": null,
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaStrategyPlaceStrategyOrder",
+          "sha256": "6148ef4694a3551e1344b2633a04c64efe53cf6b128357e38da6eb5d9c415681"
+        }
+      ],
+      "status": "DOCUMENTED"
     }
   ],
   "errors_sha256": "c56aea978ee2aabcb15602441ef700c3e6a87bb88b8fc4e807bfa1ec914c0ef2",

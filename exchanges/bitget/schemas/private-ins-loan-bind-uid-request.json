@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "operate": {
+      "enum": [
+        "bind",
+        "unbind"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "riskUnitId": {
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    },
+    "uid": {
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "uid",
+    "operate"
+  ],
+  "type": "object"
+}

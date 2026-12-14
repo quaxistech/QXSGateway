@@ -140,7 +140,7 @@ namespace quaxis::gateway::access {
             id.id==operation&&id.exchange==exchange&&id.profile==profile&&id.catalog_revision==revision&&id.environment==environment&&
             op.operation->method==method&&op.operation->path==path&&id.effect==effect&&op.operation->auth==auth&&auth!="none"&&!auth.empty()&&valid_identifier(time_profile)&&valid_identifier(time_operation)&&sign&&
             max_sample_age>0ms&&max_sample_age<=5min&&max_uncertainty>0ms&&max_uncertainty<=20s&&(id.effect==Effect::read||evidence||external_reconciliation)&&
-            (!external_reconciliation||((id.effect==Effect::write||id.effect==Effect::admin||id.effect==Effect::transfer)&&binding&&bind_write&&!reconciliation&&!evidence))&&
+            (!external_reconciliation||((id.effect==Effect::write||id.effect==Effect::admin||id.effect==Effect::transfer||id.effect==Effect::withdraw)&&binding&&bind_write&&!reconciliation&&!evidence))&&
             (!binding||((id.effect==Effect::read||bind_write)&&binding->validate&&valid_identifier(binding->read_operation)&&!binding->read_path.empty()&&op.operation->permissions.size()==1&&op.operation->permissions.front()==binding->permission))&&
             (!bind_write||(id.effect!=Effect::read&&binding&&(external_reconciliation||
                 (reconciliation&&reconciliation->parameters&&reconciliation->evidence))));

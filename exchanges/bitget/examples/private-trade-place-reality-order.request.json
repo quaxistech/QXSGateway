@@ -1,0 +1,8 @@
+{
+  "category": "SPOT",
+  "orderType": "limit",
+  "price": "100",
+  "qty": "1",
+  "side": "buy",
+  "symbol": "rAAPLUSDT"
+}

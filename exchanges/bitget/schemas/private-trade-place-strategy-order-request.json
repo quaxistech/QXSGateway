@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "enum": [
+        "SPOT",
+        "MARGIN",
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "clientOid": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "icebergParams": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "distance": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "executionStrategy": {
+            "enum": [
+              "queue1",
+              "counterparty1"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "fixedDistanceType": {
+            "enum": [
+              "spread",
+              "percentage"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "fixedPrice": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "orderPreference": {
+            "enum": [
+              "faster_execution",
+              "fixed_distance",
+              "fixed_price"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "priceLimit": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "qtyPerOrder": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "splitMode": {
+            "enum": [
+              "quantity",
+              "order"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "splitOrderNumbers": {
+            "maxLength": 3,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "splitMode",
+          "orderPreference"
+        ],
+        "type": "object"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "marginMode": {
+      "enum": [
+        "crossed",
+        "isolated"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "ocoParams": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "ocoLimitPrice": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "ocoOrderPrice": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "ocoOrderType": {
+            "enum": [
+              "limit",
+              "market"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "ocoTriggerPrice": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ocoLimitPrice",
+          "ocoTriggerPrice",
+          "ocoOrderType"
+        ],
+        "type": "object"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "posSide": {
+      "enum": [
+        "long",
+        "short"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "qty": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "reduceOnly": {
+      "enum": [
+        "yes",
+        "no"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "side": {
+      "enum": [
+        "buy",
+        "sell"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "slLimitPrice": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "slOrderType": {
+      "enum": [
+        "limit",
+        "market"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "slTriggerBy": {
+      "enum": [
+        "market",
+        "mark"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "stopLoss": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "symbol": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "takeProfit": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tpLimitPrice": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tpOrderType": {
+      "enum": [
+        "limit",
+        "market"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tpTriggerBy": {
+      "enum": [
+        "market",
+        "mark"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tpslMode": {
+      "enum": [
+        "full",
+        "partial"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "trailingStopParams": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "activationPrice": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "activationType": {
+            "enum": [
+              "market",
+              "mark",
+              "index"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "preOrderPrice": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "preOrderType": {
+            "enum": [
+              "limit",
+              "market"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "trailType": {
+            "enum": [
+              "ratio",
+              "spread"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "trailVariance": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "activationPrice",
+          "activationType",
+          "trailType",
+          "trailVariance",
+          "preOrderType"
+        ],
+        "type": "object"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "triggerBy": {
+      "enum": [
+        "market",
+        "mark"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "triggerOrderPrice": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "triggerOrderType": {
+      "enum": [
+        "limit",
+        "market"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "triggerPrice": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "twapParams": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "duration": {
+            "maxLength": 4,
+            "minLength": 1,
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "5",
+              "10",
+              "20",
+              "30",
+              "60"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "limitOffsetPercentage": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "limitOffsetSpread": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "limitOffsetType": {
+            "enum": [
+              "percentage",
+              "spread"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "orderType": {
+            "enum": [
+              "limit",
+              "market"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "twapTerminationPrice": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "twapTriggerPrice": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "duration",
+          "interval"
+        ],
+        "type": "object"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "type": {
+      "enum": [
+        "tpsl",
+        "trigger",
+        "oco",
+        "trailing_stop",
+        "iceberg",
+        "twap"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "category",
+    "symbol"
+  ],
+  "type": "object"
+}

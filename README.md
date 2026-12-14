@@ -22,7 +22,7 @@ Diagnostic capture доступен только через
 
 **Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
 Границы и запуск — [docs/secure-execution.md](docs/secure-execution.md).
-Пять бирж, 320 REST (Bitget: 306), 8 WS, 1 WS RPC, 39 профилей. r18 принят как checkpoint `6a0f30554b6968d5de81842907cf299774a95dfb` (139 offline, 64 HTTP, 8 WS, 1 RPC, включая 3 SBE на одной сессии); новый кандидат этапа 7: [Bitget r19-fix1 — управление аккаунтами, STP, Earn, ордера и Stock+](docs/bitget-stage7-r19.md). Этап 7 не принят.
+Пять бирж, 336 REST (Bitget: 322), 8 WS, 1 WS RPC, 39 профилей. r19-fix1 принят как checkpoint `b8bdf961dcd9e268b741e856a5e429399f62edf4` (145 offline, 64 HTTP, 8 WS, 1 RPC); новый кандидат этапа 7: [Bitget r20 — стратегии, межаккаунтные операции, Broker и вывод](docs/bitget-stage7-r20.md). Этап 7 не принят.
 Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
 fan-out, ACK/snapshot, heartbeat, bounded gzip, reconnect/epoch, capacity leases,
 shared RateLimiter и public RPC correlation. Публичный build-tree target:

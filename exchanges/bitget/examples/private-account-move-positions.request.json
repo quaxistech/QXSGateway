@@ -1,0 +1,12 @@
+{
+  "category": "USDT-FUTURES",
+  "fromUid": "101",
+  "positionList": [
+    {
+      "qty": "0.5",
+      "side": "sell",
+      "symbol": "BTCUSDT"
+    }
+  ],
+  "toUid": "100"
+}

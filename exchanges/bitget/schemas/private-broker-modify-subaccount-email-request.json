@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "subUid": {
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    },
+    "subaccountEmail": {
+      "maxLength": 254,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "subUid",
+    "subaccountEmail"
+  ],
+  "type": "object"
+}
