@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "clientOid": {
+          "description": "Custom borrow order ID",
+          "type": "string"
+        },
+        "orderId": {
+          "description": "Borrow order ID",
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "clientOid",
+        "orderId"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

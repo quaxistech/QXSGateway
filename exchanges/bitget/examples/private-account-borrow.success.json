@@ -1,0 +1,9 @@
+{
+  "code": "00000",
+  "data": {
+    "clientOid": "myClientOid001",
+    "orderId": "1234567890"
+  },
+  "msg": "success",
+  "requestTime": 1758512000000
+}

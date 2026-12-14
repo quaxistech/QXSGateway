@@ -10,8 +10,11 @@ BASELINE=REVIEW['source_baseline_unique']
 STATUS=Counter(row['status'] for row in ROWS.values())
 HOOKS=Counter(row['hook'] for row in ROWS.values())
 METHOD_EFFECT=Counter()
-for hook,(method,effect) in {'public_read':('GET','read'),'blocked':('GET','read'),'reads':('GET','read'),'post_reads':('POST','read'),'writes':('POST','write'),'transfers':('POST','transfer'),'settings':('POST','admin')}.items():
+for hook,(method,effect) in {'public_read':('GET','read'),'blocked':('GET','read'),'reads':('GET','read'),'post_reads':('POST','read'),'writes':('POST','write'),'transfers':('POST','transfer'),'settings':('POST','admin'),'external_write':('POST','write'),'external_admin':('POST','admin')}.items():
     if HOOKS[hook]:METHOD_EFFECT[method,effect]+=HOOKS[hook]
 EFFECT=Counter()
 for (_,effect),count in METHOD_EFFECT.items():EFFECT[effect]+=count
 AUTH={'none':HOOKS['public_read']+HOOKS['blocked'],'bitget-rest-v1':COUNT-HOOKS['public_read']-HOOKS['blocked']}
+
+EXTERNAL_WRITES={id for id,row in ROWS.items() if row["hook"]=="external_write"}
+EXTERNAL_ADMINS={id for id,row in ROWS.items() if row["hook"]=="external_admin"}

@@ -1,0 +1,7 @@
+{
+  "category": "USDT-FUTURES",
+  "symbol": "BTCUSDT",
+  "posSide": "long",
+  "operation": "add",
+  "amount": "10"
+}

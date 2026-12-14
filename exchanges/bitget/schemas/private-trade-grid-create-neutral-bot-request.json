@@ -1,0 +1,138 @@
+{
+  "required": [
+    "category",
+    "symbol",
+    "maxPrice",
+    "minPrice",
+    "gridNum",
+    "gridOrderMode",
+    "fundsSource"
+  ],
+  "type": "object",
+  "properties": {
+    "autoTransferProfits": {
+      "description": "Auto transfer profit",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "category": {
+      "description": "Business line\n\n`USDT-FUTURES`: USDT-margined futures\n\n`USDC-FUTURES`: USDC-margined futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "USDT-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "fundsSource": {
+      "description": "Source of funds\n\n`funding`: Funding account\n\n`uta`: UTA account\n\n`otc`: OTC account",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "enum": [
+          "funding",
+          "uta",
+          "otc"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "gridNum": {
+      "description": "Number of grids",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "gridOrderMode": {
+      "description": "Grid order mode\n\n`arithmetic`: Arithmetic\n\n`geometric`: Geometric",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "arithmetic",
+        "geometric"
+      ]
+    },
+    "investmentAmount": {
+      "description": "List of investment coins and amounts. For futures, only quote coin USDT/USDC is supported",
+      "type": "array",
+      "items": {
+        "required": [
+          "coin",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "description": "Investment amount",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "coin": {
+            "description": "Investment coin",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "leverage": {
+      "description": "Leverage",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "maxPrice": {
+      "description": "Upper limit price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "minPrice": {
+      "description": "Lower limit price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "stopLoss": {
+      "description": "Stop-loss price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "symbol": {
+      "description": "Trading pair",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "takeProfit": {
+      "description": "Take-profit price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "triggerPrice": {
+      "description": "Trigger price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,49 @@
+{
+  "required": [
+    "category",
+    "botId",
+    "maxPrice",
+    "minPrice",
+    "gridNum"
+  ],
+  "type": "object",
+  "properties": {
+    "botId": {
+      "description": "Grid bot ID",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "category": {
+      "description": "Business line\n\n`SPOT`: Spot trading\n\n`USDT-FUTURES`: USDT-margined futures\n\n`USDC-FUTURES`: USDC-margined futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "SPOT",
+        "USDT-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "gridNum": {
+      "description": "Number of grids",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "maxPrice": {
+      "description": "Grid upper limit price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "minPrice": {
+      "description": "Grid lower limit price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

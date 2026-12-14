@@ -1,0 +1,327 @@
+{
+  "required": [
+    "category",
+    "symbol",
+    "maxPrice",
+    "minPrice",
+    "gridNum",
+    "gridOrderMode",
+    "investmentAmount",
+    "fundsSource",
+    "autoTransferProfits",
+    "slippage"
+  ],
+  "type": "object",
+  "properties": {
+    "autoReserveMargin": {
+      "description": "Auto reserve margin",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "autoTransferProfits": {
+      "description": "Auto transfer profits, default `no`\n\n`yes`\n\n`no`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "category": {
+      "description": "Business line\n\n`SPOT`: Spot trading\n\n`USDT-FUTURES`: USDT-margined futures\n\n`USDC-FUTURES`: USDC-margined futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "SPOT",
+        "USDT-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "fundsSource": {
+      "description": "Source of funds\n\n`funding`: Funding account\n\n`uta`: Unified account\n\n`otc`: OTC account",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "enum": [
+          "funding",
+          "uta",
+          "otc"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "gridNum": {
+      "description": "Number of grids",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "gridOrderMode": {
+      "description": "Grid order mode\n\n`arithmetic`: Arithmetic\n\n`geometric`: Geometric",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "arithmetic",
+        "geometric"
+      ]
+    },
+    "gridType": {
+      "description": "Grid direction\n`long`\n`short`\n`neutral`\n**Required when category is futures (`USDT-FUTURES` / `USDC-FUTURES`); optional for `SPOT`**",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "long",
+        "short",
+        "neutral"
+      ]
+    },
+    "hodlMode": {
+      "description": "HODL mode, default `no`. Only effective for spot\n\n`yes`\n\n`no`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "investmentAmount": {
+      "description": "Investment amount",
+      "type": "array",
+      "items": {
+        "required": [
+          "coin",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "description": "Amount",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "coin": {
+            "description": "Coin",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "leverage": {
+      "description": "Leverage, default 1. Only effective for futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "lossReserve": {
+      "description": "Loss reserve, default enabled. Only effective for futures\n\n`yes`\n\n`no`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "marketOpen": {
+      "description": "Market open, default enabled. Only effective for futures\n\n`yes`\n\n`no`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "maxPrice": {
+      "description": "Grid upper limit price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "minPrice": {
+      "description": "Grid lower limit price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "movingAverageGains": {
+      "description": "Moving average gains",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "reservedMargin": {
+      "description": "Reserved margin. Only effective for futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "slippage": {
+      "description": "Slippage",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "stopLoss": {
+      "description": "Stop-loss price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "stopUpwardPrice": {
+      "description": "Stop upward price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "symbol": {
+      "description": "Trading pair name",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "takeProfit": {
+      "description": "Take-profit price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "terminationCondition": {
+      "description": "Termination condition\n\n`rsi`\n\n`boll`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "rsi",
+        "boll"
+      ]
+    },
+    "terminationParams": {
+      "description": "Termination parameters",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "indicatorLength": {
+            "description": "Indicator length",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "interval": {
+            "description": "Interval",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "multiplier": {
+            "description": "Multiplier",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "threshold": {
+            "description": "Threshold",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "terminationSell": {
+      "description": "Whether to sell on termination. Only for spot grid\n\n`yes`\n\n`no`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "trailingGrid": {
+      "description": "Trailing grid, default `no`\n\n`yes`\n\n`no`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "triggerCondition": {
+      "description": "Trigger condition, default `instant`\n\n`instant`\n\n`price`\n\n`rsi`\n\n`boll`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "instant",
+        "price",
+        "rsi",
+        "boll"
+      ]
+    },
+    "triggerParams": {
+      "description": "Trigger parameters",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "indicatorLength": {
+            "description": "Indicator length",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "interval": {
+            "description": "Interval",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "multiplier": {
+            "description": "Multiplier",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "threshold": {
+            "description": "Threshold",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "triggerPrice": {
+      "description": "Trigger price",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

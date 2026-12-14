@@ -1,0 +1,79 @@
+{
+  "required": [
+    "category",
+    "botId",
+    "coin",
+    "size",
+    "fundsSource"
+  ],
+  "type": "object",
+  "properties": {
+    "adjustType": {
+      "description": "Adjustment type. Only applicable to futures grid, required for futures\n\n`increase`\n\n`decrease`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "increase",
+        "decrease"
+      ]
+    },
+    "botId": {
+      "description": "Grid bot ID. The business line must match the grid bot ID, otherwise an error will be returned",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "category": {
+      "description": "Business line<br/>`SPOT`: Spot trading<br/>`USDT-FUTURES`: USDT-margined futures<br/>`USDC-FUTURES`: USDC-margined futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "SPOT",
+        "USDT-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "coin": {
+      "description": "Coin to add",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "fundsSource": {
+      "description": "Source of funds\n\n`funding`: Funding account\n\n`uta`: Unified account\n\n`otc`: OTC account",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "enum": [
+          "funding",
+          "uta",
+          "otc"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "reinvestProfit": {
+      "description": "Whether to reinvest profit, default `yes`. Only applicable to spot grid\n\n`yes`\n\n`no`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "size": {
+      "description": "Amount",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

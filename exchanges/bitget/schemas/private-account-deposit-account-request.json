@@ -1,0 +1,28 @@
+{
+  "required": [
+    "coin",
+    "accountType"
+  ],
+  "type": "object",
+  "properties": {
+    "accountType": {
+      "description": "Account type\n\n`funding` Funding account\n\n`unified` Unified account\n\n`otc` OTC account\n\nThe current default is the funding account, and it can be modified to a unified account or an OTC account",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "funding",
+        "unified",
+        "otc"
+      ]
+    },
+    "coin": {
+      "description": "Deposit coin\n\ne.g. `BTC`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

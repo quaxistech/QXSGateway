@@ -1,0 +1,29 @@
+{
+  "required": [
+    "category"
+  ],
+  "type": "object",
+  "properties": {
+    "category": {
+      "description": "Product type <br/>`SPOT` Spot trading <br/>`MARGIN` Margin trading <br/>`USDT-FUTURES` USDT futures <br/>`COIN-FUTURES` Coin-M futures <br/>`USDC-FUTURES` USDC futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "SPOT",
+        "MARGIN",
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "symbol": {
+      "description": "Symbol name <br/>e.g.,`BTCUSDT`<br/>If no symbol is provided, all pending orders in the corresponding category will be closed.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

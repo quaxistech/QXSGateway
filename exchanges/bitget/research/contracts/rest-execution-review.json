@@ -1,7 +1,7 @@
 {
   "format": 1,
   "baseline_commit": "d034ae9468cb9a30b0f21bae7e1cd20fa6f812f2",
-  "revision": "bitget-2026-12-14-r16",
+  "revision": "bitget-2026-12-14-r17",
   "source_baseline_unique": 338,
   "profiles": {
     "uta-v3": "2108f1177739c575172df6d494ce9d8db3ba750d654f95da57b7fbb586181667"
@@ -4910,6 +4910,306 @@
       },
       "status": "DOCUMENTED",
       "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.grid.add-investment",
+      "hook": "external_write",
+      "descriptor_sha256": "34bc4c123d7af0e0f2c11d48c97078b23d5bca5a91c34a1693a2a0b991bf3b94",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaGridAddInvestment",
+          "sha256": "b119b02d357c07d50f86ee3e254e06f180b58292ce00930a048f64c0780e5f3d"
+        }
+      ],
+      "schemas": {
+        "private-trade-grid-add-investment-request.json": "300c6448e712fdf5322a3d26927ae2f8058c7ca38b4387f439b0cfe99228a4d1",
+        "private-trade-grid-add-investment-success.json": "bd9b8380112e943b5ee3b600086cc022f48722eb079d3c1722685ecfb9814a70",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.grid.close-bot",
+      "hook": "external_write",
+      "descriptor_sha256": "517eaec09f4e22da34d272dc15bc242f4652127a59dee744ea42337a5f77758b",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaGridCloseBot",
+          "sha256": "d58dda49ea57fb347214cd08db40d227f8640839168c35e0b6ab2922b3769fdf"
+        }
+      ],
+      "schemas": {
+        "private-trade-grid-close-bot-request.json": "fb9e2f114f67df3fa6dac18b01177e8b7211b0d2756f2cc669d13e9dc0edf088",
+        "private-trade-grid-close-bot-success.json": "fff64905d47bf261c5305695c99eb64279d53ca2b4d952d708c7953371a9b5c6",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.grid.create-bot",
+      "hook": "external_write",
+      "descriptor_sha256": "17eb291f406ce3fc6800c375750cd97e257fc8f32ceca282e774740d8ce07f7a",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaGridCreateBot",
+          "sha256": "ee8a5bfe45f36dc63e78002b4d39d23bd6e9fde19e78226b6c9db130a766655c"
+        }
+      ],
+      "schemas": {
+        "private-trade-grid-create-bot-request.json": "c6b8c30d6eb94a7b283b6632792e6638bc3e9fad810f781355c4b3aff5e75a1e",
+        "private-trade-grid-create-bot-success.json": "bd9b8380112e943b5ee3b600086cc022f48722eb079d3c1722685ecfb9814a70",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.grid.create-neutral-bot",
+      "hook": "external_write",
+      "descriptor_sha256": "5be75f338b6f2523f0d641e0d6e1a176d3b4dd3670a8991c38bd87254727bc21",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaGridCreateNeutralBot",
+          "sha256": "6afabf4cdb0da3c15b053c87234fc6e6c7c9b34beea50810393fdc727180ab9c"
+        }
+      ],
+      "schemas": {
+        "private-trade-grid-create-neutral-bot-request.json": "adfa72e93ea68764413f0bd73f99ff24bcd06ab3761a91cb9b7ef640b592fd63",
+        "private-trade-grid-create-neutral-bot-success.json": "bd9b8380112e943b5ee3b600086cc022f48722eb079d3c1722685ecfb9814a70",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.grid.modify-bot",
+      "hook": "external_write",
+      "descriptor_sha256": "edc97f0c6730c1d25df688a2cfbaa58e7b220169e606919efb888c3f758ddc40",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaGridModifyBot",
+          "sha256": "2ed283e86cc71ae6e0cb8598b408b5041e189d37eb97c850450fd0b786d07b33"
+        }
+      ],
+      "schemas": {
+        "private-trade-grid-modify-bot-request.json": "f51ae8384f1434a414476eb4c0025645ec2544f273e281f2d7f66f4b62c440a8",
+        "private-trade-grid-modify-bot-success.json": "bd9b8380112e943b5ee3b600086cc022f48722eb079d3c1722685ecfb9814a70",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.grid.modify-grid-interval",
+      "hook": "external_write",
+      "descriptor_sha256": "22b2d76d7e4b62130c61583ad8e43c5e80aace68bb2e6d2896c112cd9edbbcb2",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaGridModifyGridInterval",
+          "sha256": "e7709039f70fe04f1d095ba18e6136a3c8253323d1b546bab29c87592ad4dd61"
+        }
+      ],
+      "schemas": {
+        "private-trade-grid-modify-grid-interval-request.json": "21a2205731f1b33035e769df1c0599d4eb8e638aabfb636717860661548f405a",
+        "private-trade-grid-modify-grid-interval-success.json": "bd9b8380112e943b5ee3b600086cc022f48722eb079d3c1722685ecfb9814a70",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.grid.modify-neutral-bot",
+      "hook": "external_write",
+      "descriptor_sha256": "97eeca63ea9d675894e119d180ab3b640cd8ea00cb94a645eb484b56cdb2c8e5",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaGridModifyNeutralBot",
+          "sha256": "6f80ab1b0b3af5d835a62c80d797d4aff8cd6240e8b0dfe1b63d1dcfe9c6c6ac"
+        }
+      ],
+      "schemas": {
+        "private-trade-grid-modify-neutral-bot-request.json": "5677b58663bff9bde227ccce945492d7e7aa279039c29075e5266c99fe6b7f5c",
+        "private-trade-grid-modify-neutral-bot-success.json": "bd9b8380112e943b5ee3b600086cc022f48722eb079d3c1722685ecfb9814a70",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.grid.modify-neutral-grid-interval",
+      "hook": "external_write",
+      "descriptor_sha256": "477e0862595b4f758216ae098ccddeb94608399d39365d4c3ee04a6aaa78f88d",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaGridModifyNeutralGridInterval",
+          "sha256": "cfe4c8bc5ff6f4db6a1d0b5d856cbc74b23e77a5fb6ae298a0cddb033747f6c5"
+        }
+      ],
+      "schemas": {
+        "private-trade-grid-modify-neutral-grid-interval-request.json": "2e580bf091fef4088257c9053c3476507e8b4c57f94e0010e5b94bffe7e4780f",
+        "private-trade-grid-modify-neutral-grid-interval-success.json": "bd9b8380112e943b5ee3b600086cc022f48722eb079d3c1722685ecfb9814a70",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.cancel-symbol-order",
+      "hook": "external_write",
+      "descriptor_sha256": "a1a5c64456ff3d085e0f73dac50808d6b1b3c4f9da7274bc58507a9e730a1d77",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaTradeOrderCancelAllOrder",
+          "sha256": "d6b7eacf86ede6c9011cacb1dfd3bca9bd9ade2b6907a8bc8a6a352552b13759"
+        }
+      ],
+      "schemas": {
+        "private-trade-cancel-symbol-order-request.json": "4db14fbcd773ddb959ac77780fe7fec018221c41aed42855a71650556a6b478a",
+        "private-trade-cancel-symbol-order-success.json": "799fb669af2243d5261f730ca9eb6d6907db6947e79edb904eb26b4eeb6086d0",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Bulk command has no immutable set of upstream orders or client command ID; ACK list is evidence only.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.close-positions",
+      "hook": "external_write",
+      "descriptor_sha256": "7b7029ae85253ef052cdcb145e1f83eda542393e3f306259225f12697bcdc4aa",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaTradePositionCloseAllPositions",
+          "sha256": "663dd595d01d5b3b8659bca5e1de4898de531bdeec9fc290ddc81f6feb128052"
+        }
+      ],
+      "schemas": {
+        "private-trade-close-positions-request.json": "5fee61ec897a3c67717c3c66659092fcdf647888b0c0be31b75b043d1c837b33",
+        "private-trade-close-positions-success.json": "dec56c60dd2cb58c530d2e7cea59acb91c459b8f8066d90dbbcf8e5ea9bec236",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Market close generates orders without a client command ID; current position may change independently. Source list type contradicts official object-array example; reviewed object-array variant.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.countdown-cancel-all",
+      "hook": "external_write",
+      "descriptor_sha256": "88b24f61bb8e75cf80ef4433868733c1cad488560bdf637eb50adf07cdfc61e7",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaTradeOrderCountDownCancelAll",
+          "sha256": "ef4b0abd99dedbbeabdaa1e92e79bac5d416c15ee1fba1b69a5d662a4a6f60f5"
+        }
+      ],
+      "schemas": {
+        "private-trade-countdown-cancel-all-request.json": "f37563141449ff7e4e4eb0681705e291e0b38a1680fa202b8e1972cf57c6dea5",
+        "private-trade-countdown-cancel-all-success.json": "36817a30e626c8a22544396da8e34bea728b9dc9fd566f426e496a5cceef3f52",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Provider requires BD entitlement; caller must explicitly invoke each heartbeat with a fresh command ID. No automatic heartbeat or replay.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.set-margin",
+      "hook": "external_write",
+      "descriptor_sha256": "9eeca9c25f52da7e73c9ff34a7db3f3c75e952632e735451e87b1bed2f871acd",
+      "sources": [
+        {
+          "group": "account",
+          "id": "accountSettingsSetMargin",
+          "sha256": "7faa4cbe3255652a7ae2029013b9d8dd210dd30c19acbd81307f51ba1a6ab31b"
+        }
+      ],
+      "schemas": {
+        "private-account-set-margin-request.json": "8d859660a5826ea86e7ae1727244719206a957434a3842f9ae69b3eff77b8e85",
+        "private-account-set-margin-success.json": "722231b8acb7bf2904d85c41ef31a7ad51cfc25ddac1aab7162820cd7aeb99f9",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No mutation ID; balance or margin cannot establish causation.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.borrow",
+      "hook": "external_write",
+      "descriptor_sha256": "e6ef4e969952a7162d3d84327ccc1d386ddde5d7111f8fa383cb56a9566f1b82",
+      "sources": [
+        {
+          "group": "account",
+          "id": "marginBorrowBorrow",
+          "sha256": "56f729915c78b6d4bd68a6504de6b931a407e148c7f40cff764a757d2d7548dc"
+        }
+      ],
+      "schemas": {
+        "private-account-borrow-request.json": "cdeac230fc24f72a82f3c7c8f6ae0ec571b737daeac1c8d7a25a4ec16894945d",
+        "private-account-borrow-success.json": "6416d4fc910e606595608f079dd2c5ea8b0b03347aed51de57a6d5af0c67be29",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Stable custom borrow clientOid; no UTA borrow lookup by this ID is documented in baseline or current margin page.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.repay",
+      "hook": "external_write",
+      "descriptor_sha256": "18395e166f338a8f4e71f5a34b8da46417abba8eb69eb43c29e68d8ebe2180c8",
+      "sources": [
+        {
+          "group": "account",
+          "id": "marginBorrowRepay",
+          "sha256": "a48048150c882c7cce896d114af5c59d31f6139765dbaa2cb260133a1dfa5eaf"
+        }
+      ],
+      "schemas": {
+        "private-account-repay-request.json": "182d057c278ec07d90a95f4d57cdcb83ee08c4f87f9f7c340fe7ae97aa8360c5",
+        "private-account-repay-success.json": "7ecc9528de5d3dd4743dcc924a29afc76dd75ec8aaf104d128aeb2236c4cec6c",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No mutation ID; result and repayAmount are acknowledgement, not causal evidence after loss/restart.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.deposit-account",
+      "hook": "external_admin",
+      "descriptor_sha256": "4e2f9bdd12030a3d1a6012507d2f6b48f0f004a3279ce26053b087b24315b971",
+      "sources": [
+        {
+          "group": "account",
+          "id": "depositWithdrawalSetDepositAccount",
+          "sha256": "f9dc64554b2bfb104f825c5a7f198e4dd27ce7b897be6391a2bc785be763028a"
+        }
+      ],
+      "schemas": {
+        "private-account-deposit-account-request.json": "0273b0f7d016f9063deddb3c5e7c005bb0ebc98a0170150ca2db125397ab5414",
+        "private-account-deposit-account-success.json": "722231b8acb7bf2904d85c41ef31a7ad51cfc25ddac1aab7162820cd7aeb99f9",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No separate read-back of permanent deposit routing; do not call deposit-address to infer the outcome.",
       "source_url_exception": null
     }
   ],

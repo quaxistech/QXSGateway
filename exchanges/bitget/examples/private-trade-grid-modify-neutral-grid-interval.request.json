@@ -1,0 +1,7 @@
+{
+  "category": "USDT-FUTURES",
+  "botId": "123456789",
+  "maxPrice": "120000",
+  "minPrice": "80000",
+  "gridNum": "20"
+}

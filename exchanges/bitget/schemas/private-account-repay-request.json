@@ -1,0 +1,35 @@
+{
+  "required": [
+    "repayableCoinList",
+    "paymentCoinList"
+  ],
+  "type": "object",
+  "properties": {
+    "paymentCoinList": {
+      "description": "Payment coin list",
+      "type": "array",
+      "items": {
+        "description": "Payment coin name, e.g.,`ETH`",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "repayableCoinList": {
+      "description": "Repayable coin list",
+      "type": "array",
+      "items": {
+        "description": "Repayable coin name, e.g.,`USDT`",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

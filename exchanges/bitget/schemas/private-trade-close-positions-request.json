@@ -1,0 +1,37 @@
+{
+  "required": [
+    "category"
+  ],
+  "type": "object",
+  "properties": {
+    "category": {
+      "description": "Product type \n\n `USDT-FUTURES` USDT futures \n\n `COIN-FUTURES` Coin-M futures \n\n `USDC-FUTURES` USDC futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "posSide": {
+      "description": "Position side \n\n`long`/`short`  \n\n If this field is provided, only the position in the corresponding side will be closed.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "long",
+        "short"
+      ]
+    },
+    "symbol": {
+      "description": "Symbol name \n\ne.g.,`BTCUSDT`\n\nIf no symbol is provided, all positions in the corresponding category will be closed.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,16 @@
+{
+  "required": [
+    "countdown"
+  ],
+  "type": "object",
+  "properties": {
+    "countdown": {
+      "description": "Reconnect Window<br/>- Unit: seconds<br/>- Positive integer, range: [5, 60]. The minimum countdown is 5 second, and the maximum is 60 seconds.<br/>Filling in 0 cancels the countdown order cancellation function.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

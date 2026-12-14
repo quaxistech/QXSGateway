@@ -1,0 +1,57 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "List",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "clientOid": {
+                "description": "Client order ID",
+                "type": "string"
+              },
+              "code": {
+                "description": "Code",
+                "type": "string"
+              },
+              "msg": {
+                "description": "Message",
+                "type": "string"
+              },
+              "orderId": {
+                "description": "Order ID",
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

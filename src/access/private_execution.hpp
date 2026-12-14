@@ -99,6 +99,12 @@ namespace quaxis::gateway::access {
         // Доверенный адаптер может привязать stable upstream ID к scope ДО
         // durable fingerprint и подписи. Никакого изменения origin/method.
         std::function<std::expected<std::string,Status>(catalog::PreparedHttp&,const CommandScope&,std::string_view)> bind_write{};
+        // SPEC 11.3: API без достоверной корреляции команды и read-back.
+        // Только явно reviewed side effects; даже валидный ACK не terminal.
+        // При наличии ACK RAW возвращается исходному авторизованному клиенту,
+        // но не хранится в журнале. Повтор и восстановление не отправляют POST.
+        bool external_reconciliation=false;
+        std::set<std::string,std::less<>> external_compatible_revisions{};
         [[nodiscard]] bool matches(const catalog::ResolvedOperation&) const;
     };
     using PrivateContracts=std::map<std::string,PrivateContract,std::less<>>;

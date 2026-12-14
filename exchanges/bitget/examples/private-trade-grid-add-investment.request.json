@@ -1,0 +1,9 @@
+{
+  "category": "SPOT",
+  "botId": "123456789",
+  "coin": "USDT",
+  "size": "10",
+  "fundsSource": [
+    "uta"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "required": [
+    "botId",
+    "category"
+  ],
+  "type": "object",
+  "properties": {
+    "autoTransferProfits": {
+      "description": "Auto transfer profit\n\n`yes`: Transfer out\n\n`no`: Do not transfer out",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "botId": {
+      "description": "Grid bot ID",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "category": {
+      "description": "Business line\n\n`USDT-FUTURES`: USDT-margined futures\n\n`USDC-FUTURES`: USDC-margined futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "USDT-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "stopLoss": {
+      "description": "Stop-loss price. **If not passed, the stop-loss price will be cleared.** Pass the current value if no change is intended",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "takeProfit": {
+      "description": "Take-profit price. **If not passed, the take-profit price will be cleared.** Pass the current value if no change is intended",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

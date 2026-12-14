@@ -1,0 +1,57 @@
+{
+  "required": [
+    "category",
+    "symbol",
+    "posSide",
+    "operation",
+    "amount"
+  ],
+  "type": "object",
+  "properties": {
+    "amount": {
+      "description": "Margin adjustment amount, denominated in the margin currency\n\nUSDT-FUTURES: USDT; USDC-FUTURES: USDC; COIN-FUTURES: base currency",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "category": {
+      "description": "Product type\n\n`USDT-FUTURES` USDT futures\n\n`COIN-FUTURES` Coin-M futures\n\n`USDC-FUTURES` USDC futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "operation": {
+      "description": "Operation type\n\n`add` Add margin\n\n`remove` Remove margin",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "add",
+        "remove"
+      ]
+    },
+    "posSide": {
+      "description": "Position side\n\n`long` Long position\n\n`short` Short position",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "long",
+        "short"
+      ]
+    },
+    "symbol": {
+      "description": "Symbol name",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

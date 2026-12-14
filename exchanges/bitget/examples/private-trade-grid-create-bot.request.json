@@ -1,0 +1,19 @@
+{
+  "category": "SPOT",
+  "symbol": "BTCUSDT",
+  "maxPrice": "120000",
+  "minPrice": "80000",
+  "gridNum": "20",
+  "gridOrderMode": "arithmetic",
+  "investmentAmount": [
+    {
+      "coin": "USDT",
+      "amount": "100"
+    }
+  ],
+  "fundsSource": [
+    "uta"
+  ],
+  "autoTransferProfits": "no",
+  "slippage": "1%"
+}

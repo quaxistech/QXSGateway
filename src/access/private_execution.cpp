@@ -139,9 +139,11 @@ namespace quaxis::gateway::access {
         return op.revision->find(id.id)==op.operation&&id.kind==OperationKind::rest&&id.access==Access::private_account&&id.effect!=Effect::unspecified&&
             id.id==operation&&id.exchange==exchange&&id.profile==profile&&id.catalog_revision==revision&&id.environment==environment&&
             op.operation->method==method&&op.operation->path==path&&id.effect==effect&&op.operation->auth==auth&&auth!="none"&&!auth.empty()&&valid_identifier(time_profile)&&valid_identifier(time_operation)&&sign&&
-            max_sample_age>0ms&&max_sample_age<=5min&&max_uncertainty>0ms&&max_uncertainty<=20s&&(id.effect==Effect::read||evidence)&&
+            max_sample_age>0ms&&max_sample_age<=5min&&max_uncertainty>0ms&&max_uncertainty<=20s&&(id.effect==Effect::read||evidence||external_reconciliation)&&
+            (!external_reconciliation||((id.effect==Effect::write||id.effect==Effect::admin)&&binding&&bind_write&&!reconciliation&&!evidence))&&
             (!binding||((id.effect==Effect::read||bind_write)&&binding->validate&&valid_identifier(binding->read_operation)&&!binding->read_path.empty()&&op.operation->permissions.size()==1&&op.operation->permissions.front()==binding->permission))&&
-            (!bind_write||(id.effect!=Effect::read&&binding&&reconciliation&&reconciliation->parameters&&reconciliation->evidence));
+            (!bind_write||(id.effect!=Effect::read&&binding&&(external_reconciliation||
+                (reconciliation&&reconciliation->parameters&&reconciliation->evidence))));
     }
     // Generic binding proof: reads and explicitly bound writes.
     // Account proof and recovery read grants must use the SAME credential.
@@ -172,15 +174,17 @@ namespace quaxis::gateway::access {
             auto checked=call;
             if(guard.id!=id.id)checked.session_guards.push_back(guard);
             if(write){
-                if(!contract.bind_write||!contract.reconciliation)return failure(Status::config_error);
-                const auto* recovery=call.resolved.revision->find(contract.reconciliation->read_operation);
-                if(!recovery||recovery->identity.access!=Access::private_account||recovery->identity.effect!=Effect::read||recovery->auth!=contract.auth||recovery->identity.profile!=id.profile)return failure(Status::config_error);
-                checked.session_guards.push_back(recovery->identity);
+                if(!contract.bind_write||(!contract.reconciliation&&!contract.external_reconciliation))return failure(Status::config_error);
+                if(contract.reconciliation){
+                    const auto* recovery=call.resolved.revision->find(contract.reconciliation->read_operation);
+                    if(!recovery||recovery->identity.access!=Access::private_account||recovery->identity.effect!=Effect::read||recovery->auth!=contract.auth||recovery->identity.profile!=id.profile)return failure(Status::config_error);
+                    checked.session_guards.push_back(recovery->identity);
+                }
                 const CommandScope scope{call.principal,auth->account->exchange,id.profile,auth->account->id,std::string(env(auth->account->environment)),call.command_id};
                 auto reference=contract.bind_write(*request,scope,auth->account->uid);
                 if(!reference)return failure(reference.error());
-                if(contract.reconciliation->authorize_reference&&!contract.reconciliation->authorize_reference(*auth,*reference))return failure(Status::access_denied);
-                if(!valid_identifier(*reference,contract.reconciliation->expand_references?
+                if(contract.reconciliation&&contract.reconciliation->authorize_reference&&!contract.reconciliation->authorize_reference(*auth,*reference))return failure(Status::access_denied);
+                if(!valid_identifier(*reference,contract.reconciliation&&contract.reconciliation->expand_references?
                     reconciliation_reference_limit:single_reference_limit))return failure(Status::config_error);
             }
             if(!policies_.authorize_session_dispatch(*call.admitted,call.principal,id,checked.session_guards,call.account_ref,[]{return true;}))
@@ -221,7 +225,7 @@ namespace quaxis::gateway::access {
                 // Proof is itself a trusted private read on the same account.
                 auto proof_contract=contract;proof_contract.operation=rule.read_operation;proof_contract.path=rule.read_path;
                 proof_contract.binding.reset();proof_contract.bind_write={};proof_contract.reconciliation.reset();
-                proof_contract.reconciliation_ref={};proof_contract.evidence={};proof_contract.method=cat::Method::get;proof_contract.effect=Effect::read;
+                proof_contract.reconciliation_ref={};proof_contract.evidence={};proof_contract.external_reconciliation=false;proof_contract.external_compatible_revisions.clear();proof_contract.method=cat::Method::get;proof_contract.effect=Effect::read;
                 PrivateInvocation proof{{call.resolved.revision,read,call.resolved.envelope},call.admitted,call.principal,call.account_ref,{},"{}",checked.session_guards};
                 proof.session_guards.push_back(id);
                 auto result=execute_unchecked(proof,proof_contract,control);
@@ -300,8 +304,9 @@ namespace quaxis::gateway::access {
                 auto old=journal_->lookup(scope,unsigned_bytes,{control.deadline,control.stop});
                 // Только для явно совместимых ревизий проверяем старый fingerprint.
                 // Совпадение возвращает старый outcome; конфликт никогда не разрешает send.
-                if(!old&&old.error()==Status::command_conflict&&contract.reconciliation){
-                    for(const auto& rev:contract.reconciliation->compatible_revisions){
+                if(!old&&old.error()==Status::command_conflict&&(contract.reconciliation||contract.external_reconciliation)){
+                    const auto& compatible=contract.reconciliation?contract.reconciliation->compatible_revisions:contract.external_compatible_revisions;
+                    for(const auto& rev:compatible){
                         if(rev==identity.catalog_revision)continue;
                         auto prior=journal_->lookup(scope,canonical(*prepared,ref,rev),{control.deadline,control.stop});
                         if(prior&&*prior)return previous((**prior).state);
@@ -378,13 +383,21 @@ namespace quaxis::gateway::access {
             retry.allowed=!write&&quota_ok&&inspected.retry;
             CommandState terminal=CommandState::unknown_outcome;
             if(inspected.result.delivery==DeliveryState::not_sent)terminal=CommandState::not_sent;
-            else if(write&&inspected.result.delivery==DeliveryState::response_received){
+            else if(write&&!contract.external_reconciliation&&inspected.result.delivery==DeliveryState::response_received){
                 const auto proof=contract.evidence(inspected);
                 if(proof==CommandState::confirmed&&inspected.result.status==Status::ok)terminal=proof;
                 else if(proof==CommandState::rejected&&inspected.result.status==Status::exchange_rejected)terminal=proof;
             }
             auto r=finish(PrivateResult{std::move(inspected.result),{}},terminal);
-            if(write&&r.command_state==CommandState::unknown_outcome){r.result.status=Status::unknown_outcome;r.result.payload.reset();}
+            if(write&&r.command_state==CommandState::unknown_outcome){
+                // Only a schema-validated success envelope from a reviewed,
+                // non-secret external-reconciliation operation is returned as
+                // evidence for the caller. It is never a confirmed result.
+                const bool keep_ack=contract.external_reconciliation&&r.result.status==Status::ok&&
+                    r.result.delivery==DeliveryState::response_received&&r.result.payload&&r.result.payload->json_valid;
+                r.result.status=Status::unknown_outcome;
+                if(!keep_ack)r.result.payload.reset();
+            }
             // Revoke/rotation after send suppresses response; journal outcome
             // has already been saved. Service must recheck once more at reply.
             if(!policies_.authorize_session_dispatch(*call.admitted,call.principal,identity,call.session_guards,call.account_ref,[]{return true;})){

@@ -1,0 +1,105 @@
+{
+  "required": [
+    "botId"
+  ],
+  "type": "object",
+  "properties": {
+    "autoTransferProfits": {
+      "description": "Auto transfer profits\n\n`yes`: transfer out\n\n`no`: do not transfer out",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "botId": {
+      "description": "Grid bot ID",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "category": {
+      "description": "Business line<br/>`SPOT`: Spot trading<br/>`USDT-FUTURES`: USDT-margined futures<br/>`USDC-FUTURES`: USDC-margined futures",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "SPOT",
+        "USDT-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "hodlMode": {
+      "description": "HODL mode\n\n`yes`\n\n`no`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "stopLoss": {
+      "description": "Stop-loss price. **If not passed, the stop-loss price will be cleared.** If you do not want to modify the current stop-loss price, pass in the current value",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "takeProfit": {
+      "description": "Take-profit price. **If not passed, the take-profit price will be cleared.** If you do not want to modify the current take-profit price, pass in the current value",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "terminationCondition": {
+      "description": "Termination condition\n\n`rsi`\n\n`boll`",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "enum": [
+        "rsi",
+        "boll"
+      ]
+    },
+    "terminationParams": {
+      "description": "Termination parameters",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "indicatorLength": {
+            "description": "Indicator length",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "interval": {
+            "description": "Interval",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "multiplier": {
+            "description": "Multiplier",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "threshold": {
+            "description": "Threshold",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

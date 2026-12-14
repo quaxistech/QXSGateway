@@ -538,7 +538,7 @@ namespace quaxis::gateway::access {
                 const auto proof=bundle_.snapshot->resolve(it->second.binding->read_operation);
                 if(!proof||proof->operation->identity.catalog_revision!=p.identity.catalog_revision)return false;
                 std::vector<OperationIdentity> guards{proof->operation->identity};
-                if(it->second.bind_write){
+                if(it->second.bind_write&&!it->second.external_reconciliation){
                     if(!it->second.reconciliation)return false;
                     const auto recovery=bundle_.snapshot->resolve(it->second.reconciliation->read_operation);
                     if(!recovery||recovery->operation->identity.catalog_revision!=p.identity.catalog_revision)return false;

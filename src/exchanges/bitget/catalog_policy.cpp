@@ -333,6 +333,67 @@ namespace quaxis::gateway::bitget
             }
             return false;
         }
+        // Проверка mutation contracts с внешней сверкой: общие числовые
+        // ограничения, без торговых стратегий и угадывания provider limits.
+        bool distinct_strings(const bj::value* field,std::size_t limit) noexcept {
+            if(!field||!field->is_array())return false;
+            const auto& a=field->as_array();if(a.empty()||a.size()>limit)return false;
+            for(std::size_t i=0;i<a.size();++i){
+                if(!a[i].is_string())return false;
+                const auto& s=a[i].as_string();if(!valid_identifier({s.data(),s.size()},64U))return false;
+                for(std::size_t j=0;j<i;++j)if(a[i]==a[j])return false;
+            }return true;
+        }
+        bool validate_external(std::string_view path,const bj::object& params) noexcept {
+            const auto present=[&](std::string_view key){return params.if_contains(key)!=nullptr;};
+            const auto str=[&](std::string_view key){return text_field(params,key);};
+            const auto identifier=[&](std::string_view key){return !present(key)||valid_identifier(str(key),64U);};
+            if(!identifier("symbol")||!identifier("coin")||!identifier("botId"))return false;
+            if(path=="/api/v3/trade/cancel-symbol-order"||path=="/api/v3/trade/close-positions")return true;
+            if(path=="/api/v3/trade/countdown-cancel-all"){
+                std::uint64_t v=0;return unsigned_decimal(params.if_contains("countdown"),v)&&(v==0||(v>=5&&v<=60));
+            }
+            if(path=="/api/v3/account/set-margin"||path=="/api/v3/account/borrow"){
+                if(!positive_decimal(str("amount"))||str("amount").size()>64U)return false;
+                return !present("clientOid")||str("clientOid").size()==32U;
+            }
+            if(path=="/api/v3/account/repay")return distinct_strings(params.if_contains("repayableCoinList"),100U)&&distinct_strings(params.if_contains("paymentCoinList"),100U);
+            if(path=="/api/v3/account/deposit-account")return true;
+            if(!path.starts_with("/api/v3/trade/grid/"))return false;
+            const auto leaf=path.substr(path.rfind('/')+1);const auto spot=str("category")=="SPOT";
+            if(leaf=="close-bot")return true;
+            if(present("fundsSource")&&!distinct_strings(params.if_contains("fundsSource"),3U))return false;
+            if(leaf=="add-investment")return positive_decimal(str("size"))&&str("size").size()<=64U&&
+                (spot?!present("adjustType"):present("adjustType")&&!present("reinvestProfit"));
+            const bool create=leaf=="create-bot"||leaf=="create-neutral-bot";
+            const bool neutral=leaf=="create-neutral-bot"||leaf=="modify-neutral-bot"||leaf=="modify-neutral-grid-interval";
+            const bool interval=leaf=="modify-grid-interval"||leaf=="modify-neutral-grid-interval";
+            if(!create&&!interval&&leaf!="modify-bot"&&leaf!="modify-neutral-bot")return false;
+            if(create||interval){
+                if(!positive_decimal(str("minPrice"))||!positive_decimal(str("maxPrice"))||
+                    str("minPrice").size()>64U||str("maxPrice").size()>64U||!decimal_less(str("minPrice"),str("maxPrice"))||!bounded(params,"gridNum",10000ULL))return false;
+            }
+            for(const auto* key:{"leverage","reservedMargin","stopLoss","takeProfit","stopUpwardPrice","triggerPrice"})
+                if(present(key)&&(!positive_decimal(str(key))||str(key).size()>64U))return false;
+            if(present("category")&&!spot&&(present("hodlMode")||present("terminationSell")))return false;
+            if(spot&&(present("leverage")||present("reservedMargin")||present("lossReserve")||present("marketOpen")))return false;
+            if(create&&!neutral&&!spot&&!present("gridType"))return false;
+            const auto trigger=str("triggerCondition"),termination=str("terminationCondition");
+            if(trigger=="price"&&!present("triggerPrice"))return false;
+            if((trigger=="rsi"||trigger=="boll")&&!present("triggerParams"))return false;
+            if(!termination.empty()&&!present("terminationParams"))return false;
+            if(const auto* investments=params.if_contains("investmentAmount")){
+                const auto* items=investments->if_array();if(!items||items->empty())return false;const auto& a=*items;
+                for(std::size_t i=0;i<a.size();++i){
+                    const auto* row=a[i].if_object();if(!row)return false;
+                    const auto coin=text_field(*row,"coin"),amount=text_field(*row,"amount");
+                    if(!valid_identifier(coin,64U)||!positive_decimal(amount)||amount.size()>64U)return false;
+                    if(neutral&&coin!=(str("category")=="USDT-FUTURES"?"USDT":"USDC"))return false;
+                    for(std::size_t j=0;j<i;++j)if(text_field(a[j].as_object(),"coin")==coin)return false;
+                }
+            }
+            return true;
+        }
         bool validate_read_post(std::string_view path,const bj::object& params) noexcept {
             const auto present=[&](std::string_view key){return params.if_contains(key)!=nullptr;};
             const auto str=[&](std::string_view key){return text_field(params,key);};
@@ -348,7 +409,7 @@ namespace quaxis::gateway::bitget
             const bool neutral=path=="/api/v3/trade/grid/validate-neutral";
             if(!neutral&&path!="/api/v3/trade/grid/validate")return false;
             if(!positive_decimal(str("minPrice"))||!positive_decimal(str("maxPrice"))||
-               !decimal_less(str("minPrice"),str("maxPrice"))||!bounded(params,"gridNum",10000ULL))return false;
+               str("minPrice").size()>64U||str("maxPrice").size()>64U||!decimal_less(str("minPrice"),str("maxPrice"))||!bounded(params,"gridNum",10000ULL))return false;
             for(const auto* key:{"leverage","reservedMargin","stopLoss","takeProfit","stopUpwardPrice","triggerPrice"})
                 if(present(key)&&!positive_decimal(str(key)))return false;
             const bool spot=str("category")=="SPOT";
@@ -434,6 +495,9 @@ namespace quaxis::gateway::bitget
         const std::string_view path=op.path;
         if(op.method==catalog::Method::post){
             if(op.identity.effect==Effect::read)return validate_read_post(path,params);
+            const auto matches=[&](const reviewed::Reviewed& row){return path==row.path&&op.identity.id==row.id;};
+            if(std::ranges::any_of(reviewed::external_write,matches)||std::ranges::any_of(reviewed::external_admin,matches))
+                return validate_external(path,params);
             return validate_order_write(path,params);
         }
         if(op.method!=catalog::Method::get)return true;

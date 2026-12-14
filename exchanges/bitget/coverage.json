@@ -1713,5 +1713,110 @@
     "verified_at": "2026-12-14",
     "status": "DOCUMENTED",
     "reason": "r15 private candidate, offline tested; live permission and provider behavior not verified. Existing r15 execution registration does not establish full review or live access."
+  },
+  {
+    "id": "bitget.uta.trade.grid.add-investment",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+  },
+  {
+    "id": "bitget.uta.trade.grid.close-bot",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+  },
+  {
+    "id": "bitget.uta.trade.grid.create-bot",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+  },
+  {
+    "id": "bitget.uta.trade.grid.create-neutral-bot",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+  },
+  {
+    "id": "bitget.uta.trade.grid.modify-bot",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+  },
+  {
+    "id": "bitget.uta.trade.grid.modify-grid-interval",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+  },
+  {
+    "id": "bitget.uta.trade.grid.modify-neutral-bot",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+  },
+  {
+    "id": "bitget.uta.trade.grid.modify-neutral-grid-interval",
+    "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+  },
+  {
+    "id": "bitget.uta.trade.cancel-symbol-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Bulk command has no immutable set of upstream orders or client command ID; ACK list is evidence only."
+  },
+  {
+    "id": "bitget.uta.trade.close-positions",
+    "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Market close generates orders without a client command ID; current position may change independently. Source list type contradicts official object-array example; reviewed object-array variant."
+  },
+  {
+    "id": "bitget.uta.trade.countdown-cancel-all",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Provider requires BD entitlement; caller must explicitly invoke each heartbeat with a fresh command ID. No automatic heartbeat or replay."
+  },
+  {
+    "id": "bitget.uta.account.set-margin",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No mutation ID; balance or margin cannot establish causation."
+  },
+  {
+    "id": "bitget.uta.account.borrow",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Stable custom borrow clientOid; no UTA borrow lookup by this ID is documented in baseline or current margin page."
+  },
+  {
+    "id": "bitget.uta.account.repay",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No mutation ID; result and repayAmount are acknowledgement, not causal evidence after loss/restart."
+  },
+  {
+    "id": "bitget.uta.account.deposit-account",
+    "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No separate read-back of permanent deposit routing; do not call deposit-address to infer the outcome."
   }
 ]

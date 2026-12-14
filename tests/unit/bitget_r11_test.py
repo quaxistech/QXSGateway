@@ -25,7 +25,7 @@ class R11(unittest.TestCase):
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
         self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
-        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'})
+        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'}|review_expected.EXTERNAL_WRITES)
         registry=(ROOT/'src/exchanges/bitget/reviewed_rest.hpp').read_text()
         self.assertEqual(set(re.findall(r'\{"(bitget\.uta\.[^"]+)","(/api/v3/[^"]+)","([^"]+)"\}',registry)),{(o['id'],o['path'],o['permissions'][0]) for o in self.ops.values() if o['auth']!='none'})
     def test_sources(self):
@@ -49,7 +49,7 @@ class R11(unittest.TestCase):
         for r in responses:self.assertFalse(self.schema(self.ops[r['id']]['response_variants']['success']).is_valid(r['payload']),r['id'])
     def test_boundaries(self):
         for o in self.ops.values():
-            if o['effect']=='write':self.assertEqual((o['permissions'],o['pagination'],o['retry']),(['uta_trade_write'],'none','none'))
+            if o['effect']=='write':self.assertEqual((o['permissions'],o['pagination'],o['retry']),(['uta_mgt_write' if o['id'] in ('bitget.uta.account.repay','bitget.uta.account.set-margin') else 'uta_trade_write'],'none','none'))
         lead=[o for o in self.ops.values() if o['id'].startswith('bitget.uta.copy.futures.')];self.assertEqual(len(lead),9)
         self.assertEqual(Counter(o['permissions'][0] for o in lead),{'copy_futures_order':8,'copy_futures_position':1})
         self.assertEqual(self.ops['bitget.uta.cfd.account.financial-records']['pagination'],'none')

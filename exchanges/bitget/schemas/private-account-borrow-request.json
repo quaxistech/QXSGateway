@@ -1,0 +1,29 @@
+{
+  "required": [
+    "coin",
+    "amount"
+  ],
+  "type": "object",
+  "properties": {
+    "amount": {
+      "description": "Amount to borrow",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "clientOid": {
+      "description": "Custom borrow order ID",
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32
+    },
+    "coin": {
+      "description": "Coin to borrow\n\nMust be a coin supported for borrowing under UTA",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

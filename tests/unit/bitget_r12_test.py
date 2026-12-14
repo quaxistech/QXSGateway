@@ -53,7 +53,7 @@ class R12(unittest.TestCase):
         for r in responses:self.assertFalse(self.schema(self.ops[r['id']]['response_variants']['success']).is_valid(r['payload']),r['id'])
     def test_boundaries(self):
         self.assertNotIn('bitget.uta.broker.query-sub-apikey',self.ops)
-        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'})
+        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'}|review_expected.EXTERNAL_WRITES)
         post={o['id'] for o in self.ops.values() if o['method']=='POST' and o['effect']=='read'}
         self.assertEqual(post,{'bitget.uta.account.max-open-available','bitget.uta.trade.grid.validate','bitget.uta.trade.grid.validate-neutral','bitget.uta.p2p.fee-simulate'})
         for id in self.new:

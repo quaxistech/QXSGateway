@@ -1,0 +1,7 @@
+{
+  "category": "SPOT",
+  "botId": "123456789",
+  "autoTransferProfits": "no",
+  "stopLoss": "70000",
+  "takeProfit": "130000"
+}
