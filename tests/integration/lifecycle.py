@@ -78,7 +78,8 @@ def main():
     require("--check-config" in run("--help").stdout, "missing CLI option")
     run(expected=1)
     checked = json.loads(run("--check-catalog", CATALOG, timeout=CATALOG_TIMEOUT_SECONDS).stdout)
-    require(checked["catalog_revision"] == "bitget-2026-12-14-r15" and checked["documented_operations"] == 245 and checked["executable_operations"] == 0
+    review = json.loads((pathlib.Path(CATALOG) / "research/contracts/rest-execution-review.json").read_text())
+    require(checked["catalog_revision"] == review["revision"] and checked["documented_operations"] == len(review["records"]) and checked["executable_operations"] == 0
             and checked["activated"] is False, "false catalog readiness")
     run("--check-catalog", CATALOG, "--config", CONFIG, expected=1)
     run("--check-catalog", CATALOG, "--diagnostics", expected=1)

@@ -1,0 +1,579 @@
+{
+  "commit": "d034ae9468cb9a30b0f21bae7e1cd20fa6f812f2",
+  "date": "2026-12-14",
+  "log_sha256": "17e17aab761c1fbb74614a030acab8e4e7bbfee4b8d856074415c379218f048c",
+  "records": {
+    "bitget.uta.market.time": [
+      {
+        "public_probe_params": "{}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 136,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.instruments": [
+      {
+        "public_probe_params": "{\"category\":\"SPOT\",\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 613,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.tickers": [
+      {
+        "public_probe_params": "{\"category\":\"SPOT\",\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 425,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.futures-account-long-short": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\",\"period\":\"5m\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 3449,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.futures-active-buy-sell": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\",\"period\":\"1d\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 2277,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.futures-long-short": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\",\"period\":\"1Dutc\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 2814,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.futures-position-long-short": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\",\"period\":\"5m\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 3505,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.margin-isolated-borrow": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\",\"period\":\"30d\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 1353,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.margin-loan-growth": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\",\"period\":\"30d\",\"coin\":\"BTC\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 1376,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.margin-long-short": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\",\"period\":\"30d\",\"coin\":\"BTC\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 1523,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.spot-fund-flow": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\",\"period\":\"1d\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 406,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.spot-net-flow": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 4388,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.spot-whale-flow": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 305,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.current-fund-rate": [
+      {
+        "public_probe_params": "{\"category\":\"USDT-FUTURES\",\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 390,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.history-fund-rate": [
+      {
+        "public_probe_params": "{\"category\":\"USDT-FUTURES\",\"symbol\":\"BTCUSDT\",\"cursor\":\"1\",\"limit\":\"2\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 254,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.index-components": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 642,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.liquidations": [
+      {
+        "public_probe_params": "{\"category\":\"USDT-FUTURES\",\"symbol\":\"BTCUSDT\",\"limit\":\"2\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 321,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.open-interest": [
+      {
+        "public_probe_params": "{\"category\":\"USDT-FUTURES\",\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 156,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.open-interest-history": [
+      {
+        "public_probe_params": "{\"symbol\":\"BTCUSDT\",\"period\":\"5m\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 6542,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.candles": [
+      {
+        "public_probe_params": "{\"category\":\"SPOT\",\"symbol\":\"BTCUSDT\",\"interval\":\"1m\",\"limit\":\"5\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 521,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.coins": [
+      {
+        "public_probe_params": "{\"coin\":\"BTC\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 1269,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.fills": [
+      {
+        "public_probe_params": "{\"category\":\"SPOT\",\"symbol\":\"BTCUSDT\",\"limit\":\"5\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 829,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.history-candles": [
+      {
+        "public_probe_params": "{\"category\":\"SPOT\",\"symbol\":\"BTCUSDT\",\"interval\":\"1D\",\"startTime\":\"1687708800000\",\"endTime\":\"1688313600000\",\"limit\":\"5\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 526,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.orderbook": [
+      {
+        "public_probe_params": "{\"category\":\"SPOT\",\"symbol\":\"BTCUSDT\",\"limit\":\"5\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 302,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.rpi-orderbook": [
+      {
+        "public_probe_params": "{\"category\":\"SPOT\",\"symbol\":\"BTCUSDT\",\"limit\":\"5\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 392,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.cash-dividend-records": [
+      {
+        "public_probe_params": "{\"symbol\":\"AAPLUSDT\",\"type\":\"paid\",\"cursor\":\"1\",\"limit\":\"2\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 81,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.fee-group": [
+      {
+        "public_probe_params": "{\"category\":\"SPOT\",\"group\":\"GROUP_A\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 37447,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.proof-of-reserves": [
+      {
+        "public_probe_params": "{}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 4583,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.score-weights": [
+      {
+        "public_probe_params": "{\"category\":\"SPOT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 1139543,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.split-records": [
+      {
+        "public_probe_params": "{}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 2918,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.public.annoucements": [
+      {
+        "public_probe_params": "{\"annType\":\"api_trading\",\"limit\":\"2\",\"language\":\"en_US\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 367,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.discount-rate": [
+      {
+        "public_probe_params": "{}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 292043,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.margin-loans": [
+      {
+        "public_probe_params": "{\"coin\":\"BTC\",\"level\":\"vip0\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 215,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.margin-loans-all": [
+      {
+        "public_probe_params": "{\"coin\":\"BTC\",\"level\":\"vip0\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 230,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.oi-limit": [
+      {
+        "public_probe_params": "{\"category\":\"USDT-FUTURES\",\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 207,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.position-tier": [
+      {
+        "public_probe_params": "{\"category\":\"USDT-FUTURES\",\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 1198,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.risk-reserve": [
+      {
+        "public_probe_params": "{\"category\":\"USDT-FUTURES\",\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 3281,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.risk-reserve-all": [
+      {
+        "public_probe_params": "{\"category\":\"USDT-FUTURES\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 14044,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.risk-reserve-hour": [
+      {
+        "public_probe_params": "{\"category\":\"USDT-FUTURES\",\"symbol\":\"BTCUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 2891,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.market.rpi-symbols": [
+      {
+        "public_probe_params": "{}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 33544,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.company-overview": [
+      {
+        "public_probe_params": "{\"code\":\"MU\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 361,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.dividends": [
+      {
+        "public_probe_params": "{\"code\":\"MU\",\"limit\":\"2\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 672,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.earnings-forecast": [
+      {
+        "public_probe_params": "{\"code\":\"MU\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 304,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.executive-shareholdings": [
+      {
+        "public_probe_params": "{\"code\":\"MU\",\"limit\":\"2\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 509,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.inner-trades": [
+      {
+        "public_probe_params": "{\"code\":\"MU\",\"limit\":\"2\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 1115,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.share-capital-change": [
+      {
+        "public_probe_params": "{\"code\":\"MU\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 302,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.sharehold-detail": [
+      {
+        "public_probe_params": "{\"code\":\"MU\",\"limit\":\"2\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 316,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.suspension-resumption-info": [
+      {
+        "public_probe_params": "{\"code\":\"MU\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 1036,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.valuation-indicators": [
+      {
+        "public_probe_params": "{\"code\":\"MU\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 909,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.calendar": [
+      {
+        "public_probe_params": "{}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 745,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.states": [
+      {
+        "public_probe_params": "{}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 428,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ],
+    "bitget.uta.reality.stock-info": [
+      {
+        "public_probe_params": "{\"symbol\":\"RAAPLUSDT\"}",
+        "variant": false,
+        "http_status": 200,
+        "exchange_code": "00000",
+        "raw_bytes": 209,
+        "delivery": "RESPONSE_RECEIVED",
+        "attempts": 1
+      }
+    ]
+  }
+}

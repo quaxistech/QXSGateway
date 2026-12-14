@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Проверки контрактов переводов и административных команд."""
 from collections import Counter
+import bitget_review_expectations as review_expected
 from pathlib import Path
 import copy,json,sys,unittest
 from jsonschema import Draft202012Validator as V
@@ -18,9 +19,9 @@ class R15(unittest.TestCase):
     def schema(self,n):
         s=load(EX/'schemas'/n);V.check_schema(s);return V(s)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-14-r15')
-        self.assertEqual(len(self.ops),245);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),245)
-        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):232,('POST','read'):4,('POST','write'):4,('POST','transfer'):2,('POST','admin'):3})
+        self.assertEqual(self.manifest['revision'],review_expected.REVISION)
+        self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
         self.assertEqual({i for i,o in self.ops.items() if o['effect']=='write'},{'bitget.uta.trade.'+x for x in ('place-order','cancel-order','place-batch','cancel-batch')})
         self.assertEqual({i for i,o in self.ops.items() if o['effect'] in ('transfer','admin')},{'bitget.uta.account.'+x for x in ('transfer','sub-transfer','set-hold-mode','set-repay-mode','switch-deduct')})
         self.assertEqual(len(self.new),6);self.assertFalse(self.review['activated']);self.assertFalse(self.review['review_complete'])

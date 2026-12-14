@@ -95,3 +95,5 @@
 > r14 candidate: r13 checkpoint aa0a214 accepted (121 offline, 64 HTTP, 5 WS, 1 RPC); 21 Stock+ signed GET contracts, bounded concurrent quotes and trade pacing; 239/338 REST. Stage 7 open. See `docs/bitget-stage7-r14.md`.
 
 > r15 candidate: r14 checkpoint 14bdc0e accepted (124 offline, 64 HTTP, 5 WS, 1 RPC); master-authorized UTA transfers, desired-state account settings and withdrawal address book; 245/338 REST. Stage 7 open. See `docs/bitget-stage7-r15.md`.
+
+> r16 candidate: r15 checkpoint `d034ae9468cb9a30b0f21bae7e1cd20fa6f812f2` accepted (127 offline, 64 HTTP, 5 WS, 1 RPC, 16 RAW successes + 3 known rejects). Reviewed REST compiler, explicit trust digests and SBE v5 Depth50/BBO/Trade via shared engine; 245/338 REST, 52 historical public LIVE_VERIFIED. Target 133 offline, 64 HTTP, 8 WS, 1 RPC; target acceptance pending. Stage 7 open. See `docs/bitget-stage7-r16.md`.

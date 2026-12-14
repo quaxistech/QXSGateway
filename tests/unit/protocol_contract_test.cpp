@@ -1,3 +1,4 @@
+#include "exchanges/bitget/reviewed_rest.hpp"
 #include "catalog/registry.hpp"
 #include "exchanges/registry.hpp"
 #include <qxs/json.hpp>
@@ -65,7 +66,7 @@ namespace {
         auto loaded=store.initialize(root);
         check(loaded.has_value(),"load complete protocol set");
         const auto snapshot=*loaded;
-        check(snapshot->operation_count()==259 && snapshot->stream_count()==5 && snapshot->protocol_profile_count()==39 && snapshot->rpc_count()==1,"counts");
+        check(snapshot->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+14 && snapshot->stream_count()==8 && snapshot->protocol_profile_count()==39 && snapshot->rpc_count()==1,"counts");
         for (const auto& c:cases) {
             const auto resolved=snapshot->resolve_stream(c.id);
             check(resolved && resolved->revision->exchange()==c.exchange && resolved->descriptor->identity.catalog_revision==resolved->revision->id(),"resolve owning stream");

@@ -1,3 +1,4 @@
+#include "exchanges/bitget/reviewed_rest.hpp"
 #include "catalog/catalog.hpp"
 #include "exchanges/bitget/catalog_policy.hpp"
 #include <qxs/json.hpp>
@@ -65,8 +66,8 @@ namespace
         using V=cat::Verdict;
         const auto trust=bg::catalog_trust();
         auto loaded=cat::Revision::load(source,trust); check(loaded.has_value(),"load baseline");
-        auto first=*loaded; check(first->operation_count()==245,"descriptor count");
-        const auto* op=first->find(uta); check(op && op->path=="/api/v3/market/time" && op->coverage==cat::Coverage::documented,"UTA time");
+        auto first=*loaded; check(first->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count,"descriptor count");
+        const auto* op=first->find(uta); check(op && op->path=="/api/v3/market/time" && op->coverage==cat::Coverage::live_verified,"UTA time");
         check(op->rate_limits.size()==1 && op->rate_limits.front().maximum==20,"UTA rate");
         const auto* rpi_op=first->find(rpi);
         check(rpi_op && !rpi_op->rate_limits.empty() && rpi_op->rate_limits.front().maximum==10,"RPI rate");
@@ -76,7 +77,7 @@ namespace
         const auto* ticker_op=first->find(tickers);
         check(ticker_op && ticker_op->parameters.size()==2,"query mapping");
         check(first->find("not-registered")==nullptr,"unknown operation");
-        check(first->coverage_record(uta) && first->coverage_record(uta)->status==cat::Coverage::documented,"coverage");
+        check(first->coverage_record(uta) && first->coverage_record(uta)->status==cat::Coverage::live_verified,"coverage");
         check(first->error("uta-v3","40009") && !first->error("uta-v3","40009")->retryable_read,"auth error");
         check(first->error("uta-v3","never") == nullptr,"unknown error");
         check(first->validate_request(uta,bj::object{})==V::valid,"empty params");
@@ -141,7 +142,8 @@ namespace
         rejects([&](const fs::path& p){fs::remove(p/"profiles.json"); fs::create_symlink(fs::absolute(source/"profiles.json"),p/"profiles.json");},"symlink");
         auto changed=tmp.path/"changed"; copy_fixture(source,changed); set_revision(changed,"r2");
         // Синтетическая смена пути только в test fixture, не endpoint Bitget.
-        mutate(changed/uta_file,[](bj::value& d){d.as_array()[0].as_object()["path"]="/api/v3/synthetic/test-only";});
+        rejects([](const fs::path& p){mutate(p/uta_file,[](bj::value& d){d.as_array()[0].as_object()["path"]="/api/v3/synthetic/test-only";});},"reviewed route cannot change without approval");
+        rejects([](const fs::path& p){mutate(p/"schemas/private-account-transfer-request.json",[](bj::value& d){d.as_object().at("properties").as_object().at("amount").as_object()["maxLength"]=999;});},"reviewed schema cannot change without approval");
         cat::Store store; check(!store.snapshot(),"new store empty");
         check(store.reload(source,trust).has_value(),"initial load");
         auto held=store.snapshot(); const auto* borrowed=held->find(uta);
@@ -155,7 +157,7 @@ namespace
             while (!token.stop_requested() && !stop.load()) {
                 auto snap=store.snapshot(); const auto* operation=snap?snap->find(uta):nullptr;
                 if (!operation || operation->identity.catalog_revision!=snap->id() ||
-                    (snap->id()=="r2" ? operation->path!="/api/v3/synthetic/test-only" : operation->path!="/api/v3/market/time")) failure=true;
+                    operation->path!="/api/v3/market/time") failure=true;
                 ++observations;
             }
         });
@@ -171,7 +173,7 @@ namespace
         // Несовместимая смена метода под тем же operation ID остаётся
         // структурно валидной, но Store обязан отказать в публикации.
         mutate(incompatible/uta_file,[](bj::value& d){ auto& changed_operation=d.as_array()[0].as_object(); changed_operation["method"]="POST"; changed_operation["retry"]="none"; });
-        check(cat::Revision::load(incompatible,trust).has_value(),"structurally valid incompatible candidate");
+        check(!cat::Revision::load(incompatible,trust),"incompatible candidate lacks new review");
         check(!store.reload(incompatible,trust) && store.snapshot()->id()=="r2","incompatible identity");
         check(store.reload(source,trust).has_value() && store.snapshot()->id()==held->id(),"explicit rollback");
     }

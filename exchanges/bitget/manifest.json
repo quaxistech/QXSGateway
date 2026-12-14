@@ -22,7 +22,7 @@
   ],
   "profiles": "profiles.json",
   "protocols": "protocols.json",
-  "revision": "bitget-2026-12-14-r15",
+  "revision": "bitget-2026-12-14-r16",
   "schema_version": 1,
   "schemas": [
     "empty-request.json",

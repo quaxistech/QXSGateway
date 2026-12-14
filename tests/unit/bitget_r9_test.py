@@ -2,6 +2,7 @@
 """Проверки r9: неизменяемые публичные RAW, source hashes и signed GET.
 Никаких live-запросов, credentials или финансовых действий.
 """
+import bitget_review_expectations as review_expected
 from pathlib import Path
 import hashlib
 import json
@@ -24,19 +25,19 @@ class R9(unittest.TestCase):
     def schema(self,name):
         schema=json.loads((EX/'schemas'/name).read_text());Validator.check_schema(schema);return Validator(schema)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-14-r15')
-        self.assertEqual(len(self.ops),245);self.assertEqual(set(self.ops),set(self.coverage))
-        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':192})
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),245)
-        self.assertEqual(Counter(o['effect'] for o in self.ops.values()),{'read':236,'write':4,'transfer':2,'admin':3})
-        self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED'})
+        self.assertEqual(self.manifest['revision'],review_expected.REVISION)
+        self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(set(self.ops),set(self.coverage))
+        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(Counter(o['effect'] for o in self.ops.values()),review_expected.EFFECT)
+        self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED','LIVE_VERIFIED'})
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
         self.assertEqual(len(self.review['records']),17)
-        service=(ROOT/'src/access/service.cpp').read_text();allow=re.search(r'rest_ids\s*\{(.*?)\};',service,re.S)
-        self.assertIsNotNone(allow);ids=set(re.findall(r'"([^"\n]+)"',allow.group(1)))
+        service=(ROOT/'src/exchanges/bitget/reviewed_rest.hpp').read_text();allow=re.search(r'public_reads\[\]\{(.*?)\};',service,re.S)
+        self.assertIsNotNone(allow);ids=set(re.findall(r'\{"([^"\n]+)"',allow.group(1)))
         expected={id for id,o in self.ops.items() if o['auth']=='none'}-{'bitget.uta.account.custom-collateral-coins'}
         self.assertEqual({x for x in ids if x.startswith('bitget.')},expected)
-        self.assertEqual(len(ids),64)
+        self.assertEqual(len(ids),review_expected.HOOKS['public_read'])
     def test_source_contracts(self):
         for row in self.review['records']:
             with self.subTest(id=row['id']):

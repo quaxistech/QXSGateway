@@ -1,5 +1,7 @@
 #include "catalog/catalog.hpp"
 #include <qxs/config.hpp>
+#include <qxs/crypto.hpp>
+#include <qxs/encoding.hpp>
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -21,6 +23,39 @@ namespace quaxis::gateway::catalog
         struct Unsupported {};
         void require(bool value) { if (!value) throw Invalid{}; }
         std::string_view view(const bj::string& s) noexcept { return {s.data(),s.size()}; }
+        // Канонизация согласована с offline compiler: UTF-8, сортировка
+        // ключей, целые числа без потери точности. Неизвестные схемы с
+        // дробями или ссылками требуют отдельного review формата.
+        bj::value canonical_review(const bj::value& v,bool schema=false) {
+            require(!v.is_double());
+            if (v.is_object()) {
+                std::map<std::string,const bj::value*,std::less<>> ordered;
+                for (const auto& member:v.as_object()) {
+                    const std::string key(member.key());
+                    require(!schema || key!="$ref");
+                    ordered.emplace(key,&member.value());
+                }
+                bj::object out;
+                for (const auto& [key,value]:ordered) out.emplace(key,canonical_review(*value,schema));
+                return out;
+            }
+            if (v.is_array()) {
+                bj::array out;out.reserve(v.as_array().size());
+                for (const auto& item:v.as_array()) out.emplace_back(canonical_review(item,schema));
+                return out;
+            }
+            return v;
+        }
+        std::string review_digest(const bj::value& value,bool schema=false) {
+            auto canonical=bj::serialize(canonical_review(value,schema));
+            auto hash=qxs::crypto::hash(qxs::crypto::Digest::sha256,qxs::encoding::bytes(canonical));
+            require(hash.has_value());
+            auto hex=qxs::encoding::hex_encode(*hash);require(hex.has_value());return *hex;
+        }
+        bool registered_coverage(Coverage status) noexcept {
+            return status==Coverage::documented || status==Coverage::ready ||
+                status==Coverage::live_verified || status==Coverage::access_required;
+        }
         std::string string(const bj::value& v) {
             require(v.is_string()); return std::string(view(v.as_string()));
         }
@@ -255,6 +290,12 @@ namespace quaxis::gateway::catalog
             auto id=identifier(manifest,"revision"); auto exchange=identifier(manifest,"exchange");
             require(exchange == trust.exchange);
             Documents documents;
+            std::map<std::string,std::string,std::less<>> schema_digests,profile_digests;
+            std::set<std::string,std::less<>> reviewed_schemas;
+            for(const auto& [review_id,review]:trust.reviewed) {
+                (void)review_id;
+                for(const auto& [name,hash]:review.schema_sha256) {(void)hash;reviewed_schemas.insert(name);}
+            }
             std::map<std::string,Names,std::less<>> required_fields;
             for (const auto& value : array(at(manifest,"schemas"))) {
                 auto name=string(value); require(name.find('/') == name.npos && valid_relative(name));
@@ -267,6 +308,7 @@ namespace quaxis::gateway::catalog
                         for (const auto& entry : req->as_array())
                             if (entry.is_string()) required_fields[name].insert(string(entry));
                 }
+                if(reviewed_schemas.contains(name))schema_digests.emplace(name,review_digest(doc,true));
                 require(documents.emplace(name,std::move(doc)).second);
             }
             reader.current="manifest.json";
@@ -290,6 +332,7 @@ namespace quaxis::gateway::catalog
                 evidence(profile.source,profile.verified_at,trust);
                 require(!profile.rate_limits.empty());
                 for (const auto& rate : profile.rate_limits) require(!rate.when_present && !rate.by_count);
+                if(!trust.reviewed.empty())profile_digests.emplace(profile.id,review_digest(item));
                 auto key=profile.id; require(revision->profiles_.emplace(std::move(key),std::move(profile)).second);
             }
             auto coverage_doc=reader.read(text(manifest,"coverage"));
@@ -302,8 +345,10 @@ namespace quaxis::gateway::catalog
                 evidence(source,date,trust);
                 require(!reason.empty() && reason.size() <= 2048);
                 const auto status=coverage(text(o,"status"));
-                if (status != Coverage::documented && status != Coverage::deprecated &&
-                    status != Coverage::no_documented_api) throw Unsupported{};
+                const auto reviewed=trust.reviewed.find(identifier(o,"id"));
+                if (reviewed!=trust.reviewed.end()) require(status==reviewed->second.status);
+                else if (status!=Coverage::documented && status!=Coverage::deprecated &&
+                    status!=Coverage::no_documented_api) throw Unsupported{};
                 require(covered.size() < max_operations && covered.emplace(identifier(o,"id"),
                     CoverageRecord{status,std::move(source),std::move(date),std::move(reason)}).second);
             }
@@ -324,7 +369,7 @@ namespace quaxis::gateway::catalog
                         {"body_format",F::string,false}});
                     if (text(o,"kind") != "rest") throw Unsupported{};
                     auto op_id=identifier(o,"id"); require(op_id.starts_with(revision->exchange_+"."));
-                    const auto c=covered.find(op_id); require(c != covered.end() && c->second.status == Coverage::documented);
+                    const auto c=covered.find(op_id); require(c != covered.end() && registered_coverage(c->second.status));
                     const auto profile_id=identifier(o,"profile"); const auto* profile=revision->profile(profile_id);
                     require(profile != nullptr);
                     auto auth=identifier(o,"auth"); const bool public_data=auth == "none";
@@ -493,6 +538,22 @@ namespace quaxis::gateway::catalog
                     }
                     auto source=text(o,"source"), date=text(o,"verified_at"); evidence(source,date,trust);
                     require(source == c->second.source && date == c->second.verified_at);
+                    // Проверяем все зарегистрированные review-записи, в том
+                    // числе DOCUMENTED private. Изменение JSON не может
+                    // незаметно изменить permission, amount или rate rule.
+                    if (const auto reviewed=trust.reviewed.find(op_id);reviewed!=trust.reviewed.end()) {
+                        const auto& approval=reviewed->second;
+                        require(c->second.status==approval.status && review_digest(item)==approval.descriptor_sha256);
+                        require(profile_digests.at(profile_id)==approval.profile_sha256);
+                        Names used{request_schema};
+                        for(const auto& [variant,name]:variants){(void)variant;used.insert(name);}
+                        require(used.size()==approval.schema_sha256.size());
+                        for(const auto& name:used) {
+                            const auto expected=approval.schema_sha256.find(name);
+                            const auto actual=schema_digests.find(name);
+                            require(expected!=approval.schema_sha256.end() && actual!=schema_digests.end() && expected->second==actual->second);
+                        }
+                    }
                     Operation op{{op_id,revision->exchange_,profile_id,revision->id_,profile->environment,OperationKind::rest,
                         public_data?Access::public_data:Access::private_account,effect,ttl.has_value()},method,path,std::move(auth),
                         std::move(source),std::move(date),std::move(request_schema),
@@ -503,7 +564,10 @@ namespace quaxis::gateway::catalog
             }
             require(!revision->operations_.empty());
             for (const auto& [key,record] : covered)
-                require((record.status == Coverage::documented) == revision->operations_.contains(key));
+                require(registered_coverage(record.status) == revision->operations_.contains(key));
+            for (const auto& [review_id,approval]:trust.reviewed) {
+                (void)approval; require(revision->operations_.contains(review_id));
+            }
             // Один group/scope/window имеет единый предел. Разные окна той
             // же группы не заменяют друг друга; coordinator обязан взять все.
             QuotaDefinitions groups;
@@ -517,6 +581,7 @@ namespace quaxis::gateway::catalog
             for (const auto& [key,profile] : revision->profiles_) { (void)key; register_rates(profile.rate_limits); }
             for (const auto& [key,operation] : revision->operations_) { (void)key; register_rates(operation.rate_limits); }
             auto error_doc=reader.read(text(manifest,"errors"));
+            if(!trust.reviewed_errors_sha256.empty()) require(review_digest(error_doc)==trust.reviewed_errors_sha256);
             for (const auto& item : array(error_doc)) {
                 const auto& o=object(item);
                 fields(o,{{"profile",F::string},{"code",F::string},{"status",F::string},{"retryable_read",F::boolean},
@@ -556,6 +621,9 @@ namespace quaxis::gateway::catalog
         } catch (const std::bad_alloc&) {
             return std::unexpected(LoadError{Issue::memory_limit,{},std::make_error_code(std::errc::not_enough_memory)});
         }
+    }
+    std::size_t Revision::coverage_count(Coverage status) const noexcept {
+        return static_cast<std::size_t>(std::ranges::count_if(operations_,[status](const auto& item){return item.second.coverage==status;}));
     }
     const Operation* Revision::find(std::string_view id) const {
         const auto it=operations_.find(id); return it==operations_.end()?nullptr:&it->second;

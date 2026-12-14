@@ -85,8 +85,8 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
         src/catalog/registry.cpp src/catalog/http_contract.cpp src/catalog/protocol_contract.cpp
         src/catalog/quota_contract.cpp src/catalog/advanced_contract.cpp
         src/exchanges/registry.cpp src/exchanges/protocol_policy.cpp
-        src/exchanges/bitget/catalog_policy.cpp)
-    target_link_libraries(gateway_catalog PUBLIC gateway_domain QXS::config QXS::encoding
+        src/exchanges/bitget/catalog_policy.cpp src/exchanges/bitget/sbe.cpp)
+    target_link_libraries(gateway_catalog PUBLIC gateway_domain QXS::config QXS::encoding QXS::crypto
         PRIVATE gateway_build_options)
     add_library(QXSGateway::catalog ALIAS gateway_catalog)
     add_library(QXSGateway::config ALIAS gateway_config)
@@ -211,6 +211,12 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
         add_executable(gateway_ws_bingx_test tests/unit/ws_bingx_test.cpp)
         target_link_libraries(gateway_ws_bingx_test PRIVATE QXSGateway::websocket ZLIB::ZLIB gateway_build_options)
         add_test(NAME gateway.ws_bingx COMMAND gateway_ws_bingx_test "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        add_executable(gateway_bitget_sbe_test tests/unit/bitget_sbe_test.cpp)
+        target_link_libraries(gateway_bitget_sbe_test PRIVATE QXSGateway::websocket gateway_build_options)
+        add_test(NAME gateway.bitget_sbe COMMAND gateway_bitget_sbe_test "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
+        set_tests_properties(gateway.bitget_sbe PROPERTIES TIMEOUT 90)
+        add_test(NAME gateway.bitget_compile COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_compile_test.py")
+        set_tests_properties(gateway.bitget_compile PROPERTIES TIMEOUT 120)
         add_executable(gateway_ws_transport_test tests/integration/ws_transport_test.cpp)
         target_link_libraries(gateway_ws_transport_test PRIVATE QXSGateway::websocket gateway_build_options)
         add_test(NAME gateway.ws_transport COMMAND ${Python3_EXECUTABLE}

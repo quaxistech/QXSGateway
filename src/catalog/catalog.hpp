@@ -23,6 +23,14 @@ namespace quaxis::gateway::catalog
         // Только явно доверенные прикладные заголовки (не auth/transport).
         std::set<std::string,std::less<>> parameter_headers{};
     };
+    enum class Coverage { documented, ready, live_verified, access_required, no_documented_api, deprecated };
+    // Явная проверка адаптером. Статус из JSON не является разрешением.
+    // Хэши фиксируют семантику дескриптора, профиля и используемых схем.
+    struct ReviewedOperation {
+        Coverage status;
+        std::string descriptor_sha256, profile_sha256;
+        std::map<std::string,std::string,std::less<>> schema_sha256;
+    };
     struct Operation;
     using RequestCheck = bool (*)(const Operation&,const boost::json::object&) noexcept;
     struct Trust {
@@ -33,6 +41,8 @@ namespace quaxis::gateway::catalog
         ProtocolTrust protocol_trust{};
         // Только доверенный код адаптера, может лишь отклонить запрос после schema validation.
         RequestCheck request_check=nullptr;
+        std::map<std::string,ReviewedOperation,std::less<>> reviewed{};
+        std::string reviewed_errors_sha256{};
     };
     enum class Method { get, post, put, patch, delete_, head, options };
     enum class Location { query, body, path, header };
@@ -45,7 +55,6 @@ namespace quaxis::gateway::catalog
         std::uint64_t weight;
         bool operator==(const PresenceWeight&) const = default;
     };
-    enum class Coverage { documented, ready, live_verified, access_required, no_documented_api, deprecated };
     struct CountWeight {
         std::string parameter;
         std::uint64_t per_item;
@@ -129,6 +138,7 @@ namespace quaxis::gateway::catalog
         [[nodiscard]] const std::string& id() const noexcept { return id_; }
         [[nodiscard]] const std::string& exchange() const noexcept { return exchange_; }
         [[nodiscard]] std::size_t operation_count() const noexcept { return operations_.size(); }
+        [[nodiscard]] std::size_t coverage_count(Coverage status) const noexcept;
         [[nodiscard]] const ProtocolCatalog& protocols() const noexcept { return protocols_; }
         // Возвращаем borrowed pointer; владелец обязан держать Ptr весь
         // срок использования. Никаких ссылок на сменяемый mutable каталог.

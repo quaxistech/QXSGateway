@@ -1,3 +1,4 @@
+#include "exchanges/bitget/reviewed_rest.hpp"
 #include "exchanges/bitget/private_rest.hpp"
 #include "exchanges/registry.hpp"
 #include "catalog/http_contract.hpp"
@@ -695,7 +696,7 @@ int main(int argc,char** argv){
     try{
         check(argc==2,"exchanges directory required");const fs::path root=argv[1],examples=root/"bitget"/"examples";
         auto registry=g::exchanges::builtin_registry();check(registry.has_value(),"registry");cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(root);check(snapshot.has_value(),"catalogue load");
-        const auto contracts=bg::private_rest_contracts();check(contracts&&contracts->size()==192,"192 static private contracts");
+        const auto contracts=bg::private_rest_contracts();check(contracts&&contracts->size()==quaxis::gateway::bitget::reviewed::registered_private_count,"reviewed private contracts");
         for(const auto& c:cases){auto op=(*snapshot)->resolve(c.id);check(op.has_value(),c.id);
             auto request=c.is_private?cat::prepare_private_http(*op->revision,c.id,c.params):cat::prepare_public_http(*op->revision,c.id,c.params);
             check(request&&request->target()==c.target&&request->body.empty(),c.id);

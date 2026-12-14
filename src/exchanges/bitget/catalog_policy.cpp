@@ -1,3 +1,4 @@
+#include "exchanges/bitget/reviewed_rest.hpp"
 #include "exchanges/bitget/catalog_policy.hpp"
 #include "exchanges/protocol_policy.hpp"
 #include <charconv>
@@ -501,8 +502,10 @@ namespace quaxis::gateway::bitget
     {
         // Единственный live UTA V3 профиль; private auth разрешён только
         // для статически зарегистрированных read/write-контрактов.
-        return {"bitget", {{"uta-v3", {"https://api.bitget.com", "/api/v3/", Environment::live}}},
+        catalog::Trust trust{"bitget", {{"uta-v3", {"https://api.bitget.com", "/api/v3/", Environment::live}}},
             {"bitget-rest-v1"}, {"https://www.bitget.com/docs/uta/", "https://www.bitget.com/docs/catalog/",
                 "https://www.bitget.com/legacy-docs/uta/"}, exchanges::bitget_protocols(), &validate_market_request};
+        reviewed::apply_trust(trust);
+        return trust;
     }
 }

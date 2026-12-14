@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Проверка соответствия r8 принятому corpus (без сети и реальных ключей)."""
+import bitget_review_expectations as review_expected
 from pathlib import Path
 import sys
 import unittest
@@ -17,12 +18,12 @@ class R8(unittest.TestCase):
         cls.coverage={r['id']:r for r in d.load(EX/'coverage.json')}
         cls.review=d.load(EX/'research/contracts/rest-r8-review.json')
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-14-r15')
-        self.assertEqual(len(self.ops),245);self.assertEqual(set(self.ops),set(self.coverage))
-        self.assertEqual(len({(x['method'],x['path']) for x in self.ops.values()}),245)
-        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':192})
-        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):232,('POST','read'):4,('POST','write'):4,('POST','transfer'):2,('POST','admin'):3})
-        self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED'})
+        self.assertEqual(self.manifest['revision'],review_expected.REVISION)
+        self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(set(self.ops),set(self.coverage))
+        self.assertEqual(len({(x['method'],x['path']) for x in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
+        self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED','LIVE_VERIFIED'})
         self.assertFalse(self.review['activated']);self.assertEqual(len(self.review['records']),37)
     def test_sources(self):
         for r in self.review['records']:
@@ -40,11 +41,11 @@ class R8(unittest.TestCase):
     def test_conflicts(self):
         for slug in ('futures-account-long-short','futures-position-long-short'):
             req=d.load(EX/'schemas'/f'{slug}-request.json');self.assertNotIn('1d',req['properties']['period']['enum']);self.assertIn('5m',req['properties']['period']['enum'])
-        service=(ROOT/'src/access/service.cpp').read_text();allow=re.search(r'rest_ids\s*\{(.*?)\};',service,re.S)
+        service=(ROOT/'src/exchanges/bitget/reviewed_rest.hpp').read_text();allow=re.search(r'public_reads\[\]\{(.*?)\};',service,re.S)
         if allow is None: self.fail('missing public allowlist')
-        ids=set(re.findall(r'"([^"\n]+)"',allow.group(1)))
+        ids=set(re.findall(r'\{"([^"\n]+)"',allow.group(1)))
         for id in ('bitget.uta.market.coins','bitget.uta.market.cash-dividend-records'):
-            self.assertIn(id,ids);self.assertEqual(self.coverage[id]['status'],'DOCUMENTED')
+            self.assertIn(id,ids);self.assertEqual(self.coverage[id]['status'],'LIVE_VERIFIED')
         self.assertNotIn('bitget.uta.account.custom-collateral-coins',ids)
         self.assertEqual(self.coverage['bitget.uta.account.custom-collateral-coins']['status'],'DOCUMENTED')
         self.assertTrue(all(id not in ids for id,o in self.ops.items() if o['auth']!='none'))

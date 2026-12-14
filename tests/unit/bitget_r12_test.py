@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """r12: source provenance, exact request/response variants and effect boundary."""
 from collections import Counter
+import bitget_review_expectations as review_expected
 from pathlib import Path
 import json, re, sys, unittest
 from jsonschema import Draft202012Validator as Validator
@@ -18,15 +19,15 @@ class R12(unittest.TestCase):
     def schema(self,n):
         schema=load(EX/'schemas'/n);Validator.check_schema(schema);return Validator(schema)
     def test_inventory(self):
-        self.assertEqual(self.manifest['revision'],'bitget-2026-12-14-r15')
-        self.assertEqual(len(self.ops),245);self.assertEqual(len(self.new),32)
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),245)
-        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),{('GET','read'):232,('POST','read'):4,('POST','write'):4,('POST','transfer'):2,('POST','admin'):3})
-        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),{'none':53,'bitget-rest-v1':192})
+        self.assertEqual(self.manifest['revision'],review_expected.REVISION)
+        self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len(self.new),32)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
+        self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
         self.assertEqual({r['id'] for r in load(EX/'coverage.json')},set(self.ops))
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
         self.assertEqual(Counter(r['group'] for r in self.new.values()),{'affiliate':9,'broker':8,'p2p':12,'trading':3})
-        registry=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text()
+        registry=(ROOT/'src/exchanges/bitget/reviewed_rest.hpp').read_text()
         self.assertEqual(set(re.findall(r'\{"(bitget\.uta\.[^"]+)","(/api/v3/[^"]+)","([^"]+)"\}',registry)),{(o['id'],o['path'],o['permissions'][0]) for o in self.ops.values() if o['auth']!='none'})
     def test_sources(self):
         for r in self.new.values():
@@ -68,5 +69,5 @@ class R12(unittest.TestCase):
         for id,data in [('bitget.uta.affiliate.customer-kyc-result',{'uid':'1','kycResult':'passed','endId':'2'}),('bitget.uta.affiliate.sub-customer-list',{'uid':'1','registerTime':'2'}),('bitget.uta.affiliate.customer-list',[{'uid':'1','registerTime':'2'}])]:
             self.schema(self.ops[id]['response_variants']['success']).validate(dict(envelope,data=data))
         # New catalog revision must preserve the reviewed r11 reconciliation rule.
-        text=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text();self.assertIn('{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14"}',text)
+        text=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text();self.assertIn('{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14","bitget-2026-12-14-r15"}',text)
 if __name__=='__main__':unittest.main(verbosity=2)

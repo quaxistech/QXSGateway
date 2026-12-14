@@ -21,7 +21,16 @@ namespace quaxis::gateway::catalog
     enum class Heartbeat { websocket_control, client_text, server_text, client_json, fix_session, unreviewed };
     enum class StreamWire { bitget_args, binance_stream, bingx_data_type, bybit_args, gate_channel };
     enum class SymbolFormat { upper_alnum, upper_dash_pair, upper_underscore_pair };
-    enum class StreamData { snapshot, event }; // event нельзя coalesce как snapshot
+    enum class StreamData { snapshot, event, delta }; // event нельзя coalesce как snapshot
+    struct ProtocolProfile;
+    enum class BinaryData { snapshot,delta,event };
+    struct BinaryFrameInfo {
+        // Views point into the immutable raw frame or static adapter strings.
+        std::string_view topic,instrument_type,symbol;
+        BinaryData kind=BinaryData::snapshot;
+        std::optional<std::uint64_t> sequence,previous;
+    };
+    using BinaryDecoder=std::expected<BinaryFrameInfo,AdvancedIssue>(*)(const ProtocolProfile&,std::span<const std::byte>,std::size_t);
     struct ProtocolProfile {
         std::string id, endpoint, source;
         // Непубличный provisioned host не выдумывается; до регистрации
@@ -39,6 +48,7 @@ namespace quaxis::gateway::catalog
         std::optional<SbeFrameRule> sbe_frame{};
         std::optional<FixSessionRule> fix_session{};
         std::optional<FixSofhRule> fix_sofh{};
+        BinaryDecoder binary_decoder=nullptr;
         bool operator==(const ProtocolProfile&) const = default;
     };
     // Разрешённый wire-контракт привязан к profile, topic и конкретному
@@ -100,6 +110,7 @@ namespace quaxis::gateway::catalog
         std::string symbol, topic, request_id, message;
         std::uint64_t numeric_id;
         QuotaPlan quota{};
+        std::string instrument_type="spot";
     };
     // Не открывает сеть и НЕ даёт разрешения на dispatch. Принимает только
     // документированные public read streams. Права и лимиты — в engine.

@@ -1,3 +1,4 @@
+#include "exchanges/bitget/reviewed_rest.hpp"
 #include "exchanges/bitget/private_rest.hpp"
 #include "access/digest.hpp"
 #include <qxs/encoding.hpp>
@@ -16,7 +17,7 @@ namespace quaxis::gateway::bitget {
         using access::CommandScope;
         namespace bj=boost::json;
         using Claims=std::set<std::string,std::less<>>;
-        constexpr std::string_view auth="bitget-rest-v1", revision="bitget-2026-12-14-r15";
+        constexpr std::string_view auth="bitget-rest-v1", revision=reviewed::revision;
         constexpr std::string_view info_id="bitget.uta.account.info", info_path="/api/v3/account/info";
         struct Credentials {std::string_view algorithm,key,passphrase,secret;};
         std::optional<std::string_view> line(std::string_view& input) noexcept {
@@ -427,209 +428,12 @@ namespace quaxis::gateway::bitget {
             const auto& d=data->as_object();if(ref->kind!='d'&&field(d,"uid")!=ref->uid)return CommandState::unknown_outcome;
             return field(d,ref->kind=='h'?"holdMode":ref->kind=='r'?"repayMode":"deduct")==ref->value?CommandState::confirmed:CommandState::unknown_outcome;
         }
-        struct Reviewed {const char* id;const char* path;const char* permission;};
-        constexpr Reviewed reads[]{
-            {"bitget.uta.account.withdraw-address","/api/v3/account/withdraw-address","signed-key"},
-            {"bitget.uta.stockplus.asset.account","/api/v3/stockplus/asset/account","signed-key"},
-            {"bitget.uta.stockplus.asset.cash-flow","/api/v3/stockplus/asset/cash-flow","signed-key"},
-            {"bitget.uta.stockplus.asset.stock-position","/api/v3/stockplus/asset/stock-position","signed-key"},
-            {"bitget.uta.stockplus.asset.transfer-records","/api/v3/stockplus/asset/transfer-records","signed-key"},
-            {"bitget.uta.stockplus.market.option-chain-info","/api/v3/stockplus/market/option-chain-info","signed-key"},
-            {"bitget.uta.stockplus.market.option-expiry-date","/api/v3/stockplus/market/option-expiry-date","signed-key"},
-            {"bitget.uta.stockplus.market.option-quote","/api/v3/stockplus/market/option-quote","signed-key"},
-            {"bitget.uta.stockplus.market.option-volume","/api/v3/stockplus/market/option-volume","signed-key"},
-            {"bitget.uta.stockplus.trade.max-purchase","/api/v3/stockplus/trade/max-purchase","signed-key"},
-            {"bitget.uta.stockplus.trade.history-executions","/api/v3/stockplus/trade/history-executions","signed-key"},
-            {"bitget.uta.stockplus.trade.history-orders","/api/v3/stockplus/trade/history-orders","signed-key"},
-            {"bitget.uta.stockplus.trade.order-detail","/api/v3/stockplus/trade/order-detail","signed-key"},
-            {"bitget.uta.stockplus.trade.today-executions","/api/v3/stockplus/trade/today-executions","signed-key"},
-            {"bitget.uta.stockplus.trade.today-orders","/api/v3/stockplus/trade/today-orders","signed-key"},
-            {"bitget.uta.stockplus.market.candlestick","/api/v3/stockplus/market/candlestick","signed-key"},
-            {"bitget.uta.stockplus.market.depth","/api/v3/stockplus/market/depth","signed-key"},
-            {"bitget.uta.stockplus.market.history-candlestick","/api/v3/stockplus/market/history-candlestick","signed-key"},
-            {"bitget.uta.stockplus.market.intraday","/api/v3/stockplus/market/intraday","signed-key"},
-            {"bitget.uta.stockplus.market.quote","/api/v3/stockplus/market/quote","signed-key"},
-            {"bitget.uta.stockplus.market.static","/api/v3/stockplus/market/static","signed-key"},
-            {"bitget.uta.stockplus.market.trade","/api/v3/stockplus/market/trade","signed-key"},
-            {"bitget.uta.account.info","/api/v3/account/info","signed-key"},
-            {"bitget.uta.account.settings","/api/v3/account/settings","uta_mgt"},
-            {"bitget.uta.account.deduct-info","/api/v3/account/deduct-info","uta_mgt"},
-            {"bitget.uta.account.delta-info","/api/v3/account/delta-info","uta_mgt"},
-            {"bitget.uta.account.assets","/api/v3/account/assets","uta_mgt"},
-            {"bitget.uta.account.fee-rate","/api/v3/account/fee-rate","uta_mgt"},
-            {"bitget.uta.account.funding-assets","/api/v3/account/funding-assets","uta_mgt"},
-            {"bitget.uta.account.collateral-type","/api/v3/account/collateral-type","uta_mgt"},
-            {"bitget.uta.account.max-transferable","/api/v3/account/max-transferable","uta_mgt"},
-            {"bitget.uta.account.max-withdrawal","/api/v3/account/max-withdrawal","uta_mgt"},
-            {"bitget.uta.account.convert-records","/api/v3/account/convert-records","uta_mgt"},
-            {"bitget.uta.account.max-borrowable","/api/v3/account/max-borrowable","uta_mgt"},
-            {"bitget.uta.account.payment-coins","/api/v3/account/payment-coins","uta_mgt"},
-            {"bitget.uta.account.repayable-coins","/api/v3/account/repayable-coins","uta_mgt"},
-            {"bitget.uta.account.all-fee-rate","/api/v3/account/all-fee-rate","uta_mgt"},
-            {"bitget.uta.account.eligible-discount-rate","/api/v3/account/eligible-discount-rate","uta_mgt"},
-            {"bitget.uta.account.eligible-loan-info","/api/v3/account/eligible-loan-info","uta_mgt"},
-            {"bitget.uta.account.eligible-margin-tier","/api/v3/account/eligible-margin-tier","uta_mgt"},
-            {"bitget.uta.account.eligible-symbols","/api/v3/account/eligible-symbols","uta_mgt"},
-            {"bitget.uta.account.small-assets","/api/v3/convert/small-assets","uta_mgt"},
-            {"bitget.uta.trade.order-info","/api/v3/trade/order-info","uta_trade"},
-            {"bitget.uta.trade.fills","/api/v3/trade/fills","uta_trade"},
-            {"bitget.uta.trade.history-orders","/api/v3/trade/history-orders","uta_trade"},
-            {"bitget.uta.trade.loan-data","/api/v3/trade/loan-data","uta_trade"},
-            {"bitget.uta.market.interest-rate-history","/api/v3/market/interest-rate-history","uta_mgt"},
-            {"bitget.uta.account.financial-records","/api/v3/account/financial-records","uta_mgt"},
-            {"bitget.uta.account.funding-financial-records","/api/v3/account/funding-financial-records","uta_mgt"},
-            {"bitget.uta.account.deposit-records","/api/v3/account/deposit-records","uta_mgt"},
-            {"bitget.uta.account.withdrawal-records","/api/v3/account/withdrawal-records","uta_mgt"},
-            {"bitget.uta.user.sub-list","/api/v3/user/sub-list","uta_mgt_master"},
-            {"bitget.uta.trade.unfilled-orders","/api/v3/trade/unfilled-orders","uta_trade"},
-            {"bitget.uta.position.current-position","/api/v3/position/current-position","uta_trade"},
-            {"bitget.uta.position.history-position","/api/v3/position/history-position","uta_trade_write"},
-            {"bitget.uta.position.adl-rank","/api/v3/position/adlRank","uta_trade_write"},
-            {"bitget.uta.copy.copy-max-transferable","/api/v3/copy/futures/copy-max-transferable","uta_mgt"},
-            {"bitget.uta.copy.copy-profit-details","/api/v3/copy/futures/copy-profit-details","uta_trade"},
-            {"bitget.uta.copy.copy-settings","/api/v3/copy/futures/copy-settings","uta_trade"},
-            {"bitget.uta.copy.copy-transfer-record","/api/v3/copy/futures/copy-transfer-record","uta_mgt"},
-            {"bitget.uta.copy.current-copy","/api/v3/copy/futures/current-copy","uta_trade"},
-            {"bitget.uta.copy.current-positions","/api/v3/copy/futures/current-positions","uta_trade"},
-            {"bitget.uta.copy.current-tpsl-orders","/api/v3/copy/futures/current-tpsl-orders","uta_trade"},
-            {"bitget.uta.copy.tpsl-order-history","/api/v3/copy/futures/tpsl-order-history","uta_trade"},
-            {"bitget.uta.account.pre-set-leverage","/api/v3/account/pre-set-leverage","uta_mgt"},
-            {"bitget.uta.account.sub-transfer-record","/api/v3/account/sub-transfer-record","uta_mgt_master"},
-            {"bitget.uta.account.sub-deposit-records","/api/v3/account/sub-deposit-records","uta_mgt_master"},
-            {"bitget.uta.account.transferable-coins","/api/v3/account/transferable-coins","uta_mgt"},
-            {"bitget.uta.user.sub-api-list","/api/v3/user/sub-api-list","uta_mgt_master"},
-            {"bitget.uta.account.sub-unified-assets","/api/v3/account/sub-unified-assets","uta_mgt_master"},
-            {"bitget.uta.convert.small-assets-history","/api/v3/convert/small-assets-history","uta_mgt"},
-            {"bitget.uta.user.rate-limit-quota","/api/v3/user/rate-limit-quota","uta_mgt"},
-            {"bitget.uta.trade.grid.bot-detail","/api/v3/trade/grid/bot-detail","uta_trade"},
-            {"bitget.uta.trade.grid.list-details","/api/v3/trade/grid/list-details","uta_trade"},
-            {"bitget.uta.trade.grid.neutral-bot-detail","/api/v3/trade/grid/neutral-bot-detail","uta_trade"},
-            {"bitget.uta.trade.grid.neutral-list-details","/api/v3/trade/grid/neutral-list-details","uta_trade"},
-            {"bitget.uta.trade.history-strategy-orders","/api/v3/trade/history-strategy-orders","uta_trade"},
-            {"bitget.uta.trade.strategy-sub-orders","/api/v3/trade/strategy-sub-orders","uta_trade"},
-            {"bitget.uta.trade.unfilled-strategy-orders","/api/v3/trade/unfilled-strategy-orders","uta_trade"},
-            {"bitget.uta.account.move-position-history","/api/v3/account/move-position-history","uta_trade_master"},
-            {"bitget.uta.loan.borrow-history","/api/v3/loan/borrow-history","uta_mgt"},
-            {"bitget.uta.loan.borrow-ongoing","/api/v3/loan/borrow-ongoing","uta_mgt"},
-            {"bitget.uta.loan.coins","/api/v3/loan/coins","uta_mgt"},
-            {"bitget.uta.loan.debts","/api/v3/loan/debts","uta_mgt"},
-            {"bitget.uta.loan.interest","/api/v3/loan/interest","uta_mgt"},
-            {"bitget.uta.loan.reduces","/api/v3/loan/reduces","uta_mgt"},
-            {"bitget.uta.loan.pledge-rate-history","/api/v3/loan/pledge-rate-history","uta_mgt"},
-            {"bitget.uta.loan.repay-history","/api/v3/loan/repay-history","uta_mgt"},
-            {"bitget.uta.earn.cashplus.history-orders","/api/v3/earn/cashplus/history-orders","uta_mgt"},
-            {"bitget.uta.earn.cashplus.positions","/api/v3/earn/cashplus/positions","uta_mgt"},
-            {"bitget.uta.earn.cashplus.redeem-info","/api/v3/earn/cashplus/redeem-info","uta_mgt"},
-            {"bitget.uta.earn.cashplus.redeem-result","/api/v3/earn/cashplus/redeem-result","uta_mgt"},
-            {"bitget.uta.earn.cashplus.subscribe-info","/api/v3/earn/cashplus/subscribe-info","uta_mgt"},
-            {"bitget.uta.earn.cashplus.subscribe-result","/api/v3/earn/cashplus/subscribe-result","uta_mgt"},
-            {"bitget.uta.earn.elite-assets","/api/v3/earn/elite-assets","uta_mgt"},
-            {"bitget.uta.earn.elite-product","/api/v3/earn/elite-product","uta_mgt"},
-            {"bitget.uta.earn.elite-records","/api/v3/earn/elite-records","uta_mgt"},
-            {"bitget.uta.earn.elite-subscribe-info","/api/v3/earn/elite-subscribe-info","uta_mgt"},
-            {"bitget.uta.earn.elite-subscribe-result","/api/v3/earn/elite-subscribe-result","uta_mgt"},
-            {"bitget.uta.earn.elite-redeem-info","/api/v3/earn/elite-redeem-info","uta_mgt"},
-            {"bitget.uta.ins-loan.loan-order","/api/v3/ins-loan/loan-order","uta_mgt"},
-            {"bitget.uta.ins-loan.ensure-coins-convert","/api/v3/ins-loan/ensure-coins-convert","uta_mgt"},
-            {"bitget.uta.ins-loan.product-infos","/api/v3/ins-loan/product-infos","uta_mgt"},
-            {"bitget.uta.ins-loan.repaid-history","/api/v3/ins-loan/repaid-history","uta_mgt"},
-            {"bitget.uta.ins-loan.risk-unit","/api/v3/ins-loan/risk-unit","uta_mgt_master"},
-            {"bitget.uta.ins-loan.symbols","/api/v3/ins-loan/symbols","uta_mgt"},
-            {"bitget.uta.custody.assets","/api/v3/custody/assets","uta_mgt"},
-            {"bitget.uta.custody.binding-info","/api/v3/custody/binding-info","uta_mgt"},
-            {"bitget.uta.custody.delegated-records","/api/v3/custody/delegated-records","uta_mgt"},
-            {"bitget.uta.custody.settlement-records","/api/v3/custody/settlement-records","uta_mgt"},
-            {"bitget.uta.account.reality-fills","/api/v3/account/reality-fills","uta_trade"},
-            {"bitget.uta.account.reality-orderbook","/api/v3/account/reality-orderbook","uta_trade"},
-            {"bitget.uta.account.reality-orderbook-segmented","/api/v3/account/reality-orderbook-segmented","uta_trade"},
-            {"bitget.uta.account.stp-groups","/api/v3/account/stp-groups","uta_mgt_master"},
-            {"bitget.uta.cfd.account.instruments","/api/v3/cfd/account/instruments","uta_trade"},
-            {"bitget.uta.cfd.market.history-candlestick","/api/v3/cfd/market/history-candlestick","uta_trade"},
-            {"bitget.uta.cfd.market.tickers","/api/v3/cfd/market/tickers","uta_trade"},
-            {"bitget.uta.cfd.trade.current-positions","/api/v3/cfd/trade/current-positions","uta_trade_master"},
-            {"bitget.uta.cfd.trade.history-order","/api/v3/cfd/trade/history-order","uta_trade_master"},
-            {"bitget.uta.cfd.trade.unfilled-order","/api/v3/cfd/trade/unfilled-order","uta_trade_master"},
-            {"bitget.uta.account.switch-status","/api/v3/account/switch-status","uta_mgt_master"},
-            {"bitget.uta.account.open-interest-limit","/api/v3/account/open-interest-limit","uta_trade"},
-            {"bitget.uta.cfd.account.financial-records","/api/v3/cfd/account/financial-records","uta_mgt"},
-            {"bitget.uta.cfd.account.fund-detail","/api/v3/cfd/account/fund-detail","uta_mgt"},
-            {"bitget.uta.cfd.account.transfer-records","/api/v3/cfd/account/transfer-records","uta_mgt_master"},
-            {"bitget.uta.copy.futures.current-follower","/api/v3/copy/futures/current-follower","copy_futures_order"},
-            {"bitget.uta.copy.futures.history-follower","/api/v3/copy/futures/history-follower","copy_futures_order"},
-            {"bitget.uta.copy.futures.max-transferable","/api/v3/copy/futures/max-transferable","copy_futures_order"},
-            {"bitget.uta.copy.futures.portfolio-overview","/api/v3/copy/futures/portfolio-overview","copy_futures_order"},
-            {"bitget.uta.copy.futures.position-summary","/api/v3/copy/futures/position-summary","copy_futures_position"},
-            {"bitget.uta.copy.futures.profit-details","/api/v3/copy/futures/profit-details","copy_futures_order"},
-            {"bitget.uta.copy.futures.profit-summary","/api/v3/copy/futures/profit-summary","copy_futures_order"},
-            {"bitget.uta.copy.futures.trading-pairs","/api/v3/copy/futures/trading-pairs","copy_futures_order"},
-            {"bitget.uta.copy.futures.transfer-record","/api/v3/copy/futures/transfer-record","copy_futures_order"},
-            {"bitget.uta.earn.savings.account","/api/v3/earn/savings/account","uta_mgt"},
-            {"bitget.uta.earn.savings.assets","/api/v3/earn/savings/assets","uta_mgt"},
-            {"bitget.uta.earn.savings.product","/api/v3/earn/savings/product","uta_mgt"},
-            {"bitget.uta.earn.savings.records","/api/v3/earn/savings/records","uta_mgt"},
-            {"bitget.uta.earn.savings.redeem-result","/api/v3/earn/savings/redeem-result","uta_mgt"},
-            {"bitget.uta.earn.savings.subscribe-info","/api/v3/earn/savings/subscribe-info","uta_mgt"},
-            {"bitget.uta.earn.savings.subscribe-result","/api/v3/earn/savings/subscribe-result","uta_mgt"},
-            {"bitget.uta.earn.sharkfin.account","/api/v3/earn/sharkfin/account","uta_mgt"},
-            {"bitget.uta.earn.sharkfin.assets","/api/v3/earn/sharkfin/assets","uta_mgt"},
-            {"bitget.uta.earn.sharkfin.product","/api/v3/earn/sharkfin/product","uta_mgt"},
-            {"bitget.uta.earn.sharkfin.records","/api/v3/earn/sharkfin/records","uta_mgt"},
-            {"bitget.uta.earn.sharkfin.subscribe-info","/api/v3/earn/sharkfin/subscribe-info","uta_mgt"},
-            {"bitget.uta.earn.sharkfin.subscribe-result","/api/v3/earn/sharkfin/subscribe-result","uta_mgt"},
-            {"bitget.uta.ins-loan.ltv-convert","/api/v3/ins-loan/ltv-convert","uta_mgt_master"},
-            {"bitget.uta.ins-loan.max-transferable","/api/v3/ins-loan/max-transferable","uta_mgt_master"},
-            {"bitget.uta.ins-loan.transfered","/api/v3/ins-loan/transfered","uta_mgt_master"},
-            {"bitget.uta.affiliate.customer-asset","/api/v3/affiliate/customer-asset","signed-key-master"},
-            {"bitget.uta.affiliate.customer-commission","/api/v3/affiliate/customer-commission","signed-key-master"},
-            {"bitget.uta.affiliate.customer-deposit","/api/v3/affiliate/customer-deposit","signed-key-master"},
-            {"bitget.uta.affiliate.customer-kyc-result","/api/v3/affiliate/customer-kyc-result","signed-key-master"},
-            {"bitget.uta.affiliate.customer-list","/api/v3/affiliate/customer-list","signed-key-master"},
-            {"bitget.uta.affiliate.customer-trade-volume","/api/v3/affiliate/customer-trade-volume","signed-key-master"},
-            {"bitget.uta.affiliate.sub-affiliate-commission","/api/v3/affiliate/sub-affiliate-commission","signed-key-master"},
-            {"bitget.uta.affiliate.sub-affiliate-info","/api/v3/affiliate/sub-affiliate-info","signed-key-master"},
-            {"bitget.uta.affiliate.sub-customer-list","/api/v3/affiliate/sub-customer-list","signed-key-master"},
-            {"bitget.uta.broker.all-sub-deposit-withdrawal","/api/v3/broker/all-sub-deposit-withdrawal","signed-key-master"},
-            {"bitget.uta.broker.commission","/api/v3/broker/commission","signed-key-master"},
-            {"bitget.uta.broker.order-commission","/api/v3/broker/order-commission","signed-key-master"},
-            {"bitget.uta.broker.rebate-info","/api/v3/broker/rebate-info","signed-key-master"},
-            {"bitget.uta.broker.subaccount-email","/api/v3/broker/subaccount-email","signed-key-master"},
-            {"bitget.uta.broker.sub-list","/api/v3/broker/sub-list","signed-key-master"},
-            {"bitget.uta.broker.total-commission","/api/v3/broker/total-commission","signed-key-master"},
-            {"bitget.uta.broker.trade-volume","/api/v3/broker/trade-volume","signed-key-master"},
-            {"bitget.uta.p2p.balance","/api/v3/p2p/balance","signed-key"},
-            {"bitget.uta.p2p.ad-info","/api/v3/p2p/ad-info","signed-key"},
-            {"bitget.uta.p2p.ad-limit","/api/v3/p2p/ad-limit","signed-key"},
-            {"bitget.uta.p2p.ad-list","/api/v3/p2p/ad-list","signed-key"},
-            {"bitget.uta.p2p.exchange-rate","/api/v3/p2p/exchange-rate","signed-key"},
-            {"bitget.uta.p2p.my-ads","/api/v3/p2p/my-ads","signed-key"},
-            {"bitget.uta.p2p.all-orders","/api/v3/p2p/all-orders","signed-key"},
-            {"bitget.uta.p2p.order-info","/api/v3/p2p/order-info","signed-key"},
-            {"bitget.uta.p2p.pending-orders","/api/v3/p2p/pending-orders","signed-key"},
-            {"bitget.uta.p2p.currencies","/api/v3/p2p/currencies","signed-key"},
-            {"bitget.uta.p2p.pay-method","/api/v3/p2p/pay-method","signed-key"},
-            {"bitget.uta.p2p.user-info","/api/v3/p2p/user-info","signed-key"},
-        };
-        constexpr Reviewed post_reads[]{
-            {"bitget.uta.p2p.fee-simulate","/api/v3/p2p/fee-simulate","signed-key-write"},
-            {"bitget.uta.trade.grid.validate","/api/v3/trade/grid/validate","uta_trade_write"},
-            {"bitget.uta.trade.grid.validate-neutral","/api/v3/trade/grid/validate-neutral","uta_trade_write"},
-            {"bitget.uta.account.max-open-available","/api/v3/account/max-open-available","uta_trade"},
-        };
-        constexpr Reviewed transfers[]{
-            {"bitget.uta.account.transfer","/api/v3/account/transfer","uta_mgt_master_write"},
-            {"bitget.uta.account.sub-transfer","/api/v3/account/sub-transfer","uta_mgt_master_write"},
-        };
-        constexpr Reviewed settings[]{
-            {"bitget.uta.account.set-hold-mode","/api/v3/account/set-hold-mode","uta_mgt_write"},
-            {"bitget.uta.account.set-repay-mode","/api/v3/account/set-repay-mode","uta_mgt_write"},
-            {"bitget.uta.account.switch-deduct","/api/v3/account/switch-deduct","uta_mgt_write"},
-        };
-        constexpr Reviewed writes[]{
-            {"bitget.uta.trade.place-batch","/api/v3/trade/place-batch","uta_trade_write"},
-            {"bitget.uta.trade.cancel-batch","/api/v3/trade/cancel-batch","uta_trade_write"},
-            {"bitget.uta.trade.cancel-order","/api/v3/trade/cancel-order","uta_trade_write"},
-            {"bitget.uta.trade.place-order","/api/v3/trade/place-order","uta_trade_write"},
-        };
+        using reviewed::Reviewed;
+        using reviewed::reads;
+        using reviewed::post_reads;
+        using reviewed::writes;
+        using reviewed::transfers;
+        using reviewed::settings;
     }
     std::expected<SignedFields,Status> sign_rest(const catalog::PreparedHttp& p,qxs::crypto::ByteView material,access::SigningTime time){
         try{
@@ -721,8 +525,8 @@ namespace quaxis::gateway::bitget {
                 };
                 c.reconciliation->parameters=batch_order_query;c.reconciliation->evidence=batch_order_evidence;
             }
-            else c.reconciliation->compatible_revisions={"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14"};
-            if(batch)c.reconciliation->compatible_revisions={"bitget-2026-12-13-r13","bitget-2026-12-13-r14"};
+            else c.reconciliation->compatible_revisions={"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14","bitget-2026-12-14-r15"};
+            if(batch)c.reconciliation->compatible_revisions={"bitget-2026-12-13-r13","bitget-2026-12-13-r14","bitget-2026-12-14-r15"};
             out->emplace(c.operation,std::move(c));
         }
         for(const auto& row:transfers){
@@ -734,6 +538,7 @@ namespace quaxis::gateway::bitget {
             c.bind_write=bind_transfer;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
             c.reconciliation=access::ReconciliationRule{"bitget.uta.account.sub-transfer-record",transfer_query,transfer_evidence,{}};
             const bool sub=c.path=="/api/v3/account/sub-transfer";
+            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15"};
             c.reconciliation->authorize_reference=[sub](const access::Authorization& authz,std::string_view ref){return transfer_authorized(authz,ref,sub);};
             out->emplace(c.operation,std::move(c));
         }
@@ -746,6 +551,7 @@ namespace quaxis::gateway::bitget {
             c.bind_write=bind_setting;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
             const char kind=c.path=="/api/v3/account/switch-deduct"?'d':c.path=="/api/v3/account/set-repay-mode"?'r':'h';
             c.reconciliation=access::ReconciliationRule{kind=='d'?"bitget.uta.account.deduct-info":"bitget.uta.account.settings",setting_query,setting_evidence,{}};
+            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15"};
             c.reconciliation->authorize_reference=[kind](const access::Authorization& authz,std::string_view ref){return setting_authorized(authz,ref,kind);};
             out->emplace(c.operation,std::move(c));
         }

@@ -52,7 +52,7 @@ namespace quaxis::gateway::execution {
         std::uint16_t peer_close_code=0;
     };
     struct WsOperationStats {
-        std::uint64_t subscribe_acks=0,unsubscribe_acks=0,nacks=0,snapshots=0,reconnects=0,quota_denials=0,capacity_denials=0;
+        std::uint64_t subscribe_acks=0,unsubscribe_acks=0,nacks=0,snapshots=0,first_events=0,reconnects=0,quota_denials=0,capacity_denials=0;
     };
     struct WsStats {
         std::size_t sessions=0,channels=0,consumers=0,queued_bytes=0;

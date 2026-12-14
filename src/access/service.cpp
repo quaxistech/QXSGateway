@@ -1,6 +1,6 @@
+#include "exchanges/bitget/reviewed_rest.hpp"
 #include "access/service.hpp"
 #include "exchanges/bitget/private_rest.hpp"
-#include <array>
 #include "core/stream_wire.hpp"
 #include <qxs/net/unix.hpp>
 #include "access/policy.hpp"
@@ -45,62 +45,24 @@ namespace quaxis::gateway::access {
         // Явный список рассмотренных public read operations.
         // Для новых Bitget candidates требуется целевая live-приёмка.
         // Каталог или access.json сами не могут расширить этот список.
-        const std::set<std::string,std::less<>> rest_ids{
-            "bitget.uta.market.time","bitget.uta.market.instruments","bitget.uta.market.tickers",
-            "bitget.uta.market.coins",
-            "bitget.uta.market.cash-dividend-records",
-            "bitget.uta.reality.company-overview",
-            "bitget.uta.reality.dividends",
-            "bitget.uta.reality.earnings-forecast",
-            "bitget.uta.reality.executive-shareholdings",
-            "bitget.uta.reality.inner-trades",
-            "bitget.uta.reality.share-capital-change",
-            "bitget.uta.reality.sharehold-detail",
-            "bitget.uta.reality.suspension-resumption-info",
-            "bitget.uta.reality.valuation-indicators",
-            "bitget.uta.reality.calendar",
-            "bitget.uta.reality.states",
-            "bitget.uta.reality.stock-info",
-            "bitget.uta.market.current-fund-rate",
-            "bitget.uta.market.history-fund-rate",
-            "bitget.uta.market.index-components",
-            "bitget.uta.market.liquidations",
-            "bitget.uta.market.open-interest",
-            "bitget.uta.market.open-interest-history",
-            "bitget.uta.market.candles",
-            "bitget.uta.market.fills",
-            "bitget.uta.market.history-candles",
-            "bitget.uta.market.orderbook",
-            "bitget.uta.market.rpi-orderbook",
-            "bitget.uta.market.fee-group",
-            "bitget.uta.market.proof-of-reserves",
-            "bitget.uta.market.score-weights",
-            "bitget.uta.market.split-records",
-            "bitget.uta.public.annoucements",
-            "bitget.uta.market.discount-rate",
-            "bitget.uta.market.margin-loans",
-            "bitget.uta.market.margin-loans-all",
-            "bitget.uta.market.oi-limit",
-            "bitget.uta.market.position-tier",
-            "bitget.uta.market.risk-reserve",
-            "bitget.uta.market.risk-reserve-all",
-            "bitget.uta.market.risk-reserve-hour",
-            "bitget.uta.market.rpi-symbols",
-            "bitget.uta.market.futures-account-long-short",
-            "bitget.uta.market.futures-active-buy-sell",
-            "bitget.uta.market.futures-long-short",
-            "bitget.uta.market.futures-position-long-short",
-            "bitget.uta.market.margin-isolated-borrow",
-            "bitget.uta.market.margin-loan-growth",
-            "bitget.uta.market.margin-long-short",
-            "bitget.uta.market.spot-fund-flow",
-            "bitget.uta.market.spot-net-flow",
-            "bitget.uta.market.spot-whale-flow",
-            "binance.spot.market.time","binance.spot.market.exchange-info","binance.spot.market.price-ticker",
-            "bingx.swap.market.time","bingx.swap.market.contracts","bingx.swap.market.ticker",
-            "bybit.v5.market.time","bybit.v5.market.instruments","bybit.v5.market.tickers",
-            "gate.v4.spot.time","gate.v4.spot.currency-pair","gate.v4.spot.tickers"};
-        const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","binance.spot.ws.book-ticker","bingx.swap.ws.depth5","bybit.spot.ws.ticker","gate.spot.ws.ticker","binance.spot.ws.time"};
+        const std::set<std::string,std::less<>> rest_ids=[] {
+            std::set<std::string,std::less<>> ids{
+                "binance.spot.market.time",
+                "binance.spot.market.exchange-info",
+                "binance.spot.market.price-ticker",
+                "bingx.swap.market.time",
+                "bingx.swap.market.contracts",
+                "bingx.swap.market.ticker",
+                "bybit.v5.market.time",
+                "bybit.v5.market.instruments",
+                "bybit.v5.market.tickers",
+                "gate.v4.spot.time",
+                "gate.v4.spot.currency-pair",
+                "gate.v4.spot.tickers"};
+            for (const auto& entry:bitget::reviewed::public_reads) ids.emplace(entry.id);
+            return ids;
+        }();
+        const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","bitget.uta.sbe.books50","bitget.uta.sbe.books1","bitget.uta.sbe.public-trade","binance.spot.ws.book-ticker","bingx.swap.ws.depth5","bybit.spot.ws.ticker","gate.spot.ws.ticker","binance.spot.ws.time"};
         constexpr std::size_t max_pending=64,max_subscriptions=256,max_per_client=32,max_http_body=2U*1024U*1024U;
         constexpr std::size_t max_response=32U*1024U*1024U,max_stream_frame=8U*1024U*1024U;
         std::size_t response_limit(const Limits& l){return std::min(l.response_bytes,std::size_t{16U*1024U*1024U});}

@@ -74,7 +74,8 @@ namespace quaxis::gateway::catalog
         }
         bool public_stream(const ProtocolProfile& p) {
             return p.protocol==Protocol::websocket_stream && p.auth==SessionAuth::none &&
-                p.access==Access::public_data && (p.encoding==FrameEncoding::json || p.encoding==FrameEncoding::gzip_json);
+                p.access==Access::public_data && (p.encoding==FrameEncoding::json || p.encoding==FrameEncoding::gzip_json ||
+                    (p.encoding==FrameEncoding::json_sbe && p.sbe_frame && p.binary_decoder));
         }
         auto invalid() { return std::unexpected(ProtocolIssue::invalid_catalog); }
         bool same_identity(const OperationIdentity& a,const OperationIdentity& b) {
@@ -82,10 +83,10 @@ namespace quaxis::gateway::catalog
                 a.kind==b.kind && a.access==b.access && a.effect==b.effect && a.cacheable==b.cacheable;
         }
         bj::object bitget_arg(const PreparedStream& r) {
-            return {{"instType","spot"},{"topic",r.rule.channel},{"symbol",r.symbol}};
+            return {{"instType",r.instrument_type},{"topic",r.rule.channel},{"symbol",r.symbol}};
         }
         bool bg_arg(const bj::value* v,const PreparedStream& r) {
-            return obj(v) && eq(field(*v,"instType"),"spot") && eq(field(*v,"topic"),r.rule.channel) &&
+            return obj(v) && eq(field(*v,"instType"),r.instrument_type) && eq(field(*v,"topic"),r.rule.channel) &&
                 eq(field(*v,"symbol"),r.symbol);
         }
         std::string_view verb(StreamCommand command) { return command==StreamCommand::subscribe?"subscribe":"unsubscribe"; }
@@ -205,7 +206,8 @@ namespace quaxis::gateway::catalog
             const auto* p=catalog.profile(d->identity.profile);
             if (!p || !public_stream(*p)) return std::unexpected(ProtocolIssue::unsupported);
             const auto* symbol=field(params,"symbol");
-            if (!symbol || !symbol->is_string() || params.as_object().size()!=1 ||
+            const bool binary=p->encoding==FrameEncoding::json_sbe;
+            if (!symbol || !symbol->is_string() || params.as_object().size()!=(binary?2U:1U) ||
                 !symbol_ok(sv(symbol->as_string()),d->rule.symbol_format)) return std::unexpected(ProtocolIssue::invalid_params);
             // 2^53-1 — совместимый с JSON consumers верхний предел ID,
             // не биржевая квота. Повтор ID/epoch контролирует менеджер.
@@ -214,6 +216,12 @@ namespace quaxis::gateway::catalog
                 (d->rule.wire==StreamWire::gate_channel && context.utc_seconds<=0)) return std::unexpected(ProtocolIssue::invalid_context);
             PreparedStream r{d->identity,*p,d->rule,command,std::string(sv(symbol->as_string())),{},
                 std::to_string(context.request_id),{},context.request_id};
+            if(binary){
+                const auto* category=field(params,"instrument_type");
+                if(d->rule.wire!=StreamWire::bitget_args || !(eq(category,"spot")||eq(category,"usdt-futures")||eq(category,"coin-futures")||eq(category,"usdc-futures")))
+                    return std::unexpected(ProtocolIssue::invalid_params);
+                r.instrument_type=std::string(sv(category->as_string()));
+            }
             const auto op=std::string(verb(command));
             bj::object msg;
             switch (r.rule.wire) {
@@ -250,6 +258,7 @@ namespace quaxis::gateway::catalog
             if (!bg_arg(field(v,"arg"),r)) return FrameKind::unrelated;
             if (eq(event,op)) return code?FrameKind::malformed:FrameKind::ack;
             if (eq(event,"error")) return FrameKind::nack;
+            if(r.profile.encoding==FrameEncoding::json_sbe)return FrameKind::malformed;
             if (eq(field(v,"action"),"snapshot")) return arr(data) && !data->as_array().empty() &&
                 std::ranges::all_of(data->as_array(),[](const auto& x){return x.is_object() && str(field(x,"lastPrice"));})?data_kind(r):FrameKind::malformed;
             return FrameKind::unrelated;

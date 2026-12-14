@@ -82,6 +82,10 @@ namespace
         boost::json::object result;
         result["catalog_revision"] = revision.id();
         result["documented_operations"] = revision.operation_count();
+        result["live_verified_operations"] = revision.coverage_count(catalog::Coverage::live_verified);
+        result["ready_operations"] = revision.coverage_count(catalog::Coverage::ready);
+        result["access_required_operations"] = revision.coverage_count(catalog::Coverage::access_required);
+        result["documented_only_operations"] = revision.coverage_count(catalog::Coverage::documented);
         result["documented_rpc"] = revision.protocols().rpc_count();
         result["documented_streams"] = revision.protocols().stream_count();
         result["protocol_profiles"] = revision.protocols().profile_count();
@@ -110,10 +114,15 @@ namespace
         auto loaded=store.initialize(directory);
         if (!loaded) return reject_catalog(loaded.error());
         boost::json::array details;
+        std::size_t live_verified=0,ready=0,access_required=0,documented_only=0;
         for (const auto& [name,adapter] : registry->entries()) {
             (void)adapter;
             const auto revision=(*loaded)->exchange(name);
             if (!revision) return fail("Catalog set invariant failed");
+            live_verified+=revision->coverage_count(catalog::Coverage::live_verified);
+            ready+=revision->coverage_count(catalog::Coverage::ready);
+            access_required+=revision->coverage_count(catalog::Coverage::access_required);
+            documented_only+=revision->coverage_count(catalog::Coverage::documented);
             auto detail=inspection(*revision);
             detail["exchange"]=name;
             details.emplace_back(std::move(detail));
@@ -121,7 +130,11 @@ namespace
         boost::json::object result;
         result["exchange_count"]=(*loaded)->exchange_count();
         result["documented_operations"]=(*loaded)->operation_count();
-        result["documented_rpc"]=(*loaded)->rpc_count();
+        result["live_verified_operations"]=live_verified;
+        result["ready_operations"]=ready;
+        result["access_required_operations"]=access_required;
+        result["documented_only_operations"]=documented_only;
+        result["documented_rpc"]= (*loaded)->rpc_count();
         result["documented_streams"]=(*loaded)->stream_count();
         result["protocol_profiles"]=(*loaded)->protocol_profile_count();
         result["executable_operations"]=0;
@@ -338,13 +351,16 @@ namespace
         auto registry=exchanges::builtin_registry();if(!registry)return reject_catalog(registry.error());
         catalog::MultiStore store(std::move(*registry));auto snapshot=store.initialize(directory);
         if(!snapshot)return reject_catalog(snapshot.error());
-        struct Probe {const char* id;const char* params;std::uint64_t a=0,b=0;std::optional<ex::WsPacket> first,second;bool done=false;};
+        struct Probe {const char* id;const char* params;std::uint64_t a=0,b=0;std::optional<ex::WsPacket> first,second;bool done=false;bool binary=false;};
         std::vector<Probe> probes{
             {"bitget.uta.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
             {"binance.spot.ws.book-ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
             {"bingx.swap.ws.depth5",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
             {"bybit.spot.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
-            {"gate.spot.ws.ticker",R"({"symbol":"BTC_USDT"})",0,0,{},{},false}
+            {"gate.spot.ws.ticker",R"({"symbol":"BTC_USDT"})",0,0,{},{},false},
+            {"bitget.uta.sbe.books50",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true},
+            {"bitget.uta.sbe.books1",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true},
+            {"bitget.uta.sbe.public-trade",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true}
         };
         if(bingx_only)std::erase_if(probes,[](const auto& probe){return std::string_view(probe.id)!="bingx.swap.ws.depth5";});
         ex::WsOptions options;options.unsubscribe_grace=0ms;options.idle_timeout=1s;options.max_queue_messages=128;
@@ -380,12 +396,12 @@ namespace
                     if(std::pair{p.first->epoch,p.first->sequence}<std::pair{p.second->epoch,p.second->sequence})p.first.reset();
                     else p.second.reset();}
                 const bool pair=p.first&&p.second&&sa&&sb&&sa->state==StreamState::live&&sb->state==StreamState::live&&
-                    p.first->raw==p.second->raw&&p.first->epoch==p.second->epoch&&p.first->sequence==p.second->sequence;
+                    p.first->binary==p.binary&&p.second->binary==p.binary&&p.first->raw==p.second->raw&&p.first->epoch==p.second->epoch&&p.first->sequence==p.second->sequence;
                 if(pair||(sa&&sa->terminal)||(sb&&sb->terminal)){
                     boost::json::object out;out["operation"]=p.id;out["status"]=pair?"OK":"FAILED";
                     out["shared_payload"]=pair;
                     if(sa)out["state"]=std::string(wire_name(sa->state));
-                    if(pair){out["epoch"]=p.first->epoch;out["sequence"]=p.first->sequence;out["raw_bytes"]=p.first->raw->size();++passed;}
+                    if(pair){out["epoch"]=p.first->epoch;out["sequence"]=p.first->sequence;out["raw_bytes"]=p.first->raw->size();out["binary"]=p.first->binary;++passed;}
                     std::cout<<boost::json::serialize(out)<<std::endl;
                     (void)e.unsubscribe("probe-a",p.a);(void)e.unsubscribe("probe-b",p.b);p.done=true;
                 }
@@ -425,11 +441,11 @@ namespace
         }
         const auto per_operation=e.operation_statistics();bool all_acks=true;
         for(const auto& p:probes){const auto& counts=per_operation.at(p.id);
-            const bool ack_ok=counts.subscribe_acks>0&&counts.snapshots>0&&counts.unsubscribe_acks>0&&counts.nacks==0;
+            const bool ack_ok=counts.subscribe_acks>0&&(counts.snapshots>0||counts.first_events>0)&&counts.unsubscribe_acks>0&&counts.nacks==0;
             all_acks=all_acks&&ack_ok;
             boost::json::object line;line["type"]="ws_operation_statistics";line["operation"]=p.id;
             line["subscribe_acks"]=counts.subscribe_acks;line["unsubscribe_acks"]=counts.unsubscribe_acks;
-            line["nacks"]=counts.nacks;line["snapshots"]=counts.snapshots;line["reconnects"]=counts.reconnects;
+            line["nacks"]=counts.nacks;line["snapshots"]=counts.snapshots;line["first_events"]=counts.first_events;line["reconnects"]=counts.reconnects;
             line["quota_denials"]=counts.quota_denials;line["capacity_denials"]=counts.capacity_denials;line["acks_ok"]=ack_ok;
             std::cout<<boost::json::serialize(line)<<std::endl;
         }

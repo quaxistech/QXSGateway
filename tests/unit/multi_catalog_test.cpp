@@ -1,3 +1,4 @@
+#include "exchanges/bitget/reviewed_rest.hpp"
 #include "exchanges/registry.hpp"
 #include <qxs/json.hpp>
 #include <array>
@@ -90,7 +91,7 @@ namespace
                 op.identity.access==Access::public_data && op.identity.effect==Effect::read &&
                 op.identity.catalog_revision==resolved->revision->id(),"operation identity");
             check(op.path==c.path && op.method==cat::Method::get && op.auth=="none" &&
-                op.permissions.empty() && op.coverage==cat::Coverage::documented && !op.cache_ttl,
+                op.permissions.empty() && op.coverage==(c.exchange=="bitget"?cat::Coverage::live_verified:cat::Coverage::documented) && !op.cache_ttl,
                 "public time descriptor is not executable");
             check(resolved->envelope==c.envelope,"profile envelope isolation");
             check(resolved->revision->validate_request(c.id,bj::object{})==V::valid,"empty request");
@@ -158,7 +159,7 @@ namespace
         check(!store.snapshot() && !store.initialize(tmp.path) && !store.snapshot(),"missing catalog set not published");
         for (const auto name : names) copy_fixture(source/std::string(name),tmp.path/std::string(name));
         auto loaded=store.initialize(tmp.path);
-        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==259,"all five loaded atomically");
+        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+14,"all five loaded atomically");
         const auto first=store.snapshot();
         check(first==*loaded && !store.initialize(tmp.path),"initial publication once");
         check_contracts(source,*first);
@@ -180,6 +181,8 @@ namespace
         mutate(tmp.path/"binance/protocols.json",[](bj::value& d){d.as_object()["streams"].as_array()[0].as_object()["channel"]="bookTicker";});
         // Синтетическая смена пути — только в временном test fixture.
         mutate(tmp.path/"bitget/rest/uta-v3/market.json",[](bj::value& d){d.as_array()[0].as_object()["path"]="/api/v3/synthetic/time";});
+        check(!store.reload(tmp.path,changed) && store.snapshot()==first,"unreviewed route rejects atomic reload");
+        mutate(tmp.path/"bitget/rest/uta-v3/market.json",[](bj::value& d){d.as_array()[0].as_object()["path"]="/api/v3/market/time";});
         std::atomic<bool> failed=false;
         std::atomic<unsigned> observations=0;
         std::vector<std::jthread> readers;
@@ -190,7 +193,7 @@ namespace
                 if (!bg || !bn) { failed=true; continue; }
                 const bool new_bg=bg->revision->id()=="bitget-test-r3";
                 const bool new_bn=bn->revision->id()=="binance-test-r2";
-                if (new_bg!=new_bn || (new_bg && bg->operation->path!="/api/v3/synthetic/time") ||
+                if (new_bg!=new_bn || (new_bg && bg->operation->path!="/api/v3/market/time") ||
                     (!new_bg && bg->operation->path!="/api/v3/market/time")) failed=true;
                 ++observations;
             }

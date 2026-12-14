@@ -1,3 +1,4 @@
+#include "exchanges/bitget/sbe.hpp"
 #include "exchanges/protocol_policy.hpp"
 #include <stdexcept>
 
@@ -63,6 +64,13 @@ namespace quaxis::gateway::exchanges
         quota(t,id,QA::unsubscribe,q,{{"bitget.uta.ws.subscription-requests",conn,240,1,1h},
             {"bitget.uta.ws.unsubscribe",conn,50,1,5s}});
         quota(t,id,QA::ping,q,{{"bitget.uta.ws.ping",conn,10,1,5s}});
+        // Same conservative IP pool as JSON WS, separate per-connection
+        // counters. SBE is a codec, not a second connection manager.
+        t.profiles.at("uta-sbe").quotas=t.profiles.at(id).quotas;
+        t.profiles.at("uta-sbe").binary_decoder=&bitget::route_sbe;
+        stream(t,"bitget.uta.sbe.books50","uta-sbe","books50","https://www.bitget.com/docs/uta/websocket/sbe/sbe-depth50",W::bitget_args,S::upper_alnum,D::delta);
+        stream(t,"bitget.uta.sbe.books1","uta-sbe","books1","https://www.bitget.com/docs/uta/websocket/sbe/sbe-bbo",W::bitget_args,S::upper_alnum);
+        stream(t,"bitget.uta.sbe.public-trade","uta-sbe","publicTrade","https://www.bitget.com/docs/uta/websocket/sbe/sbe-trade",W::bitget_args,S::upper_alnum,D::event);
         stream(t,"bitget.uta.ws.ticker","uta-ws-public","ticker","https://www.bitget.com/docs/uta/websocket/public/Tickers-Channel",W::bitget_args,S::upper_alnum);
         return t;
     }

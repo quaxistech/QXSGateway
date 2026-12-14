@@ -4,6 +4,7 @@
 Без сети, без credentials. C++ conformance отдельно проверяет фактическую
 подготовку wire, schemas, quota charges и fake upstream.
 """
+import bitget_review_expectations as review_expected
 from pathlib import Path
 import sys
 import unittest
@@ -78,9 +79,9 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(len({r['id'] for r in self.ops}),10)
         manifest=d.load(EX/'manifest.json')
         self.assertIn(STATS,manifest['operations'])
-        self.assertEqual(manifest['revision'],'bitget-2026-12-14-r15')
+        self.assertEqual(manifest['revision'],review_expected.REVISION)
         coverage={r['id']:r for r in d.load(EX/'coverage.json')}
-        self.assertEqual(len(coverage),245)
+        self.assertEqual(len(coverage),review_expected.COUNT)
         for op in self.ops:
             slug=op['path'].rsplit('/',1)[1]
             with self.subTest(operation=slug):
@@ -99,7 +100,7 @@ class ReviewTest(unittest.TestCase):
                 self.assertEqual(rate['scope'],'ip');self.assertEqual(rate['group'],op['id']);self.assertEqual(int(rate['window_ms']),1000)
                 self.assertEqual(int(rate['weight']),1)
                 self.assertIn(f"{int(rate['max'])}/sec/IP",upstream['description'])
-                self.assertEqual(coverage[op['id']]['status'],'DOCUMENTED')
+                self.assertEqual(coverage[op['id']]['status'],'LIVE_VERIFIED')
                 self.assertEqual(coverage[op['id']]['source'],op['source'])
                 response_schema=d.load(EX/'schemas'/op['response_variants']['success'])
                 self.assertEqual(response_schema['properties']['data']['type'],'object' if slug=='spot-fund-flow' else 'array')
@@ -110,10 +111,10 @@ class ReviewTest(unittest.TestCase):
 
     def test_coverage_and_no_false_activation(self):
         ledger=d.ledger(EX,self.records)
-        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(338,245,93))
+        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(review_expected.BASELINE,review_expected.COUNT,review_expected.BASELINE-review_expected.COUNT))
         self.assertIs(ledger['full_review_complete'],False)
         self.assertIs(ledger['mcp_tools_verified'],False)
-        self.assertEqual(Counter(x['catalog_status'] for r in ledger['rest'] for x in r['runtime_records']),{'DOCUMENTED':245})
+        self.assertEqual(Counter(x['catalog_status'] for r in ledger['rest'] for x in r['runtime_records']),review_expected.STATUS)
         self.assertTrue(all(not r['executable'] for r in ledger['rest']))
 
 if __name__=='__main__':unittest.main(verbosity=2)
