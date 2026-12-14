@@ -1,0 +1,5 @@
+{
+  "collateralType": "custom",
+  "collateralCoins": "BTC,ETH",
+  "allowCashPlus": "yes"
+}

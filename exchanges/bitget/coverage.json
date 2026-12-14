@@ -1958,5 +1958,187 @@
     "verified_at": "2026-12-14",
     "status": "DOCUMENTED",
     "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+  },
+  {
+    "id": "bitget.uta.account.set-leverage",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.account.adjust-account-mode",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.account.set-collateral-type",
+    "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.convert.small-assets-trade",
+    "source": "https://www.bitget.com/docs/catalog/account/small-assets",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.user.create-sub",
+    "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.user.create-custody-sub",
+    "source": "https://www.bitget.com/docs/catalog/custody/custody",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.account.create-stp-groups",
+    "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.user.delete-sub",
+    "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.user.freeze-sub",
+    "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.account.add-groups-members",
+    "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.account.remove-groups-members",
+    "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.user.set-rate-limit-quota",
+    "source": "https://www.bitget.com/docs/catalog/account/rate-limit-quota",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.earn.cashplus.redeem",
+    "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.earn.elite-subscribe",
+    "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.earn.elite-redeem",
+    "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.earn.savings.redeem",
+    "source": "https://www.bitget.com/docs/catalog/earn/savings",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.earn.savings.subscribe",
+    "source": "https://www.bitget.com/docs/catalog/earn/savings",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.earn.sharkfin.subscribe",
+    "source": "https://www.bitget.com/docs/catalog/earn/sharkfin",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.trade.modify-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.trade.batch-modify-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.trade.cancel-strategy-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.trade.modify-strategy-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.stockplus.asset.transfer",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.stockplus.trade.place-order",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.stockplus.trade.modify-order",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.stockplus.trade.cancel-order",
+    "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
   }
 ]

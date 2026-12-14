@@ -1,0 +1,13 @@
+{
+  "code": "00000",
+  "data": {
+    "createdTime": "1761980000123",
+    "custodyChannel": "copper",
+    "note": "trading-01",
+    "status": "normal",
+    "subUid": "19845530",
+    "username": "abc****@virtual-bitget.com"
+  },
+  "msg": "success",
+  "requestTime": 1761980000000
+}

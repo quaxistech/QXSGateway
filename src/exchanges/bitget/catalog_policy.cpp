@@ -389,7 +389,145 @@ namespace quaxis::gateway::bitget
             }
             return leaf=="close-all"||leaf=="close-positions"||leaf=="place-tpsl"||leaf=="modify-tpsl"||leaf=="cancel-tpsl"||leaf=="unfollow";
         }
+        // r19: общая проверка новых административных, инвестиционных и
+        // торговых команд. Никаких преобразований денежных строк в double.
+        bool unique_csv(std::string_view s,std::size_t maximum,bool uid) noexcept {
+            const auto original=s;std::size_t count=0;
+            for(;;){
+                const auto comma=s.find(',');const auto item=s.substr(0,comma);
+                if(++count>maximum||!valid_identifier(item,uid?20U:64U)||(uid&&!order_id(item)))return false;
+                auto previous=original.substr(0,original.size()-s.size());
+                while(!previous.empty()){
+                    const auto end=previous.find(',');if(previous.substr(0,end)==item)return false;
+                    if(end==previous.npos)break;
+                    previous.remove_prefix(end+1U);
+                }
+                if(comma==s.npos)return true;
+                s.remove_prefix(comma+1U);
+            }
+        }
+        bool r19_modify(const bj::object& params,bool strategy) noexcept {
+            const auto present=[&](std::string_view k){return params.if_contains(k)!=nullptr;};
+            const auto str=[&](std::string_view k){return text_field(params,k);};
+            // Один точный идентификатор. Не допускаем неоднозначную пару
+            // orderId/clientOid, даже если биржа обещает приоритет orderId.
+            if(present("orderId")==present("clientOid")||
+               (present("orderId")?!order_id(str("orderId")):!client_oid(str("clientOid"))))return false;
+            if(!strategy&&(!valid_identifier(str("symbol"),64U)||(!present("qty")&&!present("price"))))return false;
+            if(strategy&&params.size()<=1U)return false;
+            for(const auto* k:{"price","qty","triggerPrice","triggerOrderPrice"})
+                if(present(k)&&!positive_decimal(str(k)))return false;
+            for(const auto* k:{"stopLoss","takeProfit","tpLimitPrice","slLimitPrice"})
+                if(present(k)&&!str(k).empty()&&!positive_decimal(str(k))&&
+                    (strategy||((std::string_view(k)!="stopLoss"&&std::string_view(k)!="takeProfit")||str(k)!="0")))return false;
+            const auto spot=str("category")=="SPOT"||str("category")=="MARGIN";
+            if(spot&&(str("tpTriggerBy")=="mark"||str("slTriggerBy")=="mark"))return false;
+            if(str("tpOrderType")=="market"&&present("tpLimitPrice")&&!str("tpLimitPrice").empty())return false;
+            if(str("slOrderType")=="market"&&present("slLimitPrice")&&!str("slLimitPrice").empty())return false;
+            if(str("triggerOrderType")=="market"&&present("triggerOrderPrice"))return false;
+            return true;
+        }
+        bool r19_stock(std::string_view path,const bj::object& params) noexcept {
+            const auto present=[&](std::string_view k){return params.if_contains(k)!=nullptr;};
+            const auto str=[&](std::string_view k){return text_field(params,k);};
+            const auto positive=[&](std::string_view k){return !present(k)||positive_decimal(str(k));};
+            if(path=="/api/v3/stockplus/asset/transfer")return positive_decimal(str("amount"));
+            if(present("symbol")){
+                const auto symbol=str("symbol");const auto dot=symbol.rfind('.');
+                if(!valid_identifier(symbol,64U)||dot==symbol.npos||dot==0U||dot+1U==symbol.size())return false;
+            }
+            if(path=="/api/v3/stockplus/trade/cancel-order")return present("orderId")!=present("clientOid")&&
+                (present("orderId")?order_id(str("orderId")):client_oid(str("clientOid")));
+            for(const auto* k:{"submittedQuantity","quantity","submittedPrice","price","triggerPrice","trailingAmount","trailingPercent","monitorPrice"})
+                if(!positive(k))return false;
+            if(present("limitOffset")){
+                auto s=str("limitOffset");if(s.starts_with('-'))s.remove_prefix(1);
+                if(s!="0"&&!positive_decimal(s))return false;
+            }
+            if(present("trailingAmount")&&present("trailingPercent"))return false;
+            if(path=="/api/v3/stockplus/trade/modify-order")return order_id(str("orderId"));
+            if(path!="/api/v3/stockplus/trade/place-order")return false;
+            const auto type=str("orderType");const bool trailing=type=="TSLPAMT"||type=="TSLPPCT";
+            if((type=="LO"||type=="LIT")!=present("submittedPrice")||(type=="LIT"||type=="MIT")!=present("triggerPrice"))return false;
+            if((type=="TSLPAMT")!=present("trailingAmount")||(type=="TSLPPCT")!=present("trailingPercent"))return false;
+            if(!trailing&&(present("limitDepthLevel")||present("limitOffset")||present("monitorPrice")))return false;
+            if(trailing){
+                const auto* level=params.if_contains("limitDepthLevel");const bool zero=!level||(level->is_int64()?level->as_int64()==0:level->is_uint64()&&level->as_uint64()==0U);
+                if(zero&&!present("limitOffset"))return false;
+            }
+            if(present("triggerCount")&&!trailing&&type!="LIT"&&type!="MIT")return false;
+            if(str("symbol").ends_with(".US")&&!present("outsideRth"))return false;
+            if((str("timeInForce")=="GoodTilDate")!=present("expireDate"))return false;
+            if(present("expireDate")){
+                const auto date=str("expireDate");if(date.size()!=10U||date[4]!='-'||date[7]!='-')return false;
+                unsigned year=0,month=0,day=0;
+                const auto part=[](std::string_view s,unsigned& value){const auto [end,error]=std::from_chars(s.data(),s.data()+s.size(),value);return error==std::errc{}&&end==s.data()+s.size();};
+                if(!part(date.substr(0,4),year)||!part(date.substr(5,2),month)||!part(date.substr(8,2),day)||year==0U||month<1U||month>12U)return false;
+                constexpr unsigned days[]{31,28,31,30,31,30,31,31,30,31,30,31};
+                const bool leap=year%4U==0U&&(year%100U!=0U||year%400U==0U);
+                if(day<1U||day>days[month-1U]+(month==2U&&leap?1U:0U))return false;
+            }
+            return true;
+        }
+        std::optional<bool> validate_r19(std::string_view path,const bj::object& params) noexcept {
+            const auto present=[&](std::string_view k){return params.if_contains(k)!=nullptr;};
+            const auto str=[&](std::string_view k){return text_field(params,k);};
+            const auto uid=[&](std::string_view k){return !present(k)||(order_id(str(k))&&str(k).size()<=20U);};
+            const auto integer=[&](std::string_view k){std::uint64_t v=0;return present(k)&&unsigned_decimal(params.if_contains(k),v)&&v>0U;};
+            if(path=="/api/v3/account/set-leverage"){
+                const bool margin=str("category")=="MARGIN",isolated=str("marginMode")=="isolated";
+                if(margin?(!present("coin")||present("symbol")||isolated):(!present("symbol")||present("coin")))return false;
+                if(!valid_identifier(str(margin?"coin":"symbol"),64U))return false;
+                for(const auto* k:{"leverage","longLeverage","shortLeverage"})if(present(k)&&!integer(k))return false;
+                const bool pair=present("longLeverage")||present("shortLeverage");
+                if(pair)return isolated&&present("longLeverage")&&present("shortLeverage")&&!present("posSide");
+                return present("leverage")&&isolated==present("posSide");
+            }
+            if(path=="/api/v3/account/adjust-account-mode")return uid("targetUid")&&(!present("deltaSwitch")||str("mode")=="advanced");
+            if(path=="/api/v3/account/set-collateral-type")return (str("collateralType")=="custom")==present("collateralCoins")&&
+                (!present("collateralCoins")||unique_csv(str("collateralCoins"),100U,false));
+            if(path=="/api/v3/convert/small-assets-trade")return distinct_strings(params.if_contains("fromCoinList"),100U);
+            if(path=="/api/v3/user/create-sub"||path=="/api/v3/user/create-custody-sub")return !str("username").empty()&&
+                std::ranges::all_of(str("username"),[](char c){return c>='a'&&c<='z';});
+            if(path=="/api/v3/account/create-stp-groups")return !str("groupName").empty();
+            if(path=="/api/v3/user/delete-sub"||path=="/api/v3/user/freeze-sub")return uid("subUid");
+            if(path=="/api/v3/account/add-groups-members"||path=="/api/v3/account/remove-groups-members")return uid("groupId")&&unique_csv(str("uids"),50U,true);
+            if(path=="/api/v3/user/set-rate-limit-quota"){
+                if(!integer("quota"))return false;
+                if(!present("uids"))return true;
+                if(!distinct_strings(params.if_contains("uids"),50U))return false;
+                for(const auto& v:params.at("uids").as_array()){
+                    const auto& s=v.as_string();if(s.size()>20U||!order_id({s.data(),s.size()}))return false;
+                }return true;
+            }
+            if(path.starts_with("/api/v3/earn/")){
+                if(!positive_decimal(str("amount")))return false;
+                for(const auto* k:{"productId","productSubId","orderId","coin"})if(present(k)&&!valid_identifier(str(k),64U))return false;
+                if(path=="/api/v3/earn/elite-subscribe"&&str("paymentAccount")=="unified"&&str("coin")=="USDT")return false;
+                return true;
+            }
+            if(path=="/api/v3/trade/modify-order")return r19_modify(params,false);
+            if(path=="/api/v3/trade/modify-strategy-order")return r19_modify(params,true);
+            if(path=="/api/v3/trade/cancel-strategy-order")return present("orderId")!=present("clientOid")&&
+                (present("orderId")?order_id(str("orderId")):client_oid(str("clientOid")));
+            if(path=="/api/v3/trade/batch-modify-order"){
+                const auto* value=params.if_contains("orders");if(!value||!value->is_array())return false;
+                const auto& orders=value->as_array();if(orders.empty()||orders.size()>20U)return false;
+                std::string_view category;
+                for(std::size_t i=0;i<orders.size();++i){
+                    const auto* row=orders[i].if_object();if(!row||!r19_modify(*row,false))return false;
+                    const auto cat=text_field(*row,"category");if(category.empty())category=cat;else if(category!=cat)return false;
+                    for(const auto* k:{"orderId","clientOid"}){
+                        const auto v=text_field(*row,k);if(v.empty())continue;
+                        for(std::size_t j=0;j<i;++j)if(text_field(orders[j].as_object(),k)==v)return false;
+                    }
+                }return true;
+            }
+            if(path.starts_with("/api/v3/stockplus/"))return r19_stock(path,params);
+            return std::nullopt;
+        }
         bool validate_external(std::string_view path,const bj::object& params) noexcept {
+            if(const auto r=validate_r19(path,params);r.has_value())return *r;
             if(path.starts_with("/api/v3/cfd/")||path.starts_with("/api/v3/copy/futures/")||path.starts_with("/api/v3/loan/"))
                 return validate_product_command(path,params);
             const auto present=[&](std::string_view key){return params.if_contains(key)!=nullptr;};

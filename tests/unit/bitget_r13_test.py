@@ -65,7 +65,7 @@ class R13(unittest.TestCase):
                     x=copy.deepcopy(response);del x[key];self.assertFalse(res.is_valid(x))
     def test_boundaries(self):
         self.assertEqual({id for id,o in self.ops.items() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'}|review_expected.EXTERNAL_WRITES)
-        self.assertNotIn('bitget.uta.trade.batch-modify-order',self.ops)
+        self.assertEqual(self.ops['bitget.uta.trade.batch-modify-order']['effect'],'write')
         self.assertEqual(self.ops['bitget.uta.account.transfer']['effect'],'transfer')
         self.assertNotIn('bitget.uta.broker.query-sub-apikey',self.ops)
         registry=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text()

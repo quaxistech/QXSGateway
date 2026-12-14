@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "accountType": {
+          "type": "string"
+        },
+        "fromCoin": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 1000
+        },
+        "orderId": {
+          "type": "string"
+        },
+        "toCoin": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "accountType",
+        "fromCoin",
+        "orderId",
+        "toCoin"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "code",
+    "data",
+    "msg",
+    "requestTime"
+  ]
+}

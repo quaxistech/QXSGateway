@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "autoCancel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "SPOT",
+        "MARGIN",
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "clientOid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "pxAmendType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "qty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "requestId": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999999999999999
+    },
+    "slLimitPrice": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    },
+    "slOrderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "slTriggerBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "market",
+        "mark"
+      ]
+    },
+    "stopLoss": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "takeProfit": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    },
+    "tpLimitPrice": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    },
+    "tpOrderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "tpTriggerBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "market",
+        "mark"
+      ]
+    }
+  },
+  "required": [
+    "category",
+    "symbol"
+  ]
+}

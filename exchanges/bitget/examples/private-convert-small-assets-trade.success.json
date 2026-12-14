@@ -1,0 +1,14 @@
+{
+  "code": "00000",
+  "data": {
+    "accountType": "funding",
+    "fromCoin": [
+      "DOGE",
+      "XRP"
+    ],
+    "orderId": "1234567890123456789",
+    "toCoin": "BGB"
+  },
+  "msg": "success",
+  "requestTime": 1740000000000
+}

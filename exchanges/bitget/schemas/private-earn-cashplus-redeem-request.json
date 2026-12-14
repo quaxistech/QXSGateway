@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "accountType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "funding",
+        "uta"
+      ]
+    },
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "productSubId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "required": [
+    "productSubId",
+    "amount"
+  ]
+}

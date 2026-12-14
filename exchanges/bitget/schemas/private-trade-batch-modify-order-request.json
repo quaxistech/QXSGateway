@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "orders": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "autoCancel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "enum": [
+              "SPOT",
+              "MARGIN",
+              "USDT-FUTURES",
+              "COIN-FUTURES",
+              "USDC-FUTURES"
+            ]
+          },
+          "clientOid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "price": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "pxAmendType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "enum": [
+              "yes",
+              "no"
+            ]
+          },
+          "qty": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "requestId": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999999999
+          },
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "category",
+          "symbol"
+        ]
+      }
+    }
+  },
+  "required": [
+    "orders"
+  ]
+}

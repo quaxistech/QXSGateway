@@ -48,7 +48,7 @@ class R11(unittest.TestCase):
         for r in requests:self.assertEqual(self.schema(self.ops[r['id']]['request_schema']).is_valid(r['params']),r['semantic'],r['id'])
         for r in responses:self.assertFalse(self.schema(self.ops[r['id']]['response_variants']['success']).is_valid(r['payload']),r['id'])
     def test_boundaries(self):
-        management_writes={'bitget.uta.account.repay','bitget.uta.account.set-margin','bitget.uta.loan.borrow','bitget.uta.loan.repay','bitget.uta.loan.revise-pledge'}
+        management_writes={'bitget.uta.account.repay','bitget.uta.account.set-margin','bitget.uta.loan.borrow','bitget.uta.loan.repay','bitget.uta.loan.revise-pledge','bitget.uta.earn.cashplus.redeem','bitget.uta.earn.elite-subscribe','bitget.uta.earn.elite-redeem','bitget.uta.earn.savings.redeem','bitget.uta.earn.savings.subscribe','bitget.uta.earn.sharkfin.subscribe'}
         for o in self.ops.values():
             if o['effect']=='write':self.assertEqual((o['permissions'],o['pagination'],o['retry']),(['uta_mgt_write' if o['id'] in management_writes else 'uta_trade_write'],'none','none'))
         # Исторические девять lead GET сохраняют исходные права. Новые

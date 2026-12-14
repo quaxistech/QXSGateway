@@ -1,0 +1,16 @@
+{
+  "orders": [
+    {
+      "category": "SPOT",
+      "symbol": "BTCUSDT",
+      "orderId": "123",
+      "price": "100"
+    },
+    {
+      "category": "SPOT",
+      "symbol": "ETHUSDT",
+      "orderId": "124",
+      "qty": "1"
+    }
+  ]
+}

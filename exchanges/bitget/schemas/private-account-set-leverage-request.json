@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "MARGIN",
+        "USDT-FUTURES",
+        "COIN-FUTURES",
+        "USDC-FUTURES"
+      ]
+    },
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "leverage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "longLeverage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "marginMode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "crossed",
+        "isolated"
+      ]
+    },
+    "posSide": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "long",
+        "short"
+      ]
+    },
+    "shortLeverage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "required": [
+    "category"
+  ]
+}

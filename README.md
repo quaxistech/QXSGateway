@@ -22,7 +22,7 @@ Diagnostic capture доступен только через
 
 **Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
 Границы и запуск — [docs/secure-execution.md](docs/secure-execution.md).
-Пять бирж, 294 REST (Bitget: 280), 8 WS, 1 WS RPC, 39 профилей. r17 принят как checkpoint `703cae42ab8e93c5ea27c13e3dbfda25f2449afc` (136 offline, 64 HTTP, 8 WS, 1 RPC, включая 3 SBE на одной сессии); новый кандидат этапа 7: [Bitget r18 — CFD, Copy Trading и Crypto Loans](docs/bitget-stage7-r18.md). Этап 7 не принят.
+Пять бирж, 320 REST (Bitget: 306), 8 WS, 1 WS RPC, 39 профилей. r18 принят как checkpoint `6a0f30554b6968d5de81842907cf299774a95dfb` (139 offline, 64 HTTP, 8 WS, 1 RPC, включая 3 SBE на одной сессии); новый кандидат этапа 7: [Bitget r19-fix1 — управление аккаунтами, STP, Earn, ордера и Stock+](docs/bitget-stage7-r19.md). Этап 7 не принят.
 Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
 fan-out, ACK/snapshot, heartbeat, bounded gzip, reconnect/epoch, capacity leases,
 shared RateLimiter и public RPC correlation. Публичный build-tree target:
@@ -135,7 +135,7 @@ int main(int argc, char** argv) {
 для другой биржи требуется явный `--catalog-exchange`.
 `--check-catalog-set` требует все зарегистрированные каталоги сразу,
 выводит отдельные ревизии и суммарные счётчики; сетевой доступ не включается.
-`--probe-http` явно выполняет 64 callable public reads; `--probe-ws` проверяет 5 public streams и 1 RPC, включая fan-out и unsubscribe ACK. По каждой операции обязательны subscribe ACK, snapshot, shared payload, unsubscribe ACK и отсутствие NACK; также отсутствие overflow и естественный drain до shutdown. `--probe-ws-bingx exchanges` — отдельная диагностика одного публичного потока, не замена полной приёмки. Печатается ограниченная диагностика стадий, кодов и счётчиков без raw payload; внешний доступ может быть недоступен. `--check-config` не создаёт workers, слушателей или хранилищ.
+`--probe-http` явно выполняет 64 callable public reads; `--probe-ws` проверяет 8 public streams и 1 RPC, включая fan-out и unsubscribe ACK. По каждой операции обязательны subscribe ACK, snapshot, shared payload, unsubscribe ACK и отсутствие NACK; также отсутствие overflow и естественный drain до shutdown. `--probe-ws-bingx exchanges` — отдельная диагностика одного публичного потока, не замена полной приёмки. Печатается ограниченная диагностика стадий, кодов и счётчиков без raw payload; внешний доступ может быть недоступен. `--check-config` не создаёт workers, слушателей или хранилищ.
 `--diagnostics` выполняет полный lifecycle ядра и завершает процесс.
 Обычный запуск ожидает SIGINT/SIGTERM, остановить Ctrl+C. Стандартный
 вывод — локальные JSON-снимки при старте и завершении, stderr — лог QXSLib.

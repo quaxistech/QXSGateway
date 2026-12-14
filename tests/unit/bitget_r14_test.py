@@ -23,7 +23,7 @@ class R14(unittest.TestCase):
         self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
         self.assertEqual(len(self.new),21);self.assertFalse(self.review['activated']);self.assertFalse(self.review['review_complete'])
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
-        self.assertEqual({o['path'] for o in self.ops.values() if o['path'].startswith('/api/v3/stockplus/')},{r['path'] for (group,_),r in self.source.items() if group=='stock-plus' and r['method']=='GET'})
+        self.assertEqual({o['path'] for o in self.ops.values() if o['path'].startswith('/api/v3/stockplus/') and o['method']=='GET'},{r['path'] for (group,_),r in self.source.items() if group=='stock-plus' and r['method']=='GET'})
     def test_sources(self):
         for id,r in self.new.items():
             with self.subTest(id=id):
@@ -53,5 +53,5 @@ class R14(unittest.TestCase):
             elif '.trade.' in id:self.assertEqual([(x['group'],x['max'],x['window_ms']) for x in q],[('bitget.stockplus.trade',30,30000),('local.bitget.stockplus.trade.spacing',1,20)])
         for leaf in ('today-orders','history-orders'):
             op=self.ops['bitget.uta.stockplus.trade.'+leaf];self.assertIn({'name':'status','in':'query','serialization':'repeated'},op['parameters'])
-        self.assertNotIn('bitget.uta.stockplus.trade.place-order',self.ops)
+        self.assertEqual(self.ops['bitget.uta.stockplus.trade.place-order']['effect'],'write')
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -114,6 +114,7 @@ namespace quaxis::gateway::bitget {
                     if(view(*type)=="read-and-write")claims.emplace("uta_trade_write");
                 }
             }
+            if(claims.contains("uta_mgt_write")&&claims.contains("uta_trade_write"))claims.emplace("uta_mgt_trade_write");
             return claims;
         }
         // Восстановление только по durable reference. В нём нет payload,
@@ -209,10 +210,45 @@ namespace quaxis::gateway::bitget {
             }
             return value;
         }
+        bool scoped_admin(const access::Authorization& authz,const catalog::PreparedHttp& p){
+            if(!authz.account||!authz.grant)return false;
+            qxs::JsonLimits limits;limits.max_bytes=65536U;limits.max_depth=12;limits.max_nodes=4096U;
+            auto doc=qxs::parse_json(p.body,limits);if(!doc||!doc->is_object())return false;
+            const auto& params=doc->as_object();const auto& owner=*authz.account;
+            const bool master=owner.id==owner.master;
+            const auto child=[&](std::string_view uid){return master&&uid!=owner.uid&&authz.grant->target_uids.contains(uid);};
+            const auto self_or_child=[&](std::string_view uid){return uid==owner.uid||child(uid);};
+            if(p.path=="/api/v3/account/adjust-account-mode")return !params.if_contains("targetUid")||self_or_child(field(params,"targetUid"));
+            if(p.path=="/api/v3/user/delete-sub"||p.path=="/api/v3/user/freeze-sub")return child(field(params,"subUid"));
+            if(p.path=="/api/v3/account/add-groups-members"||p.path=="/api/v3/account/remove-groups-members"){
+                auto uids=field(params,"uids");std::size_t count=0;
+                for(;;){const auto comma=uids.find(',');const auto uid=uids.substr(0,comma);
+                    if(++count>50U||!child(uid))return false;
+                    if(comma==uids.npos)return true;
+                    uids.remove_prefix(comma+1U);
+                }
+            }
+            if(p.path=="/api/v3/user/set-rate-limit-quota"){
+                const auto* uids=params.if_contains("uids");if(!uids)return !master;
+                const auto* a=uids->if_array();if(!a||a->empty()||a->size()>50U)return false;
+                if(!master&&a->size()!=1U)return false;
+                for(const auto& v:*a){if(!v.is_string())return false;const auto& s=v.as_string();const std::string_view uid{s.data(),s.size()};
+                    if(master?!child(uid):uid!=owner.uid)return false;}
+                return true;
+            }
+            return false;
+        }
         std::expected<std::string,Status> bind_external(catalog::PreparedHttp& p,const CommandScope& scope,std::string_view uid){
             qxs::JsonLimits limits;limits.max_bytes=65536U;limits.max_depth=12;limits.max_nodes=4096U;
             auto doc=qxs::parse_json(p.body,limits);
-            if(!doc||!doc->is_object()||!valid_identifier(uid)||!valid_identifier(scope.command_id))return std::unexpected(Status::invalid_request);
+            if(!doc||!valid_identifier(uid)||!valid_identifier(scope.command_id))return std::unexpected(Status::invalid_request);
+            if(p.path=="/api/v3/trade/batch-modify-order"){
+                if(!doc->is_array())return std::unexpected(Status::invalid_request);
+                p.body=bj::serialize(canonical_json(*doc));auto hash=access::digest(p.body);
+                if(!hash)return std::unexpected(hash.error());
+                return "external."+*hash;
+            }
+            if(!doc->is_object())return std::unexpected(Status::invalid_request);
             auto& data=doc->as_object();
             std::string reference;
             if(p.path=="/api/v3/account/borrow"){
@@ -575,6 +611,7 @@ namespace quaxis::gateway::bitget {
             if(batch)c.reconciliation->compatible_revisions={"bitget-2026-12-13-r13","bitget-2026-12-13-r14","bitget-2026-12-14-r15"};
             c.reconciliation->compatible_revisions.emplace("bitget-2026-12-14-r16");
             c.reconciliation->compatible_revisions.emplace("bitget-2026-12-14-r17");
+            c.reconciliation->compatible_revisions.emplace("bitget-2026-12-14-r18");
             out->emplace(c.operation,std::move(c));
         }
         for(const auto& row:transfers){
@@ -586,7 +623,7 @@ namespace quaxis::gateway::bitget {
             c.bind_write=bind_transfer;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
             c.reconciliation=access::ReconciliationRule{"bitget.uta.account.sub-transfer-record",transfer_query,transfer_evidence,{}};
             const bool sub=c.path=="/api/v3/account/sub-transfer";
-            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17"};
+            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17","bitget-2026-12-14-r18"};
             c.reconciliation->authorize_reference=[sub](const access::Authorization& authz,std::string_view ref){return transfer_authorized(authz,ref,sub);};
             out->emplace(c.operation,std::move(c));
         }
@@ -599,7 +636,7 @@ namespace quaxis::gateway::bitget {
             c.bind_write=bind_setting;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
             const char kind=c.path=="/api/v3/account/switch-deduct"?'d':c.path=="/api/v3/account/set-repay-mode"?'r':'h';
             c.reconciliation=access::ReconciliationRule{kind=='d'?"bitget.uta.account.deduct-info":"bitget.uta.account.settings",setting_query,setting_evidence,{}};
-            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17"};
+            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17","bitget-2026-12-14-r18"};
             c.reconciliation->authorize_reference=[kind](const access::Authorization& authz,std::string_view ref){return setting_authorized(authz,ref,kind);};
             out->emplace(c.operation,std::move(c));
         }
@@ -610,6 +647,49 @@ namespace quaxis::gateway::bitget {
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
             c.bind_write=bind_external;c.external_reconciliation=true;
+            // Точный список принятых external-контрактов r18. Новые операции
+            // не наследуют совместимость только по совпадению префикса.
+            constexpr std::string_view r18_ids[]{
+                "bitget.uta.trade.grid.add-investment",
+                "bitget.uta.trade.grid.close-bot",
+                "bitget.uta.trade.grid.create-bot",
+                "bitget.uta.trade.grid.create-neutral-bot",
+                "bitget.uta.trade.grid.modify-bot",
+                "bitget.uta.trade.grid.modify-grid-interval",
+                "bitget.uta.trade.grid.modify-neutral-bot",
+                "bitget.uta.trade.grid.modify-neutral-grid-interval",
+                "bitget.uta.trade.cancel-symbol-order",
+                "bitget.uta.trade.close-positions",
+                "bitget.uta.trade.countdown-cancel-all",
+                "bitget.uta.account.set-margin",
+                "bitget.uta.account.borrow",
+                "bitget.uta.account.repay",
+                "bitget.uta.account.deposit-account",
+                "bitget.uta.cfd.account.transfer",
+                "bitget.uta.cfd.trade.cancel-all",
+                "bitget.uta.cfd.trade.cancel-order",
+                "bitget.uta.cfd.trade.close-all-positions",
+                "bitget.uta.cfd.trade.close-positions",
+                "bitget.uta.cfd.trade.modify-order",
+                "bitget.uta.cfd.trade.place-order",
+                "bitget.uta.copy.futures.cancel-tpsl",
+                "bitget.uta.copy.futures.close-all",
+                "bitget.uta.copy.futures.close-positions",
+                "bitget.uta.copy.futures.copy-transfer",
+                "bitget.uta.copy.futures.follower-settings",
+                "bitget.uta.copy.futures.modify-follower-settings",
+                "bitget.uta.copy.futures.modify-tpsl",
+                "bitget.uta.copy.futures.place-tpsl",
+                "bitget.uta.copy.futures.transfer",
+                "bitget.uta.copy.futures.unfollow",
+                "bitget.uta.loan.borrow",
+                "bitget.uta.loan.repay",
+                "bitget.uta.loan.revise-pledge",
+            };
+            if(std::ranges::find(r18_ids,c.operation)!=std::end(r18_ids))c.external_compatible_revisions.emplace("bitget-2026-12-14-r18");
+            if(c.path=="/api/v3/account/adjust-account-mode"||c.path=="/api/v3/user/delete-sub"||c.path=="/api/v3/user/freeze-sub"||
+                c.path=="/api/v3/account/add-groups-members"||c.path=="/api/v3/account/remove-groups-members"||c.path=="/api/v3/user/set-rate-limit-quota")
+                c.authorize_request=scoped_admin;
             // Только неизменные контракты принятого r17.
             if(c.operation=="bitget.uta.trade.grid.add-investment"||
                c.operation=="bitget.uta.trade.grid.close-bot"||

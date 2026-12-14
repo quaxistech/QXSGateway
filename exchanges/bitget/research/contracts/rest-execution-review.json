@@ -1,7 +1,7 @@
 {
   "format": 1,
   "baseline_commit": "d034ae9468cb9a30b0f21bae7e1cd20fa6f812f2",
-  "revision": "bitget-2026-12-14-r18",
+  "revision": "bitget-2026-12-14-r19",
   "source_baseline_unique": 338,
   "profiles": {
     "uta-v3": "2108f1177739c575172df6d494ce9d8db3ba750d654f95da57b7fbb586181667"
@@ -5610,6 +5610,531 @@
       },
       "status": "DOCUMENTED",
       "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.set-leverage",
+      "hook": "external_admin",
+      "descriptor_sha256": "e09bc8b6211384dd779fcc5bcab1d58d72cc55e575beda2dbe9effe7c348a9cc",
+      "sources": [
+        {
+          "group": "account",
+          "id": "accountSettingsChangeLeverage",
+          "sha256": "ac0228d28f84ced8ce84afcf0bc064de6fe8bed37a62fe7fefa5e7dbf491ac3a"
+        }
+      ],
+      "schemas": {
+        "private-account-set-leverage-request.json": "efb90171c034cf0776b040b4bcbb8d99290abbe0117bacc01fd3145e5ba310c0",
+        "private-account-set-leverage-success.json": "5e6b5e6f1183d4ab5bd1490dd0b2f4072c05f4030c2d543a84ba3f396f5685da",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.adjust-account-mode",
+      "hook": "external_admin",
+      "descriptor_sha256": "b32c4a13d71a1b202ce98848d86edce7f31e8acd52b53653e536b3b28e28f6e0",
+      "sources": [
+        {
+          "group": "account",
+          "id": "accountSettingsAdjustAccountMode",
+          "sha256": "a6125fc7a4494902e3340a830333f0c2e1a059a2d27ad0475bae840f39e2fe4a"
+        }
+      ],
+      "schemas": {
+        "private-account-adjust-account-mode-request.json": "d09bab14a141a13d7077b745949b76db89ef113bb7fb8e1d29f227d3437b5859",
+        "private-account-adjust-account-mode-success.json": "dc9c511d95b8684d35db4737f86d8f7c96beb27bd8eab73c7dc89074f767a8bc",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.set-collateral-type",
+      "hook": "external_admin",
+      "descriptor_sha256": "f1906b4bdcbf1c7134aa08a67f8603215d7503fd69e7d6c90af8adabcb6a8dec",
+      "sources": [
+        {
+          "group": "account",
+          "id": "assetsBalanceSetCollateralType",
+          "sha256": "ec756cbfd4dba2a9f0f5926938e3d32e5615ddb8b119c20cada37376349ac7bb"
+        }
+      ],
+      "schemas": {
+        "private-account-set-collateral-type-request.json": "95a536aae0d1f3ee2865c5dbf038a5047567b55565b8e1b4c191a07b85fc95fb",
+        "private-account-set-collateral-type-success.json": "5e6b5e6f1183d4ab5bd1490dd0b2f4072c05f4030c2d543a84ba3f396f5685da",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.convert.small-assets-trade",
+      "hook": "external_write",
+      "descriptor_sha256": "1cd84f4f38bfffe441c67933457b2de7d7febe5a3c1e0b430abc57633af59745",
+      "sources": [
+        {
+          "group": "account",
+          "id": "utaAccountSmallAssetsSmallAssetsTrade",
+          "sha256": "abea52757d1d0361e9fe723044f85c0790cb0e8f21d2fcb6601896eb8fbc49b6"
+        }
+      ],
+      "schemas": {
+        "private-convert-small-assets-trade-request.json": "854be065c4b1407cb0464561bb5324df68213d0c007869920e0ff705eaa7d236",
+        "private-convert-small-assets-trade-success.json": "ef430a4dceefc6ebe34b70bfa4fbaa7757c3e3a8057261fe4673d1913d87de93",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.user.create-sub",
+      "hook": "external_admin",
+      "descriptor_sha256": "e10c491fb889068df833772acc2e48b218cea5bd68a36422597e2a638bef4af6",
+      "sources": [
+        {
+          "group": "account",
+          "id": "subAccountsCreateSubAccount",
+          "sha256": "9f064d97fd42368437cc2d29c3c38f84a1402e24448d260d93973f4d26ceb3af"
+        }
+      ],
+      "schemas": {
+        "private-user-create-sub-request.json": "e544b6414333f78669138d5683308749736f43c15ea5dbe147ff4c6b44d2f146",
+        "private-user-create-sub-success.json": "031aec0b9d906399bc1ad55353e011da8ac352e90b21210764700a7ca62206b9",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.user.create-custody-sub",
+      "hook": "external_admin",
+      "descriptor_sha256": "34c3b3856fc073406bf471e0746133cb31eb44b768c1fc6b44a73225ed38049d",
+      "sources": [
+        {
+          "group": "custody",
+          "id": "custodyCreateCustodySub",
+          "sha256": "8a3a6002c6cf69757e6a3d9556cb1396fcb061c8a4e996f7e52e70d245fa93de"
+        }
+      ],
+      "schemas": {
+        "private-user-create-custody-sub-request.json": "3dda1624fbf711c4054c7eba75db8f17d69b835187de3be4a0c08327ba9d078b",
+        "private-user-create-custody-sub-success.json": "5a2ddd18a427e89c7b8471bb958409cd20fede39d139fd440ecb3251dfac1b70",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.create-stp-groups",
+      "hook": "external_admin",
+      "descriptor_sha256": "d77f6f631213af0b95451423e080ec030cb3b18e12a35fc96ef0459ebd33919f",
+      "sources": [
+        {
+          "group": "stp-group",
+          "id": "utaAccountCreateStpGroup",
+          "sha256": "5c9240544bd9ba4ce4750fd4225b424081c0fb233adacc23c8366b8d0cd1cbae"
+        }
+      ],
+      "schemas": {
+        "private-account-create-stp-groups-request.json": "d2719354b814219a985456dd95ee646adaeb7defcc02e9e0a4db16200e95c685",
+        "private-account-create-stp-groups-success.json": "a967a0be3510bd34ede35af48fc6f4281f7e1f32e10e36cd45c6270e6b8bc98a",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.user.delete-sub",
+      "hook": "external_admin",
+      "descriptor_sha256": "3bb2ac6bd0877b859925231f04d83784653069270f67a9bc91eb196938f13fb1",
+      "sources": [
+        {
+          "group": "account",
+          "id": "subAccountsDeleteSubAccount",
+          "sha256": "98d3da0dae27e5ace231fb2f3c2c9652f0580f244f21cb93ad3bde41266abc94"
+        }
+      ],
+      "schemas": {
+        "private-user-delete-sub-request.json": "2664b2b8a0ee48a9216aab624b9799e7e36d8abb44f4975531c60ac32f4c4861",
+        "private-user-delete-sub-success.json": "c8eb40096644a6f6b09f38f036c161f48f4c06b6094832003418ad8f2912f41a",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.user.freeze-sub",
+      "hook": "external_admin",
+      "descriptor_sha256": "96996a84c66121339edb835b51414470f4700f3c71133c839788359962efbf41",
+      "sources": [
+        {
+          "group": "account",
+          "id": "subAccountsFreezeSubAccount",
+          "sha256": "da033001f671ee6c7694812b63eaa9e4b13977d564c440b0bf2a86c0cd165f8b"
+        }
+      ],
+      "schemas": {
+        "private-user-freeze-sub-request.json": "526337b5a0d55cf930cc246684621170b42337eef6c04835febaba0ccc052217",
+        "private-user-freeze-sub-success.json": "c8eb40096644a6f6b09f38f036c161f48f4c06b6094832003418ad8f2912f41a",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.add-groups-members",
+      "hook": "external_admin",
+      "descriptor_sha256": "fd1bc5eac124b6e8dc12bdecf5ad4d16dc6ce9cac22cfc67728ce2575cfa3dea",
+      "sources": [
+        {
+          "group": "stp-group",
+          "id": "utaAccountAddStpGroupMembers",
+          "sha256": "b742754dfc97663a75fdf7bf7101fec4d11b79a119929f7e41fd4e6d27d49d7c"
+        }
+      ],
+      "schemas": {
+        "private-account-add-groups-members-request.json": "68ee6157e1ffca47dff4db1f271ca0edcb55687e460371a9d26848333788b1bc",
+        "private-account-add-groups-members-success.json": "b70a2e15a7589efc58a2f6f088b72efb3d7434f4dcc65d8fec215a29fb5dada3",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.account.remove-groups-members",
+      "hook": "external_admin",
+      "descriptor_sha256": "12a1452c4d972e87518b6918086dc5724a2152c0285141b0ef9d94b99061cf83",
+      "sources": [
+        {
+          "group": "stp-group",
+          "id": "utaAccountRemoveStpGroupMembers",
+          "sha256": "c091c755b734bf21a12a4c296d6547501903dd5ee2f5680c27fefd73698845ac"
+        }
+      ],
+      "schemas": {
+        "private-account-remove-groups-members-request.json": "68ee6157e1ffca47dff4db1f271ca0edcb55687e460371a9d26848333788b1bc",
+        "private-account-remove-groups-members-success.json": "b70a2e15a7589efc58a2f6f088b72efb3d7434f4dcc65d8fec215a29fb5dada3",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.user.set-rate-limit-quota",
+      "hook": "external_admin",
+      "descriptor_sha256": "8ec8151a4cb7f5b308349802ca527e814fae789397faf1870863ab7fbdb22f59",
+      "sources": [
+        {
+          "group": "account",
+          "id": "utaUserRateLimitSetRateLimitQuota",
+          "sha256": "0da081fe1ab8810a932d0f4dbb444bf936f9983cc3b06af78d7d3a96102d6059"
+        },
+        {
+          "group": "institutional-rate-limit",
+          "id": "utaUserRateLimitSetRateLimitQuota",
+          "sha256": "0da081fe1ab8810a932d0f4dbb444bf936f9983cc3b06af78d7d3a96102d6059"
+        }
+      ],
+      "schemas": {
+        "private-user-set-rate-limit-quota-request.json": "de89fcc6c388ca6ba38b8c6e7decd463b40666b5ee090fc0bebd4ad160db604c",
+        "private-user-set-rate-limit-quota-success.json": "5e6b5e6f1183d4ab5bd1490dd0b2f4072c05f4030c2d543a84ba3f396f5685da",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.earn.cashplus.redeem",
+      "hook": "external_write",
+      "descriptor_sha256": "90358db92f8d263da7d41fc9f937120a9ac91550275bbc3bc580ac2addc37c1d",
+      "sources": [
+        {
+          "group": "earn",
+          "id": "cashPlusRedeem",
+          "sha256": "47cf9dfa6d2f9f5a75e184b52ac1560ef6387e3e617dcd55fbf9119c86b2e6e2"
+        }
+      ],
+      "schemas": {
+        "private-earn-cashplus-redeem-request.json": "a4aba5be6af37899ac774a3fa03f5ac4e52701bc9065654584f95ee87a769896",
+        "private-earn-cashplus-redeem-success.json": "241ab3fee160e6346c3a26c09ba1b276622d96311d727217cd2ed1dcbd230a18",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.earn.elite-subscribe",
+      "hook": "external_write",
+      "descriptor_sha256": "123576bf5535f3ffb39be0fc7e3a2993d0982b7877957723f75da3fe4d0e7223",
+      "sources": [
+        {
+          "group": "earn",
+          "id": "subscribeElite",
+          "sha256": "151f12655c3e79fcb81af030e43095ed6a4b919af54d33a8579e8009362a44c8"
+        }
+      ],
+      "schemas": {
+        "private-earn-elite-subscribe-request.json": "6e1e77ab0716817a7903908fd62ba74dbff553812eb01fe3737158f26bd8b1c6",
+        "private-earn-elite-subscribe-success.json": "adfc9ffeeeefe39a30e4e69fc571bd7362f733545fdf0aa09391e90749eadc06",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.earn.elite-redeem",
+      "hook": "external_write",
+      "descriptor_sha256": "3d74b993d4835aa8838b81476ba3ee2d8e0e93fe121f572ccfe99163552915fc",
+      "sources": [
+        {
+          "group": "earn",
+          "id": "redeemElite",
+          "sha256": "f0866c3010fbe20984a69e44fee5e4e47307440541f7849f33992c9a0eec9e5e"
+        }
+      ],
+      "schemas": {
+        "private-earn-elite-redeem-request.json": "cc034b7dce51ac50311b00de03d8928cba9666375fb8ad14322ec874da720501",
+        "private-earn-elite-redeem-success.json": "adfc9ffeeeefe39a30e4e69fc571bd7362f733545fdf0aa09391e90749eadc06",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.earn.savings.redeem",
+      "hook": "external_write",
+      "descriptor_sha256": "0edd0054b0a9c76dc72d0ab93acfe09dd5dbf37104592844f4b2d3075d3571c8",
+      "sources": [
+        {
+          "group": "earn",
+          "id": "savingsRedeem",
+          "sha256": "ffcdbd6f5761ae2708df0ea31e5090dbd4c427ad64818a79785f38558cbb6db8"
+        }
+      ],
+      "schemas": {
+        "private-earn-savings-redeem-request.json": "59e16c4ced6ad23ea08d1274efc56089fd194e7d53b9cb1e0d8cc10c6fe129a7",
+        "private-earn-savings-redeem-success.json": "5c3e875805af722566a8fdca78fa0a623810fabe29082a56bdbc82a3953cb2d3",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.earn.savings.subscribe",
+      "hook": "external_write",
+      "descriptor_sha256": "e92f6d2dc78edc03c9eb59151a8727a511ea5b44deb2879015e76eb041e4764b",
+      "sources": [
+        {
+          "group": "earn",
+          "id": "savingsSubscribe",
+          "sha256": "ed01271bb8af58ed5b0de35e33759e8c0be95b605cfccf1113e3ea834c43f884"
+        }
+      ],
+      "schemas": {
+        "private-earn-savings-subscribe-request.json": "f4384f8405eeb392b210b08c96f905f482c50d413a414450168202209b88a0c4",
+        "private-earn-savings-subscribe-success.json": "adfc9ffeeeefe39a30e4e69fc571bd7362f733545fdf0aa09391e90749eadc06",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.earn.sharkfin.subscribe",
+      "hook": "external_write",
+      "descriptor_sha256": "962e5564c326c1ce048bc29d2ca497f7823f82bd52d32a2e88289eb2bba477ef",
+      "sources": [
+        {
+          "group": "earn",
+          "id": "sharkfinSubscribe",
+          "sha256": "9016f06cbcc6049031ca648606508ac0dd4f8aceb58af9173d442a387947f5fe"
+        }
+      ],
+      "schemas": {
+        "private-earn-sharkfin-subscribe-request.json": "278d9b5456660dd2e14434baf3444e366a4913792d4fccc07abb3f9cca7dc218",
+        "private-earn-sharkfin-subscribe-success.json": "5c3e875805af722566a8fdca78fa0a623810fabe29082a56bdbc82a3953cb2d3",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.modify-order",
+      "hook": "external_write",
+      "descriptor_sha256": "8c7c41411603a45d1158ba8e5c63b807fd062b46c6dee7c7393bd35f71ae77fb",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaTradeOrderModifyOrder",
+          "sha256": "800145fb31d6414fb2368cb6882e0a943d9404a14c827b62117b09f9678662c5"
+        }
+      ],
+      "schemas": {
+        "private-trade-modify-order-request.json": "175c7b923f299252af13d4112f1e3ff66be683e6242864186004bccb0351958b",
+        "private-trade-modify-order-success.json": "44487df89eea17f28dca2a126df62993c2281e7b45536307aa67a72c4edcce1c",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.batch-modify-order",
+      "hook": "external_write",
+      "descriptor_sha256": "68ca4a8136a90702a40f218c9903b7871aa2fe4d0ce42fcaea7b045516b496db",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaTradeOrderBatchModifyOrders",
+          "sha256": "98ea62bb48b198d19834784bec6ad2bda4f0092406b3a19da536339bc4378b7e"
+        }
+      ],
+      "schemas": {
+        "private-trade-batch-modify-order-request.json": "1c32e9e11d0b74cfa701616263e79e27a15c2aab2c241dab3002141b428b6450",
+        "private-trade-batch-modify-order-success.json": "f13046ed68f43da987e8c119d0b76db446e07c3b3fcd8ec72098fe0efc0005c4",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.cancel-strategy-order",
+      "hook": "external_write",
+      "descriptor_sha256": "9168722b36ad2ddaf2b4bbc0943d71c185ca9f7ea568b7546723d9924cede766",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaStrategyCancelStrategyOrder",
+          "sha256": "fc708a282d90023a41b6f58b9bad25fb35b86831bd0286b53a4695800646b5ae"
+        }
+      ],
+      "schemas": {
+        "private-trade-cancel-strategy-order-request.json": "d10d9ee781c7f048787fb61a5988e9f25d36e0d7aa0f732560b85ce3e2f1a0c9",
+        "private-trade-cancel-strategy-order-success.json": "dc9c511d95b8684d35db4737f86d8f7c96beb27bd8eab73c7dc89074f767a8bc",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.trade.modify-strategy-order",
+      "hook": "external_write",
+      "descriptor_sha256": "4416f0ef202943f6a782dae9bd2511b1203ea0dc5c4cbfa359e39c4d52039369",
+      "sources": [
+        {
+          "group": "trading",
+          "id": "utaStrategyModifyStrategyOrder",
+          "sha256": "d8592f41f8fff60499437af21efc341f13e97bf4100a34aab35a1b2099cd19e0"
+        }
+      ],
+      "schemas": {
+        "private-trade-modify-strategy-order-request.json": "f5ddccf64a3cabd689a5ff096f7c3a21d73df3c93e6467ff1233ead7f410a370",
+        "private-trade-modify-strategy-order-success.json": "44487df89eea17f28dca2a126df62993c2281e7b45536307aa67a72c4edcce1c",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.stockplus.asset.transfer",
+      "hook": "external_transfer",
+      "descriptor_sha256": "a2ca97d1690a5e281e6b56bb3090641a4e4486c8ec93b9eb41b140520d3e0d78",
+      "sources": [
+        {
+          "group": "stock-plus",
+          "id": "stockPlusAssetsTransfer",
+          "sha256": "e21fb24e291a88b33a0d84c736734eb994abc0ade75f4f1f73f09203574c4105"
+        }
+      ],
+      "schemas": {
+        "private-stockplus-asset-transfer-request.json": "1658dda4f62e00e1ca4575b156a1b3edd8561fd938c10e7ce3ea797aa2988a00",
+        "private-stockplus-asset-transfer-success.json": "13749f6c674817011fc7925aa204db0d441346c901b8a2d95f3b6d9e1c79e562",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.stockplus.trade.place-order",
+      "hook": "external_write",
+      "descriptor_sha256": "9d97255b501c936530c78a420896a1eb8b3e72fca59a2f7832560a110212cf64",
+      "sources": [
+        {
+          "group": "stock-plus",
+          "id": "stockPlusOrdersPlaceOrder",
+          "sha256": "be816cf1f543d724a098bcaa3ef2416830771e44b2e1b74e04a7ff25becc57d3"
+        }
+      ],
+      "schemas": {
+        "private-stockplus-trade-place-order-request.json": "efdc8e163afc392192b56210ceff74a4220cd6ee3490d7bd336e0d397bc08328",
+        "private-stockplus-trade-place-order-success.json": "80655b64d21a96346636d1417958cb0c9adb90aae217bc6d89488d19e057b0e8",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.stockplus.trade.modify-order",
+      "hook": "external_write",
+      "descriptor_sha256": "43d02fec5e1e7ed14fdca50b37e7355c7d2db099d686be764228be6ecf2ebbab",
+      "sources": [
+        {
+          "group": "stock-plus",
+          "id": "stockPlusOrdersModifyOrder",
+          "sha256": "d6fee7d564ec9d8ee5d6fcaf8634716f60f3f2727a17c83c5bc85d19ddb0edc2"
+        }
+      ],
+      "schemas": {
+        "private-stockplus-trade-modify-order-request.json": "f49a77a6ebe3839cef86992cc85a94eef6ca41d35b27aaec5428874eb9af9ea3",
+        "private-stockplus-trade-modify-order-success.json": "80655b64d21a96346636d1417958cb0c9adb90aae217bc6d89488d19e057b0e8",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
+      "source_url_exception": null
+    },
+    {
+      "id": "bitget.uta.stockplus.trade.cancel-order",
+      "hook": "external_write",
+      "descriptor_sha256": "c56e4257dbddb3a08f0f3d332ef0eb75ed6384217273c102ca64445220a2e35c",
+      "sources": [
+        {
+          "group": "stock-plus",
+          "id": "stockPlusOrdersCancelOrder",
+          "sha256": "e9b9fc6873faea9127c4cfbcac8596ff941e44652741a0aaf5f3b18f697785c7"
+        }
+      ],
+      "schemas": {
+        "private-stockplus-trade-cancel-order-request.json": "e340f103a0dcb02bba9c61951936ca457a6eeec324d355e8770f235e35be3b20",
+        "private-stockplus-trade-cancel-order-success.json": "80655b64d21a96346636d1417958cb0c9adb90aae217bc6d89488d19e057b0e8",
+        "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
+      },
+      "status": "DOCUMENTED",
+      "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence.",
       "source_url_exception": null
     }
   ],

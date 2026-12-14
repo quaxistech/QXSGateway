@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "productSubId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "USDC",
+        "USDT"
+      ]
+    },
+    "paymentAccount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "spot",
+        "unified"
+      ]
+    }
+  },
+  "required": [
+    "productSubId",
+    "amount"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "clientOid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "qty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "slLimitPrice": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    },
+    "slOrderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "slTriggerBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "market",
+        "mark"
+      ]
+    },
+    "stopLoss": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    },
+    "takeProfit": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    },
+    "tpLimitPrice": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    },
+    "tpOrderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "tpTriggerBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "market",
+        "mark"
+      ]
+    },
+    "triggerBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "market",
+        "mark"
+      ]
+    },
+    "triggerOrderPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "triggerOrderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "triggerPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "required": []
+}

@@ -105,6 +105,9 @@ namespace quaxis::gateway::access {
         // привязка получателя/области проверяется адаптером до отправки.
         // При наличии ACK RAW возвращается исходному авторизованному клиенту,
         // но не хранится в журнале. Повтор и восстановление не отправляют POST.
+        // Проверка параметров, связанных с локальной областью полномочий.
+        // Вызывается до proof и journal; повторная проверка перед отправкой.
+        std::function<bool(const Authorization&,const catalog::PreparedHttp&)> authorize_request{};
         bool external_reconciliation=false;
         std::set<std::string,std::less<>> external_compatible_revisions{};
         [[nodiscard]] bool matches(const catalog::ResolvedOperation&) const;

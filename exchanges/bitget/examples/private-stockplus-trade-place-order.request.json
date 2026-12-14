@@ -1,0 +1,9 @@
+{
+  "symbol": "AAPL.US",
+  "orderType": "LO",
+  "side": "Buy",
+  "submittedQuantity": "100",
+  "timeInForce": "Day",
+  "submittedPrice": "150.00",
+  "outsideRth": "RTHOnly"
+}

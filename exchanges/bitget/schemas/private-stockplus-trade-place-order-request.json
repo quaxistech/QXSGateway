@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "orderType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "LO",
+        "MO",
+        "LIT",
+        "MIT",
+        "TSLPAMT",
+        "TSLPPCT"
+      ]
+    },
+    "side": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "Buy",
+        "Sell"
+      ]
+    },
+    "submittedQuantity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "timeInForce": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "Day",
+        "GoodTilCanceled",
+        "GoodTilDate"
+      ]
+    },
+    "submittedPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "triggerPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "limitOffset": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "trailingAmount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "trailingPercent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "expireDate": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "outsideRth": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "RTHOnly",
+        "AnyTime",
+        "Overnight"
+      ]
+    },
+    "limitDepthLevel": {
+      "type": "integer",
+      "minimum": -5,
+      "maximum": 5
+    },
+    "triggerCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "monitorPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "remark": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    }
+  },
+  "required": [
+    "symbol",
+    "orderType",
+    "side",
+    "submittedQuantity",
+    "timeInForce"
+  ]
+}

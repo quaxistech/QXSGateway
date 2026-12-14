@@ -1,0 +1,14 @@
+{
+  "code": "00000",
+  "data": {
+    "createdTime": "1729760000000",
+    "failedUids": [],
+    "successUids": [
+      {
+        "uid": "1122334455"
+      }
+    ]
+  },
+  "msg": "success",
+  "requestTime": 1729760000000
+}

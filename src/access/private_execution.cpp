@@ -171,6 +171,7 @@ namespace quaxis::gateway::access {
             auto request=cat::prepare_private_http(*call.resolved.revision,id.id,call.params);
             if(!request)return failure(preparation(request.error()));
             WipePrepared wipe_request{*request};
+            if(contract.authorize_request&&!contract.authorize_request(*auth,*request))return failure(Status::access_denied);
             auto checked=call;
             if(guard.id!=id.id)checked.session_guards.push_back(guard);
             if(write){
@@ -224,7 +225,7 @@ namespace quaxis::gateway::access {
                 // No new transport, pool, key, time domain or quota engine.
                 // Proof is itself a trusted private read on the same account.
                 auto proof_contract=contract;proof_contract.operation=rule.read_operation;proof_contract.path=rule.read_path;
-                proof_contract.binding.reset();proof_contract.bind_write={};proof_contract.reconciliation.reset();
+                proof_contract.binding.reset();proof_contract.authorize_request={};proof_contract.bind_write={};proof_contract.reconciliation.reset();
                 proof_contract.reconciliation_ref={};proof_contract.evidence={};proof_contract.external_reconciliation=false;proof_contract.external_compatible_revisions.clear();proof_contract.method=cat::Method::get;proof_contract.effect=Effect::read;
                 PrivateInvocation proof{{call.resolved.revision,read,call.resolved.envelope},call.admitted,call.principal,call.account_ref,{},"{}",checked.session_guards};
                 proof.session_guards.push_back(id);
@@ -288,6 +289,7 @@ namespace quaxis::gateway::access {
             auto prepared=cat::prepare_private_http(*call.resolved.revision,identity.id,call.params);
             if(!prepared)return failure(preparation(prepared.error()));
             WipePrepared wipe_prepared{*prepared};
+            if(contract.authorize_request&&!contract.authorize_request(*authorized,*prepared))return failure(Status::access_denied);
             const auto& a=*authorized->account;const auto& c=*authorized->credential;
             CommandScope scope{call.principal,a.exchange,identity.profile,a.id,std::string(env(a.environment)),call.command_id};
             const bool batch=write&&contract.reconciliation&&contract.reconciliation->expand_references;

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "quantity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "triggerPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "limitOffset": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "trailingAmount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "trailingPercent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "limitDepthLevel": {
+      "type": "integer",
+      "minimum": -5,
+      "maximum": 5
+    },
+    "triggerCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "monitorPrice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "remark": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    }
+  },
+  "required": [
+    "orderId",
+    "quantity"
+  ]
+}

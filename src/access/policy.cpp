@@ -104,7 +104,7 @@ namespace quaxis::gateway::access {
                 else if(id.uid)require(!token_uids.contains(*id.uid)&&default_uids.insert(*id.uid).second);
                 if(const auto* v=a.if_contains("admin")){require(v->is_bool());id.admin=v->as_bool();}
                 for(const auto& g:array(a,"grants",4096)){
-                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs"});
+                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs","target_uids"});
                     Grant v{identifier(go,"operation"),optional(go,"account_ref"),optional(go,"credential"),effect(get(go,"effect"))};
                     if(v.account_ref.empty())require(v.credential.empty()&&v.effect==Effect::read);
                     else{const auto ref=p.accounts_.refs_.find(v.account_ref);const auto cred=p.credentials_.credentials_.find(v.credential);require(ref!=p.accounts_.refs_.end()&&cred!=p.credentials_.credentials_.end()&&cred->second.account==ref->second&&cred->second.effects.contains(v.effect));}
@@ -120,6 +120,21 @@ namespace quaxis::gateway::access {
                             const auto& pair=item_pair.as_object();fields(pair,{"from_uid","to_uid"});
                             auto from=get(pair,"from_uid"),to=get(pair,"to_uid");
                             require(valid_uid(from)&&valid_uid(to)&&!(from==owner->uid&&to==owner->uid)&&v.transfer_pairs.emplace(std::move(from),std::move(to)).second);
+                        }
+                    }
+                    if(const auto* targets=go.if_contains("target_uids")){
+                        require(v.effect==Effect::admin&&!v.account_ref.empty()&&
+                            (v.operation=="bitget.uta.account.adjust-account-mode"||v.operation=="bitget.uta.user.delete-sub"||
+                             v.operation=="bitget.uta.user.freeze-sub"||v.operation=="bitget.uta.account.add-groups-members"||
+                             v.operation=="bitget.uta.account.remove-groups-members"||v.operation=="bitget.uta.user.set-rate-limit-quota"));
+                        const auto* owner=p.accounts_.resolve(v.account_ref);
+                        require(owner&&owner->id==owner->master&&owner->exchange=="bitget"&&owner->profile=="uta-v3"&&
+                            targets->is_array()&&!targets->as_array().empty()&&targets->as_array().size()<=4096U);
+                        for(const auto& item_uid:targets->as_array()){
+                            const auto uid=str(item_uid);
+                            require(uid!=owner->uid&&std::ranges::any_of(p.accounts_.accounts_,[&](const auto& entry){
+                                const auto& child=entry.second;return child.uid==uid&&child.master==owner->id&&child.exchange==owner->exchange&&
+                                    child.environment==owner->environment&&child.profile==owner->profile;})&&v.target_uids.emplace(uid).second);
                         }
                     }
                     // Никакого неявного wildcard для master key.
@@ -181,7 +196,7 @@ namespace quaxis::gateway::access {
             const auto* old=principal(id);if(!old||p.uid!=old->uid||p.certificate!=old->certificate||(!old->admin&&p.admin))return false;
             for(const auto& g:p.grants){
                 const auto before=std::find_if(old->grants.begin(),old->grants.end(),[&](const Grant& entry){return entry.operation==g.operation&&entry.account_ref==g.account_ref&&entry.credential==g.credential&&entry.effect==g.effect;});
-                if(before==old->grants.end()||!std::includes(before->transfer_pairs.begin(),before->transfer_pairs.end(),g.transfer_pairs.begin(),g.transfer_pairs.end()))return false;
+                if(before==old->grants.end()||!std::includes(before->transfer_pairs.begin(),before->transfer_pairs.end(),g.transfer_pairs.begin(),g.transfer_pairs.end())||!std::includes(before->target_uids.begin(),before->target_uids.end(),g.target_uids.begin(),g.target_uids.end()))return false;
             }
         }
         // Нельзя перепривязать стабильный account/credential ID или alias.

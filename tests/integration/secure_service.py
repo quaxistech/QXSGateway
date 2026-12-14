@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Настоящие Unix/TLS соединения к production server. Без обращения к биржам."""
-import base64
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import http.client
@@ -10,11 +9,12 @@ import pathlib
 import socket
 import shutil
 import ssl
-import struct
 import subprocess
 import sys
 import tempfile
 import time
+
+from ws_fixture_client import ws_connect, ws_send, ws_read, expect_close
 
 DAEMON, CLI, ROOT, OPENSSL, FIXTURE, NATIVE = sys.argv[1:]
 
@@ -52,52 +52,6 @@ def req(path, method, route, body=None, headers=None, timeout=5):
         return response.status,obj
     finally:
         c.close()
-
-def read_exact(sock, n):
-    result = bytearray()
-    while len(result) < n:
-        piece = sock.recv(n-len(result))
-        check(piece, 'unexpected EOF')
-        result.extend(piece)
-    return bytes(result)
-
-def ws_connect(path, auth=None):
-    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    s.settimeout(5)
-    s.connect(str(path))
-    key = base64.b64encode(os.urandom(16)).decode()
-    request = ('GET /v1/stream HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
-               f'Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n' + (f'Authorization: {auth}\r\n' if auth else '') + '\r\n')
-    s.sendall(request.encode())
-    response = bytearray()
-    while not response.endswith(b'\r\n\r\n'):
-        response.extend(read_exact(s, 1))
-        check(len(response) < 8192, 'oversized upgrade')
-    check(response.startswith(b'HTTP/1.1 101'), 'upgrade failed')
-    return s
-
-def ws_send(sock, obj):
-    data = json.dumps(obj).encode()
-    mask = os.urandom(4)
-    check(len(data) < 65536, 'fixture frame size')
-    size = bytes([0x80 | len(data)]) if len(data) < 126 else bytes([0xfe]) + struct.pack('!H', len(data))
-    sock.sendall(bytes([0x81])+size+mask+bytes(v ^ mask[i % 4] for i,v in enumerate(data)))
-
-def ws_read(sock):
-    head = read_exact(sock, 2)
-    check(head[0] in (0x81,0x82) and head[1] < 128, 'unexpected server frame')
-    n = head[1]
-    if n == 126:
-        n = struct.unpack('!H',read_exact(sock,2))[0]
-    elif n == 127:
-        n = struct.unpack('!Q',read_exact(sock,8))[0]
-    check(n < 1024*1024, 'oversized frame')
-    raw=read_exact(sock,n)
-    if head[0]==0x82:
-        check(len(raw)>=4,'binary prefix');size=struct.unpack('!I',raw[:4])[0]
-        check(0<size<=65536 and size<=len(raw)-4,'binary metadata length')
-        obj=json.loads(raw[4:4+size]);check(obj['format']=='binary','binary format');obj['payload']=raw[4+size:];return obj
-    return json.loads(raw)
 
 def write_policy(path, data):
     path.write_text(json.dumps(data), encoding='utf-8')
@@ -250,6 +204,10 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
             check(run_cli(sock,'reload')['status']=='OK','active ACL revoke')
             stats=run_cli(sock,'status');check(stats['ws_channels']==1 and stats['ws_consumers']==1,'revocation isolates other consumer')
             check(stats['budget_clients']==1,'revocation releases client lease')
+            def revoked_public(frame):
+                check(frame.get('subscription_id')==id_b and frame.get('type') in ('data','status'), 'unexpected revoked consumer frame')
+                if frame['type']=='data':check(frame['payload']==raw_b,'revoked public backlog identity')
+            expect_close(b,revoked_public)
             ws_send(a,{'type':'unsubscribe','request_id':'u','subscription_id':id_a})
             deadline=time.monotonic()+8
             drained=0
@@ -460,9 +418,25 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
             write_policy(config,policy);check(run_cli(sock,'reload')['status']=='OK','WS credential rotation')
             with ws_connect(sock,'Bearer '+OWNER) as fresh:
                 check(ws_sub(fresh,'b')==b'\x00\xffD','rotated WS login')
-            for _ in range(32):
+            def revoked_private(frame):
+                check(frame.get('type') in ('data','status'),'unexpected rotated consumer frame')
+                if frame['type']=='data':check(frame['payload']==b'\x00\xffC','old credential backlog isolation')
+            expect_close(a,revoked_private)
+            # Drain through a correlation barrier, then require fresh data.
+            # A pre-reload buffered packet alone cannot prove survival.
+            ws_send(b,{'type':'ping','request_id':'after-rotation'})
+            deadline=time.monotonic()+8
+            barrier=False
+            for _ in range(4096):
+                b.settimeout(max(.001,deadline-time.monotonic()))
                 frame=ws_read(b)
-                if frame['type']=='data':check(frame['payload']==b'\x00\xffB','unaffected private session');break
+                if frame.get('type')=='pong':
+                    check(frame.get('request_id')=='after-rotation','rotation barrier correlation');barrier=True
+                elif frame['type']=='data':
+                    check(frame['payload']==b'\x00\xffB','unaffected private session')
+                    if barrier:break
+                else:check(frame['type']=='status','unexpected unaffected stream frame')
+                check(time.monotonic()<deadline,'rotation barrier deadline')
             else:raise RuntimeError('unaffected stream missing')
     finally:stop(p,sock)
     policy['remote']={'address':'127.0.0.1','port':port,'host':f'127.0.0.1:{port}','certificate':str(server_cert),'key':str(server_key),'ca':str(ca)}

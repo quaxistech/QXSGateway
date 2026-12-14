@@ -28,6 +28,9 @@ namespace quaxis::gateway::access {
         // Направленные UID пары, только для Bitget master sub-transfer.
         // Пустой набор не предоставляет никаких межаккаунтных прав.
         std::set<std::pair<std::string,std::string>> transfer_pairs{};
+        // Явные дочерние UID для reviewed master-admin операций Bitget.
+        // Пустой набор разрешает только собственный UID (если API допускает self).
+        std::set<std::string,std::less<>> target_uids{};
         bool operator==(const Grant&) const=default;
     };
     struct Identity {

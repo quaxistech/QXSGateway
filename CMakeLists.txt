@@ -255,7 +255,8 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
         add_test(NAME gateway.bitget_r15 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_r15_test.py")
         add_test(NAME gateway.bitget_r17 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_r17_test.py")
         add_test(NAME gateway.bitget_r18 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_r18_test.py")
-        set_tests_properties(gateway.bitget_private gateway.bitget_r8 gateway.bitget_r9 gateway.bitget_r10 gateway.bitget_r11 gateway.bitget_r12 gateway.bitget_r13 gateway.bitget_r14 gateway.bitget_r15 gateway.bitget_r17 gateway.bitget_r18 PROPERTIES TIMEOUT 120)
+        add_test(NAME gateway.bitget_r19 COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_r19_test.py")
+        set_tests_properties(gateway.bitget_private gateway.bitget_r8 gateway.bitget_r9 gateway.bitget_r10 gateway.bitget_r11 gateway.bitget_r12 gateway.bitget_r13 gateway.bitget_r14 gateway.bitget_r15 gateway.bitget_r17 gateway.bitget_r18 gateway.bitget_r19 PROPERTIES TIMEOUT 120)
         if(TARGET gatewayd)
             add_executable(gateway_secure_fixture tests/integration/secure_fixture.cpp)
             target_link_libraries(gateway_secure_fixture PRIVATE gateway_access gateway_build_options)
@@ -265,6 +266,9 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/secure_service.py"
                 "$<TARGET_FILE:gatewayd>" "$<TARGET_FILE:gatewayctl>" "${CMAKE_CURRENT_SOURCE_DIR}/exchanges" "${GATEWAY_OPENSSL_EXECUTABLE}" "$<TARGET_FILE:gateway_secure_fixture>" "$<TARGET_FILE:gateway_native_stream>")
             set_tests_properties(gateway.secure_service PROPERTIES TIMEOUT 240)
+            add_test(NAME gateway.ws_fixture_client COMMAND ${Python3_EXECUTABLE} -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/ws_fixture_client_test.py")
+            set_tests_properties(gateway.ws_fixture_client PROPERTIES TIMEOUT 30)
             add_test(NAME gateway.lifecycle COMMAND ${Python3_EXECUTABLE}
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/lifecycle.py"
                 "$<TARGET_FILE:gatewayd>" "${CMAKE_CURRENT_SOURCE_DIR}/config/gateway.example.json"
@@ -278,7 +282,10 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
             set_tests_properties(gateway.catalog_cli PROPERTIES TIMEOUT 480)
         endif()
         # Валидация всех схем растёт с каталогом; отдельный ограниченный бюджет.
-        set_tests_properties(gateway.catalog gateway.multi_catalog PROPERTIES TIMEOUT 120)
+        # В r19 реальная ASan-проверка gateway.catalog заняла 111.20 s.
+        # Сохраняем ограниченный watchdog, но с запасом для загруженного хоста.
+        set_tests_properties(gateway.catalog PROPERTIES TIMEOUT 240)
+        set_tests_properties(gateway.multi_catalog PROPERTIES TIMEOUT 120)
         set_tests_properties(gateway.config gateway.schema
             gateway.http_contract gateway.protocol_contract gateway.quota_contract gateway.advanced_contract
             gateway.sbe_schema PROPERTIES TIMEOUT 60)

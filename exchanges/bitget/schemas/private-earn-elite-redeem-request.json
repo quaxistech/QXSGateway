@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "productId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "productSubId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "redeemType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "fast",
+        "standard"
+      ]
+    },
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "receiveAccount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "spot",
+        "unified"
+      ]
+    },
+    "advancedSettle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "enum": [
+        "yes",
+        "no"
+      ]
+    },
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "required": [
+    "productId",
+    "productSubId",
+    "redeemType",
+    "amount",
+    "receiveAccount"
+  ]
+}
