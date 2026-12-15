@@ -10,13 +10,13 @@ BASELINE=REVIEW['source_baseline_unique']
 STATUS=Counter(row['status'] for row in ROWS.values())
 HOOKS=Counter(row['hook'] for row in ROWS.values())
 METHOD_EFFECT=Counter()
-for hook,(method,effect) in {'public_read':('GET','read'),'blocked':('GET','read'),'reads':('GET','read'),'post_reads':('POST','read'),'writes':('POST','write'),'transfers':('POST','transfer'),'settings':('POST','admin'),'external_write':('POST','write'),'external_admin':('POST','admin'),'external_transfer':('POST','transfer'),'external_get_admin':('GET','admin'),'external_withdraw':('POST','withdraw')}.items():
+for hook,(method,effect) in {'public_read':('GET','read'),'blocked':('GET','read'),'reads':('GET','read'),'post_reads':('POST','read'),'writes':('POST','write'),'transfers':('POST','transfer'),'settings':('POST','admin'),'external_write':('POST','write'),'external_admin':('POST','admin'),'external_transfer':('POST','transfer'),'external_get_admin':('GET','admin'),'external_withdraw':('POST','withdraw'),'external_credential':('POST','credential'),'external_get_credential':('GET','credential'),'external_query_write':('POST','write'),'external_query_withdraw':('POST','withdraw')}.items():
     if HOOKS[hook]:METHOD_EFFECT[method,effect]+=HOOKS[hook]
 EFFECT=Counter()
 for (_,effect),count in METHOD_EFFECT.items():EFFECT[effect]+=count
 AUTH={'none':HOOKS['public_read']+HOOKS['blocked'],'bitget-rest-v1':COUNT-HOOKS['public_read']-HOOKS['blocked']}
 
-EXTERNAL_WRITES={id for id,row in ROWS.items() if row["hook"]=="external_write"}
+EXTERNAL_WRITES={id for id,row in ROWS.items() if row["hook"] in ("external_write","external_query_write")}
 EXTERNAL_ADMINS={id for id,row in ROWS.items() if row["hook"] in ("external_admin","external_get_admin")}
 
 EXTERNAL_TRANSFERS={id for id,row in ROWS.items() if row["hook"]=="external_transfer"}

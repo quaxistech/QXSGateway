@@ -1,0 +1,12 @@
+{
+  "records": [
+    {
+      "method": "POST",
+      "path": "/api/v3/account/switch",
+      "source_id": "accountSettingsSwitchAccount",
+      "source_sha256": "89d31a1cbd20225228321a7bc9ef0cf3dd3bf0902c664d279f86640581164538",
+      "disposition": "EXCLUDED_CLASSIC_MODE",
+      "reason": "Official contract only switches to Classic account mode; SPEC UTA-only scope excludes this operation. No executable descriptor or dispatch rule."
+    }
+  ]
+}

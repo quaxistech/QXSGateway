@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "apiKey": {
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "ips": {
+      "items": {
+        "maxLength": 45,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 30,
+      "minItems": 0,
+      "type": "array"
+    },
+    "passphrase": {
+      "maxLength": 32,
+      "minLength": 8,
+      "type": "string"
+    },
+    "permissions": {
+      "items": {
+        "enum": [
+          "uta_mgt",
+          "uta_trade"
+        ],
+        "maxLength": 32,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "type": "array"
+    },
+    "type": {
+      "enum": [
+        "read_only",
+        "read_write"
+      ],
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "apiKey",
+    "passphrase"
+  ],
+  "type": "object"
+}

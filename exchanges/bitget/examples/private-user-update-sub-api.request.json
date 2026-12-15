@@ -1,0 +1,11 @@
+{
+  "apiKey": "fixture-target-key",
+  "ips": [
+    "127.0.0.1"
+  ],
+  "passphrase": "FixturePassphrase123",
+  "permissions": [
+    "uta_trade"
+  ],
+  "type": "read_only"
+}

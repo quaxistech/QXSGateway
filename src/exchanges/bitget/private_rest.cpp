@@ -313,6 +313,51 @@ namespace quaxis::gateway::bitget {
             }
             return {};
         }
+        // Область доступа credential API определяется оператором, а не
+        // клиентским произвольным UID/API key. Query раскрывает секреты, поэтому
+        // также требует credential grant и одноразовый durable command ID.
+        bool scoped_credential(const access::Authorization& authz,const catalog::PreparedHttp& p){
+            if(!authz.account||!authz.grant||authz.account->id!=authz.account->master)return false;
+            if(p.method==catalog::Method::get)return p.path=="/api/v3/broker/query-sub-apikey"&&
+                authz.grant->target_uids.contains(query_uid(p.query));
+            auto doc=qxs::parse_json(p.body);if(!doc||!doc->is_object())return false;
+            const auto& o=doc->as_object();
+            if(p.path=="/api/v3/user/sub-account/agent-create")return true;
+            if(o.if_contains("subUid")&&!authz.grant->target_uids.contains(field(o,"subUid")))return false;
+            if(o.if_contains("apiKey")){
+                auto hash=access::digest(field(o,"apiKey"));
+                if(!hash||!authz.grant->target_key_hashes.contains(*hash))return false;
+            }
+            return o.if_contains("subUid")||o.if_contains("apiKey");
+        }
+        bool credential_response(const catalog::PreparedHttp& p,const execution::Inspected& response){
+            // Не отдаём чужие ключи даже при формально успешном ответе.
+            if(!response.result.payload||!response.result.payload->json_valid)return false;
+            const auto v=qxs::parse_json(response.result.payload->raw);if(!v||!v->is_object())return false;
+            const auto* data=v->as_object().if_contains("data");
+            if(!data||!data->is_object())return p.path=="/api/v3/broker/delete-sub-apikey";
+            const auto& d=data->as_object();
+            if(p.method==catalog::Method::get)return field(d,"subUid")==query_uid(p.query);
+            auto request=qxs::parse_json(p.body);if(!request||!request->is_object())return false;
+            const auto& args=request->as_object();
+            if(d.if_contains("subUid")&&args.if_contains("subUid")&&field(d,"subUid")!=field(args,"subUid"))return false;
+            // Для modify провайдер может вернуть маску ключа, но не чужой ключ.
+            if(args.if_contains("apiKey")&&d.if_contains("apiKey")){
+                auto echo=field(d,"apiKey");if(echo.empty()||(echo!=field(args,"apiKey")&&!std::ranges::all_of(echo,[](char x){return x=='*';})))return false;
+            }
+            return true;
+        }
+        std::expected<std::string,Status> bind_credential(catalog::PreparedHttp& p,const CommandScope&,std::string_view){
+            if(p.method==catalog::Method::get){auto query=ordered_query(p.query,false);if(!query)return std::unexpected(Status::invalid_request);p.query=std::move(*query);}
+            // Никакой recovery reference из секретных полей. Generic executor
+            // использует keyed fingerprint фактически отправляемых байтов.
+            return std::string("credential-v1");
+        }
+        std::expected<std::string,Status> bind_query_command(catalog::PreparedHttp& p,const CommandScope&,std::string_view){
+            if(p.method!=catalog::Method::post||!p.body.empty()||p.query.empty())return std::unexpected(Status::invalid_request);
+            auto query=ordered_query(p.query,false);if(!query)return std::unexpected(Status::invalid_request);p.query=std::move(*query);
+            auto hash=access::digest(p.query);if(!hash)return std::unexpected(hash.error());return "external."+*hash;
+        }
         std::expected<std::string,Status> bind_external(catalog::PreparedHttp& p,const CommandScope& scope,std::string_view uid){
             if(p.method==catalog::Method::get){
                 if((p.path!="/api/v3/account/deposit-address"&&p.path!="/api/v3/account/sub-deposit-address")||!p.body.empty()||p.query.empty())return std::unexpected(Status::invalid_request);
@@ -609,6 +654,10 @@ namespace quaxis::gateway::bitget {
         using reviewed::external_transfer;
         using reviewed::external_get_admin;
         using reviewed::external_withdraw;
+        using reviewed::external_credential;
+        using reviewed::external_get_credential;
+        using reviewed::external_query_write;
+        using reviewed::external_query_withdraw;
     }
     std::expected<SignedFields,Status> sign_rest(const catalog::PreparedHttp& p,qxs::crypto::ByteView material,access::SigningTime time){
         try{
@@ -632,8 +681,15 @@ namespace quaxis::gateway::bitget {
                 !p.body.empty()&&p.content_type=="application/json"&&std::ranges::any_of(external_withdraw,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;});
             const bool get_admin=p.identity.effect==Effect::admin&&p.method==catalog::Method::get&&p.body.empty()&&p.content_type.empty()&&
                 std::ranges::any_of(external_get_admin,[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;});
+            const auto match=[&](const Reviewed& row){return p.identity.id==row.id&&p.path==row.path;};
+            const bool credential=p.identity.effect==Effect::credential&&
+                ((p.method==catalog::Method::post&&p.query.empty()&&!p.body.empty()&&p.content_type=="application/json"&&std::ranges::any_of(external_credential,match))||
+                 (p.method==catalog::Method::get&&p.body.empty()&&p.content_type.empty()&&!p.query.empty()&&std::ranges::any_of(external_get_credential,match)));
+            const bool query_write=p.method==catalog::Method::post&&p.body.empty()&&p.content_type.empty()&&!p.query.empty()&&
+                ((p.identity.effect==Effect::write&&std::ranges::any_of(external_query_write,match))||
+                 (p.identity.effect==Effect::withdraw&&std::ranges::any_of(external_query_withdraw,match)));
             if(p.identity.exchange!="bitget"||p.identity.profile!="uta-v3"||p.identity.environment!=Environment::live||
-                p.identity.access!=Access::private_account||(!read&&!write&&!post_read&&!transfer&&!setting&&!withdraw&&!get_admin)||
+                p.identity.access!=Access::private_account||(!read&&!write&&!post_read&&!transfer&&!setting&&!withdraw&&!get_admin&&!credential&&!query_write)||
                 p.origin!="https://api.bitget.com"||!p.path.starts_with("/api/v3/")||!p.headers.empty()||
                 time.timestamp_ms<946684800000LL||time.timestamp_ms>4102444800000LL||time.uncertainty<0ms||time.uncertainty>2s)
                 return std::unexpected(Status::config_error);
@@ -641,7 +697,8 @@ namespace quaxis::gateway::bitget {
             const bool repeated_status=read&&((p.identity.id=="bitget.uta.stockplus.trade.today-orders"&&p.path=="/api/v3/stockplus/trade/today-orders")||(p.identity.id=="bitget.uta.stockplus.trade.history-orders"&&p.path=="/api/v3/stockplus/trade/history-orders"));
             auto query=ordered_query(p.query,repeated_status);if(!query)return std::unexpected(Status::invalid_request);
             const auto ts=std::to_string(time.timestamp_ms);
-            const auto preimage=ts+(p.method==catalog::Method::get?"GET":"POST")+p.path+(query->empty()?std::string{}:"?"+*query)+p.body;
+            auto preimage=ts+(p.method==catalog::Method::get?"GET":"POST")+p.path+(query->empty()?std::string{}:"?"+*query)+p.body;
+            struct WipePreimage {std::string& value;~WipePreimage(){if(!value.empty())OPENSSL_cleanse(value.data(),value.size());}} wipe_preimage{preimage};
             qxs::Result<qxs::crypto::Bytes> signature=std::unexpected(std::make_error_code(std::errc::invalid_argument));
             if(key->algorithm=="HMAC-SHA256")signature=qxs::crypto::hmac(qxs::crypto::Mac::hmac_sha256,qxs::encoding::bytes(key->secret),qxs::encoding::bytes(preimage));
             else {
@@ -661,6 +718,33 @@ namespace quaxis::gateway::bitget {
             out.headers.emplace_back("ACCESS-TIMESTAMP",ts);
             out.headers.emplace_back("ACCESS-SIGN",std::move(*encoded));
             return out;
+        }catch(const std::bad_alloc&){return std::unexpected(Status::overloaded);}
+        catch(...){return std::unexpected(Status::auth_failed);}
+    }
+    std::expected<execution::WsLoginRequest,Status> sign_ws_login(qxs::crypto::ByteView material,
+        access::SigningTime time,std::uint64_t token){
+        try{
+            if(!token||time.timestamp_ms<946684800000LL||time.timestamp_ms>4102444800000LL||
+                time.uncertainty<0ms||time.uncertainty>2s)return std::unexpected(Status::config_error);
+            auto key=parse(material);if(!key)return std::unexpected(Status::auth_failed);
+            const auto ts=std::to_string(time.timestamp_ms);
+            const auto preimage=ts+"GET/user/verify";
+            qxs::Result<qxs::crypto::Bytes> signature=std::unexpected(std::make_error_code(std::errc::invalid_argument));
+            if(key->algorithm=="HMAC-SHA256")signature=qxs::crypto::hmac(qxs::crypto::Mac::hmac_sha256,
+                qxs::encoding::bytes(key->secret),qxs::encoding::bytes(preimage));
+            else {
+                auto rsa=qxs::crypto::Key::private_pem(key->secret);
+                if(!rsa||rsa->kind()!=qxs::crypto::KeyKind::rsa||!rsa->has_private())return std::unexpected(Status::auth_failed);
+                signature=rsa->sign(qxs::crypto::Signature::rsa_pkcs1_sha256,qxs::encoding::bytes(preimage));
+            }
+            if(!signature)return std::unexpected(Status::auth_failed);
+            WipeBytes wipe{*signature};auto encoded=qxs::encoding::base64_encode(*signature);
+            if(!encoded)return std::unexpected(Status::auth_failed);
+            // Локальный срок обновления контекста, не обещание provider TTL.
+            auto message=bj::serialize(bj::object{{"op","login"},{"args",bj::array{bj::object{
+                {"apiKey",key->key},{"passphrase",key->passphrase},{"timestamp",ts},{"sign",*encoded}}}}});
+            OPENSSL_cleanse(encoded->data(),encoded->size());
+            return execution::WsLoginRequest{token,std::move(message),"login",30min};
         }catch(const std::bad_alloc&){return std::unexpected(Status::overloaded);}
         catch(...){return std::unexpected(Status::auth_failed);}
     }
@@ -713,6 +797,8 @@ namespace quaxis::gateway::bitget {
             c.reconciliation->compatible_revisions.emplace("bitget-2026-12-14-r17");
             c.reconciliation->compatible_revisions.emplace("bitget-2026-12-14-r18");
             c.reconciliation->compatible_revisions.emplace("bitget-2026-12-14-r19");
+            c.reconciliation->compatible_revisions.emplace("bitget-2026-12-15-r20");
+            c.reconciliation->compatible_revisions.emplace("bitget-2026-12-15-r21");
             out->emplace(c.operation,std::move(c));
         }
         for(const auto& row:transfers){
@@ -724,7 +810,7 @@ namespace quaxis::gateway::bitget {
             c.bind_write=bind_transfer;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
             c.reconciliation=access::ReconciliationRule{"bitget.uta.account.sub-transfer-record",transfer_query,transfer_evidence,{}};
             const bool sub=c.path=="/api/v3/account/sub-transfer";
-            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17","bitget-2026-12-14-r18","bitget-2026-12-14-r19"};
+            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17","bitget-2026-12-14-r18","bitget-2026-12-14-r19","bitget-2026-12-15-r20","bitget-2026-12-15-r21"};
             c.reconciliation->authorize_reference=[sub](const access::Authorization& authz,std::string_view ref){return transfer_authorized(authz,ref,sub);};
             out->emplace(c.operation,std::move(c));
         }
@@ -737,7 +823,7 @@ namespace quaxis::gateway::bitget {
             c.bind_write=bind_setting;c.evidence=[](const execution::Inspected&){return CommandState::unknown_outcome;};
             const char kind=c.path=="/api/v3/account/switch-deduct"?'d':c.path=="/api/v3/account/set-repay-mode"?'r':'h';
             c.reconciliation=access::ReconciliationRule{kind=='d'?"bitget.uta.account.deduct-info":"bitget.uta.account.settings",setting_query,setting_evidence,{}};
-            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17","bitget-2026-12-14-r18","bitget-2026-12-14-r19"};
+            c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17","bitget-2026-12-14-r18","bitget-2026-12-14-r19","bitget-2026-12-15-r20","bitget-2026-12-15-r21"};
             c.reconciliation->authorize_reference=[kind](const access::Authorization& authz,std::string_view ref){return setting_authorized(authz,ref,kind);};
             out->emplace(c.operation,std::move(c));
         }
@@ -748,6 +834,9 @@ namespace quaxis::gateway::bitget {
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
             c.bind_write=bind_external;c.external_reconciliation=true;
+            // All r20 external REST contracts are unchanged in r21.
+            c.external_compatible_revisions.emplace("bitget-2026-12-15-r20");
+            c.external_compatible_revisions.emplace("bitget-2026-12-15-r21");
             // Точный список принятых external-контрактов r18. Новые операции
             // не наследуют совместимость только по совпадению префикса.
             constexpr std::string_view r18_ids[]{
@@ -882,6 +971,20 @@ namespace quaxis::gateway::bitget {
         for(const auto& row:external_transfer)add_external(row,Effect::transfer);
         for(const auto& row:external_get_admin)add_external(row,Effect::admin,catalog::Method::get);
         for(const auto& row:external_withdraw)add_external(row,Effect::withdraw);
+        const auto add_new=[&](const Reviewed& row,Effect effect,catalog::Method method){
+            access::PrivateContract c;c.operation=row.id;c.exchange="bitget";c.profile="uta-v3";
+            c.revision=revision;c.auth=auth;c.time_profile="uta-v3";c.path=row.path;c.time_operation="bitget.uta.market.time";
+            c.method=method;c.effect=effect;c.environment=Environment::live;c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
+            c.binding=access::AccountProofRule{std::string(info_id),std::string(info_path),row.permission,proof_claims};
+            c.external_reconciliation=true;
+            if(effect==Effect::credential){c.bind_write=bind_credential;c.authorize_request=scoped_credential;c.authorize_response=credential_response;}
+            else c.bind_write=bind_query_command;
+            out->emplace(c.operation,std::move(c));
+        };
+        for(const auto& row:external_credential)add_new(row,Effect::credential,catalog::Method::post);
+        for(const auto& row:external_get_credential)add_new(row,Effect::credential,catalog::Method::get);
+        for(const auto& row:external_query_write)add_new(row,Effect::write,catalog::Method::post);
+        for(const auto& row:external_query_withdraw)add_new(row,Effect::withdraw,catalog::Method::post);
         return out;
     }
 }

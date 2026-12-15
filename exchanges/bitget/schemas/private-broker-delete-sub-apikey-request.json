@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "apiKey": {
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "subUid": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "subUid",
+    "apiKey"
+  ],
+  "type": "object"
+}

@@ -67,7 +67,7 @@ class R13(unittest.TestCase):
         self.assertEqual({id for id,o in self.ops.items() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'}|review_expected.EXTERNAL_WRITES)
         self.assertEqual(self.ops['bitget.uta.trade.batch-modify-order']['effect'],'write')
         self.assertEqual(self.ops['bitget.uta.account.transfer']['effect'],'transfer')
-        self.assertNotIn('bitget.uta.broker.query-sub-apikey',self.ops)
+        self.assertEqual(self.ops['bitget.uta.broker.query-sub-apikey']['effect'],'credential')
         registry=(ROOT/'src/exchanges/bitget/private_rest.cpp').read_text()
         self.assertIn('{"bitget-2026-12-13-r11","bitget-2026-12-13-r12","bitget-2026-12-13-r13","bitget-2026-12-13-r14","bitget-2026-12-14-r15"}',registry)
 if __name__=='__main__':unittest.main(verbosity=2)

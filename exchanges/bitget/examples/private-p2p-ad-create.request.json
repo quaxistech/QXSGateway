@@ -1,0 +1,17 @@
+{
+  "fiat": "EUR",
+  "maxAmount": "100",
+  "minAmount": "10",
+  "payMethodIds": [
+    {
+      "payMethodId": "1",
+      "userPayMethodId": "2"
+    }
+  ],
+  "payTimeLimit": "5",
+  "price": "1.1",
+  "priceType": "fixed",
+  "quantity": "100",
+  "side": "sell",
+  "token": "USDT"
+}

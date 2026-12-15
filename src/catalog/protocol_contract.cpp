@@ -1,5 +1,6 @@
 #include "catalog/protocol_contract.hpp"
 #include <algorithm>
+#include <charconv>
 #include <limits>
 #include <new>
 #include <set>
@@ -82,12 +83,92 @@ namespace quaxis::gateway::catalog
             return a.id==b.id && a.exchange==b.exchange && a.profile==b.profile && a.environment==b.environment &&
                 a.kind==b.kind && a.access==b.access && a.effect==b.effect && a.cacheable==b.cacheable;
         }
+        bool bg_reality(std::string_view t){return t.starts_with("reality-");}
+        bool bg_coin(std::string_view t){return t=="margin-coins"||t=="margin-loan";}
+        bool bg_category(std::string_view t){return t=="instruments"||t=="liquidation";}
+        bool bg_future(std::string_view t){return t=="funding-rate"||t=="liquidation"||t=="open-interest-limit"||t=="position-tier";}
+        bool bg_depth(std::string_view t){return t.starts_with("books")||t.starts_with("rpi-books");}
         bj::object bitget_arg(const PreparedStream& r) {
-            return {{"instType",r.instrument_type},{"topic",r.rule.channel},{"symbol",r.symbol}};
+            bj::object arg{{"instType",r.instrument_type},{"topic",r.rule.channel}};
+            if(bg_coin(r.rule.channel))arg["coin"]=r.symbol;
+            else if(!bg_category(r.rule.channel))arg["symbol"]=r.symbol;
+            if(!r.interval.empty())arg["interval"]=r.interval;
+            return arg;
         }
         bool bg_arg(const bj::value* v,const PreparedStream& r) {
-            return obj(v) && eq(field(*v,"instType"),r.instrument_type) && eq(field(*v,"topic"),r.rule.channel) &&
-                eq(field(*v,"symbol"),r.symbol);
+            if(!obj(v)||!eq(field(*v,"instType"),r.instrument_type)||!eq(field(*v,"topic"),r.rule.channel))return false;
+            if(bg_coin(r.rule.channel)){
+                if(!eq(field(*v,"coin"),r.symbol)||field(*v,"symbol"))return false;
+            }else if(bg_category(r.rule.channel)){
+                if(field(*v,"symbol")||field(*v,"coin"))return false;
+            }else if(!eq(field(*v,"symbol"),r.symbol)||field(*v,"coin"))return false;
+            return r.interval.empty()?!field(*v,"interval"):eq(field(*v,"interval"),r.interval);
+        }
+        std::optional<std::uint64_t> bg_uint(const bj::value* v){
+            if(!v)return {};
+            if(v->is_uint64())return v->as_uint64();
+            if(v->is_int64()&&v->as_int64()>=0)return static_cast<std::uint64_t>(v->as_int64());
+            if(!str(v))return {};
+            const auto s=sv(v->as_string());std::uint64_t n=0;
+            const auto result=std::from_chars(s.data(),s.data()+s.size(),n);
+            if(s.empty()||result.ec!=std::errc{}||result.ptr!=s.data()+s.size())return {};
+            return n;
+        }
+        bool bg_decimal(const bj::value* v,bool allow_zero=true){
+            if(!str(v))return false;
+            const auto s=sv(v->as_string());if(s.empty()||s.size()>80)return false;
+            bool dot=false,nonzero=false;
+            for(const char c:s){if(c=='.'&&!dot){dot=true;continue;}if(c<'0'||c>'9')return false;if(c!='0')nonzero=true;}
+            return s.front()!='.'&&s.back()!='.'&&(allow_zero||nonzero);
+        }
+        bool bg_levels(const bj::value* v,std::size_t width,std::size_t max){
+            return arr(v)&&v->as_array().size()<=max&&std::ranges::all_of(v->as_array(),[&](const auto& row){
+                if(!row.is_array()||row.as_array().size()!=width)return false;
+                const auto& a=row.as_array();if(!bg_decimal(&a[0],false))return false;
+                for(std::size_t i=1;i<a.size();++i)if(!bg_decimal(&a[i]))return false;
+                return true;
+            });
+        }
+        bool bg_strings(const bj::value& x,std::initializer_list<std::string_view> names){
+            return obj(&x)&&std::ranges::all_of(names,[&](auto n){return str(field(x,n));});
+        }
+        bool bg_row(const PreparedStream& r,const bj::value& x,bool update){
+            const auto t=std::string_view(r.rule.channel);
+            if(!obj(&x))return false;
+            if(t=="ticker")return str(field(x,"lastPrice"));
+            if(t=="kline")return bg_strings(x,{"start","open","close","high","low"})&&
+                bg_uint(field(x,"start")).value_or(0)>0&&bg_decimal(field(x,"open"),false)&&bg_decimal(field(x,"close"),false)&&bg_decimal(field(x,"high"),false)&&bg_decimal(field(x,"low"),false)&&
+                (!field(x,"volume")||bg_decimal(field(x,"volume")))&&(!field(x,"turnover")||bg_decimal(field(x,"turnover")));
+            if(t=="reality-fills")return eq(field(x,"symbol"),r.symbol)&&bg_strings(x,{"execId","execVenue","price","side","size","ts"})&&
+                bg_decimal(field(x,"price"),false)&&bg_decimal(field(x,"size"),false)&&bg_uint(field(x,"ts")).value_or(0)>0&&
+                (eq(field(x,"side"),"buy")||eq(field(x,"side"),"sell"))&&
+                (eq(field(x,"execVenue"),"lit_market")||eq(field(x,"execVenue"),"internal_market"));
+            if(t=="publicTrade")return bg_strings(x,{"p","S","T","v","i"})&&bg_decimal(field(x,"p"),false)&&bg_decimal(field(x,"v"),false)&&
+                (eq(field(x,"S"),"buy")||eq(field(x,"S"),"sell"))&&bg_uint(field(x,"T")).value_or(0)>0;
+            if(t=="liquidation")return bg_strings(x,{"symbol","side","price","amount","ts"})&&symbol_ok(sv(field(x,"symbol")->as_string()),SymbolFormat::upper_alnum)&&
+                (eq(field(x,"side"),"buy")||eq(field(x,"side"),"sell"))&&bg_decimal(field(x,"price"),false)&&bg_decimal(field(x,"amount"),false)&&bg_uint(field(x,"ts")).value_or(0)>0;
+            if(t=="instruments")return bg_strings(x,{"baseCoin","quoteCoin","status"});
+            if(t=="funding-rate"){
+                if(!eq(field(x,"symbol"),r.symbol))return false;
+                if(!update)return bg_strings(x,{"fundingRate","fundingRateInterval","nextUpdate"});
+                // Settlement-period and cash-dividend updates may contain only changed fields.
+                bool any=false;
+                for(auto name:{"fundingRate","fundingRateInterval","nextUpdate","minFundingRate","maxFundingRate","lastFundingRate","nextFundingRate","baseInterestRate","impactMarginNotional","cashDividend","cashDividendNextUpdate"}){
+                    if(const auto* v=field(x,name)){if(!str(v)&&!(v->is_null()&&(std::string_view(name)=="cashDividend"||std::string_view(name)=="cashDividendNextUpdate")))return false;any=true;}
+                }
+                return any;
+            }
+            if(t=="open-interest-limit")return eq(field(x,"symbol"),r.symbol)&&bg_strings(x,{"notionalValue","singlePositionRatio","totalNotionalValue","totalPositionRatio"});
+            if(t=="position-tier")return eq(field(x,"symbol"),r.symbol)&&arr(field(x,"list"))&&std::ranges::all_of(field(x,"list")->as_array(),[](const auto& row){return bg_strings(row,{"tier","leverage","minTierValue","maxTierValue","mmr"});});
+            if(t=="margin-loan")return eq(field(x,"coin"),r.symbol)&&bg_strings(x,{"status","limit","dailyInterest","annualInterest"});
+            if(t=="margin-coins")return eq(field(x,"coin"),r.symbol)&&arr(field(x,"list"))&&std::ranges::all_of(field(x,"list")->as_array(),[](const auto& row){return bg_strings(row,{"marginCoin","status"})&&arr(field(row,"discountRateList"))&&std::ranges::all_of(field(row,"discountRateList")->as_array(),[](const auto& rate){return bg_strings(rate,{"discountRate","tierStartValue"});});});
+            if(bg_depth(t)){
+                const auto width=t.starts_with("rpi-")?3U:2U;
+                const std::size_t max=t.ends_with("50")?50U:t.ends_with("5")?5U:t.ends_with("1")?1U:16384U;
+                return bg_uint(field(x,"seq")).value_or(0)>0&&bg_levels(field(x,"a"),width,max)&&bg_levels(field(x,"b"),width,max)&&
+                    (r.rule.data!=StreamData::delta||bg_uint(field(x,"pseq")).has_value());
+            }
+            return false;
         }
         std::string_view verb(StreamCommand command) { return command==StreamCommand::subscribe?"subscribe":"unsubscribe"; }
         FrameKind data_kind(const PreparedStream& r) { return r.rule.data==StreamData::snapshot?FrameKind::snapshot:FrameKind::event; }
@@ -205,23 +286,34 @@ namespace quaxis::gateway::catalog
             if (!d) return std::unexpected(ProtocolIssue::unsupported);
             const auto* p=catalog.profile(d->identity.profile);
             if (!p || !public_stream(*p)) return std::unexpected(ProtocolIssue::unsupported);
-            const auto* symbol=field(params,"symbol");
+            if(!params.is_object())return std::unexpected(ProtocolIssue::invalid_params);
             const bool binary=p->encoding==FrameEncoding::json_sbe;
-            if (!symbol || !symbol->is_string() || params.as_object().size()!=(binary?2U:1U) ||
-                !symbol_ok(sv(symbol->as_string()),d->rule.symbol_format)) return std::unexpected(ProtocolIssue::invalid_params);
+            const bool bg=d->rule.wire==StreamWire::bitget_args;
+            const auto topic=std::string_view(d->rule.channel);
+            const bool coin=bg&&!binary&&bg_coin(topic),category_only=bg&&!binary&&bg_category(topic),kline=bg&&!binary&&topic=="kline";
+            const auto* symbol=field(params,coin?"coin":"symbol");
+            const auto* instrument=field(params,"instrument_type");
+            const auto* interval=field(params,"interval");
+            if((!category_only&&(!str(symbol)||!symbol_ok(sv(symbol->as_string()),d->rule.symbol_format)))||
+                (category_only&&symbol)||(!bg&&instrument)||(!kline&&interval)||
+                params.as_object().size()!=static_cast<std::size_t>((category_only?0:1)+(instrument?1:0)+(kline?1:0)))return std::unexpected(ProtocolIssue::invalid_params);
+            if((binary||category_only||bg_future(topic))&&!instrument)return std::unexpected(ProtocolIssue::invalid_params);
+            if(bg&&bg_reality(topic)&&(!symbol||!sv(symbol->as_string()).starts_with("R")||(instrument&&!eq(instrument,"UTA"))))return std::unexpected(ProtocolIssue::invalid_params);
+            if(coin&&instrument)return std::unexpected(ProtocolIssue::invalid_params);
+            if(instrument&&!( (bg&&bg_reality(topic)&&eq(instrument,"UTA"))||eq(instrument,"spot")||eq(instrument,"usdt-futures")||eq(instrument,"coin-futures")||eq(instrument,"usdc-futures")))return std::unexpected(ProtocolIssue::invalid_params);
+            if(bg_future(topic)&&eq(instrument,"spot"))return std::unexpected(ProtocolIssue::invalid_params);
+            if(kline&&!(eq(interval,"1m")||eq(interval,"3m")||eq(interval,"5m")||eq(interval,"15m")||eq(interval,"30m")||eq(interval,"1H")||eq(interval,"4H")||eq(interval,"6H")||eq(interval,"12H")||eq(interval,"1D")))return std::unexpected(ProtocolIssue::invalid_params);
             // 2^53-1 — совместимый с JSON consumers верхний предел ID,
             // не биржевая квота. Повтор ID/epoch контролирует менеджер.
             if (context.request_id==0 || context.request_id>9007199254740991ULL ||
                 (command!=StreamCommand::subscribe && command!=StreamCommand::unsubscribe) ||
                 (d->rule.wire==StreamWire::gate_channel && context.utc_seconds<=0)) return std::unexpected(ProtocolIssue::invalid_context);
-            PreparedStream r{d->identity,*p,d->rule,command,std::string(sv(symbol->as_string())),{},
+            PreparedStream r{d->identity,*p,d->rule,command,symbol?std::string(sv(symbol->as_string())):std::string{},{},
                 std::to_string(context.request_id),{},context.request_id};
-            if(binary){
-                const auto* category=field(params,"instrument_type");
-                if(d->rule.wire!=StreamWire::bitget_args || !(eq(category,"spot")||eq(category,"usdt-futures")||eq(category,"coin-futures")||eq(category,"usdc-futures")))
-                    return std::unexpected(ProtocolIssue::invalid_params);
-                r.instrument_type=std::string(sv(category->as_string()));
-            }
+            if(instrument)r.instrument_type=std::string(sv(instrument->as_string()));
+            if(coin)r.instrument_type="uta";
+            if(bg&&bg_reality(topic))r.instrument_type="UTA";
+            if(kline)r.interval=std::string(sv(interval->as_string()));
             const auto op=std::string(verb(command));
             bj::object msg;
             switch (r.rule.wire) {
@@ -248,6 +340,12 @@ namespace quaxis::gateway::catalog
             r.message=bj::serialize(msg); return r;
         } catch (const std::bad_alloc&) { return std::unexpected(ProtocolIssue::resource_limit); }
     }
+    std::optional<std::pair<std::uint64_t,std::uint64_t>> bitget_depth_sequence(const bj::value& v){
+        const auto* data=field(v,"data");if(!arr(data)||data->as_array().size()!=1)return {};
+        const auto& x=data->as_array().front();const auto seq=bg_uint(field(x,"seq")),prev=bg_uint(field(x,"pseq"));
+        if(!seq||!*seq||!prev)return {};
+        return std::pair{*seq,*prev};
+    }
     FrameKind classify_stream_frame(const PreparedStream& r,const bj::value& v) {
         if (!v.is_object()) return FrameKind::malformed;
         const auto* id=field(v,"id"); const auto* code=field(v,"code");
@@ -258,10 +356,24 @@ namespace quaxis::gateway::catalog
             if (!bg_arg(field(v,"arg"),r)) return FrameKind::unrelated;
             if (eq(event,op)) return code?FrameKind::malformed:FrameKind::ack;
             if (eq(event,"error")) return FrameKind::nack;
+            // После отправки unsubscribe ещё могут прийти кадры data. Они
+            // относятся к уже закрываемой подписке, не являются ACK и не
+            // должны влиять на соседние подписки физического соединения.
+            if(r.command==StreamCommand::unsubscribe&&!event&&
+                (eq(field(v,"action"),"snapshot")||eq(field(v,"action"),"update")))return FrameKind::ignored;
             if(r.profile.encoding==FrameEncoding::json_sbe)return FrameKind::malformed;
-            if (eq(field(v,"action"),"snapshot")) return arr(data) && !data->as_array().empty() &&
-                std::ranges::all_of(data->as_array(),[](const auto& x){return x.is_object() && str(field(x,"lastPrice"));})?data_kind(r):FrameKind::malformed;
-            return FrameKind::unrelated;
+            if(!eq(field(v,"action"),"snapshot")&&!eq(field(v,"action"),"update"))return FrameKind::unrelated;
+            if(r.rule.channel=="reality-orderbook"||r.rule.channel=="reality-orderbook-segmented"){
+                const auto width=r.rule.channel=="reality-orderbook"?2U:3U;
+                return eq(field(v,"action"),"snapshot")&&obj(data)&&bg_levels(field(*data,"a"),width,16384U)&&bg_levels(field(*data,"b"),width,16384U)?FrameKind::snapshot:FrameKind::malformed;
+            }
+            if(!arr(data)||data->as_array().empty()||(bg_depth(r.rule.channel)&&data->as_array().size()!=1)||!std::ranges::all_of(data->as_array(),[&](const auto& x){return bg_row(r,x,eq(field(v,"action"),"update"));}))return FrameKind::malformed;
+            if(r.rule.data==StreamData::delta){
+                if(!bitget_depth_sequence(v))return FrameKind::malformed;
+                return eq(field(v,"action"),"snapshot")?FrameKind::snapshot:FrameKind::delta;
+            }
+            if(r.rule.data==StreamData::event)return FrameKind::event;
+            return eq(field(v,"action"),"snapshot")?FrameKind::snapshot:FrameKind::malformed;
         case StreamWire::binance_stream:
             if (id) {
                 if (!eq(id,r.request_id)) return FrameKind::unrelated;

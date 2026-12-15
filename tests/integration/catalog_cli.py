@@ -35,7 +35,7 @@ def main():
     result = run(executable, "--check-catalog-set", root)
     check(result["exchange_count"] == 5 and result["documented_operations"] == count + 14,
           "catalog set counts")
-    check(result["documented_streams"] == 8 and result["protocol_profiles"] == 39 and result["documented_rpc"] == 1, "protocol counts")
+    check(result["documented_streams"] == 28 and result["protocol_profiles"] == 39 and result["documented_rpc"] == 1, "protocol counts")
     check(result["executable_operations"] == 0 and result["activated"] is False,
           "inspection must not activate anything")
     check(result["live_verified_operations"] == sum(row["status"] == "LIVE_VERIFIED" for row in review["records"]), "reviewed live evidence")

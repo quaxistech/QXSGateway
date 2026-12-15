@@ -2252,5 +2252,110 @@
     "verified_at": "2026-12-15",
     "status": "DOCUMENTED",
     "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+  },
+  {
+    "id": "bitget.uta.user.sub-account.agent-create",
+    "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+  },
+  {
+    "id": "bitget.uta.user.create-sub-api",
+    "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+  },
+  {
+    "id": "bitget.uta.user.delete-sub-api",
+    "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+  },
+  {
+    "id": "bitget.uta.user.update-sub-api",
+    "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+  },
+  {
+    "id": "bitget.uta.broker.create-sub-apikey",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+  },
+  {
+    "id": "bitget.uta.broker.delete-sub-apikey",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+  },
+  {
+    "id": "bitget.uta.broker.query-sub-apikey",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+  },
+  {
+    "id": "bitget.uta.broker.modify-sub-apikey",
+    "source": "https://www.bitget.com/docs/catalog/broker/broker",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+  },
+  {
+    "id": "bitget.uta.user.create-custody-sub-api",
+    "source": "https://www.bitget.com/docs/catalog/custody/custody",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+  },
+  {
+    "id": "bitget.uta.p2p.ad-create",
+    "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+  },
+  {
+    "id": "bitget.uta.p2p.ad-operate",
+    "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+  },
+  {
+    "id": "bitget.uta.p2p.ad-update",
+    "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+  },
+  {
+    "id": "bitget.uta.p2p.order-pay",
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+  },
+  {
+    "id": "bitget.uta.p2p.order-release",
+    "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+  },
+  {
+    "id": "bitget.uta.tax.records",
+    "source": "https://www.bitget.com/docs/catalog/tax/tax-records",
+    "verified_at": "2026-12-15",
+    "status": "DOCUMENTED",
+    "reason": "Dedicated tax key and account binding proof; no fallback to trading keys."
   }
 ]

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "note": {
+      "maxLength": 50,
+      "minLength": 0,
+      "type": "string"
+    },
+    "passphrase": {
+      "maxLength": 32,
+      "minLength": 8,
+      "type": "string"
+    },
+    "username": {
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "username",
+    "passphrase"
+  ],
+  "type": "object"
+}

@@ -50,7 +50,7 @@ class R11(unittest.TestCase):
     def test_boundaries(self):
         management_writes={'bitget.uta.account.repay','bitget.uta.account.set-margin','bitget.uta.loan.borrow','bitget.uta.loan.repay','bitget.uta.loan.revise-pledge','bitget.uta.earn.cashplus.redeem','bitget.uta.earn.cashplus.subscribe','bitget.uta.earn.elite-subscribe','bitget.uta.earn.elite-redeem','bitget.uta.earn.savings.redeem','bitget.uta.earn.savings.subscribe','bitget.uta.earn.sharkfin.subscribe'}
         for o in self.ops.values():
-            if o['effect']=='write':self.assertEqual((o['permissions'],o['pagination'],o['retry']),(['uta_mgt_write' if o['id'] in management_writes else 'uta_trade_write'],'none','none'))
+            if o['effect']=='write' and not o['id'].startswith('bitget.uta.p2p.'):self.assertEqual((o['permissions'],o['pagination'],o['retry']),(['uta_mgt_write' if o['id'] in management_writes else 'uta_trade_write'],'none','none'))
         # Исторические девять lead GET сохраняют исходные права. Новые
         # follower/lead mutations проверяются независимо в r18.
         lead=[o for o in self.ops.values() if o['id'].startswith('bitget.uta.copy.futures.') and o['effect']=='read'];self.assertEqual(len(lead),9)

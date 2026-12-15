@@ -25,6 +25,106 @@
       "id": "bitget.uta.sbe.public-trade",
       "profile": "uta-sbe",
       "channel": "publicTrade"
+    },
+    {
+      "id": "bitget.uta.ws.books",
+      "profile": "uta-ws-public",
+      "channel": "books"
+    },
+    {
+      "id": "bitget.uta.ws.books1",
+      "profile": "uta-ws-public",
+      "channel": "books1"
+    },
+    {
+      "id": "bitget.uta.ws.books5",
+      "profile": "uta-ws-public",
+      "channel": "books5"
+    },
+    {
+      "id": "bitget.uta.ws.books50",
+      "profile": "uta-ws-public",
+      "channel": "books50"
+    },
+    {
+      "id": "bitget.uta.ws.rpi-books",
+      "profile": "uta-ws-public",
+      "channel": "rpi-books"
+    },
+    {
+      "id": "bitget.uta.ws.rpi-books1",
+      "profile": "uta-ws-public",
+      "channel": "rpi-books1"
+    },
+    {
+      "id": "bitget.uta.ws.rpi-books5",
+      "profile": "uta-ws-public",
+      "channel": "rpi-books5"
+    },
+    {
+      "id": "bitget.uta.ws.rpi-books50",
+      "profile": "uta-ws-public",
+      "channel": "rpi-books50"
+    },
+    {
+      "id": "bitget.uta.ws.kline",
+      "profile": "uta-ws-public",
+      "channel": "kline"
+    },
+    {
+      "id": "bitget.uta.ws.public-trade",
+      "profile": "uta-ws-public",
+      "channel": "publicTrade"
+    },
+    {
+      "id": "bitget.uta.ws.funding-rate",
+      "profile": "uta-ws-public",
+      "channel": "funding-rate"
+    },
+    {
+      "id": "bitget.uta.ws.instruments",
+      "profile": "uta-ws-public",
+      "channel": "instruments"
+    },
+    {
+      "id": "bitget.uta.ws.liquidation",
+      "profile": "uta-ws-public",
+      "channel": "liquidation"
+    },
+    {
+      "id": "bitget.uta.ws.margin-coins",
+      "profile": "uta-ws-public",
+      "channel": "margin-coins"
+    },
+    {
+      "id": "bitget.uta.ws.margin-loan",
+      "profile": "uta-ws-public",
+      "channel": "margin-loan"
+    },
+    {
+      "id": "bitget.uta.ws.open-interest-limit",
+      "profile": "uta-ws-public",
+      "channel": "open-interest-limit"
+    },
+    {
+      "id": "bitget.uta.ws.position-tier",
+      "profile": "uta-ws-public",
+      "channel": "position-tier"
+    },
+    {
+      "id": "bitget.uta.ws.reality-fills",
+      "profile": "uta-ws-public",
+      "channel": "reality-fills"
+    },
+    {
+      "id": "bitget.uta.ws.reality-orderbook",
+      "profile": "uta-ws-public",
+      "channel": "reality-orderbook"
+    },
+    {
+      "id": "bitget.uta.ws.reality-orderbook-segmented",
+      "profile": "uta-ws-public",
+      "channel": "reality-orderbook-segmented"
     }
   ],
   "rpcs": []

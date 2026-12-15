@@ -1,0 +1,9 @@
+{
+  "note": "Fixture",
+  "passphrase": "FixturePassphrase123",
+  "permissionType": "read_only",
+  "permissions": [
+    "uta_trade"
+  ],
+  "subUid": "101"
+}

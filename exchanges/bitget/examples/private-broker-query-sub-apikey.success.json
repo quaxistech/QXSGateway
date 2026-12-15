@@ -1,0 +1,18 @@
+{
+  "code": "00000",
+  "data": {
+    "apiKey": "bg_12345678910",
+    "ipList": null,
+    "label": "338040211757111_test01",
+    "permList": [
+      "uta_mgt",
+      "uta_trade",
+      "withdraw"
+    ],
+    "permType": "read_write",
+    "secretKey": "12345678910d3",
+    "subUid": "12345678910"
+  },
+  "msg": "success",
+  "requestTime": 1767151739925
+}

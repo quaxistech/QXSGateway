@@ -50,10 +50,10 @@ namespace quaxis::gateway::execution {
         struct Channel {
             std::uint64_t id=0,session=0,epoch=1,sequence=0;
             cat::Revision::Ptr revision;
-            std::string operation,symbol,instrument_type;
+            std::string operation,symbol,instrument_type,interval;
             cat::StreamData data=cat::StreamData::snapshot;
             std::optional<std::uint64_t> upstream_sequence;
-            bool resync_requested=false;
+            bool resync_requested=false,json_first_delta=false;
             std::size_t binary_failures=0;
             cat::ProtocolProfile profile;
             std::optional<cat::PreparedStream> stream;
@@ -68,6 +68,8 @@ namespace quaxis::gateway::execution {
             std::vector<cat::CapacityClaim> held;
             Clock::time_point due{},deadline{},empty_since{},last_data{},signing_deadline{};
             std::size_t failures=0;
+            Clock::time_point proof_deadline{};
+            std::stop_source proof_stop;
             bool is_rpc=false,stale_reported=false,connect_blocked=false;
             Status last_failure=Status::ok;
         };
@@ -135,7 +137,7 @@ namespace quaxis::gateway::execution {
             ch.resync_requested=true;ch.upstream_sequence.reset();
             publish(ch,StreamState::resync_required,Status::resync_required);
         }
-        void end(Channel& ch,Status status){publish(ch,StreamState::unavailable,status,true);ch.stage=Stage::done;}
+        void end(Channel& ch,Status status){(void)ch.proof_stop.request_stop();publish(ch,StreamState::unavailable,status,true);ch.stage=Stage::done;}
         void deliver(Channel& ch,std::string bytes,Status status,Clock::time_point now,bool binary=false){
             // RPC outcome may still be needed by the durable worker after
             // revocation. Private stream data must never be queued then.
@@ -190,7 +192,7 @@ namespace quaxis::gateway::execution {
             auto& s=it->second;(void)s.provision_stop.request_stop();record(s,"stopped");finish_ticket(s.connect_ticket);for(auto& [token,ticket]:s.tickets){(void)token;finish_ticket(ticket);}
             // Connection-scoped rate counters safely retired only after stop.
             if(!limiter->retire_connection(s.context))throw std::runtime_error("quota retirement");
-            for(auto& [cid,ch]:channels){(void)cid;if(ch.session!=id)continue;ch.session=0;ch.held.clear();ch.stream.reset();ch.rpc.reset();ch.wire.reset();ch.signing_deadline={};ch.upstream_sequence.reset();ch.resync_requested=false;
+            for(auto& [cid,ch]:channels){(void)cid;if(ch.session!=id)continue;ch.session=0;ch.held.clear();ch.stream.reset();ch.rpc.reset();ch.wire.reset();ch.signing_deadline={};ch.proof_deadline={};(void)ch.proof_stop.request_stop();ch.proof_stop=std::stop_source{};ch.upstream_sequence.reset();ch.resync_requested=false;
                 if(ch.stage==Stage::done||ch.consumers.empty()){ch.stage=Stage::done;continue;}
                 if(ch.last_failure==Status::ok)ch.last_failure=Status::unavailable;
                 if(ch.is_rpc||(!s.planned_renewal&&++ch.failures>options.max_reconnects)||ch.epoch==UINT64_MAX){end(ch,ch.last_failure);continue;}
@@ -304,14 +306,15 @@ namespace quaxis::gateway::execution {
             }
             if(frame==WsFrameClass::nack){++stats.nacks;++operations.at(ch.operation).nacks;end(ch,Status::exchange_rejected);close(s,"trusted_nack",Status::exchange_rejected);return true;}
             if(frame==WsFrameClass::ack){
-                if(ch.stage==Stage::pending){++stats.subscribe_acks;++operations.at(ch.operation).subscribe_acks;ch.stage=Stage::syncing;ch.deadline=now+options.snapshot_timeout;publish(ch,StreamState::syncing);}
+                if(ch.stage==Stage::pending){++stats.subscribe_acks;++operations.at(ch.operation).subscribe_acks;ch.stage=ch.trusted->quiet_events?Stage::live:Stage::syncing;ch.deadline=now+options.snapshot_timeout;publish(ch,ch.trusted->quiet_events?StreamState::live:StreamState::syncing);}
                 else if(ch.stage==Stage::removing){++stats.unsubscribe_acks;++operations.at(ch.operation).unsubscribe_acks;ch.held.clear();ch.wire.reset();ch.session=0;ch.stage=ch.consumers.empty()?Stage::done:Stage::waiting;ch.due=now;
                     if(ch.stage==Stage::waiting){if(ch.epoch==UINT64_MAX){end(ch,Status::resync_required);return true;}++ch.epoch;ch.sequence=0;publish(ch,StreamState::syncing);}}
                 return true;
             }
             if(frame==WsFrameClass::snapshot||frame==WsFrameClass::event){
                 if(ch.stage!=Stage::syncing&&ch.stage!=Stage::live)return true;
-                if(ch.stage==Stage::syncing)++operations.at(ch.operation).snapshots;
+                if(ch.stage==Stage::syncing&&frame!=WsFrameClass::snapshot&&!ch.trusted->quiet_events)return true;
+                if(ch.sequence==0){if(frame==WsFrameClass::snapshot)++operations.at(ch.operation).snapshots;else ++operations.at(ch.operation).first_events;}
                 ch.stage=Stage::live;ch.last_failure=Status::ok;ch.stale_reported=false;
                 if(now-s.opened>=60s)ch.failures=0;
                 deliver(ch,std::move(event.bytes),Status::ok,now,!event.text);return true;
@@ -319,6 +322,14 @@ namespace quaxis::gateway::execution {
             close(s,"trusted_protocol_error",Status::protocol_error);return true;
         }
         bool trusted_send(Session& s,Channel& ch,Clock::time_point now,bool remove){
+            // Login/connect and rate waits can outlive a previously cached UID proof.
+            if(!remove&&ch.binding&&ch.binding->preflight){
+                if(ch.proof_deadline==Clock::time_point{})ch.proof_deadline=ch.is_rpc?ch.deadline:now+options.ack_timeout;
+                auto proof=ch.binding->preflight(ch.proof_deadline,ch.proof_stop.get_token());
+                if(!proof){end(ch,proof.error());return false;}
+                if(!*proof)return false;
+                ch.proof_deadline={};
+            }
             auto plan=cat::quota_plan(ch.profile.quotas,ch.is_rpc?cat::QuotaAction::rpc:
                 remove?cat::QuotaAction::unsubscribe:cat::QuotaAction::subscribe);
             if(!plan||(ch.is_rpc&&!plan->acquire.empty())){end(ch,Status::unsupported_operation);return false;}
@@ -431,6 +442,7 @@ namespace quaxis::gateway::execution {
                 if(!ch.stream)continue;
                 const auto f=cat::classify_stream_frame(*ch.stream,*parsed);
                 if(f==cat::FrameKind::unrelated)continue;
+                if(f==cat::FrameKind::ignored)return;
                 if(f==cat::FrameKind::malformed){record(s,"malformed_stream_frame",&ch);close(s,"protocol_error",Status::schema_mismatch);return;}
                 if(f==cat::FrameKind::nack){++stats.nacks;++operations.at(ch.operation).nacks;record(s,"nack",&ch);end(ch,Status::exchange_rejected);close(s,"subscription_rejected",Status::exchange_rejected);return;}
                 if(f==cat::FrameKind::ack){
@@ -438,11 +450,26 @@ namespace quaxis::gateway::execution {
                         if(ch.stage==Stage::waiting){if(ch.epoch==UINT64_MAX){end(ch,Status::resync_required);return;}++ch.epoch;ch.sequence=0;publish(ch,StreamState::syncing);}}
                     else if(ch.stage==Stage::pending){++stats.subscribe_acks;++operations.at(ch.operation).subscribe_acks;record(s,"subscribe_ack",&ch);ch.stage=Stage::syncing;ch.deadline=now+options.snapshot_timeout;publish(ch,StreamState::syncing);}
                     return;}
-                if(f==cat::FrameKind::snapshot&&(ch.stage==Stage::syncing||ch.stage==Stage::live)){
-                    if(ch.stage==Stage::syncing){++operations.at(ch.operation).snapshots;record(s,"first_snapshot",&ch);}
+                if((f==cat::FrameKind::snapshot||f==cat::FrameKind::event||f==cat::FrameKind::delta)&&
+                    !ch.resync_requested&&(ch.stage==Stage::syncing||ch.stage==Stage::live)){
+                    if(ch.data==cat::StreamData::delta){
+                        const auto seq=cat::bitget_depth_sequence(*parsed);
+                        const bool accepted=seq&&((f==cat::FrameKind::snapshot&&seq->second==0&&(!ch.upstream_sequence||seq->first>*ch.upstream_sequence))||
+                            (f==cat::FrameKind::delta&&ch.upstream_sequence&&seq->first>*ch.upstream_sequence&&
+                             (seq->second==*ch.upstream_sequence||(ch.json_first_delta&&seq->second<*ch.upstream_sequence))));
+                        if(!accepted){
+                            record(s,"json_sequence_or_kind_mismatch",&ch);
+                            if(++ch.binary_failures>options.max_reconnects){end(ch,Status::resync_required);close(s,"json_resync_exhausted",Status::resync_required);return;}
+                            request_resync(ch);return;
+                        }
+                        ch.upstream_sequence=seq->first;ch.json_first_delta=f==cat::FrameKind::snapshot;ch.binary_failures=0;
+                    }else if(f==cat::FrameKind::delta)return;
+                    if(ch.stage==Stage::syncing){
+                        if(f==cat::FrameKind::event){++operations.at(ch.operation).first_events;record(s,"first_event",&ch);}
+                        else{++operations.at(ch.operation).snapshots;record(s,"first_snapshot",&ch);}
+                    }
                     ch.stage=Stage::live;ch.stale_reported=false;ch.last_failure=Status::ok;if(now-s.opened>=60s)ch.failures=0;deliver(ch,std::move(raw),Status::ok,now);return;}
-                // Data before ACK is deliberately not delivered. Event/delta
-                // channels are not enabled until integrity/bootstrap hooks exist.
+                // Data before ACK or during resync is never delivered.
                 return;
             }
             ++stats.unmatched_frames;
@@ -545,6 +572,13 @@ namespace quaxis::gateway::execution {
         }
         void attach(Channel& ch,Clock::time_point now){
             if(ch.session||ch.due>now||ch.consumers.empty()||ch.stage!=Stage::waiting)return;
+            if(ch.binding&&ch.binding->preflight){
+                if(ch.proof_deadline==Clock::time_point{})ch.proof_deadline=ch.is_rpc?ch.deadline:now+options.ack_timeout;
+                auto proof=ch.binding->preflight(ch.proof_deadline,ch.proof_stop.get_token());
+                if(!proof){end(ch,proof.error());return;}
+                if(!*proof)return;
+                ch.proof_deadline={};
+            }
             const auto& id=ch.revision->exchange();
             auto channel_limit=options.max_channels_per_session;
             if(!ch.is_rpc){auto plan=cat::quota_plan(ch.profile.quotas,cat::QuotaAction::subscribe);if(!plan){end(ch,Status::unsupported_operation);return;}
@@ -614,7 +648,7 @@ namespace quaxis::gateway::execution {
                     continue;
                 }
                 if(ch.is_rpc&&now>=ch.deadline){end(ch,Status::timeout);continue;}
-                if(ch.consumers.empty()&&!ch.session){ch.stage=Stage::done;continue;}
+                if(ch.consumers.empty()&&!ch.session){(void)ch.proof_stop.request_stop();ch.stage=Stage::done;continue;}
                 if(ch.consumers.empty()&&ch.stage==Stage::waiting){ch.stage=Stage::done;continue;}
                 if(!ch.session)attach(ch,now);
                 auto it=sessions.find(ch.session);if(it==sessions.end()||!it->second.open||it->second.closing)continue;
@@ -623,11 +657,11 @@ namespace quaxis::gateway::execution {
                 // Snapshot freshness != transport liveness. Изменяем статус,
                 // но не создаём reconnect storm в тихом рынке. Новый snapshot
                 // снова делает канал LIVE; heartbeat имеет отдельный таймер.
-                if(!ch.is_rpc&&!ch.consumers.empty()&&((ch.stage==Stage::syncing&&now>=ch.deadline)||
+                if(!ch.is_rpc&&!(ch.trusted&&ch.trusted->quiet_events)&&!ch.consumers.empty()&&((ch.stage==Stage::syncing&&now>=ch.deadline)||
                     (ch.stage==Stage::live&&now-ch.last_data>=options.snapshot_timeout))){
                     if(!ch.stale_reported){record(s,ch.stage==Stage::syncing?"snapshot_timeout":"snapshot_stale",&ch);ch.stale_reported=true;}
-                    if(ch.profile.binary_decoder&&ch.data==cat::StreamData::delta){
-                        if(ch.stage==Stage::syncing){close(s,"binary_snapshot_timeout",Status::timeout);continue;}
+                    if(ch.data==cat::StreamData::delta){
+                        if(ch.stage==Stage::syncing){close(s,"depth_snapshot_timeout",Status::timeout);continue;}
                         request_resync(ch);
                     }else publish(ch,StreamState::stale,Status::unavailable);
                 }
@@ -675,8 +709,8 @@ namespace quaxis::gateway::execution {
                 auto p=cat::prepare_rpc(ch.revision->protocols(),op,ch.params,1);if(!p)return std::unexpected(Status::invalid_request);ch.profile=p->profile;
             }else{auto r=snapshot->resolve_stream(op);if(!r)return std::unexpected(Status::unsupported_operation);ch.revision=r->revision;
                 auto p=cat::prepare_stream(ch.revision->protocols(),op,ch.params,cat::StreamCommand::subscribe,{1,utc_seconds()});if(!p)return std::unexpected(Status::invalid_request);
-                if(p->rule.data!=cat::StreamData::snapshot&&!p->profile.binary_decoder)return std::unexpected(Status::unsupported_operation);
-                ch.symbol=p->symbol;ch.instrument_type=p->instrument_type;ch.data=p->rule.data;ch.profile=p->profile;}
+                if(p->rule.data!=cat::StreamData::snapshot&&!p->profile.binary_decoder&&p->rule.wire!=cat::StreamWire::bitget_args)return std::unexpected(Status::unsupported_operation);
+                ch.symbol=p->symbol;ch.instrument_type=p->instrument_type;ch.interval=p->interval;ch.data=p->rule.data;ch.profile=p->profile;}
             if(ch.profile.environment!=Environment::live||ch.profile.auth!=cat::SessionAuth::none||ch.profile.access!=Access::public_data||
                 (ch.profile.encoding!=cat::FrameEncoding::json&&ch.profile.encoding!=cat::FrameEncoding::gzip_json&&
                     !(ch.profile.encoding==cat::FrameEncoding::json_sbe&&ch.profile.binary_decoder&&!rpc)))return std::unexpected(Status::unsupported_operation);
@@ -705,7 +739,7 @@ namespace quaxis::gateway::execution {
             // Validate before allocating consumer or connecting. This call
             // only compiles unsigned parameters, never dispatches anything.
             auto prepared=contract->second.prepare(raw,1,false);if(!prepared)return std::unexpected(prepared.error());
-            Channel ch;ch.operation=op;ch.symbol=std::string(raw);ch.raw_params=raw;ch.revision=std::move(revision);
+            Channel ch;ch.operation=op;ch.symbol=params->as_object().empty()?"{}":std::string(raw);ch.raw_params=raw;ch.revision=std::move(revision);
             ch.profile=*profile;
             if(ch.profile.endpoint.empty())ch.profile.endpoint=binding->provisioned_endpoint;
             ch.trusted=&contract->second;ch.binding=std::move(binding);ch.is_rpc=id.kind==OperationKind::websocket_rpc;ch.deadline=deadline;
@@ -718,7 +752,7 @@ namespace quaxis::gateway::execution {
             if(consumers.size()>=options.max_consumers||static_cast<std::size_t>(std::ranges::count_if(consumers,[principal](const auto& p){return p.second.principal==principal;}))>=options.max_per_principal||next_id>=UINT64_MAX-2)return std::unexpected(Status::overloaded);
             // Same snapshot stream shares exactly one upstream subscription;
             // no reuse of terminal or removing channels until ACK received.
-            auto found=channels.end();if(!rpc)found=std::ranges::find_if(channels,[&](const auto& p){const auto& old=p.second;return !old.is_rpc&&old.operation==ch.operation&&old.symbol==ch.symbol&&old.instrument_type==ch.instrument_type&&old.trusted==ch.trusted&&
+            auto found=channels.end();if(!rpc)found=std::ranges::find_if(channels,[&](const auto& p){const auto& old=p.second;return !old.is_rpc&&old.operation==ch.operation&&old.symbol==ch.symbol&&old.instrument_type==ch.instrument_type&&old.interval==ch.interval&&old.trusted==ch.trusted&&
                 ((!old.binding&&!ch.binding)||(old.binding&&ch.binding&&same_binding(*old.binding,*ch.binding)))&&old.stage!=Stage::done;});
             if(found==channels.end()){
                 if(channels.size()>=options.max_consumers+options.max_sessions*options.max_channels_per_session)return std::unexpected(Status::overloaded);

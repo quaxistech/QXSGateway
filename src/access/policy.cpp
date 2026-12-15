@@ -89,9 +89,12 @@ namespace quaxis::gateway::access {
                 const auto& a=item.as_object();fields(a,{"ref","account"});auto id=identifier(a,"account");require(p.accounts_.accounts_.contains(id));require(p.accounts_.refs_.emplace(identifier(a,"ref"),id).second);
             }
             for(const auto& item:array(o,"credentials",8192)){
-                const auto& a=item.as_object();fields(a,{"id","account","generation","file","effects"});
+                const auto& a=item.as_object();fields(a,{"id","account","generation","file","effects","tax_only"});
                 Credential c;c.id=identifier(a,"id");c.account=identifier(a,"account");c.generation=number(a.at("generation"),UINT64_MAX);c.file=absolute(get(a,"file"));
-                require(c.generation>0&&p.accounts_.accounts_.contains(c.account));for(const auto& v:array(a,"effects",6))require(c.effects.insert(effect(str(v))).second);require(!c.effects.empty());require(p.credentials_.credentials_.emplace(c.id,c).second);
+                require(c.generation>0&&p.accounts_.accounts_.contains(c.account));for(const auto& v:array(a,"effects",6))require(c.effects.insert(effect(str(v))).second);require(!c.effects.empty());
+                if(const auto* tax=a.if_contains("tax_only")){require(tax->is_bool());c.tax_only=tax->as_bool();}
+                if(c.tax_only)require(c.effects.size()==1U&&c.effects.contains(Effect::read)&&p.accounts_.accounts_.at(c.account).exchange=="bitget");
+                require(p.credentials_.credentials_.emplace(c.id,c).second);
             }
             std::set<std::string> tokens,certificates;std::set<std::uint32_t> default_uids,token_uids;
             for(const auto& item:array(o,"principals",256)){
@@ -104,7 +107,7 @@ namespace quaxis::gateway::access {
                 else if(id.uid)require(!token_uids.contains(*id.uid)&&default_uids.insert(*id.uid).second);
                 if(const auto* v=a.if_contains("admin")){require(v->is_bool());id.admin=v->as_bool();}
                 for(const auto& g:array(a,"grants",4096)){
-                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs","target_uids","withdrawal_destinations"});
+                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs","target_uids","withdrawal_destinations","target_key_hashes"});
                     Grant v{identifier(go,"operation"),optional(go,"account_ref"),optional(go,"credential"),effect(get(go,"effect"))};
                     if(v.account_ref.empty())require(v.credential.empty()&&v.effect==Effect::read);
                     else{const auto ref=p.accounts_.refs_.find(v.account_ref);const auto cred=p.credentials_.credentials_.find(v.credential);require(ref!=p.accounts_.refs_.end()&&cred!=p.credentials_.credentials_.end()&&cred->second.account==ref->second&&cred->second.effects.contains(v.effect));}
@@ -133,11 +136,12 @@ namespace quaxis::gateway::access {
                         }
                     }
                     if(const auto* targets=go.if_contains("target_uids")){
-                        require(v.effect==Effect::admin&&!v.account_ref.empty()&&
+                        require((v.effect==Effect::admin||v.effect==Effect::credential)&&!v.account_ref.empty()&&
                             (v.operation=="bitget.uta.account.adjust-account-mode"||v.operation=="bitget.uta.user.delete-sub"||
                              v.operation=="bitget.uta.user.freeze-sub"||v.operation=="bitget.uta.account.add-groups-members"||
                              v.operation=="bitget.uta.account.remove-groups-members"||v.operation=="bitget.uta.user.set-rate-limit-quota"||
-                             v.operation=="bitget.uta.broker.modify-sub"||v.operation=="bitget.uta.broker.modify-subaccount-email"||v.operation=="bitget.uta.broker.sub-deposit-address"||v.operation=="bitget.uta.account.sub-deposit-address"));
+                             v.operation=="bitget.uta.broker.modify-sub"||v.operation=="bitget.uta.broker.modify-subaccount-email"||v.operation=="bitget.uta.broker.sub-deposit-address"||v.operation=="bitget.uta.account.sub-deposit-address"||
+                             (v.effect==Effect::credential&&(v.operation=="bitget.uta.user.create-sub-api"||v.operation=="bitget.uta.user.create-custody-sub-api"||v.operation=="bitget.uta.broker.create-sub-apikey"||v.operation=="bitget.uta.broker.modify-sub-apikey"||v.operation=="bitget.uta.broker.delete-sub-apikey"||v.operation=="bitget.uta.broker.query-sub-apikey"))));
                         const auto* owner=p.accounts_.resolve(v.account_ref);
                         require(owner&&owner->id==owner->master&&owner->exchange=="bitget"&&owner->profile=="uta-v3"&&
                             targets->is_array()&&!targets->as_array().empty()&&targets->as_array().size()<=4096U);
@@ -146,6 +150,16 @@ namespace quaxis::gateway::access {
                             require(uid!=owner->uid&&std::ranges::any_of(p.accounts_.accounts_,[&](const auto& entry){
                                 const auto& child=entry.second;return child.uid==uid&&child.master==owner->id&&child.exchange==owner->exchange&&
                                     child.environment==owner->environment&&child.profile==owner->profile;})&&v.target_uids.emplace(uid).second);
+                        }
+                    }
+                    if(const auto* keys=go.if_contains("target_key_hashes")){
+                        require(v.effect==Effect::credential&&!v.account_ref.empty()&&
+                            (v.operation=="bitget.uta.user.update-sub-api"||v.operation=="bitget.uta.user.delete-sub-api"||
+                             v.operation=="bitget.uta.broker.modify-sub-apikey"||v.operation=="bitget.uta.broker.delete-sub-apikey"));
+                        const auto* owner=p.accounts_.resolve(v.account_ref);require(owner&&owner->id==owner->master&&owner->exchange=="bitget"&&owner->profile=="uta-v3");
+                        require(keys->is_array()&&!keys->as_array().empty()&&keys->as_array().size()<=4096U);
+                        for(const auto& item_key:keys->as_array()){
+                            const auto h=str(item_key);require(h.size()==64U&&std::ranges::all_of(h,[](char c){return (c>='0'&&c<='9')||(c>='a'&&c<='f');})&&v.target_key_hashes.emplace(h).second);
                         }
                     }
                     if(const auto* destinations=go.if_contains("withdrawal_destinations")){
@@ -212,6 +226,11 @@ namespace quaxis::gateway::access {
             if(op.access!=Access::private_account||ref.empty())break;
             const auto* a=accounts_.resolve(ref);const auto* c=credentials_.find(g.credential);
             if(!a||!c||a->exchange!=op.exchange||(a->profile!=op.profile&&!a->additional_profiles.contains(op.profile))||a->environment!=op.environment||c->account!=a->id||!c->effects.contains(op.effect))break;
+            // Операции с ключами разрешены только локальному администратору,
+            // даже если другой principal получил ошибочный credential grant.
+            if(op.exchange=="bitget"&&op.effect==Effect::credential&&(!p->admin||!p->uid))break;
+            if(op.exchange=="bitget"&&((op.id=="bitget.uta.tax.records"&&!c->tax_only)||
+                (c->tax_only&&op.id!="bitget.uta.tax.records"&&op.id!="bitget.uta.account.info")))break;
             return Authorization{a,c,&g};
         }
         return std::unexpected(Status::access_denied);
@@ -228,7 +247,8 @@ namespace quaxis::gateway::access {
             for(const auto& g:p.grants){
                 const auto before=std::find_if(old->grants.begin(),old->grants.end(),[&](const Grant& entry){return entry.operation==g.operation&&entry.account_ref==g.account_ref&&entry.credential==g.credential&&entry.effect==g.effect;});
                 if(before==old->grants.end()||!std::includes(before->transfer_pairs.begin(),before->transfer_pairs.end(),g.transfer_pairs.begin(),g.transfer_pairs.end())||!std::includes(before->target_uids.begin(),before->target_uids.end(),g.target_uids.begin(),g.target_uids.end())||
-                    !std::includes(before->withdrawal_destinations.begin(),before->withdrawal_destinations.end(),g.withdrawal_destinations.begin(),g.withdrawal_destinations.end()))return false;
+                    !std::includes(before->withdrawal_destinations.begin(),before->withdrawal_destinations.end(),g.withdrawal_destinations.begin(),g.withdrawal_destinations.end())||
+                    !std::includes(before->target_key_hashes.begin(),before->target_key_hashes.end(),g.target_key_hashes.begin(),g.target_key_hashes.end()))return false;
             }
         }
         // Нельзя перепривязать стабильный account/credential ID или alias.
@@ -240,7 +260,7 @@ namespace quaxis::gateway::access {
         for(const auto& [key,a]:accounts_.accounts_)if(auto i=next.accounts_.accounts_.find(key);i!=next.accounts_.accounts_.end()&&!same_account(a,i->second))return false;
         for(const auto& [key,a]:accounts_.refs_)if(auto i=next.accounts_.refs_.find(key);i!=next.accounts_.refs_.end()&&a!=i->second)return false;
         for(const auto& [key,c]:credentials_.credentials_)if(auto i=next.credentials_.credentials_.find(key);i!=next.credentials_.credentials_.end()){
-            const auto& n=i->second;if(c.account!=n.account||n.generation<c.generation||(n.generation==c.generation&&n.file!=c.file)||!std::includes(c.effects.begin(),c.effects.end(),n.effects.begin(),n.effects.end()))return false;
+            const auto& n=i->second;if(c.account!=n.account||c.tax_only!=n.tax_only||n.generation<c.generation||(n.generation==c.generation&&n.file!=c.file)||!std::includes(c.effects.begin(),c.effects.end(),n.effects.begin(),n.effects.end()))return false;
             if(n.generation==c.generation&&c.material&&n.material&&!qxs::crypto::constant_time_equal(c.material->view(),n.material->view()))return false;
         }
         return true;

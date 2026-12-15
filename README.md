@@ -22,7 +22,7 @@ Diagnostic capture доступен только через
 
 **Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
 Границы и запуск — [docs/secure-execution.md](docs/secure-execution.md).
-Пять бирж, 336 REST (Bitget: 322), 8 WS, 1 WS RPC, 39 профилей. r19-fix1 принят как checkpoint `b8bdf961dcd9e268b741e856a5e429399f62edf4` (145 offline, 64 HTTP, 8 WS, 1 RPC); новый кандидат этапа 7: [Bitget r20 — стратегии, межаккаунтные операции, Broker и вывод](docs/bitget-stage7-r20.md). Этап 7 не принят.
+Пять бирж, 351 REST (Bitget: 337), 28 каталогизированных WS, 1 WS RPC, 39 профилей. Семь дополнительных приватных Bitget WS зарегистрированы в trusted runtime. r20 принят как checkpoint `0a4b9144b41a9e3f7e6dd0f5a19102946977c3c9` (148 offline, 64 HTTP, 8 WS, 1 RPC); новый кандидат этапа 7: [Bitget r21 — публичные JSON WebSocket](docs/bitget-stage7-r21.md). Этап 7 не принят.
 Принятый этап 5 — общий public WS manager поверх QXS::websocket, multiplexing,
 fan-out, ACK/snapshot, heartbeat, bounded gzip, reconnect/epoch, capacity leases,
 shared RateLimiter и public RPC correlation. Публичный build-tree target:
@@ -154,3 +154,7 @@ int main(int argc, char** argv) {
 Описание HTTP execution и граница приёмки: [docs/http-execution.md](docs/http-execution.md).
 
 Описание WebSocket execution и граница приёмки: [docs/ws-execution.md](docs/ws-execution.md).
+
+Bitget r22: [private UTA WebSocket contracts and unsubscribe drain](docs/bitget-stage7-r22.md).
+
+Bitget r23: [оставшиеся UTA REST-контракты, Reality WS и исправление публикации](docs/bitget-stage7-r23.md). Этап 7 не принят.

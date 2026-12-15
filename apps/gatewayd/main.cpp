@@ -354,6 +354,13 @@ namespace
         struct Probe {const char* id;const char* params;std::uint64_t a=0,b=0;std::optional<ex::WsPacket> first,second;bool done=false;bool binary=false;};
         std::vector<Probe> probes{
             {"bitget.uta.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"bitget.uta.ws.books",R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures"})",0,0,{},{},false},
+            {"bitget.uta.ws.books1",R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures"})",0,0,{},{},false},
+            {"bitget.uta.ws.books5",R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures"})",0,0,{},{},false},
+            {"bitget.uta.ws.books50",R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures"})",0,0,{},{},false},
+            {"bitget.uta.ws.public-trade",R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures"})",0,0,{},{},false},
+            {"bitget.uta.ws.kline",R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures","interval":"1m"})",0,0,{},{},false},
+            {"bitget.uta.ws.funding-rate",R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures"})",0,0,{},{},false},
             {"binance.spot.ws.book-ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
             {"bingx.swap.ws.depth5",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
             {"bybit.spot.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},

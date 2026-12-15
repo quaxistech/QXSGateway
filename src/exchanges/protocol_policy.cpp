@@ -67,11 +67,33 @@ namespace quaxis::gateway::exchanges
         // Same conservative IP pool as JSON WS, separate per-connection
         // counters. SBE is a codec, not a second connection manager.
         t.profiles.at("uta-sbe").quotas=t.profiles.at(id).quotas;
+        t.profiles.at("uta-ws-private").quotas=t.profiles.at(id).quotas;
+        quota(t,"uta-ws-private",QA::login,q,{{"bitget.uta.ws.login",conn,2,1,5s}});
         t.profiles.at("uta-sbe").binary_decoder=&bitget::route_sbe;
         stream(t,"bitget.uta.sbe.books50","uta-sbe","books50","https://www.bitget.com/docs/uta/websocket/sbe/sbe-depth50",W::bitget_args,S::upper_alnum,D::delta);
         stream(t,"bitget.uta.sbe.books1","uta-sbe","books1","https://www.bitget.com/docs/uta/websocket/sbe/sbe-bbo",W::bitget_args,S::upper_alnum);
         stream(t,"bitget.uta.sbe.public-trade","uta-sbe","publicTrade","https://www.bitget.com/docs/uta/websocket/sbe/sbe-trade",W::bitget_args,S::upper_alnum,D::event);
         stream(t,"bitget.uta.ws.ticker","uta-ws-public","ticker","https://www.bitget.com/docs/uta/websocket/public/Tickers-Channel",W::bitget_args,S::upper_alnum);
+        stream(t,"bitget.uta.ws.books","uta-ws-public","books","https://www.bitget.com/docs/uta/websocket/public/Order-Book-Channel",W::bitget_args,S::upper_alnum,D::delta);
+        stream(t,"bitget.uta.ws.books1","uta-ws-public","books1","https://www.bitget.com/docs/uta/websocket/public/Order-Book-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
+        stream(t,"bitget.uta.ws.books5","uta-ws-public","books5","https://www.bitget.com/docs/uta/websocket/public/Order-Book-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
+        stream(t,"bitget.uta.ws.books50","uta-ws-public","books50","https://www.bitget.com/docs/uta/websocket/public/Order-Book-Channel",W::bitget_args,S::upper_alnum,D::delta);
+        stream(t,"bitget.uta.ws.rpi-books","uta-ws-public","rpi-books","https://www.bitget.com/docs/uta/websocket/public/RPI-OrderBook-Channel",W::bitget_args,S::upper_alnum,D::delta);
+        stream(t,"bitget.uta.ws.rpi-books1","uta-ws-public","rpi-books1","https://www.bitget.com/docs/uta/websocket/public/RPI-OrderBook-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
+        stream(t,"bitget.uta.ws.rpi-books5","uta-ws-public","rpi-books5","https://www.bitget.com/docs/uta/websocket/public/RPI-OrderBook-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
+        stream(t,"bitget.uta.ws.rpi-books50","uta-ws-public","rpi-books50","https://www.bitget.com/docs/uta/websocket/public/RPI-OrderBook-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
+        stream(t,"bitget.uta.ws.kline","uta-ws-public","kline","https://www.bitget.com/docs/uta/websocket/public/Candlesticks-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.public-trade","uta-ws-public","publicTrade","https://www.bitget.com/docs/uta/websocket/public/New-Trades-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.funding-rate","uta-ws-public","funding-rate","https://www.bitget.com/docs/uta/websocket/public/Funding-Rate-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.instruments","uta-ws-public","instruments","https://www.bitget.com/docs/uta/websocket/public/Instruments-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.liquidation","uta-ws-public","liquidation","https://www.bitget.com/docs/uta/websocket/public/Liquidation-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.margin-coins","uta-ws-public","margin-coins","https://www.bitget.com/docs/uta/websocket/public/Margin-Coins-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.margin-loan","uta-ws-public","margin-loan","https://www.bitget.com/docs/uta/websocket/public/Margin-Loan-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.open-interest-limit","uta-ws-public","open-interest-limit","https://www.bitget.com/docs/uta/websocket/public/Open-Interest-Limit-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.position-tier","uta-ws-public","position-tier","https://www.bitget.com/docs/uta/websocket/public/Position-Tier-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.reality-fills","uta-ws-public","reality-fills","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-Fills-Channel",W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.reality-orderbook","uta-ws-public","reality-orderbook","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
+        stream(t,"bitget.uta.ws.reality-orderbook-segmented","uta-ws-public","reality-orderbook-segmented","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Segmented-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
         return t;
     }
     catalog::ProtocolTrust binance_protocols() {

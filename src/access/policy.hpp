@@ -21,6 +21,7 @@ namespace quaxis::gateway::access {
         std::filesystem::path file;
         std::set<Effect> effects;
         std::shared_ptr<const qxs::crypto::Secret> material; // immutable generation
+        bool tax_only=false; // Выделенный ключ Tax API, не торговый ключ.
     };
     struct WithdrawalDestination {
         std::string sub_uid,coin,method,chain,address,tag,inner_type,area_code;
@@ -37,6 +38,8 @@ namespace quaxis::gateway::access {
         std::set<std::string,std::less<>> target_uids{};
         // Exact per-operation destination allowlist, no wildcard/network fallback.
         std::set<WithdrawalDestination> withdrawal_destinations{};
+        // SHA-256 идентификатора целевого API key, никогда не secret/passphrase.
+        std::set<std::string,std::less<>> target_key_hashes{};
         bool operator==(const Grant&) const=default;
     };
     struct Identity {

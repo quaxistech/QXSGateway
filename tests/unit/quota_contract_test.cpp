@@ -61,7 +61,7 @@ namespace {
         const auto unsub=cat::prepare_stream(bg->protocols(),"bitget.uta.ws.ticker",bj::object{{"symbol","BTCUSDT"}},cat::StreamCommand::unsubscribe,{18,1700000000});
         check(unsub.has_value()&&unsub->quota.acquire.empty(),"unsubscribe holds lease until ack");
         const auto* private_profile=bg->protocols().profile("uta-ws-private");
-        check(private_profile&&!cat::quota_plan(private_profile->quotas,cat::QuotaAction::login),"unreviewed private action blocked");
+        check(private_profile&&cat::quota_plan(private_profile->quotas,cat::QuotaAction::login).has_value(),"reviewed private login quota");
     }
 }
 int main(int argc,char** argv) {

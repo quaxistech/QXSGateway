@@ -1,0 +1,172 @@
+{
+  "activated": false,
+  "format": 1,
+  "records": [
+    {
+      "fixture": "private-user-sub-account-agent-create",
+      "group": "account",
+      "hook": "external_credential",
+      "id": "bitget.uta.user.sub-account.agent-create",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery.",
+      "scope": "self",
+      "source_id": "subAccountsCreateAgentSubAccount",
+      "source_sha256": "5466fc5d7a49aea1a5570ef45336c21cab19d2cf8cdcb5d683a260887137f21a",
+      "wire_source": "https://www.bitget.com/docs/catalog/account/sub-accounts"
+    },
+    {
+      "fixture": "private-user-create-sub-api",
+      "group": "account",
+      "hook": "external_credential",
+      "id": "bitget.uta.user.create-sub-api",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery.",
+      "scope": "child",
+      "source_id": "subAccountsCreateSubAccountApiKey",
+      "source_sha256": "299d72415797e2b232ae143866f2157aeb1f6575da61b46dff40b9252412cc08",
+      "wire_source": "https://www.bitget.com/docs/catalog/account/sub-accounts"
+    },
+    {
+      "fixture": "private-user-delete-sub-api",
+      "group": "account",
+      "hook": "external_credential",
+      "id": "bitget.uta.user.delete-sub-api",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery.",
+      "scope": "key",
+      "source_id": "subAccountsDeleteSubAccountApiKey",
+      "source_sha256": "293750fe69c3f4d3de9794861eb07324825311e60e76e0e4b29508c8c491a0ed",
+      "wire_source": "https://www.bitget.com/docs/catalog/account/sub-accounts"
+    },
+    {
+      "fixture": "private-user-update-sub-api",
+      "group": "account",
+      "hook": "external_credential",
+      "id": "bitget.uta.user.update-sub-api",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery.",
+      "scope": "key",
+      "source_id": "subAccountsUpdateSubAccountApiKey",
+      "source_sha256": "9e078da065e3f54a874f4d4643c852515435dd849483c4bce0825e1e230a0000",
+      "wire_source": "https://www.bitget.com/docs/catalog/account/sub-accounts"
+    },
+    {
+      "fixture": "private-broker-create-sub-apikey",
+      "group": "broker",
+      "hook": "external_credential",
+      "id": "bitget.uta.broker.create-sub-apikey",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery.",
+      "scope": "child",
+      "source_id": "brokerCreateSubaccountApikey",
+      "source_sha256": "23160641595e7787d87ed111a5b99c8bd1f609313c08852b931078a70d4deee7",
+      "wire_source": "https://www.bitget.com/docs/catalog/broker/broker"
+    },
+    {
+      "fixture": "private-broker-delete-sub-apikey",
+      "group": "broker",
+      "hook": "external_credential",
+      "id": "bitget.uta.broker.delete-sub-apikey",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery.",
+      "scope": "child_key",
+      "source_id": "brokerDeleteSubaccountApikey",
+      "source_sha256": "2416f76a6a1b9bcd590e5b87ade25215426a204c2bd21b9b08a00ddc36e40bcb",
+      "wire_source": "https://www.bitget.com/docs/catalog/broker/broker"
+    },
+    {
+      "fixture": "private-broker-query-sub-apikey",
+      "group": "broker",
+      "hook": "external_get_credential",
+      "id": "bitget.uta.broker.query-sub-apikey",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery.",
+      "scope": "child",
+      "source_id": "brokerGetSubaccountApikey",
+      "source_sha256": "5783439738cc7420060758b6c5000d152218edd014cde246cdff44ced5b6813f",
+      "wire_source": "https://www.bitget.com/docs/catalog/broker/broker"
+    },
+    {
+      "fixture": "private-broker-modify-sub-apikey",
+      "group": "broker",
+      "hook": "external_credential",
+      "id": "bitget.uta.broker.modify-sub-apikey",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery.",
+      "scope": "child_key",
+      "source_id": "brokerModifySubaccountApikey",
+      "source_sha256": "edd824e87c183251e35321bb5cb025904ad5d1ae7f0d0a11578a9f9e31fdf9c3",
+      "wire_source": "https://www.bitget.com/docs/catalog/broker/broker"
+    },
+    {
+      "fixture": "private-user-create-custody-sub-api",
+      "group": "custody",
+      "hook": "external_credential",
+      "id": "bitget.uta.user.create-custody-sub-api",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery.",
+      "scope": "child",
+      "source_id": "custodyCreateCustodySubApi",
+      "source_sha256": "c383e08aed742de57a2b30302c24c1061ded2dd18c1c5701c1614577d64db758",
+      "wire_source": "https://www.bitget.com/docs/catalog/custody/custody"
+    },
+    {
+      "fixture": "private-p2p-ad-create",
+      "group": "p2p",
+      "hook": "external_query_write",
+      "id": "bitget.uta.p2p.ad-create",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed).",
+      "scope": "self",
+      "source_id": "p2pAdManagementCreateAd",
+      "source_sha256": "122294cbcbbb7cb8751f649f6b338dbf73b10e85f1f950b25e0515407a3a00cc",
+      "wire_source": "https://www.bitget.com/docs/catalog/p2p/ad-management"
+    },
+    {
+      "fixture": "private-p2p-ad-operate",
+      "group": "p2p",
+      "hook": "external_query_write",
+      "id": "bitget.uta.p2p.ad-operate",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed).",
+      "scope": "self",
+      "source_id": "p2pAdManagementOperateAd",
+      "source_sha256": "35f9e76f8e1ad03299036ec71f0f6168c3b45a189448d0688610a1d694c193b1",
+      "wire_source": "https://www.bitget.com/docs/catalog/p2p/ad-management"
+    },
+    {
+      "fixture": "private-p2p-ad-update",
+      "group": "p2p",
+      "hook": "external_query_write",
+      "id": "bitget.uta.p2p.ad-update",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed).",
+      "scope": "self",
+      "source_id": "p2pAdManagementUpdateAd",
+      "source_sha256": "6ed534eec8c45d87cb0d5a0deaf702683f976e687debda8a668275b4c74fd54d",
+      "wire_source": "https://www.bitget.com/docs/catalog/p2p/ad-management"
+    },
+    {
+      "fixture": "private-p2p-order-pay",
+      "group": "p2p",
+      "hook": "external_query_write",
+      "id": "bitget.uta.p2p.order-pay",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed).",
+      "scope": "self",
+      "source_id": "p2pOrderManagementConfirmPayment",
+      "source_sha256": "e6491415493131012d9e6b125ee58a424dc5c740792074ed1d63293f21cff9ec",
+      "wire_source": "https://www.bitget.com/docs/catalog/p2p/order-management"
+    },
+    {
+      "fixture": "private-p2p-order-release",
+      "group": "p2p",
+      "hook": "external_query_withdraw",
+      "id": "bitget.uta.p2p.order-release",
+      "note": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed).",
+      "scope": "self",
+      "source_id": "p2pOrderManagementReleaseAsset",
+      "source_sha256": "f4ce971b9f1425a96cb4eee05bbc1a22bc9959d30505c9b14fbd31b4987587d6",
+      "wire_source": "https://www.bitget.com/docs/catalog/p2p/order-management"
+    },
+    {
+      "fixture": "private-tax-records",
+      "group": "tax",
+      "hook": "reads",
+      "id": "bitget.uta.tax.records",
+      "note": "Dedicated tax key and account binding proof; no fallback to trading keys.",
+      "scope": "tax_only",
+      "source_id": "taxGetTaxRecords",
+      "source_sha256": "763a51ab6b5a3faf5a66304635c9e2dcb3363d598724afd6cba682ac656709dd",
+      "wire_source": "https://www.bitget.com/docs/catalog/tax/tax-records"
+    }
+  ],
+  "review_complete": false
+}

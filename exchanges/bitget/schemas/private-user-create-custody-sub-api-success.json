@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "createdTime": {
+          "type": "string"
+        },
+        "custodyChannel": {
+          "type": "string"
+        },
+        "passphrase": {
+          "type": "string"
+        },
+        "permissionType": {
+          "type": "string"
+        },
+        "permissions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "secretKey": {
+          "type": "string"
+        },
+        "subUid": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "apiKey",
+        "createdTime",
+        "custodyChannel",
+        "passphrase",
+        "permissionType",
+        "permissions",
+        "secretKey",
+        "subUid"
+      ],
+      "type": "object"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "code",
+    "data",
+    "msg",
+    "requestTime"
+  ],
+  "type": "object"
+}

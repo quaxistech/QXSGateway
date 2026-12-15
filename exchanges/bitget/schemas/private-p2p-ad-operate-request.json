@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "advId": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "operation": {
+      "enum": [
+        "publish",
+        "delist",
+        "remove"
+      ],
+      "maxLength": 7,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "advId",
+    "operation"
+  ],
+  "type": "object"
+}

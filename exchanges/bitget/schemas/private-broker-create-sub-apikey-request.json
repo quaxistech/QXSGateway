@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ipList": {
+      "items": {
+        "maxLength": 45,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 30,
+      "minItems": 0,
+      "type": "array"
+    },
+    "label": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "passphrase": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "permList": {
+      "items": {
+        "enum": [
+          "uta_mgt",
+          "uta_trade",
+          "withdraw"
+        ],
+        "maxLength": 32,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "type": "array"
+    },
+    "permType": {
+      "enum": [
+        "read_only",
+        "read_write"
+      ],
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "subUid": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "subUid",
+    "passphrase",
+    "label",
+    "ipList",
+    "permType",
+    "permList"
+  ],
+  "type": "object"
+}

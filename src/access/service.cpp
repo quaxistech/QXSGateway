@@ -1,6 +1,7 @@
 #include "exchanges/bitget/reviewed_rest.hpp"
 #include "access/service.hpp"
 #include "exchanges/bitget/private_rest.hpp"
+#include "exchanges/bitget/private_ws.hpp"
 #include "core/stream_wire.hpp"
 #include <qxs/net/unix.hpp>
 #include "access/policy.hpp"
@@ -62,7 +63,7 @@ namespace quaxis::gateway::access {
             for (const auto& entry:bitget::reviewed::public_reads) ids.emplace(entry.id);
             return ids;
         }();
-        const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","bitget.uta.sbe.books50","bitget.uta.sbe.books1","bitget.uta.sbe.public-trade","binance.spot.ws.book-ticker","bingx.swap.ws.depth5","bybit.spot.ws.ticker","gate.spot.ws.ticker","binance.spot.ws.time"};
+        const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","bitget.uta.ws.books","bitget.uta.ws.books1","bitget.uta.ws.books5","bitget.uta.ws.books50","bitget.uta.ws.rpi-books","bitget.uta.ws.rpi-books1","bitget.uta.ws.rpi-books5","bitget.uta.ws.rpi-books50","bitget.uta.ws.kline","bitget.uta.ws.public-trade","bitget.uta.ws.funding-rate","bitget.uta.ws.instruments","bitget.uta.ws.liquidation","bitget.uta.ws.margin-coins","bitget.uta.ws.margin-loan","bitget.uta.ws.open-interest-limit","bitget.uta.ws.position-tier","bitget.uta.sbe.books50","bitget.uta.sbe.books1","bitget.uta.sbe.public-trade","binance.spot.ws.book-ticker","bingx.swap.ws.depth5","bybit.spot.ws.ticker","gate.spot.ws.ticker","binance.spot.ws.time"};
         constexpr std::size_t max_pending=64,max_subscriptions=256,max_per_client=32,max_http_body=2U*1024U*1024U;
         constexpr std::size_t max_response=32U*1024U*1024U,max_stream_frame=8U*1024U*1024U;
         std::size_t response_limit(const Limits& l){return std::min(l.response_bytes,std::size_t{16U*1024U*1024U});}
@@ -668,6 +669,7 @@ namespace quaxis::gateway::access {
                 if(pending_.size()>=std::min(max_pending,factories_.settings.limits.pending_requests)||std::count_if(pending_.begin(),pending_.end(),[&](const Pending& a){return a.principal==p->id;})>=16){reply_error(response,Status::overloaded);return;}
                 Limits limits=factories_.settings.limits;limits.request_bytes=std::min(limits.request_bytes,max_http_body);limits.max_timeout=std::min(limits.max_timeout,60000ms);limits.total_timeout=std::min(limits.total_timeout,limits.max_timeout);auto doc=parse_call(r.body,limits);if(!doc){reply_error(response,doc.error().status);return;}
                 auto resolved=resolve(*bundle_.snapshot,doc->fields.operation);if(!resolved){reply_error(response,Status::unsupported_operation);return;}
+                if(resolved->identity.exchange=="bitget"&&resolved->identity.effect==Effect::credential&&(!r.peer.local||!p->admin)){reply_error(response,Status::access_denied);return;}
                 auto auth=policy_->authorize(p->id,resolved->identity,doc->fields.account_ref.value_or(""));if(!auth){reply_error(response,auth.error());return;}
                 auto lease=application_->resources().acquire({0,1,r.body.size()+response_limit(limits)});
                 if(!lease){reply_error(response,Status::overloaded);return;}
@@ -764,7 +766,7 @@ namespace quaxis::gateway::access {
     int serve(const std::filesystem::path& root,const std::filesystem::path& path,const std::filesystem::path& socket,Settings settings){
         return serve_with_transports(root,path,socket,ServiceTransports{
             [limits=settings.limits]{ex::PoolOptions pool;pool.response_bytes=response_limit(limits);pool.request_bytes=std::min(pool.request_bytes,limits.request_bytes);pool.connect_timeout=std::min(limits.connect_timeout,60000ms);pool.host_connections=static_cast<long>(std::min(limits.http_per_origin,std::size_t{4}));return ex::make_public_transport(pool);},
-            []{return ex::make_ws_transport();},bitget::private_rest_contracts(),{},std::move(settings)});
+            []{return ex::make_ws_transport();},bitget::private_rest_contracts(),{},std::move(settings),bitget::private_ws_contracts(),bitget::private_ws_sessions()});
     }
 
 }

@@ -108,6 +108,17 @@ namespace quaxis::gateway::access {
         }
         return dispatch();
     }
+    std::optional<bool> PolicySlot::cached_claim(const Policy& admitted,std::string_view principal,
+        const OperationIdentity& identity,std::string_view ref,std::string_view permission)const{
+        std::shared_lock lock(mutex_);
+        if(!current_||!same_access(admitted,*current_,principal,identity,ref))return false;
+        if(current_.get()!=&admitted)return false;
+        const auto a=admitted.authorize(principal,identity,ref);
+        if(!a||!a->account||!a->credential)return false;
+        const auto i=proofs_.find({a->account->id,a->credential->id,a->credential->generation});
+        if(i==proofs_.end()||i->second.expires<=ex::Clock::now())return {};
+        return i->second.claims.contains(permission);
+    }
     bool valid_session_signed_fields(const catalog::PreparedHttp& p,const SignedFields& fields){
         return signed_valid(p,fields);
     }
@@ -140,7 +151,7 @@ namespace quaxis::gateway::access {
             id.id==operation&&id.exchange==exchange&&id.profile==profile&&id.catalog_revision==revision&&id.environment==environment&&
             op.operation->method==method&&op.operation->path==path&&id.effect==effect&&op.operation->auth==auth&&auth!="none"&&!auth.empty()&&valid_identifier(time_profile)&&valid_identifier(time_operation)&&sign&&
             max_sample_age>0ms&&max_sample_age<=5min&&max_uncertainty>0ms&&max_uncertainty<=20s&&(id.effect==Effect::read||evidence||external_reconciliation)&&
-            (!external_reconciliation||((id.effect==Effect::write||id.effect==Effect::admin||id.effect==Effect::transfer||id.effect==Effect::withdraw)&&binding&&bind_write&&!reconciliation&&!evidence))&&
+            (!external_reconciliation||((id.effect==Effect::write||id.effect==Effect::admin||id.effect==Effect::transfer||id.effect==Effect::withdraw||id.effect==Effect::credential)&&binding&&bind_write&&!reconciliation&&!evidence))&&
             (!binding||((id.effect==Effect::read||bind_write)&&binding->validate&&valid_identifier(binding->read_operation)&&!binding->read_path.empty()&&op.operation->permissions.size()==1&&op.operation->permissions.front()==binding->permission))&&
             (!bind_write||(id.effect!=Effect::read&&binding&&(external_reconciliation||
                 (reconciliation&&reconciliation->parameters&&reconciliation->evidence))));
@@ -225,7 +236,7 @@ namespace quaxis::gateway::access {
                 // No new transport, pool, key, time domain or quota engine.
                 // Proof is itself a trusted private read on the same account.
                 auto proof_contract=contract;proof_contract.operation=rule.read_operation;proof_contract.path=rule.read_path;
-                proof_contract.binding.reset();proof_contract.authorize_request={};proof_contract.bind_write={};proof_contract.reconciliation.reset();
+                proof_contract.binding.reset();proof_contract.authorize_request={};proof_contract.authorize_response={};proof_contract.bind_write={};proof_contract.reconciliation.reset();
                 proof_contract.reconciliation_ref={};proof_contract.evidence={};proof_contract.external_reconciliation=false;proof_contract.external_compatible_revisions.clear();proof_contract.method=cat::Method::get;proof_contract.effect=Effect::read;
                 PrivateInvocation proof{{call.resolved.revision,read,call.resolved.envelope},call.admitted,call.principal,call.account_ref,{},"{}",checked.session_guards};
                 proof.session_guards.push_back(id);
@@ -300,13 +311,26 @@ namespace quaxis::gateway::access {
             if(write&&contract.reconciliation&&contract.reconciliation->authorize_reference&&
                 !contract.reconciliation->authorize_reference(*authorized,ref))return failure(Status::access_denied);
             std::string unsigned_bytes;
+            struct WipeCanonical {std::string& value;~WipeCanonical(){wipe(value);}} wipe_canonical{unsigned_bytes};
             if(write){
                 if(!journal_)return failure(Status::unavailable);
                 unsigned_bytes=canonical(*prepared,ref);
+                if(identity.effect==Effect::credential){
+                    // Хеш с ключом, чтобы fingerprint не служил oracle для
+                    // перебора нового passphrase по украденной базе журнала.
+                    // Ротация master credential делает старую команду конфликтной,
+                    // но никогда не разрешает повторное отправление.
+                    auto mac=qxs::crypto::hmac(qxs::crypto::Mac::hmac_sha256,c.material->view(),
+                        {reinterpret_cast<const std::byte*>(unsigned_bytes.data()),unsigned_bytes.size()});
+                    wipe(unsigned_bytes);
+                    if(!mac)return failure(Status::auth_failed);
+                    unsigned_bytes.assign(reinterpret_cast<const char*>(mac->data()),mac->size());
+                    OPENSSL_cleanse(mac->data(),mac->size());
+                }
                 auto old=journal_->lookup(scope,unsigned_bytes,{control.deadline,control.stop});
                 // Только для явно совместимых ревизий проверяем старый fingerprint.
                 // Совпадение возвращает старый outcome; конфликт никогда не разрешает send.
-                if(!old&&old.error()==Status::command_conflict&&(contract.reconciliation||contract.external_reconciliation)){
+                if(!old&&old.error()==Status::command_conflict&&identity.effect!=Effect::credential&&(contract.reconciliation||contract.external_reconciliation)){
                     const auto& compatible=contract.reconciliation?contract.reconciliation->compatible_revisions:contract.external_compatible_revisions;
                     for(const auto& rev:compatible){
                         if(rev==identity.catalog_revision)continue;
@@ -378,6 +402,9 @@ namespace quaxis::gateway::access {
             const auto received=ex::Clock::now();
             auto inspected=ex::inspect_response(call.resolved,std::move(outcome),response_limit_,started,received,wall_started,Wall::now());
             inspected.result.attempts=1;
+            if(contract.authorize_response&&inspected.result.status==Status::ok&&!contract.authorize_response(*prepared,inspected)){
+                inspected.result.status=Status::schema_mismatch;inspected.result.payload.reset();
+            }
             bool quota_ok=true;
             if(inspected.cooldown){quota_ok=limiter_.block_live(quota,received+*inspected.cooldown).has_value();retry.cooldown=*inspected.cooldown;}
             // Ошибка публикации cooldown не разрешает повтор. Terminal
@@ -391,6 +418,9 @@ namespace quaxis::gateway::access {
                 else if(proof==CommandState::rejected&&inspected.result.status==Status::exchange_rejected)terminal=proof;
             }
             auto r=finish(PrivateResult{std::move(inspected.result),{}},terminal);
+            // Никогда не возвращаем сырой ошибочный ответ credential API:
+            // upstream может отразить passphrase или секрет в тексте ошибки.
+            if(identity.effect==Effect::credential&&r.result.status!=Status::ok)r.result.payload.reset();
             if(write&&r.command_state==CommandState::unknown_outcome){
                 // Only a schema-validated success envelope from a reviewed,
                 // non-secret external-reconciliation operation is returned as

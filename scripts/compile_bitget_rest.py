@@ -24,7 +24,7 @@ HOOKS = {'reads': ('GET', 'read'), 'post_reads': ('POST', 'read'),
          'settings': ('POST', 'admin'), 'external_write': ('POST', 'write'),
          'external_admin': ('POST', 'admin'), 'external_transfer': ('POST', 'transfer'),
          'external_get_admin': ('GET', 'admin'), 'external_withdraw': ('POST', 'withdraw'), 'public_read': ('GET', 'read'),
-         'blocked': ('GET', 'read')}
+         'blocked': ('GET', 'read'), 'external_credential': ('POST','credential'), 'external_get_credential': ('GET','credential'), 'external_query_write': ('POST','write'), 'external_query_withdraw': ('POST','withdraw')}
 
 def check(condition, message):
     if not condition:
@@ -122,7 +122,7 @@ def render_header(manifest, ops, decisions, review):
         schemas=','.join('{'+literal(n)+','+literal(h)+'}' for n,h in sorted(row['schemas'].items()))
         out.append('        trust.reviewed.emplace('+literal(id)+',catalog::ReviewedOperation{catalog::Coverage::'+status+','+literal(row['descriptor_sha256'])+','+literal(review['profiles'][op['profile']])+',{'+schemas+'}});')
     for id,row in sorted(decisions.items()):
-        if row['hook']=='external_get_admin':out.append('        trust.reviewed_get_mutations.emplace('+literal(id)+');')
+        if row['hook'] in ('external_get_admin','external_get_credential'):out.append('        trust.reviewed_get_mutations.emplace('+literal(id)+');')
     out.append('    }')
     out.append('    struct PublicReview {std::string_view id,path;};')
     out.append('    inline constexpr PublicReview public_reads[]{')

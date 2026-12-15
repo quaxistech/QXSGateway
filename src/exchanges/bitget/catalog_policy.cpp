@@ -1,5 +1,6 @@
 #include "exchanges/bitget/reviewed_rest.hpp"
 #include "exchanges/bitget/catalog_policy.hpp"
+#include <arpa/inet.h>
 #include "exchanges/protocol_policy.hpp"
 #include <charconv>
 #include <algorithm>
@@ -668,6 +669,69 @@ namespace quaxis::gateway::bitget
             if(path=="/api/v3/ins-loan/bind-uid")return uid("uid")&&(!has("riskUnitId")||(uid("riskUnitId")&&str("uid")!=str("riskUnitId")));
             return std::nullopt;
         }
+        bool validate_r23(std::string_view path,const bj::object& p) noexcept {
+            const auto str=[&](std::string_view k){return text_field(p,k);};
+            const auto has=[&](std::string_view k){return p.if_contains(k)!=nullptr;};
+            const auto id=[&](std::string_view k){return valid_identifier(str(k),64U);};
+            if(path=="/api/v3/tax/records"){
+                std::uint64_t start=0,end=0;
+                return unsigned_decimal(p.if_contains("startTime"),start)&&unsigned_decimal(p.if_contains("endTime"),end)&&start>0&&end>=start&&end-start<=7ULL*86400000ULL&&bounded(p,"limit",500U)&&
+                    (!has("marginType")||str("bizType")=="MARGIN")&&(!has("coin")||id("coin"))&&(!has("cursor")||id("cursor"));
+            }
+            if(path.starts_with("/api/v3/p2p/")){
+                if(path.ends_with("order-pay")||path.ends_with("order-release"))return id("orderId");
+                if(path.ends_with("ad-operate"))return id("advId");
+                const bool create=path.ends_with("ad-create");
+                if(!create&&!path.ends_with("ad-update"))return false;
+                if(create?(!id("token")||!id("fiat")):!id("advId"))return false;
+                for(const auto* k:{"price","minAmount","maxAmount","quantity"})if(has(k)&&!positive_decimal(str(k)))return false;
+                if(has("premium")){
+                    auto premium=str("premium");if(premium.starts_with('-'))premium.remove_prefix(1);
+                    if(premium!="0"&&!positive_decimal(premium))return false;
+                }
+                if(has("minAmount")&&has("maxAmount")&&decimal_less(str("maxAmount"),str("minAmount")))return false;
+                if(has("priceType")){if((str("priceType")=="fixed")!=has("price")||(str("priceType")=="floating")!=has("premium"))return false;}
+                else if(has("price")&&has("premium"))return false;
+                if(const auto* value=p.if_contains("payMethodIds")){
+                    const auto* a=value->if_array();if(!a||a->empty())return false;
+                    for(std::size_t i=0;i<a->size();++i){const auto& row=(*a)[i].as_object();
+                        if(!valid_identifier(text_field(row,"payMethodId"),64U)||
+                           (row.if_contains("userPayMethodId")&&!valid_identifier(text_field(row,"userPayMethodId"),64U))||
+                           (create&&str("side")=="sell"&&!row.if_contains("userPayMethodId")))return false;
+                        for(std::size_t j=0;j<i;++j)if((*a)[i]==(*a)[j])return false;
+                    }
+                }
+                return true;
+            }
+            // Только уже проверенные schema полей: значения не подставляются
+            // автоматически, пустой IP list означает именно удаление whitelist.
+            const bool broker=path.starts_with("/api/v3/broker/");
+            if(has("subUid")&&!order_id(str("subUid")))return false;
+            if(has("apiKey")&&!std::ranges::all_of(str("apiKey"),[](char c){return c>='!'&&c<='~';}))return false;
+            if(has("passphrase")){
+                const auto pass=str("passphrase");if(!broker&&!std::ranges::all_of(pass,[](char c){return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||(c>='0'&&c<='9');}))return false;
+                if(broker&&!std::ranges::all_of(pass,[](char c){return c>='!'&&c<='~';}))return false;
+            }
+            if(path=="/api/v3/user/sub-account/agent-create")return std::ranges::all_of(str("username"),[](char c){return c>='a'&&c<='z';});
+            if(path=="/api/v3/user/create-sub-api"){
+                const auto note=str("note");if(note.empty()||!((note.front()>='A'&&note.front()<='Z')||(note.front()>='a'&&note.front()<='z'))||!valid_identifier(note,50U))return false;
+            }
+            const auto* permissions=p.if_contains(broker?"permList":"permissions");
+            const auto type=str(broker?"permType":path=="/api/v3/user/create-custody-sub-api"?"permissionType":"type");
+            if(permissions&&!distinct_strings(permissions,broker?3U:2U))return false;
+            if(path.ends_with("update-sub-api")&&(bool(permissions)!=!type.empty()||(!permissions&&!has("ips"))))return false;
+            if(path.ends_with("modify-sub-apikey")&&(!permissions&&!has("ipList")&&!has("label")&&type.empty()))return false;
+            if(broker&&permissions){for(const auto& permission:permissions->as_array())if(permission=="withdraw"&&type!="read_write")return false;}
+            if(const auto* v=p.if_contains(broker?"ipList":"ips")){
+                const auto& a=v->as_array();for(std::size_t i=0;i<a.size();++i){
+                    const auto& address=a[i].as_string();in_addr ipv4{};in6_addr ipv6{};
+                    if(address.find('\0')!=address.npos||(inet_pton(AF_INET,address.c_str(),&ipv4)!=1&&(!broker||inet_pton(AF_INET6,address.c_str(),&ipv6)!=1)))return false;
+                    for(std::size_t j=0;j<i;++j)if(a[i]==a[j])return false;
+                }
+                if(broker&&permissions&&std::ranges::any_of(permissions->as_array(),[](const auto& x){return x=="withdraw";})&&a.empty())return false;
+            }
+            return true;
+        }
         bool validate_external(std::string_view path,const bj::object& params) noexcept {
             if(const auto r=validate_r20(path,params);r.has_value())return *r;
             if(const auto r=validate_r19(path,params);r.has_value())return *r;
@@ -824,6 +888,7 @@ namespace quaxis::gateway::bitget
         if(op.method==catalog::Method::post){
             if(op.identity.effect==Effect::read)return validate_read_post(path,params);
             const auto matches=[&](const reviewed::Reviewed& row){return path==row.path&&op.identity.id==row.id;};
+            if(std::ranges::any_of(reviewed::external_credential,matches)||std::ranges::any_of(reviewed::external_query_write,matches)||std::ranges::any_of(reviewed::external_query_withdraw,matches))return validate_r23(path,params);
             if(std::ranges::any_of(reviewed::external_write,matches)||std::ranges::any_of(reviewed::external_admin,matches)||std::ranges::any_of(reviewed::external_transfer,matches)||std::ranges::any_of(reviewed::external_withdraw,matches))
                 return validate_external(path,params);
             return validate_order_write(path,params);
@@ -831,8 +896,10 @@ namespace quaxis::gateway::bitget
         if(op.method!=catalog::Method::get)return true;
         if(op.identity.effect!=Effect::read){
             const auto matches=[&](const reviewed::Reviewed& row){return path==row.path&&op.identity.id==row.id;};
+            if(std::ranges::any_of(reviewed::external_get_credential,matches))return validate_r23(path,params);
             return std::ranges::any_of(reviewed::external_get_admin,matches)&&validate_external(path,params);
         }
+        if(path=="/api/v3/tax/records")return validate_r23(path,params);
         if(path=="/api/v3/account/withdraw-address")return bounded(params,"limit",10U)&&
             (!params.if_contains("coin")||!params.if_contains("type")||text_field(params,"type")=="regular");
         if(path.starts_with("/api/v3/stockplus/"))return validate_stockplus(path,params);

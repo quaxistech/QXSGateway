@@ -1,0 +1,12 @@
+{
+  "ipList": [
+    "127.0.0.1"
+  ],
+  "label": "Fixture",
+  "passphrase": "FixturePassphrase123",
+  "permList": [
+    "uta_trade"
+  ],
+  "permType": "read_only",
+  "subUid": "101"
+}

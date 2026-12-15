@@ -1,0 +1,124 @@
+{
+  "revision": "bitget-2026-12-15-r21",
+  "records": [
+    {
+      "topic": "books",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Order-Book-Channel",
+      "source_sha256": "7567d62e1aa0c45a8e34c9ed336bf756bac0d1782089a4c0af796b9e35db9e69",
+      "evidence": "DOCUMENTED",
+      "mode": "delta"
+    },
+    {
+      "topic": "books1",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Order-Book-Channel",
+      "source_sha256": "7567d62e1aa0c45a8e34c9ed336bf756bac0d1782089a4c0af796b9e35db9e69",
+      "evidence": "DOCUMENTED",
+      "mode": "snapshot"
+    },
+    {
+      "topic": "books5",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Order-Book-Channel",
+      "source_sha256": "7567d62e1aa0c45a8e34c9ed336bf756bac0d1782089a4c0af796b9e35db9e69",
+      "evidence": "DOCUMENTED",
+      "mode": "snapshot"
+    },
+    {
+      "topic": "books50",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Order-Book-Channel",
+      "source_sha256": "7567d62e1aa0c45a8e34c9ed336bf756bac0d1782089a4c0af796b9e35db9e69",
+      "evidence": "DOCUMENTED",
+      "mode": "delta"
+    },
+    {
+      "topic": "rpi-books",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/RPI-OrderBook-Channel",
+      "source_sha256": "04ad7a0c3e0624b442c97993d3bdf38d6a3441574e78325dcd922b742e6ab482",
+      "evidence": "DOCUMENTED",
+      "mode": "delta"
+    },
+    {
+      "topic": "rpi-books1",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/RPI-OrderBook-Channel",
+      "source_sha256": "04ad7a0c3e0624b442c97993d3bdf38d6a3441574e78325dcd922b742e6ab482",
+      "evidence": "DOCUMENTED",
+      "mode": "snapshot"
+    },
+    {
+      "topic": "rpi-books5",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/RPI-OrderBook-Channel",
+      "source_sha256": "04ad7a0c3e0624b442c97993d3bdf38d6a3441574e78325dcd922b742e6ab482",
+      "evidence": "DOCUMENTED",
+      "mode": "snapshot"
+    },
+    {
+      "topic": "rpi-books50",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/RPI-OrderBook-Channel",
+      "source_sha256": "04ad7a0c3e0624b442c97993d3bdf38d6a3441574e78325dcd922b742e6ab482",
+      "evidence": "DOCUMENTED",
+      "mode": "snapshot"
+    },
+    {
+      "topic": "kline",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Candlesticks-Channel",
+      "source_sha256": "3af96134e5b3d7985d9f565b39968507420108c83f94ef5828ab943d712af9ba",
+      "evidence": "DOCUMENTED",
+      "mode": "event"
+    },
+    {
+      "topic": "publicTrade",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/New-Trades-Channel",
+      "source_sha256": "6e913ea9c5e25a78ad8c7a827b26d27ca195d75bc49767f4060fd87756c3fc19",
+      "evidence": "DOCUMENTED",
+      "mode": "event"
+    },
+    {
+      "topic": "funding-rate",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Funding-Rate-Channel",
+      "source_sha256": "70c426880b9f8b2583292c90c304842f5e3866471128a060288167f70b553203",
+      "evidence": "DOCUMENTED",
+      "mode": "event"
+    },
+    {
+      "topic": "instruments",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Instruments-Channel",
+      "source_sha256": "4040f181c456501287bf52dc85c827ab91b8abe497122d60a47df0d28317f5c5",
+      "evidence": "DOCUMENTED",
+      "mode": "event"
+    },
+    {
+      "topic": "liquidation",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Liquidation-Channel",
+      "source_sha256": "6c9cd5e79dc8f9860978c706f346466babc94e9716ec8362ebde7c5000552802",
+      "evidence": "DOCUMENTED",
+      "mode": "event"
+    },
+    {
+      "topic": "margin-coins",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Margin-Coins-Channel",
+      "source_sha256": "d50342f2b0a50239e333589455083c52a296968e116a59c03d7ee48e50dad16b",
+      "evidence": "DOCUMENTED",
+      "mode": "event"
+    },
+    {
+      "topic": "margin-loan",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Margin-Loan-Channel",
+      "source_sha256": "5e99ed27291b06b78410f085f1e86b76d151690a45e9155aaec7816b3019e7fd",
+      "evidence": "DOCUMENTED",
+      "mode": "event"
+    },
+    {
+      "topic": "open-interest-limit",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Open-Interest-Limit-Channel",
+      "source_sha256": "832e68150b2eb3ed712626395eee91ba69f2de2ffbbe40775c738b5e22f607ba",
+      "evidence": "DOCUMENTED",
+      "mode": "event"
+    },
+    {
+      "topic": "position-tier",
+      "source": "https://www.bitget.com/docs/uta/websocket/public/Position-Tier-Channel",
+      "source_sha256": "459ee023ad07ce0a545c038b998de4ca4581849a2d1f6c4f5f5af0316e21e87c",
+      "evidence": "DOCUMENTED",
+      "mode": "event"
+    }
+  ]
+}

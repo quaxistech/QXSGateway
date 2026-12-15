@@ -1,0 +1,17 @@
+{
+  "code": "00000",
+  "data": {
+    "apiKey": "***********************************",
+    "createdTime": "1761980000123",
+    "custodyChannel": "copper",
+    "passphrase": "***************",
+    "permissionType": "read_write",
+    "permissions": [
+      "uta_trade"
+    ],
+    "secretKey": "*****************************************",
+    "subUid": "19845530"
+  },
+  "msg": "success",
+  "requestTime": 1761980000000
+}

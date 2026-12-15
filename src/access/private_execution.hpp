@@ -28,6 +28,9 @@ namespace quaxis::gateway::access {
         [[nodiscard]] bool authorize_session_dispatch(const Policy&,std::string_view,
             const OperationIdentity&,std::span<const OperationIdentity>,std::string_view,
             const std::function<bool()>&) const;
+        // Кэш доказательства принадлежности ключа: только exact immutable policy.
+        [[nodiscard]] std::optional<bool> cached_claim(const Policy&,std::string_view principal,
+            const OperationIdentity&,std::string_view account_ref,std::string_view permission) const;
     private:
         friend class PrivateExecutor;
         mutable std::shared_mutex mutex_;std::shared_ptr<const Policy> current_;
@@ -108,6 +111,8 @@ namespace quaxis::gateway::access {
         // Проверка параметров, связанных с локальной областью полномочий.
         // Вызывается до proof и journal; повторная проверка перед отправкой.
         std::function<bool(const Authorization&,const catalog::PreparedHttp&)> authorize_request{};
+        // Проверка связанного с запросом ответа до раскрытия RAW.
+        std::function<bool(const catalog::PreparedHttp&,const execution::Inspected&)> authorize_response{};
         bool external_reconciliation=false;
         std::set<std::string,std::less<>> external_compatible_revisions{};
         [[nodiscard]] bool matches(const catalog::ResolvedOperation&) const;

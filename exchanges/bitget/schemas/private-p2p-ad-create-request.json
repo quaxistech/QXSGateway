@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "fiat": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "maxAmount": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "minAmount": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "payMethodIds": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "payMethodId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "userPayMethodId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "payMethodId"
+        ],
+        "type": "object"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "type": "array"
+    },
+    "payTimeLimit": {
+      "enum": [
+        "5",
+        "10"
+      ],
+      "maxLength": 2,
+      "minLength": 1,
+      "type": "string"
+    },
+    "premium": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "price": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "priceType": {
+      "enum": [
+        "fixed",
+        "floating"
+      ],
+      "maxLength": 8,
+      "minLength": 1,
+      "type": "string"
+    },
+    "quantity": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "remark": {
+      "maxLength": 2048,
+      "minLength": 0,
+      "type": "string"
+    },
+    "side": {
+      "enum": [
+        "buy",
+        "sell"
+      ],
+      "maxLength": 4,
+      "minLength": 1,
+      "type": "string"
+    },
+    "token": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tradeTerms": {
+      "maxLength": 2048,
+      "minLength": 0,
+      "type": "string"
+    }
+  },
+  "required": [
+    "token",
+    "fiat",
+    "side",
+    "priceType",
+    "minAmount",
+    "maxAmount",
+    "quantity",
+    "payMethodIds",
+    "payTimeLimit"
+  ],
+  "type": "object"
+}

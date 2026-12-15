@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "createdTime": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "secret": {
+          "type": "string"
+        },
+        "subUid": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "apiKey",
+        "createdTime",
+        "note",
+        "secret",
+        "subUid",
+        "username"
+      ],
+      "type": "object"
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "code",
+    "data",
+    "msg",
+    "requestTime"
+  ],
+  "type": "object"
+}

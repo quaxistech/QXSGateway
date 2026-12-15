@@ -138,12 +138,12 @@ namespace quaxis::gateway::access {
         // Проверка статической регистрации. Recovery использует ту же
         // карту PrivateContracts, а не произвольное доказательство провайдера.
         const PrivateContract* session_command_contract(const catalog::MultiRevision& snapshot,
-            const SessionCommandRuntime& runtime,std::string_view operation,const OperationIdentity& primary){
+            const SessionCommandRuntime& runtime,std::string_view operation,const OperationIdentity& primary,bool allow_proof=false){
             if(!runtime.contracts)return nullptr;
             auto found=runtime.contracts->find(operation);auto resolved=snapshot.resolve(operation);
             if(found==runtime.contracts->end()||!resolved)return nullptr;
             const auto& c=found->second;const auto& id=resolved->operation->identity;
-            if(!c.session_only||(id.effect!=Effect::credential&&id.effect!=Effect::read)||id.exchange!=primary.exchange||
+            if((!c.session_only&&(!allow_proof||id.effect!=Effect::read))||(id.effect!=Effect::credential&&id.effect!=Effect::read)||id.exchange!=primary.exchange||
                 id.environment!=primary.environment||id.catalog_revision!=primary.catalog_revision||!c.matches(*resolved))return nullptr;
             if(id.effect==Effect::read)return &c;
             if(!c.reconciliation_ref||!c.evidence||!c.reconciliation||!c.reconciliation->parameters||!c.reconciliation->evidence)return nullptr;
@@ -167,9 +167,9 @@ namespace quaxis::gateway::access {
                     std::string_view command_id,qxs::ops::Control control)->std::expected<std::future<SessionCommandReply>,Status>{
                 if(!qxs::ops::check(control))return std::unexpected(stopped(control));
                 if(params.empty()||params.size()>65536||control.deadline>ex::Clock::now()+60s)return std::unexpected(Status::invalid_request);
-                if(!contract->provision_commands.contains(operation))return std::unexpected(Status::unsupported_operation);
+                if(!contract->provision_commands.contains(operation)&&contract->proof_read!=operation)return std::unexpected(Status::unsupported_operation);
                 if(!runtime.workers||!runtime.refresh||!transport||!limiter||!resources)return std::unexpected(Status::unavailable);
-                const auto* c=session_command_contract(*snapshot,runtime,operation,primary);
+                const auto* c=session_command_contract(*snapshot,runtime,operation,primary,contract->proof_read==operation);
                 auto resolved=snapshot->resolve(operation);if(!c||!resolved)return std::unexpected(Status::config_error);
                 const auto& id=resolved->operation->identity;
                 if(id.effect==Effect::read?!command_id.empty():!valid_identifier(command_id))return std::unexpected(Status::invalid_request);
@@ -201,9 +201,6 @@ namespace quaxis::gateway::access {
             ex::WsEngine& engine;std::string_view principal;std::uint64_t id;
             ~ConsumerLease(){(void)engine.unsubscribe(principal,id);}
         };
-    }
-    std::string ws_session_key(std::string_view exchange,std::string_view profile){
-        std::string out;append(out,exchange);append(out,profile);return out;
     }
     std::expected<std::shared_ptr<ex::WsBinding>,Status> bind_private_ws(
         std::shared_ptr<PolicySlot> policies,std::shared_ptr<const Policy> admitted,std::shared_ptr<SigningClock> clock,
@@ -270,6 +267,39 @@ namespace quaxis::gateway::access {
                     lifecycle.push_back(recovery->operation->identity);
                 }
             }
+            if(!contract->proof_read.empty()){
+                auto proof=snapshot->resolve(contract->proof_read);
+                const auto* pc=session_command_contract(*snapshot,runtime,contract->proof_read,id,true);
+                const auto permission=contract->proof_permissions.find(id.id);
+                if(!proof||!pc||!pc->binding||pc->binding->read_operation!=contract->proof_read||
+                    permission==contract->proof_permissions.end()||permission->second.empty()||
+                    !runtime.workers||!runtime.control_worker_busy||!runtime.refresh||!transport||!limiter||!resources)
+                    return std::unexpected(Status::config_error);
+                lifecycle.push_back(proof->operation->identity);
+                auto guards=lifecycle;guards.push_back(id);
+                auto command=make_session_command(policies,admitted,clock,snapshot,contract,id,principal,ref,std::move(guards),
+                    transport,limiter,resources,response_limit,runtime,std::make_shared<std::atomic<bool>>(false));
+                struct ProofPoll {std::optional<std::future<SessionCommandReply>> pending;};
+                auto proof_poll=std::make_shared<ProofPoll>();
+                binding->preflight=[proof_poll,command=std::move(command),policies,admitted,principal,ref,id,
+                    operation=contract->proof_read,claim=permission->second](ex::Clock::time_point deadline,std::stop_token stop)
+                    ->std::expected<bool,Status>{
+                    if(stop.stop_requested())return std::unexpected(Status::unavailable);
+                    if(ex::Clock::now()>=deadline)return std::unexpected(Status::timeout);
+                    if(proof_poll->pending){
+                        if(proof_poll->pending->wait_for(0ms)!=std::future_status::ready)return false;
+                        auto result=proof_poll->pending->get();proof_poll->pending.reset();
+                        if(result.result.result.status!=Status::ok)return std::unexpected(result.result.result.status);
+                    }
+                    if(auto cached=policies->cached_claim(*admitted,principal,id,ref,claim)){
+                        if(!*cached)return std::unexpected(Status::access_denied);
+                        return true;
+                    }
+                    auto future=command(operation,"{}",{}, {deadline,stop});
+                    if(!future){if(future.error()==Status::overloaded||future.error()==Status::rate_limited)return false;return std::unexpected(future.error());}
+                    proof_poll->pending.emplace(std::move(*future));return false;
+                };
+            }else if(!contract->proof_permissions.empty())return std::unexpected(Status::config_error);
             binding->authorized=[policies,admitted,principal,ref,id,lifecycle]{
                 return policies->authorize_session_dispatch(*admitted,principal,id,lifecycle,ref,[]{return true;});};
             binding->gate=[policies,admitted,principal,ref,id,lifecycle](const std::function<bool()>& dispatch){

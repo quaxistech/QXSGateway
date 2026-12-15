@@ -23,6 +23,7 @@ namespace quaxis::gateway::execution {
     };
     struct WsOperationContract {
         OperationIdentity identity;
+        bool quiet_events=false;
         // Bounded validation & wire compilation, without network or DB I/O.
         // Для session auth вызывается только после подтверждения login.
         std::function<std::expected<WsWireCommand,Status>(std::string_view,
@@ -57,6 +58,9 @@ namespace quaxis::gateway::execution {
         // Непустой только для явно provisioned profile, проверен в access.
         std::string provisioned_endpoint{};
         std::function<bool()> authorized;
+        // Проверка UID и provider permission перед присоединением канала к
+        // физическому сеансу. Никакого блокирующего I/O на scheduler.
+        std::function<std::expected<bool,Status>(Clock::time_point,std::stop_token)> preflight{};
         // Atomic policy check around nonblocking transport admission.
         // Callback never performs DB I/O or waits for network completion.
         std::function<bool(const std::function<bool()>&)> gate;

@@ -51,6 +51,10 @@ namespace quaxis::gateway::access {
         // Только session_only PrivateContract: clock-signed read либо credential
         // с evidence и independent read reconciliation. Не trade/transfer.
         std::set<std::string,std::less<>> provision_commands{};
+        // AccountInfo proof is a reviewed read performed by the shared private worker.
+        // Per-operation permission is static, not a string supplied by the SDK.
+        std::string proof_read{};
+        std::map<std::string,std::string,std::less<>> proof_permissions{};
         catalog::SessionAuth auth=catalog::SessionAuth::unreviewed;
         std::chrono::milliseconds max_sample_age{0},max_uncertainty{0};
         std::function<std::expected<execution::WsLoginRequest,Status>(
@@ -63,7 +67,9 @@ namespace quaxis::gateway::access {
     };
     using PrivateWsSessions=std::map<std::string,std::shared_ptr<const PrivateWsSessionContract>,std::less<>>;
     using WsReconciliations=std::map<std::string,ReconciliationRule,std::less<>>;
-    [[nodiscard]] std::string ws_session_key(std::string_view exchange,std::string_view profile);
+    [[nodiscard]] inline std::string ws_session_key(std::string_view exchange,std::string_view profile){
+        return std::to_string(exchange.size())+":"+std::string(exchange)+std::to_string(profile.size())+":"+std::string(profile);
+    }
     // Does not open network/DB. Captures immutable policy and credential
     // generation, with time refresh performed asynchronously via HttpEngine.
     [[nodiscard]] std::expected<std::shared_ptr<execution::WsBinding>,Status> bind_private_ws(

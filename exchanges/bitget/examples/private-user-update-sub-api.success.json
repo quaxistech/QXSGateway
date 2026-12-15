@@ -1,0 +1,16 @@
+{
+  "code": "00000",
+  "data": {
+    "apiKey": "***********************************",
+    "ips": [
+      "127.0.0.1"
+    ],
+    "note": "test",
+    "permissions": [
+      "uta_trade"
+    ],
+    "type": "read_only"
+  },
+  "msg": "success",
+  "requestTime": 1740213448866
+}
