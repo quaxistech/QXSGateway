@@ -55,6 +55,7 @@ namespace quaxis::gateway::access {
         // Per-operation permission is static, not a string supplied by the SDK.
         std::string proof_read{};
         std::map<std::string,std::string,std::less<>> proof_permissions{};
+        std::map<std::string,std::string,std::less<>> recovery_reads{};
         catalog::SessionAuth auth=catalog::SessionAuth::unreviewed;
         std::chrono::milliseconds max_sample_age{0},max_uncertainty{0};
         std::function<std::expected<execution::WsLoginRequest,Status>(

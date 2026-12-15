@@ -90,7 +90,7 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
         PRIVATE gateway_build_options)
     add_library(QXSGateway::catalog ALIAS gateway_catalog)
     add_library(QXSGateway::config ALIAS gateway_config)
-    add_library(gateway_http_execution STATIC src/execution/http_engine.cpp
+    add_library(gateway_http_execution STATIC src/execution/http_engine.cpp src/execution/mcp_client.cpp
         src/execution/http_response.cpp src/execution/qxs_http_transport.cpp src/exchanges/http_policy.cpp)
     target_link_libraries(gateway_http_execution PUBLIC gateway_catalog gateway_rate QXS::http
         PRIVATE CURL::libcurl gateway_build_options)
@@ -102,7 +102,7 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     add_library(QXSGateway::websocket ALIAS gateway_ws_execution)
     # QXS::server/journal остаются владельцами сетевых и DB протоколов.
     find_package(OpenSSL 3.0 REQUIRED)
-    add_library(gateway_access STATIC src/access/policy.cpp src/access/private_execution.cpp src/access/private_ws.cpp src/access/service.cpp src/exchanges/bitget/private_rest.cpp src/exchanges/bitget/private_ws.cpp)
+    add_library(gateway_access STATIC src/access/policy.cpp src/access/private_execution.cpp src/access/private_ws.cpp src/access/private_ws_command.cpp src/access/service.cpp src/exchanges/bitget/private_rest.cpp src/exchanges/bitget/private_ws.cpp src/exchanges/bitget/trading_ws.cpp)
     target_link_libraries(gateway_access PUBLIC gateway_config gateway_http_execution gateway_ws_execution
         QXS::server gateway_journal QXS::crypto QXS::concurrency gateway_runtime PRIVATE OpenSSL::Crypto gateway_build_options)
     add_library(QXSGateway::access ALIAS gateway_access)
@@ -215,6 +215,10 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
         target_link_libraries(gateway_bitget_sbe_test PRIVATE QXSGateway::websocket gateway_build_options)
         add_test(NAME gateway.bitget_sbe COMMAND gateway_bitget_sbe_test "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")
         set_tests_properties(gateway.bitget_sbe PROPERTIES TIMEOUT 90)
+        add_executable(gateway_mcp_client_test tests/unit/mcp_client_test.cpp)
+        target_link_libraries(gateway_mcp_client_test PRIVATE QXSGateway::http gateway_build_options)
+        add_test(NAME gateway.mcp_client COMMAND gateway_mcp_client_test)
+        set_tests_properties(gateway.mcp_client PROPERTIES TIMEOUT 30)
         add_executable(gateway_bitget_ws_json_test tests/unit/bitget_ws_json_test.cpp)
         target_link_libraries(gateway_bitget_ws_json_test PRIVATE QXSGateway::websocket gateway_build_options)
         add_test(NAME gateway.bitget_ws_json COMMAND gateway_bitget_ws_json_test "${CMAKE_CURRENT_SOURCE_DIR}/exchanges")

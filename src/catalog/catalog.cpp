@@ -278,6 +278,10 @@ namespace quaxis::gateway::catalog
                     (policy.environment == Environment::live || policy.environment == Environment::demo));
                 for (const auto& header : policy.parameter_headers)
                     require(lower_header(header)==header && !forbidden_header(header));
+                std::set<std::string,std::less<>> fixed;
+                for(const auto& [name,value]:policy.fixed_headers)
+                    require(lower_header(name)==name&&!forbidden_header(name)&&!policy.parameter_headers.contains(name)&&fixed.emplace(name).second&&
+                        !value.empty()&&value.size()<=128U&&std::ranges::all_of(value,[](char c){return c>='!'&&c<='~';}));
             }
             require(std::filesystem::is_directory(directory) &&
                 !std::filesystem::is_symlink(std::filesystem::symlink_status(directory)));
@@ -329,6 +333,7 @@ namespace quaxis::gateway::catalog
                 require(policy != trust.rest_profiles.end() &&
                     policy->second.origin == profile.origin &&
                     policy->second.environment == profile.environment);
+                profile.fixed_headers=policy->second.fixed_headers;
                 evidence(profile.source,profile.verified_at,trust);
                 require(!profile.rate_limits.empty());
                 for (const auto& rate : profile.rate_limits) require(!rate.when_present && !rate.by_count);

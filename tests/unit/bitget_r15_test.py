@@ -20,9 +20,9 @@ class R15(unittest.TestCase):
         s=load(EX/'schemas'/n);V.check_schema(s);return V(s)
     def test_inventory(self):
         self.assertEqual(self.manifest['revision'],review_expected.REVISION)
-        self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.UNIQUE)
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
-        self.assertEqual({i for i,o in self.ops.items() if o['effect']=='write'},{'bitget.uta.trade.'+x for x in ('place-order','cancel-order','place-batch','cancel-batch')}|review_expected.EXTERNAL_WRITES)
+        self.assertEqual({i for i,o in self.ops.items() if o['effect']=='write'},{'bitget.uta.trade.'+x for x in ('place-order','cancel-order','place-batch','cancel-batch')}|review_expected.EXTERNAL_WRITES|review_expected.DEMO_WRITES)
         self.assertEqual({i for i,o in self.ops.items() if o['effect'] in ('transfer','admin')},{'bitget.uta.account.'+x for x in ('transfer','sub-transfer','set-hold-mode','set-repay-mode','switch-deduct')}|review_expected.EXTERNAL_ADMINS|review_expected.EXTERNAL_TRANSFERS)
         self.assertEqual(len(self.new),6);self.assertFalse(self.review['activated']);self.assertFalse(self.review['review_complete'])
     def test_sources(self):

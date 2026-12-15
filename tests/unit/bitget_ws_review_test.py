@@ -16,7 +16,7 @@ class Review(unittest.TestCase):
    self.assertEqual(r['evidence'],'DOCUMENTED')
    self.assertEqual(r['source_sha256'],hashlib.sha256(json.dumps(source[r['source']],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest())
    self.assertEqual(r['mode'],'delta' if r['topic'] in ('books','books50','rpi-books') else 'snapshot' if r['topic'].startswith(('books','rpi-books')) else 'event')
-  self.assertEqual(len(read('research/contracts/rest-execution-review.json')['records']),337)
+  self.assertEqual(len(read('research/contracts/rest-execution-review.json')['records']),351)
  def test_classic_exclusion(self):
   records=read('research/contracts/rest-scope-exclusions.json')['records'];self.assertEqual(len(records),1)
   r=records[0];self.assertEqual((r['method'],r['path'],r['disposition']),('POST','/api/v3/account/switch','EXCLUDED_CLASSIC_MODE'))

@@ -46,7 +46,7 @@ class PublicContracts(unittest.TestCase):
         self.assertIn(('GET','/api/v3/account/custom-collateral-coins'),actual)
         self.assertEqual(Counter(x['status'] for x in self.coverage.values()),review_expected.STATUS)
         ledger=d.ledger(EX,self.groups)
-        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(review_expected.BASELINE,review_expected.COUNT,review_expected.BASELINE-review_expected.COUNT))
+        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(review_expected.BASELINE,review_expected.UNIQUE,review_expected.BASELINE-review_expected.UNIQUE))
         self.assertFalse(ledger['full_review_complete'])
         self.assertFalse(self.report['activated'])
         self.assertFalse(self.report['semantic_review_complete'])

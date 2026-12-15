@@ -2357,5 +2357,103 @@
     "verified_at": "2026-12-15",
     "status": "DOCUMENTED",
     "reason": "Dedicated tax key and account binding proof; no fallback to trading keys."
+  },
+  {
+    "id": "bitget.uta.demo.account.assets",
+    "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.account.info",
+    "source": "https://www.bitget.com/docs/catalog/account/account-settings",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.market.time",
+    "source": "https://www.bitget.com/docs/catalog/market/market-data",
+    "verified_at": "2026-12-10",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.position.current-position",
+    "source": "https://www.bitget.com/docs/catalog/trading/position-management",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.batch-modify-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.cancel-batch",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.cancel-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.fills",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.history-orders",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.modify-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-14",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.order-info",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.place-batch",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.place-order",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+  },
+  {
+    "id": "bitget.uta.demo.trade.unfilled-orders",
+    "source": "https://www.bitget.com/docs/catalog/trading/order-management",
+    "verified_at": "2026-12-13",
+    "status": "DOCUMENTED",
+    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
   }
 ]

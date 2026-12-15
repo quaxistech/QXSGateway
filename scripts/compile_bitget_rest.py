@@ -55,10 +55,15 @@ def load_model(exchange=EX):
     routes = set()
     for filename in manifest['operations']:
         for op in source.load(exchange / filename):
-            route = op['method'],op['path']
+            route = op['profile'],op['method'],op['path']
             check(op['id'] not in ops and route not in routes, 'duplicate descriptor')
             ops[op['id']] = op
             routes.add(route)
+    demo_ids = {'bitget.uta.demo.'+x for x in ('market.time','account.info','account.assets','position.current-position','trade.order-info','trade.fills','trade.history-orders','trade.unfilled-orders','trade.place-order','trade.cancel-order','trade.modify-order','trade.place-batch','trade.cancel-batch','trade.batch-modify-order')}
+    check({i for i,o in ops.items() if o['profile']=='uta-v3-demo'} == demo_ids, 'demo profile scope drift')
+    for id in demo_ids:
+        base=id.replace('bitget.uta.demo.','bitget.uta.',1)
+        check(source.digest(dict(ops[id],id=base,profile='uta-v3'))==source.digest(ops[base]), 'demo semantic drift: '+id)
     profiles = {p['id']:source.digest(p) for p in source.load(exchange/'profiles.json')}
     check(profiles == review['profiles'], 'profile quota/source drift')
     evidence = source.load(exchange/'research/contracts/rest-live-r15.json')
@@ -99,7 +104,7 @@ def load_model(exchange=EX):
             check(id not in live, 'unaccounted live evidence: '+id)
         decisions[id]=row
     check(set(decisions)==set(ops), 'review/descriptor inventory mismatch')
-    baseline = {'rest_unique':len(corpus),'rest_uncatalogued':len(set(corpus)-routes)}
+    baseline = {'rest_unique':len(corpus),'rest_uncatalogued':len(set(corpus)-{(method,path) for profile,method,path in routes if profile=='uta-v3'})}
     return manifest, ops, decisions, baseline, review
 
 def render_header(manifest, ops, decisions, review):
@@ -156,7 +161,7 @@ def run(root=ROOT, generate=False):
             finally:temp.unlink(missing_ok=True)
       else:
         check(path.is_file() and path.read_text()==expected,'generated artifact drift: '+str(path)+'; run --generate after explicit review')
-    return {'revision':manifest['revision'],'source_unique':baseline['rest_unique'],'descriptors':len(ops),
+    return {'revision':manifest['revision'],'source_unique':baseline['rest_unique'],'descriptors':len(ops),'demo_descriptors':sum(o['profile']=='uta-v3-demo' for o in ops.values()),
             'missing':baseline['rest_uncatalogued'],'hooks':dict(Counter(r['hook'] for r in decisions.values())),
             'live_public_evidence':sum(r['status']=='LIVE_VERIFIED' for r in decisions.values())}
 

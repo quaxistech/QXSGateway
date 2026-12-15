@@ -1,6 +1,7 @@
 #include "exchanges/bitget/sbe.hpp"
 #include "exchanges/protocol_policy.hpp"
 #include <stdexcept>
+#include <array>
 
 namespace quaxis::gateway::exchanges
 {
@@ -69,6 +70,17 @@ namespace quaxis::gateway::exchanges
         t.profiles.at("uta-sbe").quotas=t.profiles.at(id).quotas;
         t.profiles.at("uta-ws-private").quotas=t.profiles.at(id).quotas;
         quota(t,"uta-ws-private",QA::login,q,{{"bitget.uta.ws.login",conn,2,1,5s}});
+        // На одном private socket идут подписки и торговые RPC. Расходы
+        // конкретной команды берутся из REST descriptor (shared UID/IP).
+        quota(t,"uta-ws-private",QA::rpc,q,{{"local.bitget.uta.ws.rpc",conn,20,1,1s}});
+        const std::string demo_source="https://www.bitget.com/docs/uta/demo-trading/websocket";
+        profile(t,"uta-ws-public-demo","wss://wspap.bitget.com/v3/ws/public",demo_source,P::websocket_stream,E::json,A::none,H::client_text,pub,demo);
+        profile(t,"uta-ws-private-demo","wss://wspap.bitget.com/v3/ws/private",demo_source,P::websocket_stream,E::json,A::signed_login,H::client_text,priv,demo);
+        for(const auto& [dest,src]:std::array<std::pair<std::string,std::string>,2>{{{"uta-ws-public-demo","uta-ws-public"},{"uta-ws-private-demo","uta-ws-private"}}}){
+            auto rules=t.profiles.at(src).quotas;
+            for(auto& rule:rules){rule.source=demo_source;for(auto& rate:rule.plan.rates)rate.group="local.demo."+rate.group;for(auto& claim:rule.plan.acquire)claim.group="local.demo."+claim.group;}
+            t.profiles.at(dest).quotas=std::move(rules);
+        }
         t.profiles.at("uta-sbe").binary_decoder=&bitget::route_sbe;
         stream(t,"bitget.uta.sbe.books50","uta-sbe","books50","https://www.bitget.com/docs/uta/websocket/sbe/sbe-depth50",W::bitget_args,S::upper_alnum,D::delta);
         stream(t,"bitget.uta.sbe.books1","uta-sbe","books1","https://www.bitget.com/docs/uta/websocket/sbe/sbe-bbo",W::bitget_args,S::upper_alnum);
@@ -94,6 +106,10 @@ namespace quaxis::gateway::exchanges
         stream(t,"bitget.uta.ws.reality-fills","uta-ws-public","reality-fills","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-Fills-Channel",W::bitget_args,S::upper_alnum,D::event);
         stream(t,"bitget.uta.ws.reality-orderbook","uta-ws-public","reality-orderbook","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
         stream(t,"bitget.uta.ws.reality-orderbook-segmented","uta-ws-public","reality-orderbook-segmented","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Segmented-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
+        for(const std::string_view channel:{"ticker","books","books1","books5","books50","kline","public-trade","funding-rate"}){
+            auto rule=t.streams.at("bitget.uta.ws."+std::string(channel));rule.profile="uta-ws-public-demo";
+            t.streams.emplace("bitget.uta.demo.ws."+std::string(channel),std::move(rule));
+        }
         return t;
     }
     catalog::ProtocolTrust binance_protocols() {

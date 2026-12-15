@@ -45,7 +45,7 @@ class R20(unittest.TestCase):
   self.assertEqual(set(self.rows),{'bitget.uta.'+k.replace('/','.') for k in EXPECTED})
   self.assertFalse(self.review['activated']);self.assertFalse(self.review['review_complete'])
   self.assertEqual(len(self.ops),exp.COUNT)
-  self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),exp.COUNT)
+  self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),exp.UNIQUE)
  def test_contracts(self):
   for path,(method,effect,permission,rate,scope) in EXPECTED.items():
    id='bitget.uta.'+path.replace('/','.')

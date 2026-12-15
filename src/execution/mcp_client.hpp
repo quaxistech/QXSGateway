@@ -1,0 +1,53 @@
+#pragma once
+#include "execution/http_engine.hpp"
+#include <boost/json.hpp>
+#include <mutex>
+#include <qxs/crypto.hpp>
+
+namespace quaxis::gateway::execution {
+    // Доверенный профиль (не принимается из IPC). Один клиент — одна
+    // MCP-сессия, без автоматического вызова обнаруженных инструментов.
+    struct McpProfile {
+        std::string exchange, profile, origin, path, revision;
+        std::vector<std::string> versions;
+        std::vector<catalog::QuotaCharge> rates;
+        std::size_t max_bytes=4U*1024U*1024U, max_tools=1024, max_pages=32;
+    };
+    struct McpApprovedRead {
+        // Полный проверенный descriptor, включая annotations/schemas.
+        boost::json::object descriptor;
+    };
+    struct McpFailure {
+        Status status;
+        DeliveryState delivery=DeliveryState::not_sent;
+        unsigned http_status=0;
+        std::optional<std::int64_t> rpc_error;
+    };
+    template<class T> using McpResult=std::expected<T,McpFailure>;
+    class McpClient final {
+    public:
+        McpClient(McpProfile, Transport&, std::shared_ptr<RateLimiter>, std::string egress);
+        McpClient(const McpClient&)=delete;
+        McpClient& operator=(const McpClient&)=delete;
+        // Токен получен оператором через подтверждённый OAuth flow.
+        [[nodiscard]] McpResult<void> set_bearer(qxs::crypto::Secret);
+        [[nodiscard]] McpResult<std::string> initialize(Clock::time_point,std::stop_token={});
+        [[nodiscard]] McpResult<std::vector<boost::json::object>> discover(Clock::time_point,std::stop_token={});
+        [[nodiscard]] McpResult<boost::json::object> call_read(const McpApprovedRead&,const boost::json::object&,Clock::time_point,std::stop_token={});
+        [[nodiscard]] McpResult<void> close(Clock::time_point,std::stop_token={});
+    private:
+        McpResult<WireResponse> send(catalog::Method,std::string,Clock::time_point,std::stop_token);
+        McpResult<boost::json::object> request(std::string_view,boost::json::object,Clock::time_point,std::stop_token);
+        void invalidate() noexcept;
+        McpProfile profile_;
+        Transport& transport_;
+        std::shared_ptr<RateLimiter> limiter_;
+        QuotaContext quota_;
+        std::mutex mutex_;
+        std::string version_,session_;
+        std::optional<qxs::crypto::Secret> bearer_;
+        std::uint64_t next_=1;
+        bool initialized_=false, invalidated_=true;
+        std::map<std::string,boost::json::object,std::less<>> tools_;
+    };
+}

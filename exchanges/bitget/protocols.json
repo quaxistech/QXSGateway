@@ -3,7 +3,9 @@
     "uta-ws-public",
     "uta-ws-private",
     "uta-sbe",
-    "uta-agent-hub"
+    "uta-agent-hub",
+    "uta-ws-public-demo",
+    "uta-ws-private-demo"
   ],
   "streams": [
     {
@@ -125,6 +127,46 @@
       "id": "bitget.uta.ws.reality-orderbook-segmented",
       "profile": "uta-ws-public",
       "channel": "reality-orderbook-segmented"
+    },
+    {
+      "id": "bitget.uta.demo.ws.ticker",
+      "profile": "uta-ws-public-demo",
+      "channel": "ticker"
+    },
+    {
+      "id": "bitget.uta.demo.ws.books",
+      "profile": "uta-ws-public-demo",
+      "channel": "books"
+    },
+    {
+      "id": "bitget.uta.demo.ws.books1",
+      "profile": "uta-ws-public-demo",
+      "channel": "books1"
+    },
+    {
+      "id": "bitget.uta.demo.ws.books5",
+      "profile": "uta-ws-public-demo",
+      "channel": "books5"
+    },
+    {
+      "id": "bitget.uta.demo.ws.books50",
+      "profile": "uta-ws-public-demo",
+      "channel": "books50"
+    },
+    {
+      "id": "bitget.uta.demo.ws.kline",
+      "profile": "uta-ws-public-demo",
+      "channel": "kline"
+    },
+    {
+      "id": "bitget.uta.demo.ws.public-trade",
+      "profile": "uta-ws-public-demo",
+      "channel": "publicTrade"
+    },
+    {
+      "id": "bitget.uta.demo.ws.funding-rate",
+      "profile": "uta-ws-public-demo",
+      "channel": "funding-rate"
     }
   ],
   "rpcs": []

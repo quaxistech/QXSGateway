@@ -456,7 +456,7 @@ namespace quaxis::gateway::access {
             if(!qxs::ops::check(control))return std::unexpected(stopped(control));
             auto scope=decode_scope(item.scope);if(!scope)return CommandState::unknown_outcome;
             if(id.id!=item.operation_id||id.access!=Access::private_account||
-                (id.kind!=OperationKind::rest&&id.kind!=OperationKind::websocket_rpc)||id.effect==Effect::unspecified||id.effect==Effect::read||id.exchange!=scope->exchange||id.profile!=scope->profile||(id.catalog_revision!=item.revision&&!rec.compatible_revisions.contains(item.revision))||env(id.environment)!=scope->environment||!rec.parameters||!rec.evidence)return CommandState::unknown_outcome;
+                (id.kind!=OperationKind::rest&&id.kind!=OperationKind::websocket_rpc)||id.effect==Effect::unspecified||id.effect==Effect::read||id.exchange!=scope->exchange||(rec.journal_profile.empty()?id.profile:rec.journal_profile)!=scope->profile||(id.catalog_revision!=item.revision&&!rec.compatible_revisions.contains(item.revision))||env(id.environment)!=scope->environment||!rec.parameters||!rec.evidence)return CommandState::unknown_outcome;
             auto read=snapshot.resolve(rec.read_operation);auto read_contract=contracts.find(rec.read_operation);
             if(!read||read_contract==contracts.end()||!read_contract->second.matches(*read))return CommandState::unknown_outcome;
             const auto& ri=read->operation->identity;

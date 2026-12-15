@@ -6,6 +6,7 @@
 #include <map>
 #include <stop_token>
 
+namespace quaxis::gateway::catalog { class Revision; }
 namespace quaxis::gateway::execution {
     // Только statically registered adapter. JSON/SDK не могут создавать
     // этот объект, выбирать endpoint, credential, quota или classifier.
@@ -21,6 +22,12 @@ namespace quaxis::gateway::execution {
         std::string message, correlation;
         std::chrono::milliseconds lifetime{0};
     };
+    struct WsBinding;
+    struct BoundWsRequest {
+        std::string params, reference;
+        std::vector<catalog::QuotaCharge> rates;
+        bool batch=false;
+    };
     struct WsOperationContract {
         OperationIdentity identity;
         bool quiet_events=false;
@@ -33,6 +40,11 @@ namespace quaxis::gateway::execution {
         // доказывает исполнение. Only reviewed adapter supplies evidence.
         std::function<CommandState(std::string_view,bool)> evidence;
         std::function<std::expected<std::string,Status>(std::string_view,std::string_view)> reconciliation_ref;
+        // Подготовка durable intent и точных общих REST/WS расходов до admission.
+        std::function<std::expected<BoundWsRequest,Status>(std::string_view,const WsBinding&,std::string_view)> bind_request{};
+        std::string journal_profile{};
+        bool external_reconciliation=false;
+        bool retain_ack=false;
     };
     using WsOperationContracts=std::map<std::string,WsOperationContract,std::less<>>;
     // Immutable binding создаёт только слой доступа после ACL. Отдельная
@@ -49,6 +61,8 @@ namespace quaxis::gateway::execution {
         std::atomic<bool> write_admitted{false};
         std::atomic<bool> wire_admitted{false};
         OperationIdentity operation;
+        std::shared_ptr<const catalog::Revision> revision{};
+        std::vector<catalog::QuotaCharge> command_rates{};
         // Тот же statically registered session-auth contract при sharing.
         std::shared_ptr<const void> auth_identity;
         WsUpgradePoll upgrade{};

@@ -22,13 +22,13 @@ namespace quaxis::gateway::exchanges {
         }
     }
     bool is_server_time(std::string_view id) noexcept {
-        return id=="bitget.uta.market.time"||id=="binance.spot.market.time"||id=="bingx.swap.market.time"||
+        return id=="bitget.uta.market.time"||id=="bitget.uta.demo.market.time"||id=="binance.spot.market.time"||id=="bingx.swap.market.time"||
             id=="bybit.v5.market.time"||id=="gate.v4.spot.time";
     }
     std::optional<std::int64_t> server_time_ms(const OperationIdentity& id,const bj::value& v) {
         // Подтверждённые server time endpoints (не произвольный timestamp).
         // Bitget UTA/BingX swap: data.serverTime ms, Binance: serverTime ms.
-        if(id.id=="bitget.uta.market.time"||id.id=="bingx.swap.market.time")
+        if(id.id=="bitget.uta.market.time"||id.id=="bitget.uta.demo.market.time"||id.id=="bingx.swap.market.time")
             return integer(field(field(&v,"data"),"serverTime"));
         if(id.id=="binance.spot.market.time")return integer(field(&v,"serverTime"));
         // Bybit V5 /market/time документирует timeNano как строку ns.

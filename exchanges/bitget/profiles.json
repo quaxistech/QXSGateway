@@ -14,5 +14,21 @@
     ],
     "source": "https://www.bitget.com/docs/uta/quick-start",
     "verified_at": "2026-12-10"
+  },
+  {
+    "id": "uta-v3-demo",
+    "origin": "https://api.bitget.com",
+    "environment": "demo",
+    "rate_limits": [
+      {
+        "group": "local.bitget.demo.ip",
+        "scope": "ip",
+        "max": 60,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "source": "https://www.bitget.com/docs/uta/demo-trading/rest-api",
+    "verified_at": "2026-12-15"
   }
 ]

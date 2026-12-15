@@ -883,7 +883,7 @@ namespace quaxis::gateway::bitget
         // Точка расширения доверенного адаптера, а не hook из JSON. Вызов
         // после проверки схемы. Только рассмотренные GET UTA V3; остальные
         // операции сохраняют действующие правила и не получают разрешения.
-        if(op.identity.profile!="uta-v3")return true;
+        if(op.identity.profile!="uta-v3"&&op.identity.profile!="uta-v3-demo")return true;
         const std::string_view path=op.path;
         if(op.method==catalog::Method::post){
             if(op.identity.effect==Effect::read)return validate_read_post(path,params);
@@ -965,7 +965,7 @@ namespace quaxis::gateway::bitget
     {
         // Единственный live UTA V3 профиль; private auth разрешён только
         // для статически зарегистрированных read/write-контрактов.
-        catalog::Trust trust{"bitget", {{"uta-v3", {"https://api.bitget.com", "/api/v3/", Environment::live}}},
+        catalog::Trust trust{"bitget", {{"uta-v3", {"https://api.bitget.com", "/api/v3/", Environment::live}}, {"uta-v3-demo", {"https://api.bitget.com", "/api/v3/", Environment::demo,{},{{"paptrading","1"}}}}},
             {"bitget-rest-v1"}, {"https://www.bitget.com/docs/uta/", "https://www.bitget.com/docs/catalog/",
                 "https://www.bitget.com/legacy-docs/uta/"}, exchanges::bitget_protocols(), &validate_market_request};
         reviewed::apply_trust(trust);

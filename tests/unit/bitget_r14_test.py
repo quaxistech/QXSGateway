@@ -20,7 +20,7 @@ class R14(unittest.TestCase):
         s=load(EX/'schemas'/n);V.check_schema(s);return V(s)
     def test_inventory(self):
         self.assertEqual(self.manifest['revision'],review_expected.REVISION)
-        self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.UNIQUE)
         self.assertEqual(len(self.new),21);self.assertFalse(self.review['activated']);self.assertFalse(self.review['review_complete'])
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
         self.assertEqual({o['path'] for o in self.ops.values() if o['path'].startswith('/api/v3/stockplus/') and o['method']=='GET'},{r['path'] for (group,_),r in self.source.items() if group=='stock-plus' and r['method']=='GET'})

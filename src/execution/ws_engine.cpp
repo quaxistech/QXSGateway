@@ -333,6 +333,10 @@ namespace quaxis::gateway::execution {
             auto plan=cat::quota_plan(ch.profile.quotas,ch.is_rpc?cat::QuotaAction::rpc:
                 remove?cat::QuotaAction::unsubscribe:cat::QuotaAction::subscribe);
             if(!plan||(ch.is_rpc&&!plan->acquire.empty())){end(ch,Status::unsupported_operation);return false;}
+            if(ch.is_rpc&&ch.trusted->bind_request){
+                if(!ch.binding||ch.binding->command_rates.empty()){end(ch,Status::config_error);return false;}
+                plan->rates.insert(plan->rates.end(),ch.binding->command_rates.begin(),ch.binding->command_rates.end());
+            }
             if(!capacity(s,plan->acquire)){++operations.at(ch.operation).capacity_denials;publish(ch,StreamState::rate_limited,Status::rate_limited);return false;}
             if(ch.binding&&ch.binding->signing_ready){
                 if(ch.signing_deadline==Clock::time_point{})ch.signing_deadline=ch.is_rpc?ch.deadline:now+options.ack_timeout;
@@ -711,14 +715,14 @@ namespace quaxis::gateway::execution {
                 auto p=cat::prepare_stream(ch.revision->protocols(),op,ch.params,cat::StreamCommand::subscribe,{1,utc_seconds()});if(!p)return std::unexpected(Status::invalid_request);
                 if(p->rule.data!=cat::StreamData::snapshot&&!p->profile.binary_decoder&&p->rule.wire!=cat::StreamWire::bitget_args)return std::unexpected(Status::unsupported_operation);
                 ch.symbol=p->symbol;ch.instrument_type=p->instrument_type;ch.interval=p->interval;ch.data=p->rule.data;ch.profile=p->profile;}
-            if(ch.profile.environment!=Environment::live||ch.profile.auth!=cat::SessionAuth::none||ch.profile.access!=Access::public_data||
+            if(ch.profile.environment==Environment::unspecified||ch.profile.auth!=cat::SessionAuth::none||ch.profile.access!=Access::public_data||
                 (ch.profile.encoding!=cat::FrameEncoding::json&&ch.profile.encoding!=cat::FrameEncoding::gzip_json&&
                     !(ch.profile.encoding==cat::FrameEncoding::json_sbe&&ch.profile.binary_decoder&&!rpc)))return std::unexpected(Status::unsupported_operation);
             return admit_channel(principal,std::move(ch));
         }
         std::expected<std::uint64_t,Status> admit_trusted(std::string_view principal,std::string_view op,
             std::string_view raw,Clock::time_point deadline,std::shared_ptr<WsBinding> binding){
-            if(!valid_identifier(principal)||raw.empty()||raw.size()>4096||!options.trusted_operations)return std::unexpected(Status::invalid_request);
+            if(!valid_identifier(principal)||raw.empty()||raw.size()>65536||!options.trusted_operations)return std::unexpected(Status::invalid_request);
             auto contract=options.trusted_operations->find(op);
             if(contract==options.trusted_operations->end())return std::unexpected(Status::unsupported_operation);
             const auto& id=contract->second.identity;
@@ -728,13 +732,14 @@ namespace quaxis::gateway::execution {
             if(!profile||profile->environment!=id.environment||profile->access!=id.access||(profile->endpoint.empty()&&(!binding||binding->provisioned_endpoint.empty()))||
                 (id.kind!=OperationKind::websocket_subscription&&id.kind!=OperationKind::websocket_rpc)||
                 (id.kind==OperationKind::websocket_subscription&&profile->protocol!=cat::Protocol::websocket_stream)||
-                (id.kind==OperationKind::websocket_rpc&&profile->protocol!=cat::Protocol::websocket_rpc))return std::unexpected(Status::config_error);
+                (id.kind==OperationKind::websocket_rpc&&profile->protocol!=cat::Protocol::websocket_rpc&&
+                 !(profile->protocol==cat::Protocol::websocket_stream&&profile->access==Access::private_account&&cat::quota_plan(profile->quotas,cat::QuotaAction::rpc))))return std::unexpected(Status::config_error);
             if(id.access==Access::private_account){
                 if(!binding||binding->principal!=principal||!valid_binding(*binding,id)||!binding->authorized()||(id.effect!=Effect::read&&!binding->write_admitted.exchange(false))||
                     (profile->auth!=cat::SessionAuth::signed_login&&profile->auth!=cat::SessionAuth::api_key&&profile->auth!=cat::SessionAuth::listen_key&&profile->auth!=cat::SessionAuth::oauth))return std::unexpected(Status::access_denied);
-            }else if(id.access!=Access::public_data||id.effect!=Effect::read||binding||profile->auth!=cat::SessionAuth::none||id.environment!=Environment::live)return std::unexpected(Status::access_denied);
+            }else if(id.access!=Access::public_data||id.effect!=Effect::read||binding||profile->auth!=cat::SessionAuth::none||id.environment==Environment::unspecified)return std::unexpected(Status::access_denied);
             if(id.effect==Effect::unspecified||(id.kind==OperationKind::websocket_subscription&&id.effect!=Effect::read))return std::unexpected(Status::config_error);
-            qxs::JsonLimits limits;limits.max_bytes=4096;limits.max_depth=8;limits.max_nodes=128;
+            qxs::JsonLimits limits;limits.max_bytes=contract->second.bind_request?65536U:4096U;limits.max_depth=12;limits.max_nodes=contract->second.bind_request?4096U:128U;
             const auto params=qxs::parse_json(raw,limits);if(!params||!params->is_object())return std::unexpected(Status::invalid_request);
             // Validate before allocating consumer or connecting. This call
             // only compiles unsigned parameters, never dispatches anything.

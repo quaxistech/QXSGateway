@@ -413,7 +413,7 @@ def ledger(exchange,records):
     runtime_ids=set()
     for file in manifest['operations']:
         for op in load(exchange/file):
-            if op['profile']!='uta-v3':
+            if op['profile'] not in ('uta-v3','uta-v3-demo'):
                 raise ValueError('obsolete/unapproved runtime profile')
             key=endpoint(op['method'],op['path'])
             if key not in by_key or op['id'] not in coverage or op['id'] in runtime_ids:

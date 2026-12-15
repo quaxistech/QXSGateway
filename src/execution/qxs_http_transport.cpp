@@ -54,7 +54,8 @@ namespace quaxis::gateway::execution {
                     // Public engine остаётся read-only. Private gate передаёт
                     // только подготовленный и подписанный trusted request.
                     const bool private_request=p.identity.access==Access::private_account;
-                    if(!private_request&&(p.identity.access!=Access::public_data||p.identity.effect!=Effect::read||
+                    const bool mcp_request=p.identity.kind==OperationKind::mcp&&p.identity.id=="mcp.internal"&&p.identity.exchange=="bitget"&&p.identity.profile=="uta-agent-hub"&&p.origin=="https://agent.bitget.com"&&p.path=="/mcp"&&p.query.empty()&&(p.method==catalog::Method::post||p.method==catalog::Method::delete_);
+                    if(!private_request&&!mcp_request&&(p.identity.access!=Access::public_data||p.identity.effect!=Effect::read||
                         (p.method!=catalog::Method::get&&p.method!=catalog::Method::head)||!p.body.empty()||!p.content_type.empty()))
                         return std::unexpected(WireFailure{Status::unsupported_operation,DeliveryState::not_sent,{},false});
                     switch(p.method){

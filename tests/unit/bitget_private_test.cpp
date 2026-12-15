@@ -1,6 +1,7 @@
 #include "exchanges/bitget/reviewed_rest.hpp"
 #include "exchanges/bitget/private_rest.hpp"
 #include "exchanges/bitget/private_ws.hpp"
+#include "exchanges/bitget/trading_ws.hpp"
 #include "exchanges/registry.hpp"
 #include "catalog/http_contract.hpp"
 #include <qxs/encoding.hpp>
@@ -49,7 +50,7 @@ std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,boo
     const auto key=tmp.root/"credential";write_secret(key,material);
     bj::array grants;
     const auto ws=bg::private_ws_contracts();
-    for(const auto& [id,contract]:*ws){(void)contract;grants.push_back(bj::object{{"operation",id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});}
+    for(const auto& [id,contract]:*ws){if(contract.identity.environment==g::Environment::live&&(contract.identity.effect==g::Effect::read||writes_enabled))grants.push_back(bj::object{{"operation",id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect",contract.identity.effect==g::Effect::read?"read":"trade"}});}
     for(auto op:{assets_id,funding_id,fee_id,"bitget.uta.user.sub-list","bitget.uta.position.current-position","bitget.uta.position.adl-rank","bitget.uta.position.history-position","bitget.uta.account.move-position-history"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     for(const auto* op:{"bitget.uta.affiliate.customer-asset","bitget.uta.p2p.balance","bitget.uta.account.max-open-available","bitget.uta.trade.grid.validate","bitget.uta.trade.grid.validate-neutral","bitget.uta.p2p.fee-simulate","bitget.uta.stockplus.market.quote","bitget.uta.stockplus.trade.today-orders"})
         grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
@@ -59,7 +60,7 @@ std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,boo
         if(recovery_enabled)grants.push_back(bj::object{{"operation","bitget.uta.trade.order-info"},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     }
     if(external){
-        for(const auto& row:bg::reviewed::external_write)grants.push_back(bj::object{{"operation",row.id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","trade"}});
+        for(const auto& row:bg::reviewed::external_write)if(!std::string_view(row.id).starts_with("bitget.uta.demo."))grants.push_back(bj::object{{"operation",row.id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","trade"}});
         for(const auto& row:bg::reviewed::external_admin){
             bj::object grant{{"operation",row.id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","admin"}};
             const std::string_view path=row.path;
@@ -97,17 +98,18 @@ std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,boo
     };
     const auto cfg=tmp.root/"policy.json";write_secret(cfg,bj::serialize(config));auto value=ac::Policy::load(cfg);check(value.has_value(),"policy load");return std::make_shared<const ac::Policy>(std::move(*value));
 }
-std::string header(const cat::PreparedHttp& p,std::string_view name){for(const auto& [n,v]:p.headers)if(n==name)return v;return {};}
+template<class T>std::string header(const T& p,std::string_view name){for(const auto& [n,v]:p.headers)if(n==name)return v;return {};}
 class Fake final:public ex::Transport {
 public:
     explicit Fake(const fs::path& root):root_(root){}
     std::string uid="101",parent="100",permission="uta_mgt",perm_type="read-only";
     std::vector<std::string> paths;
-    bool allow_post=false,lose_ack=false,wrong_echo=false;
+    bool allow_post=false,lose_ack=false,wrong_echo=false,demo=false;
     std::size_t posted=0;
     std::string placed_oid,order_status="live",external_path,external_reply,external_sent_body;
     std::expected<void,ex::WireFailure> send(const cat::PreparedHttp& p,ex::Clock::time_point,std::stop_token,Completion done)override{
         const bool post=p.method==cat::Method::post;
+        check(demo?(header(p,"paptrading")=="1"&&p.identity.environment==g::Environment::demo):(header(p,"paptrading").empty()&&p.identity.environment==g::Environment::live),"transport environment isolation");
         check((p.method==cat::Method::get&&p.body.empty())||(allow_post&&post&&((p.content_type=="application/json"&&!p.body.empty())||(p.path==external_path&&p.body.empty()&&!p.query.empty()))),"reviewed transport method");
         const auto timestamp=header(p,"ACCESS-TIMESTAMP");
         check(header(p,"ACCESS-KEY")=="fixture-key"&&header(p,"ACCESS-PASSPHRASE")=="fixture-pass"&&!timestamp.empty(),"credential binding");
@@ -171,6 +173,8 @@ class PrivateWsFake final:public ex::WsTransport {
     std::vector<ex::WsTransportEvent> events_;std::map<std::uint64_t,bool> sessions_;
     void push(ex::WsTransportEvent e){events_.push_back(std::move(e));dirty_=true;cv_.notify_one();}
 public:
+    std::atomic<unsigned> trades=0;
+    std::atomic<bool> lose_trade=false;
     bool connect(std::uint64_t,const cat::ProtocolProfile&)override{return false;}
     bool connect_authenticated(std::uint64_t id,const cat::ProtocolProfile& p,const ex::WsUpgradeGrant*)override{
         std::lock_guard lock(m_);check(p.id=="uta-ws-private","private transport only");sessions_[id]=false;push({ex::WsEventKind::opened,id,1});return true;
@@ -180,7 +184,18 @@ public:
         push({ex::WsEventKind::sent,id,token});if(bytes=="ping"){push({ex::WsEventKind::message,id,1,"pong"});return true;}
         const auto msg=bj::parse(bytes);const auto& o=msg.as_object();
         if(o.at("op")=="login"){sessions_[id]=true;push({ex::WsEventKind::message,id,1,R"({"event":"login","code":"0"})"});return true;}
-        check(sessions_.at(id),"no subscribe before login");
+        check(sessions_.at(id),"no business command before login");
+        if(o.at("op")=="trade"){
+            ++trades;if(lose_trade.load())return true;
+            bj::array results;for(const auto& item:o.at("args").as_array()){
+                const auto& row=item.as_object();bj::object result{{"code","0"},{"msg","Success"},{"orderId","123"}};
+                for(const auto* k:{"clientOid","orderId","symbol","requestId"})if(const auto* value=row.if_contains(k))result[k]=*value;
+                results.push_back(std::move(result));
+            }
+            bj::object ack{{"event","trade"},{"id",o.at("id")},{"topic",o.at("topic")},{"code","0"},{"args",std::move(results)}};
+            if(const auto* category=o.if_contains("category"))ack["category"]=*category;
+            push({ex::WsEventKind::message,id,1,bj::serialize(ack)});return true;
+        }
         auto arg=o.at("args").as_array().at(0);push({ex::WsEventKind::message,id,1,bj::serialize(bj::object{{"event",o.at("op")},{"arg",arg}})});return true;
     }
     void abort(std::uint64_t id)noexcept override{std::lock_guard lock(m_);if(sessions_.erase(id))push({ex::WsEventKind::stopped,id,1});}
@@ -217,9 +232,60 @@ void private_ws_scheduler(const cat::MultiRevision::Ptr& snapshot){
     check(engine.unsubscribe("reader",*a)&&engine.unsubscribe("reader",*b)&&engine.unsubscribe("reader",*c),"private unsubscribe");
     until([&]{return engine.statistics().unsubscribe_acks==3;},"private unsubscribe ACKs");
 }
+// Реальный общий WS scheduler + durable SQLite, не отдельный mock executor.
+void trading_rpc_cases(const cat::MultiRevision::Ptr& snapshot,const fs::path& examples,const ac::PrivateContracts& rest){
+    const auto contracts=bg::private_ws_contracts();const auto sessions=bg::private_ws_sessions();
+    const auto session=sessions->at(ac::ws_session_key("bitget","uta-ws-private"));
+    const auto revision=snapshot->exchange("bitget");
+    auto limiter=std::make_shared<ex::RateLimiter>();auto transport=std::make_unique<PrivateWsFake>();auto* wire=transport.get();
+    ex::WsOptions o;o.trusted_operations=contracts;o.unsubscribe_grace=0ms;o.idle_timeout=5s;
+    auto made=ex::WsEngine::create(snapshot,o,limiter,std::move(transport));check(made.has_value(),"RPC engine");auto& engine=**made;
+    Temp tmp;auto journal=ac::CommandJournal::open(tmp.root/"rpc.sqlite");check(journal.has_value(),"RPC journal");
+    const auto binding=[&](std::string op){
+        auto b=std::make_shared<ex::WsBinding>();b->principal="reader";b->account_ref="sub-ref";b->generation=1;b->auth_identity=session;b->operation=contracts->at(op).identity;
+        b->revision=revision;b->quota={"bitget","live","default-egress","101","sub","sub-key",{},"master"};
+        b->authorized=[] {return true;};b->gate=[](const std::function<bool()>& f){return f();};
+        b->preflight=[](auto,std::stop_token)->std::expected<bool,g::Status>{return true;};
+        b->login=[session](std::uint64_t token,auto)->std::expected<std::optional<ex::WsLoginRequest>,g::Status>{auto r=session->login(qxs::encoding::bytes(material),{1700000000000LL,1ms},token);if(!r)return std::unexpected(r.error());return std::optional<ex::WsLoginRequest>{std::move(*r)};};
+        b->login_result=session->classify_login;return b;
+    };
+    const std::string prefix="bitget.uta.ws.trade.";
+    const std::array<std::pair<std::string_view,std::string_view>,6> rows{{{"place-order","place-order"},{"cancel-order","cancel-order"},{"modify-order","modify-order"},{"batch-place","place-batch"},{"batch-cancel","cancel-batch"},{"batch-modify","batch-modify-order"}}};
+    auto sub=engine.trusted("reader","bitget.uta.ws.order","{}",{},binding("bitget.uta.ws.order"));check(sub.has_value(),"RPC shared stream");
+    for(const auto& [topic,stem]:rows){
+        const auto id=prefix+std::string(topic);const auto& c=contracts->at(id);const auto args=read(examples/("private-trade-"+std::string(stem)+".request.json"));
+        auto b=binding(id);const auto command="rpc-"+std::string(topic);
+        auto bound=c.bind_request(args,*b,command);check(bound.has_value(),id);check(!bound->rates.empty(),"RPC shared rates");
+        auto w=c.prepare(bound->params,123,false);check(w.has_value(),"RPC wire compile");
+        const auto json=bj::parse(w->message).as_object();check(json.at("op")=="trade"&&json.at("topic").as_string()==boost::json::string_view(topic.data(),topic.size()),"RPC wire topic");
+        check(c.classify(*w,R"({"event":"trade","id":"456","code":"0"})",true)==ex::WsFrameClass::unrelated,"wrong ID");
+        check(c.classify(*w,R"({"event":"error","id":"123","code":"40010"})",true)==ex::WsFrameClass::rpc_unknown,"ambiguous error");
+        auto result=ac::execute_private_ws(engine,journal->get(),c,b,args,command,{ex::Clock::now()+8s,{}});
+        check(result.result.status==g::Status::unknown_outcome&&result.command_state==g::CommandState::unknown_outcome&&result.result.payload&&result.result.payload->json_valid,"ACK not terminal, original caller receives RAW");
+        const auto sent=wire->trades.load();auto again=ac::execute_private_ws(engine,journal->get(),c,binding(id),args,command,{ex::Clock::now()+3s,{}});
+        check(again.command_state==g::CommandState::unknown_outcome&&!again.result.payload&&wire->trades.load()==sent,"no RPC replay");
+        check(engine.statistics().connects==1,"RPC and order stream share same physical socket");
+    }
+    // Same command scope across transports: a REST attempt after WS must
+    // not produce an additional POST, even if its JSON is identical.
+    auto admitted=policy(tmp,true,false,true);ac::PolicySlot slot(admitted);ac::SigningClock clock;Fake http(examples);http.allow_post=true;http.permission="uta_trade";http.perm_type="read-and-write";
+    auto time=snapshot->resolve("bitget.uta.market.time");check(time&&clock.publish(time->operation->identity,{1700000000000LL,0,1ms,ex::Clock::now()}),"clock for RPC/REST collision");
+    ac::PrivateExecutor executor(slot,clock,*limiter,http,journal->get(),{},0);
+    auto place=snapshot->resolve("bitget.uta.trade.place-order");check(place.has_value(),"REST place");
+    const auto args=read(examples/"private-trade-place-order.request.json");
+    auto cross=executor.execute(ac::PrivateInvocation{*place,admitted,"reader","sub-ref","rpc-place-order",args},rest.at(place->operation->identity.id),{ex::Clock::now()+5s,{}});
+    check(cross.result.status==g::Status::command_conflict&&http.posted==0,"REST/WS idempotency collision");
+    wire->lose_trade=true;const auto& c=contracts->at(prefix+"place-order");
+    auto lost=ac::execute_private_ws(engine,journal->get(),c,binding(c.identity.id),args,"rpc-lost",{ex::Clock::now()+2500ms,{}});
+    check(lost.command_state==g::CommandState::unknown_outcome&&!lost.result.payload,"lost ACK remains uncertain");
+    check(wire->trades.load()==7,"exactly one send per command");
+    auto page=journal->get()->recovery_page("",20);check(page&&page->size()==7,"durable seven unresolved intents");
+    auto recs=bg::trading_ws_reconciliations();check(recs->size()==8,"independent read for four RPC topics");
+    check(engine.unsubscribe("reader",*sub),"RPC shared stream unsubscribe");
+}
 // Независимые официальные wire-примеры и HMAC-вектор.
 void private_ws_cases(const cat::MultiRevision& snapshot,const fs::path& root,const ac::PrivateContracts& contracts){
-    const auto ws=bg::private_ws_contracts();check(ws->size()==7,"seven private channels");
+    const auto ws=bg::private_ws_contracts();check(ws->size()==26,"seven private channels and six RPCs");
     const auto sessions=bg::private_ws_sessions();const auto session=sessions->at(ac::ws_session_key("bitget","uta-ws-private"));
     const auto corpus=bj::parse(read(root/"bitget/research/contracts/protocols.json"));
     for(auto i:{21U,24U,25U,30U,32U,33U,34U}){
@@ -934,7 +1000,7 @@ void external_cases(const cat::MultiRevision& snapshot,const fs::path& examples,
 
         }
     };
-    for(const auto& row:bg::reviewed::external_write)test(row);
+    for(const auto& row:bg::reviewed::external_write)if(!std::string_view(row.id).starts_with("bitget.uta.demo."))test(row);
     for(const auto& row:bg::reviewed::external_admin)test(row);
     for(const auto& row:bg::reviewed::external_transfer)test(row);
     for(const auto& row:bg::reviewed::external_get_admin)test(row);
@@ -1056,6 +1122,28 @@ void r23_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const
 }
 }
 
+void demo_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
+    const std::string demo_material="QXG-BITGET-DEMO-REST-1\nHMAC-SHA256\nfixture-key\nfixture-pass\nfixture-secret\n";
+    const auto demo_id="bitget.uta.demo.account.assets";auto op=snapshot.resolve(demo_id);check(op.has_value(),"demo REST descriptor");
+    auto request=cat::prepare_private_http(*op->revision,demo_id,"{}");check(request&&request->identity.environment==g::Environment::demo&&header(*request,"paptrading")=="1","demo REST isolation");
+    auto signed_request=bg::sign_rest(*request,qxs::encoding::bytes(demo_material),{1700000000000LL,1ms});check(signed_request&&header(*signed_request,"paptrading")=="1"&&header(*signed_request,"ACCESS-KEY")=="fixture-key","demo REST signing");
+    check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,1ms}),"reject live secret for demo");
+    auto live=snapshot.resolve(assets_id);auto live_request=cat::prepare_private_http(*live->revision,assets_id,"{}");check(live_request&&!bg::sign_rest(*live_request,qxs::encoding::bytes(demo_material),{1700000000000LL,1ms}),"reject demo secret for live");
+    check(bg::sign_demo_ws_login(qxs::encoding::bytes(demo_material),{1700000000000LL,1ms},1).has_value()&&!bg::sign_demo_ws_login(qxs::encoding::bytes(material),{1700000000000LL,1ms},1),"demo WS signing isolation");
+    check(!snapshot.resolve("bitget.uta.demo.account.withdrawal"),"no inferred demo withdrawals");
+    Temp tmp;(void)policy(tmp,true,false,true);
+    auto cfg=bj::parse(read(tmp.root/"policy.json")).as_object();
+    for(auto& a:cfg.at("accounts").as_array()){auto& o=a.as_object();o["profile"]="uta-v3-demo";o["environment"]="demo";o["additional_profiles"]=bj::array{"uta-ws-private-demo"};}
+    auto& grants=cfg.at("principals").as_array().at(0).as_object().at("grants").as_array();grants.clear();
+    for(const auto* op_id:{"bitget.uta.demo.account.info","bitget.uta.demo.account.assets","bitget.uta.demo.trade.order-info","bitget.uta.demo.trade.place-order"})grants.push_back(bj::object{{"operation",op_id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect",std::string_view(op_id).ends_with("place-order")?"trade":"read"}});
+    write_secret(tmp.root/"credential",demo_material);write_secret(tmp.root/"policy.json",bj::serialize(cfg));auto loaded=ac::Policy::load(tmp.root/"policy.json");check(loaded.has_value(),"demo policy");auto admitted=std::make_shared<const ac::Policy>(std::move(*loaded));
+    ac::PolicySlot slot(admitted);ac::SigningClock clock;ex::RateLimiter limits;Fake transport(examples);transport.demo=true;transport.permission="combined";transport.perm_type="read-and-write";transport.allow_post=true;
+    auto time=snapshot.resolve("bitget.uta.demo.market.time");check(time&&clock.publish(time->operation->identity,{1700000000000LL,0,1ms,ex::Clock::now()}),"demo clock");
+    auto journal=ac::CommandJournal::open(tmp.root/"demo.sqlite");check(journal.has_value(),"demo journal");ac::PrivateExecutor exec(slot,clock,limits,transport,journal->get(),{},0);
+    auto asset=exec.execute(ac::PrivateInvocation{*op,admitted,"reader","sub-ref",{},"{}"},contracts.at(demo_id),{ex::Clock::now()+5s,{}});check(asset.result.status==g::Status::ok&&transport.paths.size()==2,"demo proof and account read");
+    auto place=snapshot.resolve("bitget.uta.demo.trade.place-order");check(place.has_value(),"demo order");auto order=exec.execute(ac::PrivateInvocation{*place,admitted,"reader","sub-ref","demo-command",read(examples/"private-trade-place-order.request.json")},contracts.at(place->operation->identity.id),{ex::Clock::now()+5s,{}});check(order.command_state&&transport.posted==1,"demo command through signed executor");
+    auto denied=exec.execute(ac::PrivateInvocation{*live,admitted,"reader","sub-ref",{},"{}"},contracts.at(assets_id),{ex::Clock::now()+5s,{}});check(denied.result.status==g::Status::access_denied,"no demo to live fallback");
+}
 int main(int argc,char** argv){
     try{
         check(argc==2,"exchanges directory required");const fs::path root=argv[1],examples=root/"bitget"/"examples";
@@ -1085,7 +1173,7 @@ int main(int argc,char** argv){
         check(!bg::sign_rest(*request,qxs::encoding::bytes("bad"),{1700000000000LL,1ms}),"bad secret format");
         check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,3s}),"clock uncertainty");
         request->query="symbol=BTCUSDT&symbol=ETHUSDT";check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,1ms}),"duplicate query key");
-        private_ws_cases(**snapshot,root,*contracts);private_ws_scheduler(*snapshot);
+        demo_cases(**snapshot,examples,*contracts);private_ws_cases(**snapshot,root,*contracts);private_ws_scheduler(*snapshot);trading_rpc_cases(*snapshot,examples,*contracts);
         for(int i=0;i<7;++i)executor_case(**snapshot,examples,*contracts,i);
         claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);r13_cases(**snapshot,examples,*contracts);r13_revision_replay(**snapshot,examples,*contracts);r14_cases(**snapshot,examples,*contracts);r15_cases(**snapshot,examples,*contracts);external_cases(**snapshot,examples,*contracts);r23_cases(**snapshot,examples,*contracts);
         std::cout<<"Bitget reviewed read contracts, signatures, account proof and denial tests passed\n";return 0;

@@ -22,6 +22,7 @@ namespace quaxis::gateway::catalog
         Environment environment;
         // Только явно доверенные прикладные заголовки (не auth/transport).
         std::set<std::string,std::less<>> parameter_headers{};
+        std::vector<std::pair<std::string,std::string>> fixed_headers{};
     };
     enum class Coverage { documented, ready, live_verified, access_required, no_documented_api, deprecated };
     // Явная проверка адаптером. Статус из JSON не является разрешением.
@@ -96,6 +97,7 @@ namespace quaxis::gateway::catalog
         std::string id, origin, source, verified_at;
         Environment environment;
         std::vector<RateLimit> rate_limits;
+        std::vector<std::pair<std::string,std::string>> fixed_headers{};
     };
     struct Operation {
         OperationIdentity identity;

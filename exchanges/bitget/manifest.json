@@ -23,11 +23,12 @@
     "rest/uta-v3/private-rest-r18.json",
     "rest/uta-v3/private-rest-r19.json",
     "rest/uta-v3/private-rest-r20.json",
-    "rest/uta-v3/private-rest-r23.json"
+    "rest/uta-v3/private-rest-r23.json",
+    "rest/uta-v3/demo-trading.json"
   ],
   "profiles": "profiles.json",
   "protocols": "protocols.json",
-  "revision": "bitget-2026-12-15-r23",
+  "revision": "bitget-2026-12-15-r24",
   "schema_version": 1,
   "schemas": [
     "annoucements-request.json",

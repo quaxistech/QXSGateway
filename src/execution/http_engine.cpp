@@ -312,7 +312,7 @@ namespace quaxis::gateway::execution {
             if(!prepared)return reject(prepare_error(prepared.error()));
             // Только idempotent public GET/HEAD; signed/public POST потребует
             // отдельной подтверждённой семантики и admission policy.
-            if(!reusable(*prepared)||prepared->charges.empty()||prepared->identity.environment!=Environment::live||
+            if(!reusable(*prepared)||prepared->charges.empty()||prepared->identity.environment==Environment::unspecified||
                 std::ranges::any_of(prepared->charges,[](const auto& q){return q.scope!=catalog::Scope::ip;}))
                 return reject(Status::unsupported_operation);
             if(resolved->operation->timeout)caller.deadline=std::min(caller.deadline,now+*resolved->operation->timeout);
@@ -349,7 +349,7 @@ namespace quaxis::gateway::execution {
                     if(inserted)self.principals.erase(entry);
                     return denied(Status::overloaded);
                 }
-                QuotaContext q{prepared->identity.exchange,"live",self.options.egress,{},{},{},{}};
+                QuotaContext q{prepared->identity.exchange,prepared->identity.environment==Environment::demo?"demo":"live",self.options.egress,{},{},{},{}};
                 auto j=std::make_shared<Job>(std::move(*resolved),std::move(*prepared),std::move(q),std::move(key),
                     waiter->caller.principal,bytes,waiter->caller.deadline);
                 j->waiters.push_back(std::move(waiter));self.jobs.push_back(std::move(j));

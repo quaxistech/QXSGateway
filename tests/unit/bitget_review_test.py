@@ -111,7 +111,7 @@ class ReviewTest(unittest.TestCase):
 
     def test_coverage_and_no_false_activation(self):
         ledger=d.ledger(EX,self.records)
-        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(review_expected.BASELINE,review_expected.COUNT,review_expected.BASELINE-review_expected.COUNT))
+        self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(review_expected.BASELINE,review_expected.UNIQUE,review_expected.BASELINE-review_expected.UNIQUE))
         self.assertIs(ledger['full_review_complete'],False)
         self.assertIs(ledger['mcp_tools_verified'],False)
         self.assertEqual(Counter(x['catalog_status'] for r in ledger['rest'] for x in r['runtime_records']),review_expected.STATUS)

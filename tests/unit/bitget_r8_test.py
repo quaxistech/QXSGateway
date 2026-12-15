@@ -20,7 +20,7 @@ class R8(unittest.TestCase):
     def test_inventory(self):
         self.assertEqual(self.manifest['revision'],review_expected.REVISION)
         self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(set(self.ops),set(self.coverage))
-        self.assertEqual(len({(x['method'],x['path']) for x in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(len({(x['method'],x['path']) for x in self.ops.values()}),review_expected.UNIQUE)
         self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
         self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED','LIVE_VERIFIED'})

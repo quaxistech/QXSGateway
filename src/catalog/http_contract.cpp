@@ -248,7 +248,7 @@ namespace quaxis::gateway::catalog
             if (verdict==Verdict::indeterminate) return std::unexpected(PrepareIssue::indeterminate_precision);
             require(verdict==Verdict::valid);
             const auto& params=parsed->as_object();
-            PreparedHttp prepared{id,op->method,profile->origin,{},{},{},{},{},{}};
+            PreparedHttp prepared{id,op->method,profile->origin,{},{},{},{},profile->fixed_headers,{}};
             // Параметры обрабатываются в порядке descriptor, а не порядке
             // ключей клиентского JSON. Для signature hooks сохраняем этот
             // результат как единое владеющее представление.

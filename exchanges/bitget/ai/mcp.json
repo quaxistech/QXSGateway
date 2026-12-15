@@ -1,0 +1,13 @@
+{
+  "endpoint": "https://agent.bitget.com/mcp",
+  "transport": "streamable-http",
+  "offered_versions": ["2025-11-25", "2025-03-26"],
+  "confirmed_version": null,
+  "auth": {"type": "oauth", "provider_metadata_confirmed": false},
+  "max_bytes": 4194304,
+  "max_tools": 1024,
+  "max_pages": 32,
+  "timeout_ms": 60000,
+  "local_requests_per_minute": 60,
+  "source": "https://agent.bitget.com/mcp"
+}

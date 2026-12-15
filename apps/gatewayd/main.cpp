@@ -6,7 +6,12 @@
 #include <quaxis/gateway/websocket.hpp>
 #include "execution/bingx_probe_capture.hpp"
 #include "execution/ws_codec.hpp"
+#include "execution/qxs_http_transport.hpp"
+#include "exchanges/bitget/agent_hub.hpp"
 #include <qxs/json.hpp>
+#include <qxs/secrets.hpp>
+#include <qxs/encoding.hpp>
+#include <openssl/crypto.h>
 #include <thread>
 #include <qxs/cli.hpp>
 #include <qxs/log.hpp>
@@ -142,6 +147,26 @@ namespace
         result["exchanges"]=std::move(details);
         std::cout << boost::json::serialize(result) << '\n';
         return std::cout ? 0 : 1;
+    }
+    int probe_mcp(const std::string& token_file){
+        namespace ex=execution;namespace bj=boost::json;
+        auto transport=ex::make_public_transport();
+        if(!transport)return fail("MCP transport initialization failed");
+        ex::McpClient client(bitget::agent_hub_profile(),**transport,std::make_shared<ex::RateLimiter>(),"default-egress");
+        if(!token_file.empty()){
+            auto raw=qxs::read_secret_file(token_file,8192);if(!raw)return fail("Invalid protected MCP token file");
+            auto token=qxs::crypto::Secret::copy(qxs::encoding::bytes(*raw));OPENSSL_cleanse(raw->data(),raw->size());
+            if(!token||!client.set_bearer(std::move(*token)))return fail("Invalid MCP bearer");
+        }
+        const auto end=ex::Clock::now()+std::chrono::seconds(60);
+        auto version=client.initialize(end);
+        auto report=[](const ex::McpFailure& e){std::cout<<bj::serialize(bj::object{{"status",std::string(wire_name(e.status))},{"http_status",e.http_status}})<<'\n';return 1;};
+        if(!version)return report(version.error());
+        auto tools=client.discover(end);auto closed=client.close(end);
+        if(!tools)return report(tools.error());
+        if(!closed)return report(closed.error());
+        bj::array data;for(auto& t:*tools)data.push_back(std::move(t));
+        std::cout<<bj::serialize(bj::object{{"status","OK"},{"version",*version},{"tools",std::move(data)}})<<'\n';return 0;
     }
     int probe_http(const std::string& directory)
     {
@@ -483,8 +508,8 @@ int main(int argc, char** argv)
         qxs::cli::ServiceOptions options;
         auto configured = qxs::cli::configure_service(cli,options,"gatewayd",QXS_GATEWAY_VERSION);
         if (!configured) return fail("CLI configuration failed");
-        bool diagnostics = false,capture_bingx_frames=false;
-        std::string serve_policy,check_policy,catalog_root,socket_path;
+        bool diagnostics = false,capture_bingx_frames=false,mcp_probe=false;
+        std::string serve_policy,check_policy,catalog_root,socket_path,mcp_token_file;
         cli.add_option("--serve",serve_policy,"Run secure API with protected access policy");
         cli.add_option("--check-access",check_policy,"Validate protected access policy offline");
         cli.add_option("--catalog-root",catalog_root,"Catalog directory for --serve");
@@ -497,9 +522,16 @@ int main(int argc, char** argv)
         cli.add_option("--probe-ws",ws_probe_dir,"Explicit public WS streams and RPC probes; no keys or listener");
         cli.add_option("--probe-ws-bingx",bingx_probe_dir,"Isolated public BingX depth5 probe with stage diagnostics");
         cli.add_flag("--capture-public-frames",capture_bingx_frames,"Capture bounded raw public BingX frames in isolated probe only");
+        cli.add_option("--mcp-token-file",mcp_token_file,"Protected externally acquired OAuth bearer file; with --probe-mcp only");
+        cli.add_flag("--probe-mcp",mcp_probe,"Explicit read-only Agent Hub discovery; no tool calls");
         cli.add_flag("--diagnostics",diagnostics,"Start core, print diagnostics, then shut down");
         const auto parsed = qxs::cli::parse(cli,argc,argv,std::cout,std::cerr);
         if (!parsed.run) return parsed.exit_code;
+        if(!mcp_probe&&!mcp_token_file.empty())return fail("--mcp-token-file requires --probe-mcp");
+        if(mcp_probe){
+            if(options.check_config||!options.config.empty()||diagnostics||capture_bingx_frames||!catalog_dir.empty()||!catalog_set_dir.empty()||!catalog_exchange.empty()||!http_probe_dir.empty()||!ws_probe_dir.empty()||!bingx_probe_dir.empty()||!serve_policy.empty()||!check_policy.empty()||!catalog_root.empty()||!socket_path.empty())return fail("Choose MCP probe alone");
+            return probe_mcp(mcp_token_file);
+        }
         if(!serve_policy.empty()||!check_policy.empty()){
             if(options.check_config||diagnostics||capture_bingx_frames||!catalog_dir.empty()||!catalog_set_dir.empty()||!catalog_exchange.empty()||!http_probe_dir.empty()||!ws_probe_dir.empty()||!bingx_probe_dir.empty())return fail("Choose secure mode alone");
             if(!check_policy.empty()){

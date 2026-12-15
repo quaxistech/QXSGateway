@@ -158,3 +158,5 @@ int main(int argc, char** argv) {
 Bitget r22: [private UTA WebSocket contracts and unsubscribe drain](docs/bitget-stage7-r22.md).
 
 Bitget r23: [оставшиеся UTA REST-контракты, Reality WS и исправление публикации](docs/bitget-stage7-r23.md). Этап 7 не принят.
+
+Bitget r24: [торговый WS RPC, изолированные Demo-профили и hosted MCP transport](docs/bitget-stage7-r24.md). `gatewayd --probe-mcp` выполняет discovery без вызова инструментов; результат не означает полного закрытия этапа 7.

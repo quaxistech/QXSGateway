@@ -21,7 +21,7 @@ class R12(unittest.TestCase):
     def test_inventory(self):
         self.assertEqual(self.manifest['revision'],review_expected.REVISION)
         self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len(self.new),32)
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.UNIQUE)
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
         self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
         self.assertEqual({r['id'] for r in load(EX/'coverage.json')},set(self.ops))
@@ -53,7 +53,7 @@ class R12(unittest.TestCase):
         for r in responses:self.assertFalse(self.schema(self.ops[r['id']]['response_variants']['success']).is_valid(r['payload']),r['id'])
     def test_boundaries(self):
         self.assertEqual(self.ops['bitget.uta.broker.query-sub-apikey']['effect'],'credential')
-        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'}|review_expected.EXTERNAL_WRITES)
+        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'}|review_expected.EXTERNAL_WRITES|review_expected.DEMO_WRITES)
         post={o['id'] for o in self.ops.values() if o['method']=='POST' and o['effect']=='read'}
         self.assertEqual(post,{'bitget.uta.account.max-open-available','bitget.uta.trade.grid.validate','bitget.uta.trade.grid.validate-neutral','bitget.uta.p2p.fee-simulate'})
         for id in self.new:

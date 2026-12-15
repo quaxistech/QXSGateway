@@ -2,6 +2,7 @@
 #include "access/service.hpp"
 #include "exchanges/bitget/private_rest.hpp"
 #include "exchanges/bitget/private_ws.hpp"
+#include "exchanges/bitget/trading_ws.hpp"
 #include "core/stream_wire.hpp"
 #include <qxs/net/unix.hpp>
 #include "access/policy.hpp"
@@ -63,7 +64,7 @@ namespace quaxis::gateway::access {
             for (const auto& entry:bitget::reviewed::public_reads) ids.emplace(entry.id);
             return ids;
         }();
-        const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","bitget.uta.ws.books","bitget.uta.ws.books1","bitget.uta.ws.books5","bitget.uta.ws.books50","bitget.uta.ws.rpi-books","bitget.uta.ws.rpi-books1","bitget.uta.ws.rpi-books5","bitget.uta.ws.rpi-books50","bitget.uta.ws.kline","bitget.uta.ws.public-trade","bitget.uta.ws.funding-rate","bitget.uta.ws.instruments","bitget.uta.ws.liquidation","bitget.uta.ws.margin-coins","bitget.uta.ws.margin-loan","bitget.uta.ws.open-interest-limit","bitget.uta.ws.position-tier","bitget.uta.sbe.books50","bitget.uta.sbe.books1","bitget.uta.sbe.public-trade","binance.spot.ws.book-ticker","bingx.swap.ws.depth5","bybit.spot.ws.ticker","gate.spot.ws.ticker","binance.spot.ws.time"};
+        const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","bitget.uta.ws.books","bitget.uta.ws.books1","bitget.uta.ws.books5","bitget.uta.ws.books50","bitget.uta.ws.rpi-books","bitget.uta.ws.rpi-books1","bitget.uta.ws.rpi-books5","bitget.uta.ws.rpi-books50","bitget.uta.ws.kline","bitget.uta.ws.public-trade","bitget.uta.ws.funding-rate","bitget.uta.ws.instruments","bitget.uta.ws.liquidation","bitget.uta.ws.margin-coins","bitget.uta.ws.margin-loan","bitget.uta.ws.open-interest-limit","bitget.uta.ws.position-tier","bitget.uta.ws.reality-fills","bitget.uta.ws.reality-orderbook","bitget.uta.ws.reality-orderbook-segmented","bitget.uta.demo.ws.ticker","bitget.uta.demo.ws.books","bitget.uta.demo.ws.books1","bitget.uta.demo.ws.books5","bitget.uta.demo.ws.books50","bitget.uta.demo.ws.kline","bitget.uta.demo.ws.public-trade","bitget.uta.demo.ws.funding-rate","bitget.uta.sbe.books50","bitget.uta.sbe.books1","bitget.uta.sbe.public-trade","binance.spot.ws.book-ticker","bingx.swap.ws.depth5","bybit.spot.ws.ticker","gate.spot.ws.ticker","binance.spot.ws.time"};
         constexpr std::size_t max_pending=64,max_subscriptions=256,max_per_client=32,max_http_body=2U*1024U*1024U;
         constexpr std::size_t max_response=32U*1024U*1024U,max_stream_frame=8U*1024U*1024U;
         std::size_t response_limit(const Limits& l){return std::min(l.response_bytes,std::size_t{16U*1024U*1024U});}
@@ -418,7 +419,7 @@ namespace quaxis::gateway::access {
                                     if(!qxs::ops::check(control))break;
                                     auto per=control;
                                     const auto contract=contracts->find(item.operation_id);
-                                    const bool batch=contract!=contracts->end()&&contract->second.reconciliation&&contract->second.reconciliation->expand_references;
+                                    const bool batch=(contract!=contracts->end()&&contract->second.reconciliation&&contract->second.reconciliation->expand_references)||(ws_recs&&ws_recs->contains(item.operation_id)&&ws_recs->at(item.operation_id).expand_references);
                                     // Пакет требует до 20 подписанных read. Общий job
                                     // остаётся ограничен 30s; одиночные операции — 3s.
                                     per.deadline=std::min(per.deadline,ex::Clock::now()+(batch?25s:3s));
@@ -533,6 +534,15 @@ namespace quaxis::gateway::access {
             }
             bool private_reply_authorized(const Pending& p)const{
                 if(!p.admitted||!policies_->still_authorized(*p.admitted,p.principal,p.identity,p.account_ref))return false;
+                if(p.identity.kind==OperationKind::websocket_rpc){
+                    if(!factories_.ws_sessions)return false;
+                    auto session=factories_.ws_sessions->find(ws_session_key(p.identity.exchange,p.identity.profile));if(session==factories_.ws_sessions->end())return false;
+                    std::vector<OperationIdentity> guards;
+                    const auto guard=[&](const std::string& id){auto op=bundle_.snapshot->resolve(id);if(!op||op->operation->identity.catalog_revision!=p.identity.catalog_revision)return false;guards.push_back(op->operation->identity);return true;};
+                    if(!session->second->proof_read.empty()&&!guard(session->second->proof_read))return false;
+                    if(auto read=session->second->recovery_reads.find(p.identity.id);read!=session->second->recovery_reads.end()&&!guard(read->second))return false;
+                    return policies_->authorize_session_dispatch(*p.admitted,p.principal,p.identity,guards,p.account_ref,[]{return true;});
+                }
                 if(p.identity.kind!=OperationKind::rest||!factories_.private_contracts)return true;
                 const auto it=factories_.private_contracts->find(p.identity.id);
                 if(it==factories_.private_contracts->end()||!it->second.binding)return true;
@@ -564,7 +574,8 @@ namespace quaxis::gateway::access {
                 const auto* profile=rev?rev->protocols().profile(id.profile):nullptr;
                 if(!rev||rev->id()!=id.catalog_revision||id.id!=op||resolve_catalog(snapshot,op)||!profile||(profile->endpoint.empty()&&profile->provisioned_path.empty())||profile->access!=id.access||
                     profile->environment!=id.environment||!it->second.prepare||!it->second.classify)return nullptr;
-                if((id.kind==OperationKind::websocket_rpc&&profile->protocol!=catalog::Protocol::websocket_rpc)||
+                if((id.kind==OperationKind::websocket_rpc&&profile->protocol!=catalog::Protocol::websocket_rpc&&
+                    !(profile->protocol==catalog::Protocol::websocket_stream&&profile->access==Access::private_account&&catalog::quota_plan(profile->quotas,catalog::QuotaAction::rpc)))||
                    (id.kind==OperationKind::websocket_subscription&&profile->protocol!=catalog::Protocol::websocket_stream)||
                    (id.kind!=OperationKind::websocket_rpc&&id.kind!=OperationKind::websocket_subscription))return nullptr;
                 return &it->second;
@@ -585,7 +596,9 @@ namespace quaxis::gateway::access {
             }
             bool ws_write_supported(const ex::WsOperationContract& c)const{
                 if(c.identity.effect==Effect::read)return true;
-                if(!journal_||!c.evidence||!c.reconciliation_ref||!factories_.ws_reconciliations)return false;
+                if(!journal_||!c.evidence||(!c.reconciliation_ref&&!c.bind_request))return false;
+                if(c.external_reconciliation)return c.bind_request&&c.identity.effect==Effect::write;
+                if(!factories_.ws_reconciliations)return false;
                 const auto rec=factories_.ws_reconciliations->find(c.identity.id);
                 if(rec==factories_.ws_reconciliations->end()||!rec->second.parameters||!rec->second.evidence)return false;
                 auto read=bundle_.snapshot->resolve(rec->second.read_operation);
@@ -766,7 +779,7 @@ namespace quaxis::gateway::access {
     int serve(const std::filesystem::path& root,const std::filesystem::path& path,const std::filesystem::path& socket,Settings settings){
         return serve_with_transports(root,path,socket,ServiceTransports{
             [limits=settings.limits]{ex::PoolOptions pool;pool.response_bytes=response_limit(limits);pool.request_bytes=std::min(pool.request_bytes,limits.request_bytes);pool.connect_timeout=std::min(limits.connect_timeout,60000ms);pool.host_connections=static_cast<long>(std::min(limits.http_per_origin,std::size_t{4}));return ex::make_public_transport(pool);},
-            []{return ex::make_ws_transport();},bitget::private_rest_contracts(),{},std::move(settings),bitget::private_ws_contracts(),bitget::private_ws_sessions()});
+            []{return ex::make_ws_transport();},bitget::private_rest_contracts(),{},std::move(settings),bitget::private_ws_contracts(),bitget::private_ws_sessions(),bitget::trading_ws_reconciliations()});
     }
 
 }

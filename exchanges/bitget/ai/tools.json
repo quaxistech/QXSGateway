@@ -1,0 +1,5 @@
+{
+  "review_approved": [],
+  "status": "DISCOVERY_REQUIRED",
+  "reason": "Hosted tool descriptors, permissions and schemas must be obtained and reviewed from the actual server before dispatch."
+}

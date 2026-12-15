@@ -74,6 +74,8 @@ namespace quaxis::gateway::access {
         // Дополнительная предметная ACL на durable reference. Выполняется до
         // proof/intent/send и при восстановлении с актуальной политикой.
         std::function<bool(const Authorization&,std::string_view)> authorize_reference{};
+        // RPC может делить durable namespace с эквивалентной REST операцией.
+        std::string journal_profile{};
     };
     struct AccountProofRule {
         std::string read_operation,read_path,permission;

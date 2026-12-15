@@ -20,7 +20,7 @@ class R10(unittest.TestCase):
         schema=load(EX/'schemas'/n);Validator.check_schema(schema);return Validator(schema)
     def test_inventory(self):
         self.assertEqual(self.manifest['revision'],review_expected.REVISION);self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len(self.new),56)
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.UNIQUE)
         self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])

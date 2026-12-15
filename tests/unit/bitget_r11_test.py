@@ -21,11 +21,11 @@ class R11(unittest.TestCase):
     def test_inventory(self):
         self.assertEqual(self.manifest['revision'],review_expected.REVISION)
         self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(len(self.new),32)
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.UNIQUE)
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
         self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
-        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'}|review_expected.EXTERNAL_WRITES)
+        self.assertEqual({o['id'] for o in self.ops.values() if o['effect']=='write'},{'bitget.uta.trade.place-order','bitget.uta.trade.cancel-order','bitget.uta.trade.place-batch','bitget.uta.trade.cancel-batch'}|review_expected.EXTERNAL_WRITES|review_expected.DEMO_WRITES)
         registry=(ROOT/'src/exchanges/bitget/reviewed_rest.hpp').read_text()
         self.assertEqual(set(re.findall(r'\{"(bitget\.uta\.[^"]+)","(/api/v3/[^"]+)","([^"]+)"\}',registry)),{(o['id'],o['path'],o['permissions'][0]) for o in self.ops.values() if o['auth']!='none'})
     def test_sources(self):

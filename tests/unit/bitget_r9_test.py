@@ -28,7 +28,7 @@ class R9(unittest.TestCase):
         self.assertEqual(self.manifest['revision'],review_expected.REVISION)
         self.assertEqual(len(self.ops),review_expected.COUNT);self.assertEqual(set(self.ops),set(self.coverage))
         self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
-        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.COUNT)
+        self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.UNIQUE)
         self.assertEqual(Counter(o['effect'] for o in self.ops.values()),review_expected.EFFECT)
         self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED','LIVE_VERIFIED'})
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])

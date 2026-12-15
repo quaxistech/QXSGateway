@@ -9,6 +9,8 @@ namespace quaxis::gateway::bitget {
         const catalog::PreparedHttp&,qxs::crypto::ByteView,access::SigningTime);
     [[nodiscard]] std::expected<execution::WsLoginRequest,Status> sign_ws_login(
         qxs::crypto::ByteView,access::SigningTime,std::uint64_t);
+    [[nodiscard]] std::expected<execution::WsLoginRequest,Status> sign_demo_ws_login(
+        qxs::crypto::ByteView,access::SigningTime,std::uint64_t);
     // Статический перечень reviewed GET/POST. Не активирует произвольные записи
     // runtime-каталога. Для всех операций действует отдельная ACL.
     [[nodiscard]] std::shared_ptr<const access::PrivateContracts> private_rest_contracts();

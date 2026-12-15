@@ -34,7 +34,7 @@ namespace quaxis::gateway::exchanges
         // Чтобы подключить новую биржу, добавляем проверенное определение
         // и её JSON каталог. Ни SDK, ни MultiStore, ни HTTP engine не меняются.
         return catalog::Registry::create({
-            {bitget::catalog_trust(),{{"uta-v3",{"code",catalog::CodeType::string,"00000"}}}},
+            {bitget::catalog_trust(),{{"uta-v3",{"code",catalog::CodeType::string,"00000"}},{"uta-v3-demo",{"code",catalog::CodeType::string,"00000"}}}},
             binance_definition(),bingx_definition(),bybit_definition(),gate_definition()
         });
     }

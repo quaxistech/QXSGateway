@@ -1,4 +1,5 @@
 #include "exchanges/bitget/private_ws.hpp"
+#include "exchanges/bitget/trading_ws.hpp"
 #include "exchanges/bitget/private_rest.hpp"
 #include "exchanges/bitget/reviewed_rest.hpp"
 #include <qxs/json.hpp>
@@ -75,21 +76,26 @@ namespace quaxis::gateway::bitget {
     }
     std::shared_ptr<const execution::WsOperationContracts> private_ws_contracts(){
         auto out=std::make_shared<ex::WsOperationContracts>();
-        for(const auto r:rules){
-            ex::WsOperationContract c;c.identity={"bitget.uta.ws."+std::string(r.topic),"bitget","uta-ws-private",std::string(reviewed::revision),Environment::live,OperationKind::websocket_subscription,Access::private_account,Effect::read,false};
+        for(bool demo:{false,true})for(const auto r:rules){
+            ex::WsOperationContract c;c.identity={std::string(demo?"bitget.uta.demo.ws.":"bitget.uta.ws.")+r.topic,"bitget",demo?"uta-ws-private-demo":"uta-ws-private",std::string(reviewed::revision),demo?Environment::demo:Environment::live,OperationKind::websocket_subscription,Access::private_account,Effect::read,false};
             c.prepare=[r](auto raw,auto token,auto remove){return prepare(r,raw,token,remove);};
             c.classify=[r](const auto& w,auto raw,auto t){return classify(r,w,raw,t);};c.quiet_events=!r.snapshot;
             out->emplace(c.identity.id,std::move(c));
         }
+        register_trading_ws(*out);register_trading_ws(*out,nullptr,true);
         return out;
     }
     std::shared_ptr<const access::PrivateWsSessions> private_ws_sessions(){
+        auto out=std::make_shared<access::PrivateWsSessions>();
+        for(bool demo:{false,true}){
         auto c=std::make_shared<access::PrivateWsSessionContract>();
-        c->exchange="bitget";c->profile="uta-ws-private";c->revision=reviewed::revision;c->environment=Environment::live;
-        c->auth=catalog::SessionAuth::signed_login;c->time_operation="bitget.uta.market.time";c->time_profile="uta-v3";
-        c->max_sample_age=30s;c->max_uncertainty=2s;c->login=sign_ws_login;c->classify_login=login_result;
-        c->proof_read="bitget.uta.account.info";
-        for(const auto& r:rules)c->proof_permissions.emplace("bitget.uta.ws."+std::string(r.topic),r.permission);
-        auto out=std::make_shared<access::PrivateWsSessions>();out->emplace(access::ws_session_key(c->exchange,c->profile),c);return out;
+        c->exchange="bitget";c->profile=demo?"uta-ws-private-demo":"uta-ws-private";c->revision=reviewed::revision;c->environment=demo?Environment::demo:Environment::live;
+        c->auth=catalog::SessionAuth::signed_login;c->time_operation=demo?"bitget.uta.demo.market.time":"bitget.uta.market.time";c->time_profile=demo?"uta-v3-demo":"uta-v3";
+        c->max_sample_age=30s;c->max_uncertainty=2s;c->login=demo?sign_demo_ws_login:sign_ws_login;c->classify_login=login_result;
+        c->proof_read=demo?"bitget.uta.demo.account.info":"bitget.uta.account.info";
+        for(const auto& r:rules)c->proof_permissions.emplace(std::string(demo?"bitget.uta.demo.ws.":"bitget.uta.ws.")+r.topic,r.permission);
+        ex::WsOperationContracts registrations;register_trading_ws(registrations,c.get(),demo);
+        out->emplace(access::ws_session_key(c->exchange,c->profile),c);
+        }return out;
     }
 }
