@@ -13,7 +13,7 @@ namespace quaxis::gateway::execution {
         std::vector<catalog::QuotaCharge> rates;
         std::size_t max_bytes=4U*1024U*1024U, max_tools=1024, max_pages=32;
     };
-    struct McpApprovedRead {
+    struct McpApprovedTool {
         // Полный проверенный descriptor, включая annotations/schemas.
         boost::json::object descriptor;
     };
@@ -26,19 +26,21 @@ namespace quaxis::gateway::execution {
     template<class T> using McpResult=std::expected<T,McpFailure>;
     class McpClient final {
     public:
-        McpClient(McpProfile, Transport&, std::shared_ptr<RateLimiter>, std::string egress);
+        using DispatchGuard=std::function<bool(const std::function<bool()>&)>;
+        McpClient(McpProfile, Transport&, std::shared_ptr<RateLimiter>, std::string egress, DispatchGuard={});
         McpClient(const McpClient&)=delete;
         McpClient& operator=(const McpClient&)=delete;
         // Токен получен оператором через подтверждённый OAuth flow.
         [[nodiscard]] McpResult<void> set_bearer(qxs::crypto::Secret);
         [[nodiscard]] McpResult<std::string> initialize(Clock::time_point,std::stop_token={});
         [[nodiscard]] McpResult<std::vector<boost::json::object>> discover(Clock::time_point,std::stop_token={});
-        [[nodiscard]] McpResult<boost::json::object> call_read(const McpApprovedRead&,const boost::json::object&,Clock::time_point,std::stop_token={});
+        [[nodiscard]] McpResult<boost::json::object> call_tool(const McpApprovedTool&,const boost::json::object&,Clock::time_point,std::stop_token={});
         [[nodiscard]] McpResult<void> close(Clock::time_point,std::stop_token={});
     private:
         McpResult<WireResponse> send(catalog::Method,std::string,Clock::time_point,std::stop_token);
         McpResult<boost::json::object> request(std::string_view,boost::json::object,Clock::time_point,std::stop_token);
         void invalidate() noexcept;
+        DispatchGuard guard_;
         McpProfile profile_;
         Transport& transport_;
         std::shared_ptr<RateLimiter> limiter_;

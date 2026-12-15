@@ -39,8 +39,8 @@ namespace quaxis::gateway::execution {
             return out;
         }
     }
-    McpClient::McpClient(McpProfile p,Transport& t,std::shared_ptr<RateLimiter> l,std::string egress)
-        :profile_(std::move(p)),transport_(t),limiter_(std::move(l)),quota_{profile_.exchange,"live",std::move(egress),{},{},{},{},{}}{}
+    McpClient::McpClient(McpProfile p,Transport& t,std::shared_ptr<RateLimiter> l,std::string egress,DispatchGuard guard)
+        :guard_(std::move(guard)),profile_(std::move(p)),transport_(t),limiter_(std::move(l)),quota_{profile_.exchange,"live",std::move(egress),{},{},{},{},{}}{}
     McpResult<void> McpClient::set_bearer(qxs::crypto::Secret value){
         std::scoped_lock lock(mutex_);auto bytes=value.view();
         const std::string_view text(reinterpret_cast<const char*>(bytes.data()),bytes.size());
@@ -60,8 +60,16 @@ namespace quaxis::gateway::execution {
         if(bearer_){const auto bytes=bearer_->view();p.headers.emplace_back("Authorization","Bearer "+std::string(reinterpret_cast<const char*>(bytes.data()),bytes.size()));}
         struct CleanHeader {catalog::PreparedHttp& p;~CleanHeader(){for(auto& [n,v]:p.headers)if(n=="Authorization")OPENSSL_cleanse(v.data(),v.size());}} clean{p};
         auto reservation=limiter_->reserve_live(quota_,profile_.rates);if(!reservation)return std::unexpected(fail(Status::config_error));if(!reservation->admitted)return std::unexpected(fail(Status::rate_limited));state->ticket=reservation->ticket;
-        auto admission=transport_.send(p,end,state->stop.get_token(),[state](WireOutcome r){(void)state->limiter->complete_live(state->ticket);state->promise.set_value(std::move(r));});
-        if(!admission){(void)limiter_->complete_live(state->ticket);return std::unexpected(fail(admission.error().status,admission.error().delivery));}
+        // Линеаризация revoke и admission, как у private REST. Lock не
+        // удерживается во время ожидания HTTP completion.
+        std::expected<void,WireFailure> admission=std::unexpected(WireFailure{Status::access_denied});
+        auto dispatch=[&]{
+            if(stop.stop_requested()||Clock::now()>=end){admission=std::unexpected(WireFailure{Status::timeout});return false;}
+            admission=transport_.send(p,end,state->stop.get_token(),[state](WireOutcome r){(void)state->limiter->complete_live(state->ticket);state->promise.set_value(std::move(r));});
+            return admission.has_value();
+        };
+        const bool sent=guard_?guard_(dispatch):dispatch();
+        if(!sent){(void)limiter_->complete_live(state->ticket);return std::unexpected(fail(admission?Status::internal_error:admission.error().status,admission?DeliveryState::possibly_sent:admission.error().delivery));}
         if(future.wait_until(end)!=std::future_status::ready){state->stop.request_stop();return std::unexpected(fail(Status::timeout,DeliveryState::possibly_sent));}
         auto outcome=future.get();if(!outcome)return std::unexpected(fail(outcome.error().status,outcome.error().delivery));
         if(outcome->body.size()>profile_.max_bytes)return std::unexpected(fail(Status::overloaded,received,outcome->status));
@@ -122,7 +130,7 @@ namespace quaxis::gateway::execution {
         }
         invalidated_=true;return std::unexpected(fail(Status::overloaded,received,200));
     }
-    McpResult<bj::object> McpClient::call_read(const McpApprovedRead& approved,const bj::object& args,Clock::time_point end,std::stop_token stop){
+    McpResult<bj::object> McpClient::call_tool(const McpApprovedTool& approved,const bj::object& args,Clock::time_point end,std::stop_token stop){
         std::scoped_lock lock(mutex_);const auto name=str(approved.descriptor.if_contains("name"));auto it=tools_.find(name);
         // Только явно проверенный локальный descriptor, никогда не readOnlyHint.
         if(!initialized_||invalidated_||it==tools_.end()||it->second!=approved.descriptor)return std::unexpected(fail(Status::access_denied));

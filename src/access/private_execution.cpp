@@ -24,7 +24,9 @@ namespace quaxis::gateway::access {
         bool same_access(const Policy& old,const Policy& next,std::string_view principal,const OperationIdentity& identity,std::string_view ref){
             if(!old.same_authentication(principal,next))return false;
             auto a=old.authorize(principal,identity,ref);auto b=next.authorize(principal,identity,ref);
-            return a&&b&&same_binding(*a,*b)&&a->grant&&b->grant&&*a->grant==*b->grant;
+            if(!a||!b||!a->grant||!b->grant||*a->grant!=*b->grant)return false;
+            if(identity.access==Access::public_data&&identity.effect==Effect::read&&ref.empty())return true;
+            return same_binding(*a,*b);
         }
         bool same_invocation(const Policy& old,const Policy& next,const PrivateInvocation& call,const OperationIdentity& id){
             if(!same_access(old,next,call.principal,id,call.account_ref))return false;

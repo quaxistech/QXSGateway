@@ -172,6 +172,29 @@ namespace {
         explicit Http(std::filesystem::path clock_disabled):clock_disabled_(std::move(clock_disabled)){}
         ~Http()override{request_stop();}
         std::expected<void,ex::WireFailure> send(const g::catalog::PreparedHttp& p,ex::Clock::time_point deadline,std::stop_token stop,Completion done)override{
+            // Hosted MCP fixture: production IPC, ACL, transport and parser.
+            // Это синтетический инструмент, не дескриптор биржи.
+            if(p.identity.id=="mcp.internal"){
+                if(p.origin!="https://agent.bitget.com"||p.path!="/mcp"||!p.query.empty()||
+                   std::ranges::any_of(p.headers,[](const auto& h){return h.first=="Authorization";}))
+                    return std::unexpected(ex::WireFailure{g::Status::access_denied});
+                if(p.method==g::catalog::Method::delete_){done(ex::WireResponse{204,{},"",0L});return {};}
+                auto obj=bj::parse(p.body).as_object();const auto method=get_text(obj,"method");
+                bj::object value;std::vector<std::pair<std::string,std::string>> headers{{"Content-Type","application/json"}};
+                if(method=="initialize"){
+                    value={{"protocolVersion","2025-11-25"},{"capabilities",bj::object{{"tools",bj::object{}}}},{"serverInfo",bj::object{{"name","fixture"},{"version","1"}}}};
+                    headers.emplace_back("Mcp-Session-Id","fixture-mcp-session");
+                }else if(method=="notifications/initialized"){done(ex::WireResponse{202,{},"",0L});return {};}
+                else if(method=="tools/list"){
+                    auto tool=bj::parse(R"({"name":"fixture.market","inputSchema":{"type":"object","properties":{"symbol":{"type":"string"}},"required":["symbol"],"additionalProperties":false}})");
+                    value={{"tools",bj::array{std::move(tool)}}};
+                }else if(method=="tools/call"){
+                    const auto& params=obj.at("params").as_object();
+                    if(get_text(params,"name")!="fixture.market"||get_text(params.at("arguments").as_object(),"symbol")!="BTC")return std::unexpected(ex::WireFailure{g::Status::invalid_request});
+                    value={{"content",bj::array{bj::object{{"type","text"},{"text","fixture-mcp-response"}}}}};
+                }else return std::unexpected(ex::WireFailure{g::Status::unsupported_operation});
+                done(ex::WireResponse{200,std::move(headers),bj::serialize(bj::object{{"jsonrpc","2.0"},{"id",obj.at("id")},{"result",value}}),0L});return {};
+            }
             if(p.identity.id==fixture_operation){
                 if(p.identity.access!=g::Access::private_account||p.method!=g::catalog::Method::post||p.path!="/api/v3/qxg-fixture-write"||!p.query.empty()||p.content_type!="application/json")return std::unexpected(ex::WireFailure{g::Status::config_error});
                 std::string timestamp,mac;

@@ -1,5 +1,6 @@
 #include "exchanges/bitget/reviewed_rest.hpp"
 #include "access/service.hpp"
+#include "access/mcp_access.hpp"
 #include "exchanges/bitget/private_rest.hpp"
 #include "exchanges/bitget/private_ws.hpp"
 #include "exchanges/bitget/trading_ws.hpp"
@@ -215,7 +216,18 @@ namespace quaxis::gateway::access {
                 application_=std::move(*app);if(!application_->start())throw std::runtime_error("foundation runtime start");
                 pending_.reserve(std::min(max_pending,factories_.settings.limits.pending_requests));
                 if(!factories_.private_contracts)factories_.private_contracts=std::make_shared<const PrivateContracts>();
-                if(!factories_.private_contracts->empty()||(factories_.ws_contracts&&!factories_.ws_contracts->empty())){
+                // Reviewed MCP registry is owner-controlled, immutable until
+                // restart. A missing file grants nothing; invalid file fails startup.
+                const auto mcp_path=policy_path_.parent_path()/"mcp-tools.json";
+                const auto mcp_status=std::filesystem::symlink_status(mcp_path);
+                if(mcp_status.type()!=std::filesystem::file_type::not_found){
+                    const auto revision=bundle_.snapshot->exchange("bitget");
+                    if(!revision)throw std::runtime_error("MCP revision unavailable");
+                    auto reviewed=McpContracts::load(mcp_path,revision->id());
+                    if(!reviewed)throw std::runtime_error("MCP review registry rejected");
+                    mcp_=std::make_shared<const McpContracts>(std::move(*reviewed));
+                }
+                if(!factories_.private_contracts->empty()||(factories_.ws_contracts&&!factories_.ws_contracts->empty())||(mcp_&&!mcp_->operations.empty())){
                     private_pool_=&application_->workers();
                     // Durable state never lives in XDG_RUNTIME_DIR. A failed
                     // journal blocks writes; public/authorized reads survive.
@@ -534,6 +546,10 @@ namespace quaxis::gateway::access {
             }
             bool private_reply_authorized(const Pending& p)const{
                 if(!p.admitted||!policies_->still_authorized(*p.admitted,p.principal,p.identity,p.account_ref))return false;
+                if(p.identity.kind==OperationKind::mcp){
+                    const auto* c=mcp_?mcp_->find(p.identity.id):nullptr;
+                    return c&&mcp_authorized(*mcp_,*c,*policies_,*p.admitted,p.principal,p.account_ref);
+                }
                 if(p.identity.kind==OperationKind::websocket_rpc){
                     if(!factories_.ws_sessions)return false;
                     auto session=factories_.ws_sessions->find(ws_session_key(p.identity.exchange,p.identity.profile));if(session==factories_.ws_sessions->end())return false;
@@ -583,6 +599,10 @@ namespace quaxis::gateway::access {
             std::optional<Resolved> resolve(const catalog::MultiRevision& snapshot,std::string_view op)const{
                 if(auto base_op=resolve_catalog(snapshot,op))return base_op;
                 if(const auto* contract=trusted_ws(snapshot,op))return Resolved{contract->identity,true};
+                if(const auto* contract=mcp_?mcp_->find(op):nullptr){
+                    const auto revision=snapshot.exchange("bitget");
+                    if(revision&&revision->id()==contract->identity.catalog_revision)return Resolved{contract->identity,true};
+                }
                 return {};
             }
             std::expected<std::shared_ptr<ex::WsBinding>,Status> ws_binding(const OperationIdentity& id,std::string principal,std::string ref){
@@ -656,6 +676,12 @@ namespace quaxis::gateway::access {
                     bj::array ops;bool private_enabled=false,writes=false;
                     for(const auto& g:p->grants){auto op=resolve(*bundle_.snapshot,g.operation);if(!op||!policy_->authorize(p->id,op->identity,g.account_ref))continue;
                         if(op->enabled){
+                            if(op->identity.kind==OperationKind::mcp){
+                                const auto* c=mcp_?mcp_->find(g.operation):nullptr;
+                                if(!c||!mcp_authorized(*mcp_,*c,*policies_,*policy_,p->id,g.account_ref)||(c->identity.effect!=Effect::read&&!journal_))continue;
+                                private_enabled|=c->identity.access==Access::private_account;writes|=c->identity.effect!=Effect::read;
+                                ops.emplace_back(g.operation);continue;
+                            }
                             if(op->identity.access==Access::private_account){const auto* contract=trusted_ws(*bundle_.snapshot,g.operation);
                                 if(!contract||!ws_write_supported(*contract)||!ws_binding(op->identity,p->id,g.account_ref))continue;
                                 private_enabled=true;writes|=op->identity.effect!=Effect::read;}
@@ -686,6 +712,22 @@ namespace quaxis::gateway::access {
                 auto auth=policy_->authorize(p->id,resolved->identity,doc->fields.account_ref.value_or(""));if(!auth){reply_error(response,auth.error());return;}
                 auto lease=application_->resources().acquire({0,1,r.body.size()+response_limit(limits)});
                 if(!lease){reply_error(response,Status::overloaded);return;}
+                if(resolved->identity.kind==OperationKind::mcp){
+                    const auto* contract=mcp_?mcp_->find(doc->fields.operation):nullptr;
+                    if(!contract||!private_pool_||!mcp_authorized(*mcp_,*contract,*policies_,*policy_,p->id,doc->fields.account_ref.value_or(""))){reply_error(response,Status::access_denied);return;}
+                    const bool write=contract->identity.effect!=Effect::read,priv=contract->identity.access==Access::private_account;
+                    if(doc->fields.max_age||write!=doc->fields.command_id.has_value()||priv!=doc->fields.account_ref.has_value()){reply_error(response,Status::invalid_request);return;}
+                    if(write&&!journal_){reply_error(response,Status::unavailable);return;}
+                    Pending entry{response,p->id,doc->fields.request_id,contract->identity,ex::Clock::now()+doc->fields.timeout.value_or(limits.total_timeout),{}, {}, {}};
+                    entry.admitted=policy_;entry.account_ref=doc->fields.account_ref.value_or("");entry.write=write;entry.budget.emplace(std::move(*lease));
+                    McpInvocation call{policy_,p->id,entry.account_ref,doc->fields.command_id.value_or(""),doc->fields.operation,std::move(doc->params_preview)};
+                    auto promise=std::make_shared<std::promise<PrivateResult>>();entry.private_call.emplace(promise->get_future());
+                    auto contracts=mcp_;auto policies=policies_;auto transport=bundle_.transport;auto limiter=limiter_;auto journal=journal_;
+                    entry.private_task=[contracts,policies,transport,limiter,journal,promise,call=std::move(call),limits](qxs::ops::Control ctl)->qxs::Result<void>{
+                        promise->set_value(execute_mcp(*contracts,call,*policies,*transport,limiter,journal.get(),ctl,response_limit(limits)));return {};
+                    };
+                    pending_.push_back(std::move(entry));return;
+                }
                 if(resolved->identity.access==Access::private_account){
                     if(resolved->identity.kind==OperationKind::websocket_rpc){
                         const auto* contract=trusted_ws(*bundle_.snapshot,doc->fields.operation);auto params=raw_member(r.body,"params");
@@ -742,6 +784,7 @@ namespace quaxis::gateway::access {
             using ReloadResult=std::expected<std::pair<Policy,std::optional<Bundle>>,Status>;
             std::shared_ptr<const Policy> policy_;Bundle bundle_;std::shared_ptr<ex::RateLimiter> limiter_;std::filesystem::path root_,policy_path_;ServiceTransports factories_;
             std::shared_ptr<PolicySlot> policies_;std::shared_ptr<SigningClock> clock_;
+            std::shared_ptr<const McpContracts> mcp_;
             std::shared_ptr<CommandJournal> journal_;std::unique_ptr<Application> application_;qxs::concurrency::Pool* private_pool_=nullptr;bool drained_=false;
             FairPrincipalOrder private_order_;
             std::shared_ptr<std::atomic<bool>> control_worker_busy_=std::make_shared<std::atomic<bool>>(false);

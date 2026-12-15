@@ -171,6 +171,29 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     # Fake upstream is injected only by the separately compiled test runner.
     # Both real IPC clients go through the production ACL, scheduler and engine.
     policy['remote']=None;policy['principals'].pop()
+    # Отдельная сессия IPC MCP с проверенным тестовым контрактом.
+    mcp_id='bitget.uta.mcp.fixture.market'
+    revision=json.loads((pathlib.Path(ROOT)/'bitget/manifest.json').read_text())['revision']
+    descriptor={'name':'fixture.market','inputSchema':{'type':'object','properties':{'symbol':{'type':'string'}},'required':['symbol'],'additionalProperties':False}}
+    mcp_config=directory/'mcp-tools.json'
+    write_policy(mcp_config,{'catalog_revision':revision,'issuer':'','operations':[{'id':mcp_id,'access':'public','effect':'read','descriptor':descriptor,'fixed_arguments':{}}]})
+    policy['principals'][0]['grants']=[{'operation':mcp_id,'effect':'read'}]
+    policy['principals'][1]['grants']=[]
+    write_policy(config,policy);p=start(sock,config,fake=True)
+    try:
+        check(run_cli(sock,'capabilities')['operations']==[mcp_id],'reviewed MCP capability')
+        call={'request_id':'mcp-1','operation':mcp_id,'params':{'symbol':'BTC'}}
+        result=run_cli(sock,'call',input_text=json.dumps(call))
+        check(result['status']=='OK' and json.loads(result['raw_json'])['content'][0]['text']=='fixture-mcp-response','real IPC MCP call')
+        check(req(sock,'POST','/v1/call',json.dumps(call),{'Authorization':'Bearer '+token})[0]==403,'MCP principal isolation')
+        call['operation']='bitget.uta.mcp.unknown'
+        check(req(sock,'POST','/v1/call',json.dumps(call))[1]['status']=='UNSUPPORTED_OPERATION','unknown MCP operation rejected')
+        policy['principals'][0]['grants']=[];write_policy(config,policy)
+        check(run_cli(sock,'reload')['status']=='OK','revoke MCP grant')
+        check(run_cli(sock,'capabilities')['operations']==[],'MCP revoked capability')
+    finally:
+        stop(p,sock)
+        mcp_config.unlink()
     public_ops=['binance.spot.market.time','binance.spot.ws.book-ticker','binance.spot.ws.time']
     policy['principals'][0]['grants']=[{'operation':op,'effect':'read'} for op in public_ops]
     policy['principals'][1]['grants']=[{'operation':public_ops[1],'effect':'read'}]

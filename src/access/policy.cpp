@@ -222,7 +222,7 @@ namespace quaxis::gateway::access {
     std::expected<Authorization,Status> Policy::authorize(std::string_view id,const OperationIdentity& op,std::string_view ref)const{
         const auto* p=principal(id);if(!p)return std::unexpected(Status::access_denied);
         for(const auto& g:p->grants){if(g.operation!=op.id||g.effect!=op.effect||g.account_ref!=ref)continue;
-            if(op.access==Access::public_data&&op.effect==Effect::read&&ref.empty())return Authorization{};
+            if(op.access==Access::public_data&&op.effect==Effect::read&&ref.empty())return Authorization{nullptr,nullptr,&g};
             if(op.access!=Access::private_account||ref.empty())break;
             const auto* a=accounts_.resolve(ref);const auto* c=credentials_.find(g.credential);
             if(!a||!c||a->exchange!=op.exchange||(a->profile!=op.profile&&!a->additional_profiles.contains(op.profile))||a->environment!=op.environment||c->account!=a->id||!c->effects.contains(op.effect))break;

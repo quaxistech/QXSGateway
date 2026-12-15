@@ -160,3 +160,5 @@ Bitget r22: [private UTA WebSocket contracts and unsubscribe drain](docs/bitget-
 Bitget r23: [оставшиеся UTA REST-контракты, Reality WS и исправление публикации](docs/bitget-stage7-r23.md). Этап 7 не принят.
 
 Bitget r24: [торговый WS RPC, изолированные Demo-профили и hosted MCP transport](docs/bitget-stage7-r24.md). `gatewayd --probe-mcp` выполняет discovery без вызова инструментов; результат не означает полного закрытия этапа 7.
+
+Bitget r25: [OAuth lifecycle и доступ hosted MCP через IPC](docs/bitget-stage7-r25.md). OAuth operator tool, защищённый credential bundle, reviewed tool ACL и journal. Реальные дескрипторы Agent Hub должны быть проверены по discovery; этап 7 остаётся открыт.

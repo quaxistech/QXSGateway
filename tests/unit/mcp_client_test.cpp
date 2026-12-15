@@ -49,10 +49,10 @@ int main(){try{
         ex::McpClient c(g::bitget::agent_hub_profile(),fake,std::make_shared<ex::RateLimiter>(),"test");const auto end=ex::Clock::now()+10s;
         if(fake.auth){auto token=qxs::crypto::Secret::copy(qxs::encoding::bytes("fixture-token"));check(token&&c.set_bearer(std::move(*token)).has_value(),"bearer setup");}
         auto init=c.initialize(end);if(scenario>=5){check(!init&&fake.calls==0,"reject unauthorized or unknown response ID");continue;}check(init&&*init=="2025-11-25","initialize");
-        auto list=c.discover(end);if(scenario>=2){check(!list&&!c.call_read({tool},{{"symbol","BTC"}},end)&&fake.calls==0,"invalid catalog blocks dispatch");continue;}
+        auto list=c.discover(end);if(scenario>=2){check(!list&&!c.call_tool({tool},{{"symbol","BTC"}},end)&&fake.calls==0,"invalid catalog blocks dispatch");continue;}
         check(list&&list->size()==2&&fake.pages==2,"all tool pages");
-        auto changed=tool;changed["description"]="modified";check(!c.call_read({changed},{{"symbol","BTC"}},end)&&!c.call_read({tool},{{"unknown","BTC"}},end)&&fake.calls==0,"deny unreviewed and invalid parameters");
-        auto called=c.call_read({tool},{{"symbol","BTC"}},end);if(!called)std::cerr<<g::wire_name(called.error().status)<<" calls="<<fake.calls<<"\n";check(called.has_value()&&fake.calls==1,"reviewed validated tool");check(c.close(end).has_value(),"session close");
+        auto changed=tool;changed["description"]="modified";check(!c.call_tool({changed},{{"symbol","BTC"}},end)&&!c.call_tool({tool},{{"unknown","BTC"}},end)&&fake.calls==0,"deny unreviewed and invalid parameters");
+        auto called=c.call_tool({tool},{{"symbol","BTC"}},end);if(!called)std::cerr<<g::wire_name(called.error().status)<<" calls="<<fake.calls<<"\n";check(called.has_value()&&fake.calls==1,"reviewed validated tool");check(c.close(end).has_value(),"session close");
     }
     std::cout<<"MCP lifecycle, pagination, SSE, schema, auth and review gate passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
