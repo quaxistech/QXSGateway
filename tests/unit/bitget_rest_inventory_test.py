@@ -32,7 +32,11 @@ class RestInventory(unittest.TestCase):
         self.assertEqual(len({(x['method'],x['path']) for x in self.ops.values()}),review_expected.UNIQUE)
         self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
-        self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED','LIVE_VERIFIED'})
+        access_required = {row['id'] for row in self.coverage.values() if row['status']=='ACCESS_REQUIRED'}
+        self.assertEqual(access_required, {
+            'bitget.uta.account.assets', 'bitget.uta.account.funding-assets', 'bitget.uta.account.info',
+        })
+        self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED','LIVE_VERIFIED','ACCESS_REQUIRED'})
         self.assertFalse(self.review['activated']);self.assertEqual(len(self.review['records']),37)
     def test_sources(self):
         for r in self.review['records']:
@@ -76,7 +80,7 @@ class RawResponsesAndSignedReads(unittest.TestCase):
         self.assertEqual(Counter(o['auth'] for o in self.ops.values()),review_expected.AUTH)
         self.assertEqual(len({(o['method'],o['path']) for o in self.ops.values()}),review_expected.UNIQUE)
         self.assertEqual(Counter(o['effect'] for o in self.ops.values()),review_expected.EFFECT)
-        self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED','LIVE_VERIFIED'})
+        self.assertEqual(Counter(r['status'] for r in self.coverage.values()),review_expected.STATUS)
         self.assertFalse(self.review['review_complete']);self.assertFalse(self.review['activated'])
         self.assertEqual(len(self.review['records']),17)
         service=(ROOT/'src/exchanges/bitget/reviewed_rest.hpp').read_text();allow=re.search(r'public_reads\[\]\{(.*?)\};',service,re.S)

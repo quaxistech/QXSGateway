@@ -72,7 +72,7 @@
       "descriptor_sha256": "21eebbb8657f373cc47db0f7e699ea9daf0bf705871719a75d37aea042d86fe7",
       "hook": "reads",
       "id": "bitget.uta.account.assets",
-      "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access.",
+      "reason": "Signed assets read, response schema, UID binding and permission refusal verified offline by gateway.bitget_private. Live requires a UTA management read key.",
       "schemas": {
         "private-account-assets-request.json": "7cce9970b1299f7789482edd63b456ed5edd6cb79dd6d9be98e076866db957e5",
         "private-account-assets-success.json": "19d5ed3f47d11cad0417810c9e931115951862274c0ab06d5bab5896a7fc2081",
@@ -86,7 +86,7 @@
           "sha256": "de10262f3c118cca77d56636b5e671c6a126767b3ff72dedd47171b6278cb7f8"
         }
       ],
-      "status": "DOCUMENTED"
+      "status": "ACCESS_REQUIRED"
     },
     {
       "descriptor_sha256": "e6ef4e969952a7162d3d84327ccc1d386ddde5d7111f8fa383cb56a9566f1b82",
@@ -432,7 +432,7 @@
       "descriptor_sha256": "2ea1c9cb67203ccaabcfda1885541766af0fc44f1fc215f42554d7284308809a",
       "hook": "reads",
       "id": "bitget.uta.account.funding-assets",
-      "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access.",
+      "reason": "Signed funding assets read and same-key UID proof reuse verified offline by gateway.bitget_private. Live requires a UTA management read key.",
       "schemas": {
         "private-account-funding-assets-request.json": "d28c3ea2af4fc74cf03ed2463aebe6b484d50ddcd3a7c8e5a30f76a7c717378c",
         "private-account-funding-assets-success.json": "bec5d2e9593e8d6a13b0fb0adaa8099359360fac2b4e3492a1a58bd53416f11f",
@@ -446,7 +446,7 @@
           "sha256": "a6b93a498a697d899f3cb983770e3bbae0855f675b270ed1da944ec2a5885c7e"
         }
       ],
-      "status": "DOCUMENTED"
+      "status": "ACCESS_REQUIRED"
     },
     {
       "descriptor_sha256": "b3f7103b3308701ac067a78169c613bbca03dd1bd0931e410ba4a360a541fe35",
@@ -472,7 +472,7 @@
       "descriptor_sha256": "81c525c51d2f5b18152951d31169df7809da502b8bcfaa56c4a277d729306c1b",
       "hook": "reads",
       "id": "bitget.uta.account.info",
-      "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access.",
+      "reason": "Signed account identity and rejection of mismatched UID/master verified offline by gateway.bitget_private. Live requires a Bitget UTA API key.",
       "schemas": {
         "private-account-info-request.json": "7cce9970b1299f7789482edd63b456ed5edd6cb79dd6d9be98e076866db957e5",
         "private-account-info-success.json": "055ea5d1a4652468163e25e1fca196c70aa2ee018ad0e4b0e90754421d6ed2b6",
@@ -486,7 +486,7 @@
           "sha256": "4023b7dd88b9fbce6a58a162c6e667a667f3bf8c284e28445365e2e858b03b95"
         }
       ],
-      "status": "DOCUMENTED"
+      "status": "ACCESS_REQUIRED"
     },
     {
       "descriptor_sha256": "b706df2da6e390f67b35a0d06478b51b877a00657da389610bd22dc8a1dc702c",
@@ -2712,7 +2712,7 @@
       "descriptor_sha256": "e7ae0e8dc0df61a977b3f15eb16c63aac7cc345664fe18ebecbd4491de7a8dc4",
       "hook": "reads",
       "id": "bitget.uta.demo.account.assets",
-      "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified.",
+      "reason": "Signed Demo read, paptrading header, same-environment proof and isolation verified with a seeded offline clock. Demo clock refresh is unresolved: unsigned market/time with paptrading returned HTTP 404 / 40404.",
       "schemas": {
         "private-account-assets-request.json": "7cce9970b1299f7789482edd63b456ed5edd6cb79dd6d9be98e076866db957e5",
         "private-account-assets-success.json": "19d5ed3f47d11cad0417810c9e931115951862274c0ab06d5bab5896a7fc2081",
@@ -2732,7 +2732,7 @@
       "descriptor_sha256": "6be3bfeda51024db22c9b7db6e7c7d533f4b4a8747a40a129a86a29b55787642",
       "hook": "reads",
       "id": "bitget.uta.demo.account.info",
-      "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified.",
+      "reason": "Signed Demo account proof, paptrading header and isolation verified with a seeded offline clock. Demo clock refresh is unresolved: unsigned market/time with paptrading returned HTTP 404 / 40404.",
       "schemas": {
         "private-account-info-request.json": "7cce9970b1299f7789482edd63b456ed5edd6cb79dd6d9be98e076866db957e5",
         "private-account-info-success.json": "055ea5d1a4652468163e25e1fca196c70aa2ee018ad0e4b0e90754421d6ed2b6",
@@ -2752,7 +2752,7 @@
       "descriptor_sha256": "4a9b1d064faa27fd391fcb22db1cea8ab2b8bd3f8ad40b07e63ad5f478fde99b",
       "hook": "public_read",
       "id": "bitget.uta.demo.market.time",
-      "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified.",
+      "reason": "Unsigned GET /api/v3/market/time with paptrading: 1 returned HTTP 404 / 40404. No live Demo clock source confirmed.",
       "schemas": {
         "empty-request.json": "7cce9970b1299f7789482edd63b456ed5edd6cb79dd6d9be98e076866db957e5",
         "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",

@@ -290,8 +290,8 @@
     "id": "bitget.uta.account.info",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "ACCESS_REQUIRED",
+    "reason": "Signed account identity and rejection of mismatched UID/master verified offline by gateway.bitget_private. Live requires a Bitget UTA API key."
   },
   {
     "id": "bitget.uta.account.settings",
@@ -318,8 +318,8 @@
     "id": "bitget.uta.account.assets",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "ACCESS_REQUIRED",
+    "reason": "Signed assets read, response schema, UID binding and permission refusal verified offline by gateway.bitget_private. Live requires a UTA management read key."
   },
   {
     "id": "bitget.uta.account.fee-rate",
@@ -332,8 +332,8 @@
     "id": "bitget.uta.account.funding-assets",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "ACCESS_REQUIRED",
+    "reason": "Signed funding assets read and same-key UID proof reuse verified offline by gateway.bitget_private. Live requires a UTA management read key."
   },
   {
     "id": "bitget.uta.account.collateral-type",
@@ -2363,21 +2363,21 @@
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
     "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "reason": "Signed Demo read, paptrading header, same-environment proof and isolation verified with a seeded offline clock. Demo clock refresh is unresolved: unsigned market/time with paptrading returned HTTP 404 / 40404."
   },
   {
     "id": "bitget.uta.demo.account.info",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-13",
     "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "reason": "Signed Demo account proof, paptrading header and isolation verified with a seeded offline clock. Demo clock refresh is unresolved: unsigned market/time with paptrading returned HTTP 404 / 40404."
   },
   {
     "id": "bitget.uta.demo.market.time",
     "source": "https://www.bitget.com/docs/catalog/market/market-data",
     "verified_at": "2026-12-10",
     "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "reason": "Unsigned GET /api/v3/market/time with paptrading: 1 returned HTTP 404 / 40404. No live Demo clock source confirmed."
   },
   {
     "id": "bitget.uta.demo.position.current-position",

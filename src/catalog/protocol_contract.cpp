@@ -95,10 +95,10 @@ namespace quaxis::gateway::catalog
             if(!r.interval.empty())arg["interval"]=r.interval;
             return arg;
         }
-        bool bg_arg(const bj::value* v,const PreparedStream& r) {
+        bool bg_arg(const bj::value* v,const PreparedStream& r,bool coin_from_rows) {
             if(!obj(v)||!eq(field(*v,"instType"),r.instrument_type)||!eq(field(*v,"topic"),r.rule.channel))return false;
             if(bg_coin(r.rule.channel)){
-                if(!eq(field(*v,"coin"),r.symbol)||field(*v,"symbol"))return false;
+                if((!coin_from_rows&&!eq(field(*v,"coin"),r.symbol))||field(*v,"symbol"))return false;
             }else if(bg_category(r.rule.channel)){
                 if(field(*v,"symbol")||field(*v,"coin"))return false;
             }else if(!eq(field(*v,"symbol"),r.symbol)||field(*v,"coin"))return false;
@@ -132,6 +132,14 @@ namespace quaxis::gateway::catalog
         bool bg_strings(const bj::value& x,std::initializer_list<std::string_view> names){
             return obj(&x)&&std::ranges::all_of(names,[&](auto n){return str(field(x,n));});
         }
+        bool bg_margin_coin(const bj::value& x){
+            const auto* rates=field(x,"discountRateList");
+            return bg_strings(x,{"marginCoin","status"})&&arr(rates)&&
+                std::ranges::all_of(rates->as_array(),[](const auto& rate){return bg_strings(rate,{"discountRate","tierStartValue"});});
+        }
+        const bj::value* bg_push_coin(std::string_view topic,const bj::value& row){
+            return field(row,topic=="margin-coins"&&!field(row,"list")?"marginCoin":"coin");
+        }
         bool bg_row(const PreparedStream& r,const bj::value& x,bool update){
             const auto t=std::string_view(r.rule.channel);
             if(!obj(&x))return false;
@@ -158,10 +166,19 @@ namespace quaxis::gateway::catalog
                 }
                 return any;
             }
-            if(t=="open-interest-limit")return eq(field(x,"symbol"),r.symbol)&&bg_strings(x,{"notionalValue","singlePositionRatio","totalNotionalValue","totalPositionRatio"});
+            if(t=="open-interest-limit"){
+                const auto* notional=field(x,"singleNotionalValue");
+                if(!notional)notional=field(x,"notionalValue"); // Вариант официального примера.
+                return eq(field(x,"symbol"),r.symbol)&&str(notional)&&
+                    bg_strings(x,{"singlePositionRatio","totalNotionalValue","totalPositionRatio"});
+            }
             if(t=="position-tier")return eq(field(x,"symbol"),r.symbol)&&arr(field(x,"list"))&&std::ranges::all_of(field(x,"list")->as_array(),[](const auto& row){return bg_strings(row,{"tier","leverage","minTierValue","maxTierValue","mmr"});});
             if(t=="margin-loan")return eq(field(x,"coin"),r.symbol)&&bg_strings(x,{"status","limit","dailyInterest","annualInterest"});
-            if(t=="margin-coins")return eq(field(x,"coin"),r.symbol)&&arr(field(x,"list"))&&std::ranges::all_of(field(x,"list")->as_array(),[](const auto& row){return bg_strings(row,{"marginCoin","status"})&&arr(field(row,"discountRateList"))&&std::ranges::all_of(field(row,"discountRateList")->as_array(),[](const auto& rate){return bg_strings(rate,{"discountRate","tierStartValue"});});});
+            if(t=="margin-coins"){
+                if(!eq(bg_push_coin(t,x),r.symbol))return false;
+                const auto* list=field(x,"list");
+                return list?(arr(list)&&std::ranges::all_of(list->as_array(),bg_margin_coin)):bg_margin_coin(x);
+            }
             if(bg_depth(t)){
                 const auto width=t.starts_with("rpi-")?3U:2U;
                 const std::size_t max=t.ends_with("50")?50U:t.ends_with("5")?5U:t.ends_with("1")?1U:16384U;
@@ -364,28 +381,38 @@ namespace quaxis::gateway::catalog
         const auto* event=field(v,"event"); const auto* data=field(v,"data");
         const auto op=verb(r.command);
         switch (r.rule.wire) {
-        case StreamWire::bitget_args:
-            if (!bg_arg(field(v,"arg"),r)) return FrameKind::unrelated;
+        case StreamWire::bitget_args:{
+            const auto* arg=field(v,"arg");
+            const auto* action=field(v,"action");
+            const bool snapshot=eq(action,"snapshot"),update=eq(action,"update");
+            // Bitget опускает arg.coin в margin push, но возвращает его
+            // в ACK. RAW можно маршрутизировать, только если все строки
+            // относятся к монете этой подписки.
+            const bool coin_from_rows=(snapshot||update)&&!event&&bg_coin(r.rule.channel)&&obj(arg)&&!field(*arg,"coin");
+            if(!bg_arg(arg,r,coin_from_rows))return FrameKind::unrelated;
+            if(coin_from_rows&&(!arr(data)||data->as_array().empty()||
+                !std::ranges::all_of(data->as_array(),[&](const auto& row){return eq(bg_push_coin(r.rule.channel,row),r.symbol);})))
+                return FrameKind::unrelated;
             if (eq(event,op)) return code?FrameKind::malformed:FrameKind::ack;
             if (eq(event,"error")) return FrameKind::nack;
             // После отправки unsubscribe ещё могут прийти кадры data. Они
             // относятся к уже закрываемой подписке, не являются ACK и не
             // должны влиять на соседние подписки физического соединения.
-            if(r.command==StreamCommand::unsubscribe&&!event&&
-                (eq(field(v,"action"),"snapshot")||eq(field(v,"action"),"update")))return FrameKind::ignored;
+            if(r.command==StreamCommand::unsubscribe&&!event&&(snapshot||update))return FrameKind::ignored;
             if(r.profile.encoding==FrameEncoding::json_sbe)return FrameKind::malformed;
-            if(!eq(field(v,"action"),"snapshot")&&!eq(field(v,"action"),"update"))return FrameKind::unrelated;
+            if(!snapshot&&!update)return FrameKind::unrelated;
             if(r.rule.channel=="reality-orderbook"||r.rule.channel=="reality-orderbook-segmented"){
                 const auto width=r.rule.channel=="reality-orderbook"?2U:3U;
-                return eq(field(v,"action"),"snapshot")&&obj(data)&&bg_levels(field(*data,"a"),width,16384U)&&bg_levels(field(*data,"b"),width,16384U)?FrameKind::snapshot:FrameKind::malformed;
+                return snapshot&&obj(data)&&bg_levels(field(*data,"a"),width,16384U)&&bg_levels(field(*data,"b"),width,16384U)?FrameKind::snapshot:FrameKind::malformed;
             }
-            if(!arr(data)||data->as_array().empty()||(bg_depth(r.rule.channel)&&data->as_array().size()!=1)||!std::ranges::all_of(data->as_array(),[&](const auto& x){return bg_row(r,x,eq(field(v,"action"),"update"));}))return FrameKind::malformed;
+            if(!arr(data)||data->as_array().empty()||(bg_depth(r.rule.channel)&&data->as_array().size()!=1)||!std::ranges::all_of(data->as_array(),[&](const auto& x){return bg_row(r,x,update);}))return FrameKind::malformed;
             if(r.rule.data==StreamData::delta){
                 if(!bitget_depth_sequence(v))return FrameKind::malformed;
-                return eq(field(v,"action"),"snapshot")?FrameKind::snapshot:FrameKind::delta;
+                return snapshot?FrameKind::snapshot:FrameKind::delta;
             }
             if(r.rule.data==StreamData::event)return FrameKind::event;
-            return eq(field(v,"action"),"snapshot")?FrameKind::snapshot:FrameKind::malformed;
+            return snapshot?FrameKind::snapshot:FrameKind::malformed;
+        }
         case StreamWire::binance_stream:
             if (id) {
                 if (!eq(id,r.request_id)) return FrameKind::unrelated;

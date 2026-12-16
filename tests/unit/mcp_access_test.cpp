@@ -17,7 +17,7 @@ const std::string issuer="https://auth.example.invalid";
      proof_id="bitget.uta.mcp.fixture.proof",write_id="bitget.uta.mcp.fixture.trade";
 bj::object obj_schema(bj::object properties,bj::array required){return {{"type","object"},{"properties",std::move(properties)},{"required",std::move(required)},{"additionalProperties",false}};}
 const bj::object text_schema{{"type","string"}};
-const bj::object pub_tool{{"name","fixture.market"},{"inputSchema",obj_schema({{"symbol",text_schema}}, {"symbol"})}};
+const bj::object pub_tool{{"name","search"},{"inputSchema",obj_schema({{"query",text_schema}}, {"query"})}};
 const bj::object proof_tool{{"name","fixture.identity"},{"inputSchema",obj_schema({}, {})},{"outputSchema",obj_schema({{"uid",text_schema}}, {"uid"})}};
  const bj::object write_tool{{"name","write"},{"inputSchema",obj_schema({{"name",text_schema},{"symbol",text_schema}}, {"name","symbol"})}};
  const bj::object read_tool{{"name","read"},{"inputSchema",obj_schema({{"name",text_schema}}, {"name"})}};
@@ -30,12 +30,15 @@ bj::object contract(const std::string& id,const bj::object& tool,bool priv,bool 
     if(priv){c["proof_operation"]=proof_id;c["proof_arguments"]=bj::object{};c["uid_path"]=bj::array{"uid"};}return c;
 }
  bj::object contracts(){
+     auto search=contract(public_id,pub_tool,false,false);
+     search["action_success_schema"]=obj_schema({{"success",bj::object{{"const",true}}},
+         {"results",bj::object{{"type","array"}}}}, {"success","results"});
      auto read=contract(read_id,read_tool,false,false);
      read["fixed_arguments"]=bj::object{{"name","fixture-read"}};
      read["action_request_schema"]=obj_schema({{"name",text_schema}}, {"name"});
      read["action_success_schema"]=obj_schema({{"success",bj::object{{"const",true}}},{"value",text_schema}}, {"success","value"});
      return {{"catalog_revision",rev},{"issuer",issuer},{"operations",bj::array{
-         contract(public_id,pub_tool,false,false),contract(proof_id,proof_tool,true,false),
+         std::move(search),contract(proof_id,proof_tool,true,false),
          contract(write_id,write_tool,true,true),std::move(read)}}};
  }
 struct Temp{std::filesystem::path path;Temp(){char name[]="/tmp/qxs-mcp-test-XXXXXX";const char* made=::mkdtemp(name);if(!made)throw std::runtime_error("mkdtemp");path=made;}~Temp(){std::error_code e;std::filesystem::remove_all(path,e);}};
@@ -53,6 +56,7 @@ std::shared_ptr<const ac::Policy> load(const Temp& t,const bj::object& p){put(t.
 struct Fake final:ex::Transport{
      int init=0,proof=0,writes=0,reads=0,requests=0;bool private_mode=false,wrong_uid=false,changed=false,lost=false,deny=false;
      bj::object action_output{{"success",true},{"value","0.012345678901234567890"}};
+     bj::object search_output{{"success",true},{"results",bj::array{}}};
     void request_stop()noexcept override{}
     std::expected<void,ex::WireFailure> send(const cat::PreparedHttp& p,ex::Clock::time_point,std::stop_token,Completion done)override{
         ++requests;check(p.origin=="https://agent.bitget.com"&&p.path=="/mcp","fixed hosted endpoint");
@@ -67,7 +71,7 @@ struct Fake final:ex::Transport{
         else if(method=="tools/call"){
             auto params=m.at("params").as_object();const auto name=params.at("name").as_string();result={{"content",bj::array{bj::object{{"type","text"},{"text","fixture"}}}}};
             if(name=="fixture.identity"){++proof;result["structuredContent"]=bj::object{{"uid",wrong_uid?"124":"123"}};}
-             else if(name=="fixture.market"){++reads;}
+             else if(name=="search"){++reads;result["structuredContent"]=search_output;}
              else if(name=="read"){++reads;result["structuredContent"]=action_output;}
              else if(name=="write"){++writes;check(params.at("arguments").as_object().at("name")=="fixture-order","exact selector");if(lost){done(std::unexpected(ex::WireFailure{g::Status::network_error,g::DeliveryState::possibly_sent}));return {};}}
             else throw std::runtime_error("unknown tool dispatched");
@@ -90,8 +94,13 @@ int main(){try{
     bj::object token{{"format","QXG-BITGET-AGENT-OAUTH-1"},{"resource","https://agent.bitget.com/mcp"},{"issuer",issuer},{"client_id","fixture-client"},{"account_uid","123"},{"scope","fixture"},{"access_token","fixture-A"},{"refresh_token","fixture-R"},{"expires_at",expiry}};put(t.path/"token.json",token);
     auto doc=policy_doc(t);auto policy=load(t,doc);ac::PolicySlot slot(policy);auto journal=ac::CommandJournal::open(t.path/"journal.sqlite");check(journal.has_value(),"durable journal");
     auto limiter=std::make_shared<ex::RateLimiter>();Fake fake;auto call=[&](ac::McpInvocation invocation){return ac::execute_mcp(*parsed,invocation,slot,fake,limiter,journal->get(),{ex::Clock::now()+10s,{}},4U*1024U*1024U);};
-     auto pub=call({policy,"operator","","",public_id,{{"symbol","BTC"}}});check(pub.result.status==g::Status::ok&&fake.reads==1,"public reviewed MCP");
-     auto denied=call({policy,"wrong","","",public_id,{{"symbol","BTC"}}});check(denied.result.status==g::Status::access_denied&&fake.init==1,"principal denial before dispatch");
+     const ac::McpInvocation search{policy,"operator","","",public_id,{{"query","BTC"}}};
+     auto pub=call(search);check(pub.result.status==g::Status::ok&&fake.reads==1,"search uses published request schema");
+     auto forbidden=search;forbidden.principal="wrong";
+     auto denied=call(forbidden);check(denied.result.status==g::Status::access_denied&&fake.init==1,"principal denial before dispatch");
+     fake.search_output.erase("results");
+     pub=call(search);
+     check(pub.result.status==g::Status::schema_mismatch&&pub.result.payload,"invalid search payload preserves RAW");
      const ac::McpInvocation read{policy,"operator","","",read_id,{{"name","fixture-read"}}};
      auto read_result=call(read);
      check(read_result.result.status==g::Status::ok&&read_result.result.payload&&

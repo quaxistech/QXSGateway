@@ -81,6 +81,36 @@ namespace {
             wrong=data;wrong.as_object()["data"]=bj::array{bj::object{}};check(cat::classify_stream_frame(*p,wrong)==cat::FrameKind::malformed,"invalid payload");
             params["unexpected"]=true;check(!cat::prepare_stream(pc,op,params,cat::StreamCommand::subscribe,{1,123}),"extra param");
         }
+        // Live UTA: margin push указывает монету в строке, а не в arg.
+        // Проверяем две подписки на одном канале и сохранение корреляции ACK.
+        for(const auto& [topic,raw]:std::array<std::pair<std::string_view,std::string_view>,2>{{
+            {"margin-coins",R"({"action":"snapshot","arg":{"instType":"uta","topic":"margin-coins"},"data":[{"marginCoin":"BTC","status":"enabled","discountRateList":[{"tierStartValue":"0","discountRate":"0.98"}]}]})"},
+            {"margin-loan",R"({"action":"snapshot","arg":{"instType":"uta","topic":"margin-loan"},"data":[{"annualInterest":"0.073","coin":"BTC","dailyInterest":"0.0002","limit":"1500","status":"enabled"}]})"},
+        }}){
+            const auto operation="bitget.uta.ws."+std::string(topic);
+            const auto stream=(*snapshot)->resolve_stream(operation);check(stream.has_value(),"margin stream");
+            const auto& protocols=stream->revision->protocols();
+            const auto btc=cat::prepare_stream(protocols,operation,bj::object{{"coin","BTC"}},cat::StreamCommand::subscribe,{1,123});
+            const auto eth=cat::prepare_stream(protocols,operation,bj::object{{"coin","ETH"}},cat::StreamCommand::subscribe,{2,123});
+            check(btc&&eth,"margin requests");
+            auto frame=bj::parse(raw);
+            check(cat::classify_stream_frame(*btc,frame)==cat::FrameKind::event,"live margin payload");
+            check(cat::classify_stream_frame(*eth,frame)==cat::FrameKind::unrelated,"margin payload cannot route to another coin");
+            auto& data=frame.as_object().at("data").as_array();
+            auto other=data.front().as_object();other[topic=="margin-coins"?"marginCoin":"coin"]="ETH";
+            data.emplace_back(std::move(other));
+            check(cat::classify_stream_frame(*btc,frame)==cat::FrameKind::unrelated&&
+                cat::classify_stream_frame(*eth,frame)==cat::FrameKind::unrelated,"mixed coin payload is never fanned out");
+            const bj::object ack{{"event","subscribe"},{"arg",bj::object{{"instType","uta"},{"topic",topic}}}};
+            check(cat::classify_stream_frame(*btc,ack)==cat::FrameKind::unrelated,"missing coin in ACK is not accepted");
+        }
+        const auto oi=(*snapshot)->resolve_stream("bitget.uta.ws.open-interest-limit");check(oi.has_value(),"OI stream");
+        const auto oi_sub=cat::prepare_stream(oi->revision->protocols(),"bitget.uta.ws.open-interest-limit",
+            bj::parse(R"({"instrument_type":"usdt-futures","symbol":"BTCUSDT"})"),cat::StreamCommand::subscribe,{3,123});
+        auto oi_data=bj::parse(R"({"action":"snapshot","arg":{"instType":"usdt-futures","topic":"open-interest-limit","symbol":"BTCUSDT"},"data":[{"singleNotionalValue":"300000000","singlePositionRatio":"0.2","symbol":"BTCUSDT","totalNotionalValue":"1000000000","totalPositionRatio":"0.4"}],"ts":1797445903818})");
+        check(oi_sub&&cat::classify_stream_frame(*oi_sub,oi_data)==cat::FrameKind::event,"live OI uses singleNotionalValue");
+        oi_data.as_object().at("data").as_array().front().as_object()["singleNotionalValue"]=300000000;
+        check(cat::classify_stream_frame(*oi_sub,oi_data)==cat::FrameKind::malformed,"OI exact decimal string required");
         const std::string op="bitget.uta.ws.books",kl="bitget.uta.ws.kline",params=R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures"})";
         auto resolved=(*snapshot)->resolve_stream(op);const auto& pc=resolved->revision->protocols();auto p=cat::prepare_stream(pc,op,bj::parse(params),cat::StreamCommand::subscribe,{1,123});check(p.has_value(),"depth prepare");
         auto d=bj::parse(depth(9007199254740993ULL));check(cat::bitget_depth_sequence(d)->first==9007199254740993ULL,"exact seq");

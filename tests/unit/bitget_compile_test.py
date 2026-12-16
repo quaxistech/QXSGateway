@@ -17,6 +17,7 @@ class ReviewCompiler(unittest.TestCase):
         self.assertEqual(before['descriptors']+before['missing']-14,338)
         self.assertEqual(before['hooks']['blocked'],1)
         self.assertEqual(before['live_public_evidence'],52)
+        self.assertEqual(before['access_required'],3)
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);ex=root/'exchanges/bitget'
             shutil.copytree(compiler.EX,ex)
@@ -42,6 +43,7 @@ class ReviewCompiler(unittest.TestCase):
             schema=json.loads(path.read_text())[0]['request_schema']
             reject(ex/'schemas'/schema,lambda a:a.__setitem__('additionalProperties',True))
             reject(ex/compiler.REVIEW,lambda a:a['records'].pop())
+            reject(ex/compiler.REVIEW,lambda a:next(r for r in a['records'] if r['hook']=='blocked').update(status='ACCESS_REQUIRED'))
             reject(ex/'research/contracts/rest-live-r15.json',lambda a:a['records'].clear())
             self.assertEqual(compiler.run(root),before)
 

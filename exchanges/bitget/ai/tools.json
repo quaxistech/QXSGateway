@@ -72,7 +72,69 @@
         "name": "search",
         "title": "Search"
       },
-      "fixed_arguments": {}
+      "fixed_arguments": {},
+      "action_success_schema": {
+        "type": "object",
+        "properties": {
+          "success": {"const": true},
+          "query": {"type": "string"},
+          "hint": {"type": "string"},
+          "notAvailable": {"type": "array", "items": {"type": "string"}},
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {"type": "string"},
+                "login": {"type": "boolean"},
+                "reads": {"type": "integer", "minimum": 0},
+                "writes": {"type": "integer", "minimum": 0},
+                "some": {"type": "array", "items": {"type": "string"}}
+              },
+              "required": ["group", "login", "reads", "writes", "some"]
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"},
+                "group": {"type": "string"},
+                "tool": {"enum": ["read", "write"]},
+                "login": {"type": "boolean"},
+                "params": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string"}},
+                    "required": ["name"]
+                  }
+                },
+                "call": {
+                  "type": "object",
+                  "properties": {
+                    "tool": {"enum": ["read", "write"]},
+                    "arguments": {
+                      "type": "object",
+                      "properties": {"name": {"type": "string"}},
+                      "required": ["name"]
+                    }
+                  },
+                  "required": ["tool", "arguments"]
+                }
+              },
+              "required": ["name", "group", "tool", "login", "params", "call"]
+            }
+          }
+        },
+        "required": ["success"],
+        "anyOf": [
+          {"required": ["groups"]},
+          {"required": ["query", "results"]}
+        ],
+        "additionalProperties": true
+      }
     },
     {
       "id": "bitget.uta.mcp.market.rpi-symbols",

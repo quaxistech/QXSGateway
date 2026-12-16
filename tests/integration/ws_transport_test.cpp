@@ -19,8 +19,8 @@ int main(int argc,char** argv){try{
     const std::array allowed{boost::asio::ip::make_address("127.0.0.1")};auto policy=qxs::net::EndpointPolicy::trusted_origin(*url,allowed);check(policy.has_value(),"fixture policy");
     ex::WsTransportOptions options;options.max_connections=2;options.max_message_bytes=4096;
     auto t=ex::make_scoped_ws_transport(options,std::move(*policy),{false,argv[2]});check(t.has_value(),"scoped WS create");
-    cat::ProtocolProfile p;p.id="fixture";p.endpoint=argv[1];p.auth=cat::SessionAuth::none;p.access=g::Access::public_data;p.environment=g::Environment::live;
-    check((*t)->connect(1,p),"connect admission");await(**t,[](const auto& event){return event.kind==ex::WsEventKind::opened&&event.session==1;});
+    cat::ProtocolProfile p;p.id="fixture";p.endpoint=argv[1];p.auth=cat::SessionAuth::none;p.access=g::Access::public_data;p.environment=g::Environment::demo;
+    check((*t)->connect(1,p),"public demo connect admission");await(**t,[](const auto& event){return event.kind==ex::WsEventKind::opened&&event.session==1;});
     // Два сообщения одного сокета, exact bytes. Fixture шлёт binary echo;
     // не меняем type и не пересериализуем payload в transport.
     for(std::uint64_t token=1;token<=2;++token){const std::string message="exact-"+std::to_string(token);check((*t)->send(1,token,message,ex::Clock::now()+5s),"send admission");
@@ -33,7 +33,7 @@ int main(int argc,char** argv){try{
     (*t)->abort(1);await(**t,[](const auto& e){return e.kind==ex::WsEventKind::stopped&&e.session==1;});
     // Отказ upgrade на том же проверенном origin. Сохраняем обе части
     // terminal sequence из одного drain, не теряем stopped при поиске error.
-    auto reject=p;const auto slash=reject.endpoint.rfind('/');check(slash!=std::string::npos,"fixture path");
+    auto reject=p;reject.environment=g::Environment::live;const auto slash=reject.endpoint.rfind('/');check(slash!=std::string::npos,"fixture path");
     reject.endpoint.replace(slash,reject.endpoint.size()-slash,"/reject");
     check((*t)->connect(2,reject),"rejected upgrade admission");
     bool connecting=false,disconnected=false,stopped=false;
@@ -52,7 +52,9 @@ int main(int argc,char** argv){try{
         if(!stopped)(*t)->wait_for(20ms);
     }
     check(connecting&&disconnected&&stopped,"403 lifecycle delivered");
-    auto wrong=p;wrong.endpoint="wss://example.com/fixture";check(!(*t)->connect(4,wrong),"scoped origin denied");(*t)->shutdown();
+    auto wrong=p;wrong.endpoint="wss://example.com/fixture";check(!(*t)->connect(4,wrong),"scoped demo origin denied");
+    wrong=p;wrong.environment=g::Environment::unspecified;check(!(*t)->connect(4,wrong),"undeclared environment denied");
+    (*t)->shutdown();
     auto public_transport=ex::make_ws_transport(options);check(public_transport.has_value(),"public transport");
     // Отказ может прийти асинхронно после DNS/policy, но ни одного
     // loopback TLS upgrade в production policy не должно быть.

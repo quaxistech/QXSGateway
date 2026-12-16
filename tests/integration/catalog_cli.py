@@ -39,6 +39,8 @@ def main():
     check(result["executable_operations"] == 0 and result["activated"] is False,
           "inspection must not activate anything")
     check(result["live_verified_operations"] == sum(row["status"] == "LIVE_VERIFIED" for row in review["records"]), "reviewed live evidence")
+    check(result["access_required_operations"] == sum(row["status"] == "ACCESS_REQUIRED" for row in review["records"]),
+          "reviewed offline operations requiring access")
     entries = {item["exchange"]: item for item in result["exchanges"]}
     check(set(entries) == {"bitget", "binance", "bingx", "bybit", "gate"}, "registered exchanges")
     for exchange, entry in entries.items():

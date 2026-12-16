@@ -50,7 +50,9 @@ templates 1001, 1002, 1003.
 `custom-collateral-coins` остаётся заблокированным: фактический запрос без
 ключа вернул HTTP 400 / `40006 Invalid ACCESS_KEY`, поэтому операция
 исключена из service allowlist и success probes. `coverage.json` фиксирует
-52 `LIVE_VERIFIED` и 299 `DOCUMENTED`; это не означает полноту адаптера.
+52 `LIVE_VERIFIED`, 3 `ACCESS_REQUIRED` и 296 `DOCUMENTED`. Для `account.info`,
+`account.assets` и `account.funding-assets` проверены подписанные запросы и
+привязка ключа к UID на тестовом upstream. Для live-проверки нужен UTA-ключ.
 Review-файлы содержат source_url, hashes, параметры, квоты, схемы и примеры.
 Revision каталога — `bitget-2026-12-15-r24`.
 
@@ -202,6 +204,10 @@ Credential file начинается с `QXG-BITGET-DEMO-REST-1`. Профиль
 14 REST, 8 public WS, 7 private WS, 6 RPC; отдельные бюджеты, часы,
 авторизация и журнальная область, без переключения между окружениями.
 Торговые сценарии проверяются на синтетическом upstream.
+Без ключа `GET /api/v3/market/time` с `paptrading: 1` вернул HTTP 404
+и код `40404`. Gateway использует этот маршрут для обновления часов Demo
+перед подписью; в offline-тестах часы заданы заранее. Demo REST и private WS
+нуждаются в подтверждённом источнике времени и проверке с Demo-ключом.
 
 ### Каналы WS и RPC
 
@@ -214,6 +220,15 @@ Credential file начинается с `QXG-BITGET-DEMO-REST-1`. Профиль
 У трёх Reality-каналов публичные данные, но по официальным контрактам
 подписке нужны API-ключ и whitelist. Анонимный запрос вернул `30004`;
 эти каналы нельзя считать доступными без авторизации.
+Для RPI нужен символ из `GET /api/v3/market/rpi-symbols`: `ETHUSDT` для
+`usdt-futures` проверен во всех четырёх каналах, а `BTCUSDT` вернул `30001`.
+В live push `open-interest-limit` принимает `singleNotionalValue` наряду с
+`notionalValue` из примера. В `margin-coins` и `margin-loan` ACK содержит
+`arg.coin`, а live push указывает монету в строках `data`. Для такой
+подписки Gateway передаёт исходный кадр только когда все строки относятся
+к запрошенной монете. У `position-tier` подтверждены оба ACK, но документированный
+первый snapshot не наблюдался. У `instruments` и `liquidation` ACK
+подтверждены отдельно от появления событий.
 Private (14 live/demo): `account`, `position`, `order`, `fill`, `fast-fill`,
 `strategy-order`, `adl-notification`; `instType: "UTA"`, login ACK обязателен
 до подписки. Trading RPC (12 live/demo): `place-order`, `cancel-order`,
@@ -253,9 +268,10 @@ live-дельты с 51–70 изменениями на сторону. Дек�
 operation ID. В `params` входящего `/v1/call` передаются `name` и `params`
 данного MCP действия. Runtime проверяет опубликованный descriptor, аргументы,
 ACL и срок запроса. Для четырёх `read` также проверяются значение selector и
-схема `structuredContent`; `success:false` классифицируется как
-`exchange_rejected`. У `search` валидируются входная схема и MCP envelope;
-сервер не публикует `outputSchema` для `search`. Несовпадение схемы возвращает
+схема `structuredContent`. Для `search` проверяется локальная схема
+`structuredContent` по сохранённым вариантам discovery: список групп либо
+результаты запроса. Сервер не публикует `outputSchema` для `search`.
+`success:false` классифицируется как `exchange_rejected`. Несовпадение схемы возвращает
 `schema_mismatch` вместе с RAW. `raw_json` — исходный коррелированный JSON-RPC envelope,
 включая ошибки и неизвестные поля. Четыре публичных `read` прошли через
 штатные `gatewayd` и `gatewayctl`; смена selector и `limit=1001` отклонены
@@ -288,14 +304,18 @@ reconciliation по `clientOid` и подтверждённая привязка
 ## VIP Line, Lo-La и Institutional
 
 Официальные домены опубликованы в
-[UTA Quick Start](https://www.bitget.com/docs/uta/quick-start#vip-line-domain-name):
-VIP Line — `https://vip-api.bitget.com`, `wss://vip-ws.bitget.com/v3/ws/public`;
-Lo-La — `https://vip-api-uta-a.bitget.com/api/v3/` и
-`https://vip-api-uta.bitget.com/api/v3/`. Для этих профилей нужны отдельные
-endpoint-level контракты, host binding и ACL. Исполняемые специализированные
-профили и их приёмка остаются открытыми: нет entitlement и credentials.
-Institutional private, VIP и Lo-La должны быть offline-полными до появления
-доступа. Нельзя выдавать наличие домена за подтверждённую работоспособность.
+[UTA Quick Start](https://www.bitget.com/docs/uta/quick-start#vip-line-domain-name);
+REST использует `/api/v3/`, WebSocket — указанные хосты и пути:
+
+| Профиль UTA | REST (HTTPS) | Public (`/v3/ws/public`) и SBE (`/v3/ws/public/sbe`) | Private (`/v3/ws/private`) |
+|---|---|---|---|
+| VIP Line | `vip-api.bitget.com` | `vip-ws.bitget.com` | `vip-ws.bitget.com` |
+| Lo-La High-Speed | `vip-api-uta-a.bitget.com` | `vip-ws-uta-pub-a.bitget.com` | `vip-ws-uta-pri-a.bitget.com` |
+| Lo-La High-Availability | `vip-api-uta.bitget.com` | `vip-ws-uta.bitget.com` | `vip-ws-uta.bitget.com` |
+
+Bitget указывает явную замену домена после получения доступа через BD/RM.
+Для runtime остаются открытыми проверка операций и квот, отдельные привязки
+хостов и ACL. Entitlement и credentials для live-проверок не предоставлены.
 
 ## Проверки
 
@@ -311,8 +331,9 @@ Institutional private, VIP и Lo-La должны быть offline-полными
   входят в общую regression matrix.
 - Публичные live probes: `gatewayd --probe-http` и `--probe-ws` используют
   только public reads, TLS, точные контракты и естественный drain.
-  Проверка этой ревизии: 64/64 HTTP и 15/15 WS с 15 ACK подписки,
-  15 ACK отписки, Binance public `time` RPC и нулём оставшихся сессий.
+  Проверка этой ревизии: 64/64 HTTP и 29/29 WS с 29 ACK подписки,
+  29 ACK отписки, Binance public `time` RPC и нулём оставшихся сессий.
+  В эти 29 входят 7 Demo WS, 4 RPI, 3 SBE и 3 потока OI/margin.
   Эти прогоны подтверждают проверенные операции, а не весь каталог.
 - Независимый reference audit повторяется командой
   `python3 scripts/audit_bitget_contracts.py`. Она сравнивает результат с

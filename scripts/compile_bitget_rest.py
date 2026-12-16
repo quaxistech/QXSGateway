@@ -25,6 +25,7 @@ HOOKS = {'reads': ('GET', 'read'), 'post_reads': ('POST', 'read'),
          'external_admin': ('POST', 'admin'), 'external_transfer': ('POST', 'transfer'),
          'external_get_admin': ('GET', 'admin'), 'external_withdraw': ('POST', 'withdraw'), 'public_read': ('GET', 'read'),
          'blocked': ('GET', 'read'), 'external_credential': ('POST','credential'), 'external_get_credential': ('GET','credential'), 'external_query_write': ('POST','write'), 'external_query_withdraw': ('POST','withdraw')}
+REVIEW_STATUSES = {'DOCUMENTED': 'documented', 'LIVE_VERIFIED': 'live_verified', 'ACCESS_REQUIRED': 'access_required'}
 
 def check(condition, message):
     if not condition:
@@ -95,13 +96,16 @@ def load_model(exchange=EX):
             check(op['auth']=='none' and not op['permissions'], 'public auth mismatch: '+id)
         else:
             check(op['auth']=='bitget-rest-v1' and len(op['permissions'])==1, 'private permission mismatch: '+id)
-        check(row['status'] in ('DOCUMENTED','LIVE_VERIFIED'), 'unreviewed readiness status: '+id)
+        check(row['status'] in REVIEW_STATUSES, 'unreviewed readiness status: '+id)
         if row['status']=='LIVE_VERIFIED':
             check(hook=='public_read' and id in live and bool(live[id]), 'no live evidence: '+id)
             for ev in live[id]:
                 check(int(ev['http_status'])==200 and ev['exchange_code']=='00000' and ev['delivery']=='RESPONSE_RECEIVED' and int(ev['raw_bytes'])>0, 'invalid live evidence: '+id)
         else:
             check(id not in live, 'unaccounted live evidence: '+id)
+        if row['status']=='ACCESS_REQUIRED':
+            check(hook in ('reads','post_reads') and isinstance(row['reason'],str) and bool(row['reason'].strip()),
+                  'access-required read must have a reviewed binding and reason: '+id)
         decisions[id]=row
     check(set(decisions)==set(ops), 'review/descriptor inventory mismatch')
     baseline = {'rest_unique':len(corpus),'rest_uncatalogued':len(set(corpus)-{(method,path) for profile,method,path in routes if profile=='uta-v3'})}
@@ -123,7 +127,7 @@ def render_header(manifest, ops, decisions, review):
     out.append('    inline void apply_trust(catalog::Trust& trust) {')
     out.append('        trust.reviewed_errors_sha256='+literal(review['errors_sha256'])+';')
     for id,row in sorted(decisions.items()):
-        op=ops[id];status={'DOCUMENTED':'documented','LIVE_VERIFIED':'live_verified'}[row['status']]
+        op=ops[id];status=REVIEW_STATUSES[row['status']]
         schemas=','.join('{'+literal(n)+','+literal(h)+'}' for n,h in sorted(row['schemas'].items()))
         out.append('        trust.reviewed.emplace('+literal(id)+',catalog::ReviewedOperation{catalog::Coverage::'+status+','+literal(row['descriptor_sha256'])+','+literal(review['profiles'][op['profile']])+',{'+schemas+'}});')
     for id,row in sorted(decisions.items()):
@@ -149,6 +153,7 @@ def run(root=ROOT, generate=False):
     inventory['descriptors_in_this_revision']=len(ops)
     inventory['live_verified']=sum(r['status']=='LIVE_VERIFIED' for r in decisions.values())
     inventory['ready']=sum(r['status']=='READY' for r in decisions.values())
+    inventory['access_required']=sum(r['status']=='ACCESS_REQUIRED' for r in decisions.values())
     # Preserve the reviewed inventory metadata not derived from REST registration.
     outputs={root/GENERATED:expected, exchange/manifest['coverage']:json.dumps(coverage,indent=2,ensure_ascii=False)+'\n', exchange/'inventory.json':json.dumps(json.loads(source.encode(inventory)),indent=2,ensure_ascii=False)+'\n'}
     for path,expected in outputs.items():
@@ -163,7 +168,7 @@ def run(root=ROOT, generate=False):
         check(path.is_file() and path.read_text()==expected,'generated artifact drift: '+str(path)+'; run --generate after explicit review')
     return {'revision':manifest['revision'],'source_unique':baseline['rest_unique'],'descriptors':len(ops),'demo_descriptors':sum(o['profile']=='uta-v3-demo' for o in ops.values()),
             'missing':baseline['rest_uncatalogued'],'hooks':dict(Counter(r['hook'] for r in decisions.values())),
-            'live_public_evidence':sum(r['status']=='LIVE_VERIFIED' for r in decisions.values())}
+            'live_public_evidence':inventory['live_verified'],'access_required':inventory['access_required']}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--generate',action='store_true');a=p.parse_args()

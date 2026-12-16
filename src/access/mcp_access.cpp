@@ -24,7 +24,8 @@ namespace quaxis::gateway::access {
         }
         bool args_valid(const McpContract& c,const bj::object& args){
             if(!exact(args,c.fixed_arguments))return false;
-            if(c.action_schemas&&c.action_schemas->validate("action-request.json",args)!=catalog::Verdict::valid)return false;
+            if(c.action_schemas&&c.action_schemas->contains("action-request.json")&&
+                c.action_schemas->validate("action-request.json",args)!=catalog::Verdict::valid)return false;
             if(str(c.fixed_arguments.if_contains("name"))=="getOrderbook"){
                 // Agent Hub принимает строковый limit. Сверяем границу
                 // из search-контракта без преобразования отправляемых байтов.
@@ -126,22 +127,29 @@ namespace quaxis::gateway::access {
                 McpContract c;c.identity={id,"bitget","uta-agent-hub",std::string(revision),Environment::live,OperationKind::mcp,priv?Access::private_account:Access::public_data,write?Effect::write:Effect::read,false};
                 c.tool.descriptor=o.at("descriptor").as_object();c.fixed_arguments=o.at("fixed_arguments").as_object();
                 const auto name=str(c.tool.descriptor.if_contains("name"));require(valid_identifier(name,256));
-                // Комбинированные search/read/write tools требуют явный
-                // reviewed selector. Нельзя разрешить generic raw/write API
-                // через один grant на весь инструмент.
+                // Generic read/write требуют точного selector и обеих схем.
+                // Search уже имеет отдельную входную схему в tools/list.
                 require(name!="raw"&&name!="guide"&&name!="do_query"&&name!="do_request_open_api"); // только текущий hosted API.
-                if(name=="read"||name=="write"){
+                const bool selector=name=="read"||name=="write";
+                const auto* request=o.if_contains("action_request_schema");
+                const auto* success=o.if_contains("action_success_schema");
+                catalog::Documents action_docs;
+                if(selector){
                     require(valid_identifier(str(c.fixed_arguments.if_contains("name")),256));
-                    const auto& request=o.at("action_request_schema").as_object();
-                    const auto& success=o.at("action_success_schema").as_object();
-                    require(str(request.if_contains("type"))=="object"&&str(success.if_contains("type"))=="object");
-                    const auto* extras=request.if_contains("additionalProperties");
+                    require(request&&request->is_object()&&success&&str(request->as_object().if_contains("type"))=="object");
+                    const auto* extras=request->as_object().if_contains("additionalProperties");
                     require(extras&&extras->is_bool()&&!extras->as_bool());
-                    auto action=catalog::Schemas::compile({{"action-request.json",request},{"action-success.json",success}});
+                    action_docs.emplace("action-request.json",*request);
+                }else require(!request&&(!success||name=="search"));
+                if(success){
+                    require(success->is_object()&&str(success->as_object().if_contains("type"))=="object");
+                    action_docs.emplace("action-success.json",*success);
+                    auto action=catalog::Schemas::compile(std::move(action_docs));
                     require(action.has_value());c.action_schemas=std::move(*action);
-                }else require(!o.contains("action_request_schema")&&!o.contains("action_success_schema"));
+                }
                 if(name=="write")require(write&&priv);
-                if(name=="read"||name=="search")require(!write);
+                if(name=="read")require(!write);
+                if(name=="search")require(!priv);
                 catalog::Documents docs{{"input.json",ex::mcp_validation_schema(c.tool.descriptor.at("inputSchema"))}};
                 require(c.tool.descriptor.at("inputSchema").is_object()&&str(c.tool.descriptor.at("inputSchema").as_object().if_contains("type"))=="object");
                 if(auto output=c.tool.descriptor.if_contains("outputSchema"))docs.emplace("output.json",ex::mcp_validation_schema(*output));

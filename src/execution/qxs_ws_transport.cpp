@@ -70,7 +70,8 @@ namespace quaxis::gateway::execution {
             }
             ~QxsTransport()override{shutdown();}
             bool connect(std::uint64_t session,const catalog::ProtocolProfile& profile)override{
-                if(profile.auth!=catalog::SessionAuth::none||profile.access!=Access::public_data||profile.environment!=Environment::live)return false;
+                if(profile.auth!=catalog::SessionAuth::none||profile.access!=Access::public_data||
+                    (profile.environment!=Environment::live&&profile.environment!=Environment::demo))return false;
                 return connect_impl(session,profile);
             }
             bool connect_authenticated(std::uint64_t session,const catalog::ProtocolProfile& profile,const WsUpgradeGrant* grant)override{
