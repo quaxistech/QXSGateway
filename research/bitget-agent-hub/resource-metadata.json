@@ -1,0 +1,11 @@
+{
+  "resource_metadata": {
+    "resource": "https://agent.bitget.com/mcp",
+    "authorization_servers": [
+      "https://agent.bitget.com/oauth"
+    ],
+    "bearer_methods_supported": [
+      "header"
+    ]
+  }
+}

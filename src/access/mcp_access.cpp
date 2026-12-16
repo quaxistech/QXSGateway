@@ -23,7 +23,7 @@ namespace quaxis::gateway::access {
         }
         bool args_valid(const McpContract& c,const bj::object& args){
             if(!exact(args,c.fixed_arguments))return false;
-            catalog::Documents docs{{"input.json",c.tool.descriptor.at("inputSchema")}};
+            catalog::Documents docs{{"input.json",ex::mcp_validation_schema(c.tool.descriptor.at("inputSchema"))}};
             auto schemas=catalog::Schemas::compile(std::move(docs));return schemas&&schemas->validate("input.json",args)==catalog::Verdict::valid;
         }
         // Порядок object keys не определяет идентичность команды. Дробные
@@ -103,13 +103,13 @@ namespace quaxis::gateway::access {
                 // Комбинированные search/read/write tools требуют явный
                 // reviewed selector. Нельзя разрешить generic raw/write API
                 // через один grant на весь инструмент.
-                require(name!="raw"); // legacy raw bridge не входит в hosted scope.
+                require(name!="raw"&&name!="guide"&&name!="do_query"&&name!="do_request_open_api"); // только текущий hosted API.
                 if(name=="read"||name=="write")require(!c.fixed_arguments.empty());
                 if(name=="write")require(write&&priv);
                 if(name=="read"||name=="search")require(!write);
-                catalog::Documents docs{{"input.json",c.tool.descriptor.at("inputSchema")}};
+                catalog::Documents docs{{"input.json",ex::mcp_validation_schema(c.tool.descriptor.at("inputSchema"))}};
                 require(c.tool.descriptor.at("inputSchema").is_object()&&str(c.tool.descriptor.at("inputSchema").as_object().if_contains("type"))=="object");
-                if(auto output=c.tool.descriptor.if_contains("outputSchema"))docs.emplace("output.json",*output);
+                if(auto output=c.tool.descriptor.if_contains("outputSchema"))docs.emplace("output.json",ex::mcp_validation_schema(*output));
                 require(catalog::Schemas::compile(std::move(docs)).has_value());
                 if(priv){
                     require(!out.issuer.empty());c.proof_operation=str(o.if_contains("proof_operation"));require(valid_identifier(c.proof_operation));
@@ -180,7 +180,8 @@ namespace quaxis::gateway::access {
             CommandJournal* journal;std::optional<CommandAdmission>& intent;
             ~FinishOnException(){if(journal&&intent)(void)journal->finish(intent->ticket,CommandState::unknown_outcome,{});}
         } finish_on_exception{journal,intent};
-        auto result=client.call_tool(c->tool,call.arguments,ctl.deadline,ctl.stop);
+        std::string raw;
+        auto result=client.call_tool(c->tool,call.arguments,ctl.deadline,ctl.stop,&raw);
         auto delivery=result?DeliveryState::response_received:result.error().delivery;
         std::optional<CommandState> command;
         if(intent){
@@ -191,9 +192,15 @@ namespace quaxis::gateway::access {
         }
         close();
         if(!mcp_authorized(contracts,*c,policies,*call.admitted,call.principal,call.account_ref))return failure(Status::access_denied,delivery,command);
-        if(!result)return failure(command&&*command==CommandState::unknown_outcome?Status::unknown_outcome:result.error().status,delivery,command);
-        auto raw=bj::serialize(*result);if(raw.size()>response_limit)return failure(Status::overloaded,delivery,command);
-        auto payload=std::make_shared<ex::Payload>();payload->http_status=200;payload->json_valid=true;payload->content_type="application/json";payload->raw=std::move(raw);
-        PrivateResult out{};out.result.status=write?Status::unknown_outcome:Status::ok;out.result.delivery=delivery;out.result.payload=std::move(payload);out.result.attempts=1;out.command_state=command;return out;
+        const auto status=result?(write?Status::unknown_outcome:Status::ok):
+            (command&&*command==CommandState::unknown_outcome?Status::unknown_outcome:result.error().status);
+        // Никогда не сериализуем DOM для ответа: сохраняем точные числа,
+        // escape sequences и все поля коррелированного upstream JSON-RPC.
+        // При schema mismatch/JSON-RPC error RAW также доступен авторизованному
+        // клиенту, но не меняет классификацию и durable command state.
+        if(raw.empty())return failure(result?Status::protocol_error:status,delivery,command);
+        if(raw.size()>response_limit)return failure(Status::overloaded,delivery,command);
+        auto payload=std::make_shared<ex::Payload>();payload->http_status=result?200:result.error().http_status;payload->json_valid=true;payload->content_type="application/json";payload->raw=std::move(raw);
+        PrivateResult out{};out.result.status=status;out.result.delivery=delivery;out.result.payload=std::move(payload);out.result.attempts=1;out.command_state=command;return out;
     }
 }

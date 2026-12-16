@@ -184,7 +184,8 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         check(run_cli(sock,'capabilities')['operations']==[mcp_id],'reviewed MCP capability')
         call={'request_id':'mcp-1','operation':mcp_id,'params':{'symbol':'BTC'}}
         result=run_cli(sock,'call',input_text=json.dumps(call))
-        check(result['status']=='OK' and json.loads(result['raw_json'])['content'][0]['text']=='fixture-mcp-response','real IPC MCP call')
+        raw_mcp=json.loads(result['raw_json'])
+        check(result['status']=='OK' and raw_mcp['jsonrpc']=='2.0' and isinstance(raw_mcp['id'],str) and raw_mcp['result']['content'][0]['text']=='fixture-mcp-response','real IPC MCP exact JSON-RPC envelope')
         check(req(sock,'POST','/v1/call',json.dumps(call),{'Authorization':'Bearer '+token})[0]==403,'MCP principal isolation')
         call['operation']='bitget.uta.mcp.unknown'
         check(req(sock,'POST','/v1/call',json.dumps(call))[1]['status']=='UNSUPPORTED_OPERATION','unknown MCP operation rejected')

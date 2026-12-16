@@ -39,6 +39,27 @@ namespace quaxis::gateway::execution {
             return out;
         }
     }
+    boost::json::value mcp_validation_schema(const bj::value& schema){
+        // Вход уже прошёл bounded strict JSON parse. Не изменяем значения
+        // const/enum, имена properties, неизвестные keywords или ограничения.
+        if(!schema.is_object())return schema;
+        bj::object projected;
+        for(const auto& item:schema.as_object()){
+            const std::string_view key=item.key();const auto& value=item.value();
+            if(key=="default"||(key=="examples"&&value.is_array()))continue;
+            if(key=="properties"&&value.is_object()){
+                bj::object properties;
+                for(const auto& property:value.as_object())properties.emplace(property.key(),mcp_validation_schema(property.value()));
+                projected.emplace(item.key(),std::move(properties));
+            }else if(key=="items"||key=="additionalProperties"||key=="not"){
+                projected.emplace(item.key(),mcp_validation_schema(value));
+            }else if((key=="prefixItems"||key=="allOf"||key=="anyOf"||key=="oneOf")&&value.is_array()){
+                bj::array alternatives;for(const auto& child:value.as_array())alternatives.push_back(mcp_validation_schema(child));
+                projected.emplace(item.key(),std::move(alternatives));
+            }else projected.emplace(item.key(),value);
+        }
+        return projected;
+    }
     McpClient::McpClient(McpProfile p,Transport& t,std::shared_ptr<RateLimiter> l,std::string egress,DispatchGuard guard)
         :guard_(std::move(guard)),profile_(std::move(p)),transport_(t),limiter_(std::move(l)),quota_{profile_.exchange,"live",std::move(egress),{},{},{},{},{}}{}
     McpResult<void> McpClient::set_bearer(qxs::crypto::Secret value){
@@ -78,7 +99,8 @@ namespace quaxis::gateway::execution {
         if(outcome->status==404&&!session_.empty())invalidate();
         return std::move(*outcome);
     }
-    McpResult<bj::object> McpClient::request(std::string_view method,bj::object params,Clock::time_point end,std::stop_token stop){
+    McpResult<bj::object> McpClient::request(std::string_view method,bj::object params,Clock::time_point end,std::stop_token stop,std::string* raw_reply){
+        if(raw_reply)raw_reply->clear();
         if(next_==std::numeric_limits<std::uint64_t>::max())return std::unexpected(fail(Status::overloaded));
         const auto id=std::to_string(next_++);bj::object message{{"jsonrpc","2.0"},{"id",id},{"method",bj::string(method)},{"params",std::move(params)}};
         auto wire=send(catalog::Method::post,bj::serialize(message),end,stop);if(!wire)return std::unexpected(wire.error());
@@ -87,16 +109,20 @@ namespace quaxis::gateway::execution {
         if(*sid)session_=**sid;
         auto messages=frames(*wire);if(!messages)return std::unexpected(messages.error());
         std::optional<bj::object> result;std::optional<McpFailure> rpc_error;
+        // Не публикуем RAW до проверки всех сообщений: повторный ответ,
+        // чужой ID или malformed frame отменяет однозначность корреляции.
+        const std::string* correlated=nullptr;
         for(const auto& raw:*messages){
             auto parsed=qxs::parse_json(raw);if(!parsed||!parsed->is_object())return std::unexpected(fail(Status::protocol_error,received,200));
             const auto& o=parsed->as_object();auto kind=catalog::classify_mcp_response(id,*parsed);
-            if(kind==catalog::McpFrame::error){if(result||rpc_error)return std::unexpected(fail(Status::protocol_error,received,200));auto e=fail(Status::exchange_rejected,received,200);const auto& code=o.at("error").as_object().at("code");if(code.is_int64())e.rpc_error=code.as_int64();rpc_error=e;continue;}
-            if(kind==catalog::McpFrame::result){if(result||rpc_error||!o.at("result").is_object())return std::unexpected(fail(Status::protocol_error,received,200));result=o.at("result").as_object();continue;}
+            if(kind==catalog::McpFrame::error){if(result||rpc_error)return std::unexpected(fail(Status::protocol_error,received,200));auto e=fail(Status::exchange_rejected,received,200);const auto& code=o.at("error").as_object().at("code");if(code.is_int64())e.rpc_error=code.as_int64();rpc_error=e;correlated=&raw;continue;}
+            if(kind==catalog::McpFrame::result){if(result||rpc_error||!o.at("result").is_object())return std::unexpected(fail(Status::protocol_error,received,200));result=o.at("result").as_object();correlated=&raw;continue;}
             // Только уведомления, не JSON-RPC requests от сервера. Любой
             // неизвестный response ID означает потерю корреляции.
             if(o.contains("id")||str(o.if_contains("jsonrpc"))!="2.0"||!str(o.if_contains("method")).starts_with("notifications/"))return std::unexpected(fail(Status::protocol_error,received,200));
             if(str(o.if_contains("method"))=="notifications/tools/list_changed"){invalidated_=true;tools_.clear();}
         }
+        if(raw_reply&&correlated)*raw_reply=*correlated;
         if(rpc_error)return std::unexpected(*rpc_error);
         if(!result)return std::unexpected(fail(Status::protocol_error,received,200));
         return std::move(*result);
@@ -130,13 +156,13 @@ namespace quaxis::gateway::execution {
         }
         invalidated_=true;return std::unexpected(fail(Status::overloaded,received,200));
     }
-    McpResult<bj::object> McpClient::call_tool(const McpApprovedTool& approved,const bj::object& args,Clock::time_point end,std::stop_token stop){
-        std::scoped_lock lock(mutex_);const auto name=str(approved.descriptor.if_contains("name"));auto it=tools_.find(name);
+    McpResult<bj::object> McpClient::call_tool(const McpApprovedTool& approved,const bj::object& args,Clock::time_point end,std::stop_token stop,std::string* raw_reply){
+        std::scoped_lock lock(mutex_);if(raw_reply)raw_reply->clear();const auto name=str(approved.descriptor.if_contains("name"));auto it=tools_.find(name);
         // Только явно проверенный локальный descriptor, никогда не readOnlyHint.
         if(!initialized_||invalidated_||it==tools_.end()||it->second!=approved.descriptor)return std::unexpected(fail(Status::access_denied));
-        catalog::Documents docs{{"input.json",it->second.at("inputSchema")}};if(auto output=it->second.if_contains("outputSchema"))docs.emplace("output.json",*output);
+        catalog::Documents docs{{"input.json",mcp_validation_schema(it->second.at("inputSchema"))}};if(auto output=it->second.if_contains("outputSchema"))docs.emplace("output.json",mcp_validation_schema(*output));
         auto schemas=catalog::Schemas::compile(std::move(docs));if(!schemas||schemas->validate("input.json",args)!=catalog::Verdict::valid)return std::unexpected(fail(Status::invalid_request));
-        auto r=request("tools/call",{{"name",name},{"arguments",args}},end,stop);if(!r)return r;
+        auto r=request("tools/call",{{"name",name},{"arguments",args}},end,stop,raw_reply);if(!r)return r;
         const auto* content=r->if_contains("content");const auto* error=r->if_contains("isError");
         if(!content||!content->is_array()||(error&&!error->is_bool()))return std::unexpected(fail(Status::schema_mismatch,received,200));
         if(error&&error->as_bool())return std::unexpected(fail(Status::exchange_rejected,received,200));

@@ -17,6 +17,9 @@ namespace quaxis::gateway::execution {
         // Полный проверенный descriptor, включая annotations/schemas.
         boost::json::object descriptor;
     };
+    // Аннотации JSON Schema не являются ограничениями валидации. Сохраняем
+    // оригинальный descriptor для exact review; projection только для проверки.
+    [[nodiscard]] boost::json::value mcp_validation_schema(const boost::json::value&);
     struct McpFailure {
         Status status;
         DeliveryState delivery=DeliveryState::not_sent;
@@ -34,11 +37,15 @@ namespace quaxis::gateway::execution {
         [[nodiscard]] McpResult<void> set_bearer(qxs::crypto::Secret);
         [[nodiscard]] McpResult<std::string> initialize(Clock::time_point,std::stop_token={});
         [[nodiscard]] McpResult<std::vector<boost::json::object>> discover(Clock::time_point,std::stop_token={});
-        [[nodiscard]] McpResult<boost::json::object> call_tool(const McpApprovedTool&,const boost::json::object&,Clock::time_point,std::stop_token={});
+        // RAW: исходное коррелированное JSON-RPC сообщение, без пересериализации.
+        // Для SSE это data payload после нормативного снятия SSE framing.
+        // При ошибке схемы/tool error сохраняется только однозначно связанный ответ.
+        // При отсутствии ответа, неверной корреляции или запрете dispatch — пусто.
+        [[nodiscard]] McpResult<boost::json::object> call_tool(const McpApprovedTool&,const boost::json::object&,Clock::time_point,std::stop_token={},std::string* raw_reply=nullptr);
         [[nodiscard]] McpResult<void> close(Clock::time_point,std::stop_token={});
     private:
         McpResult<WireResponse> send(catalog::Method,std::string,Clock::time_point,std::stop_token);
-        McpResult<boost::json::object> request(std::string_view,boost::json::object,Clock::time_point,std::stop_token);
+        McpResult<boost::json::object> request(std::string_view,boost::json::object,Clock::time_point,std::stop_token,std::string* raw_reply=nullptr);
         void invalidate() noexcept;
         DispatchGuard guard_;
         McpProfile profile_;

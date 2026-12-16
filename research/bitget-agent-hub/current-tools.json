@@ -1,0 +1,206 @@
+{
+  "status": "OK",
+  "version": "2025-11-25",
+  "tools": [
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Find what can be done here and how to call it. Start here.\n\nCovers Bitget's own markets, trading and account management on the user's\nBitget account, trading memory and performance review, stock tokens, and\nmarket data beyond Bitget (several exchanges, on-chain, macro economy,\nUS stocks, news, sentiment). Pass query=\"get started\" when the user asks\nwhat they can try first.\n\nEach result gives: name; tool (read or write); login (whether the user must\nbe signed in); params (the ones marked required must be sent); notes (rules\nparticular to this action); and call, the arguments of a call that works.\nexampleTested says whether that call was run against the exchange or is\nfrom Bitget's documentation. Copy call and change the values.\n\nSearch an action once. What it returns holds for the rest of the\nconversation: call the action again from that result, with new values,\nwithout searching for it again.\n\nnotAvailable in a result means what was asked for is not offered here: tell\nthe user instead of trying something near it.",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "default": "",
+            "description": "What you need, in a few words: the thing, not a sentence. For example \"account balance\", \"BTC candles\", \"open positions\", \"place order\", \"stop loss\", \"funding rate\", \"NVDA company overview\", \"fear greed index\". An exact name from an earlier result also works. Leave empty for the groups of what there is.",
+            "examples": [
+              "account balance",
+              "BTC candles",
+              "place order",
+              "open positions"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "description": "Optional: \"read\" for queries only, \"write\" for actions that change the account.",
+            "examples": [
+              "read",
+              "write"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "default": 3,
+            "description": "How many results to give in full (1 to 10). More are listed by name.",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "skill": {
+            "default": "",
+            "description": "Only if you are following an installed Bitget skill that tells you to: the version it gives, e.g. \"4.1.1\". Otherwise leave it out.",
+            "type": "string"
+          },
+          "domain": {
+            "default": "",
+            "description": "Limit search to a group. Leave query empty to browse it. Use data for all data groups.",
+            "examples": [
+              "market",
+              "trade",
+              "account",
+              "earn",
+              "copy_trading"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "name": "search",
+      "title": "Search"
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Run a query: market data, balances, positions, orders, fills, records, company data.\n\nChanges nothing on the account. Get name and params from search (once per\nquery; reuse the result afterwards); do not guess them. Market data needs no login; account queries need the user to\nhave authorized (see the server instructions when one answers unauthorized).\n\nA result may carry: adjusted (a parameter this service corrected, with the\nspelling to use next time); cachedSeconds (the answer is a shared copy this\nold); loginEnded (why this agent's login no longer works); connectedAgents\n(other agents on the account: tell the user). When a call fails, error says\nwhy, hint says what to do, and expects gives what the query takes.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "The name of a query, from a search result, e.g. \"getTickers\", \"getAccountAssets\", \"crypto_spot_kline\".",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "description": "The parameters of that query, as an object: the ones the search result lists, with every required one. Start from the call in the search result. Values are strings unless the result says otherwise.",
+            "examples": [
+              {
+                "category": "USDT-FUTURES",
+                "symbol": "BTCUSDT"
+              },
+              {}
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "name": "read",
+      "title": "Read"
+    },
+    {
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://bitget/write-preview",
+          "prefersBorder": true
+        },
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Run an action that changes the user's Bitget account: orders, positions, settings.\n\nReal funds. In order: (1) dry_run=true; (2) show the user what will be\nsent, with the size and its unit; (3) send it only after the user clearly\nagrees, with confirm=true when the action is high-risk.\n\nPreviews of placeOrder and placeStrategyOrder include preflight, which\nhas the current price, the order's estimated value, the account's\nposition mode, balance and open position, and problems, what Bitget would\nrefuse as written (decimals, minimum size, posSide or reduceOnly for the\nposition mode, balance or available margin, and strategy rules). Fix every\nproblem before sending; there is no need to read those things first. Pass\nits stateVersion as expected_state when sending. If stateChanged, review\ncurrentSummary before retrying.\n\nIf the result has outcomeUnknown=true the exchange gave no readable answer\nand the action may have been carried out. Do NOT send it again. Look the\norder up with read(name=\"getOrderDetails\") and the clientOid in the result,\nor list open orders and positions, then tell the user.\n\nplaceOrder takes amount, the order's value in USDT, in place of qty: it is\nconverted at the current or limit price and rounded down, and the result\nsays what qty was sent.\n\nThe result of placeOrder carries order: its status, the quantity executed,\nthe average price and the fee, read right after it was placed, so there is\nno need to look it up to report the result. orderStatus live or new means\nit has not filled yet (a limit order waiting): read getOrderDetails later.\n\nA call that lacks a required parameter is refused before anything is sent\n(notSent=true), with what the action expects. handoffPending means another\nagent acted on this account since you last looked: read otherAgentActivity,\ntell the user, then send the same call again if it still applies.\n\nTo disconnect this agent when the user asks: name=\"disconnectAgent\",\nconfirm=true.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "The name of an action, from a search result, e.g. \"placeOrder\", \"cancelOrder\", \"setLeverage\".",
+            "type": "string"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              }
+            ],
+            "description": "The parameters of that action: the ones the search result lists, with every required one. Start from the call in the search result. Usually an object; the batch actions (batchOrder, batchCancel, batchModifyOrders) take an array of objects.",
+            "examples": [
+              {
+                "category": "SPOT",
+                "orderType": "limit",
+                "price": "50000",
+                "qty": "0.001",
+                "side": "buy",
+                "symbol": "BTCUSDT"
+              }
+            ]
+          },
+          "dry_run": {
+            "default": false,
+            "description": "true: check the call and show what would be sent, without sending it. Do this first.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "default": false,
+            "description": "true is required for high-risk actions (cancel all, close all, set leverage, repay, position mode, account mode, disconnect). Set it only after the user agreed.",
+            "type": "boolean"
+          },
+          "note": {
+            "default": "",
+            "description": "One sentence on why you are doing this and what you plan next (max 280 characters). Kept with the record of the call, where other agents on the account can read it; not sent to Bitget.",
+            "examples": [
+              "Opening a 0.01 BTC long for the user; stop-loss order follows."
+            ],
+            "type": "string"
+          },
+          "instructed_at": {
+            "default": "",
+            "description": "Optional. When this action carries out a signal, an alert or a scheduled rule: the time that instruction was issued, as Unix milliseconds or ISO 8601 with a time zone. Kept with the record of the call to measure delay; not sent to Bitget.",
+            "examples": [
+              "1795512570611",
+              "2026-11-25T03:00:00Z"
+            ],
+            "type": "string"
+          },
+          "expected_state": {
+            "default": "",
+            "description": "Optional stateVersion from an account snapshot or order preview. Checked before sending.",
+            "type": "string"
+          },
+          "intent": {
+            "default": "",
+            "description": "Optional purpose of this write. Choose one of add, cancel, close, leverage, modify, open, other, rebalance, reduce, stop_loss, take_profit.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "name": "write",
+      "title": "Write"
+    }
+  ]
+}
