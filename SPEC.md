@@ -2,9 +2,12 @@
 
 **Версия:** 1.5
 **Дата:** 2026-12-11
-**Статус:** этапы 1–5 приняты. На commit `2fc0d38f4d5060ead6c5a8c2e101ea9664e5edcf` подтверждены 73/73 offline, 15/15 live HTTP, 5/5 live WS streams + Binance public RPC OK; 6 WS connections, 0 reconnects, 0 overflow, все ACK, natural drain, acceptance_passed=true. BingX ACK исправление r6 подтверждено. Этап 6: предыдущий кандидат Unix HTTP/WS, mTLS, ACL, SDK/CLI и journal-компонента прошёл 82/82 offline, 15/15 live HTTP, 5/5 live WS + RPC на commit `84687a8982adc77fde45d44a6fcc841f23efc3f7`. Исправленный общий private REST gate, durable intent, time refresh и read-only recovery прошли 82/82 offline, 15/15 live HTTP, 5/5 live WS + RPC на `397631c4d97c9d42686fed88ed9e38a79d5bdca4`. На коммите `198c95bffc0c2eb1fbe7de545a358d18132dc438` подтверждены миграция на QXSLib v0.2.0, 85/85 offline, 15/15 live HTTP, 5/5 live WS и 1/1 public RPC. На 858d5fb подтверждены authenticated WS/RPC и RAW binary на synthetic fixture, 85/85 offline, все live public probes и distinct-UID IPC. Новая поставка добавляет durable credential lifecycle, per-message clock refresh и fair worker admission; итоговая запись приёмки ниже. Production private/write не активированы. Нормативные требования не сокращены; фактические границы — docs/secure-execution.md.
+**Статус:** этапы 1–6 приняты в границах [ROADMAP.md](ROADMAP.md).
+Этапы 7–12 открыты. Последняя базовая приёмка Secure Execution + Client Access
+описана в [docs/stage6-acceptance.md](docs/stage6-acceptance.md). Фактические
+границы текущего Bitget — в [docs/bitget-contracts.md](docs/bitget-contracts.md).
+Числа вертикальных проверок в разделах 7–9 и 14 относятся к указанным этапам.
 
-**Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
 **Биржи первого релиза:** Bitget, Binance, BingX, Bybit, Gate.io.
 **Среда:** Ubuntu 26 (целевая 26.04 LTS), Linux, C++23, VS Code, CMake 3.28+, Ninja.
 **Язык:** русский; имена файлов, API, код и машинные сообщения — английский.

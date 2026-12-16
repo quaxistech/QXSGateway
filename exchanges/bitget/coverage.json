@@ -184,7 +184,7 @@
   {
     "id": "bitget.uta.public.annoucements",
     "source": "https://www.bitget.com/docs/catalog/market/market-data",
-    "verified_at": "2026-12-13",
+    "verified_at": "2026-12-16",
     "status": "LIVE_VERIFIED",
     "reason": "r15 public safe probe succeeded; exact descriptor/schema pinned; only tested parameter variants are live evidence."
   },

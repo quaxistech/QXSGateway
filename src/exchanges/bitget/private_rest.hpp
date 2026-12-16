@@ -3,7 +3,7 @@
 #include "execution/ws_contract.hpp"
 
 namespace quaxis::gateway::bitget {
-    // Формат credential file описан в docs/bitget-stage7-private-reads.md.
+    // Формат credential file описан в docs/bitget-contracts.md.
     // Секрет приходит из существующего CredentialStore, не из IPC params.
     [[nodiscard]] std::expected<access::SignedFields,Status> sign_rest(
         const catalog::PreparedHttp&,qxs::crypto::ByteView,access::SigningTime);

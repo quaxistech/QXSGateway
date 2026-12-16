@@ -145,7 +145,7 @@ namespace quaxis::gateway::catalog
                 (eq(field(x,"execVenue"),"lit_market")||eq(field(x,"execVenue"),"internal_market"));
             if(t=="publicTrade")return bg_strings(x,{"p","S","T","v","i"})&&bg_decimal(field(x,"p"),false)&&bg_decimal(field(x,"v"),false)&&
                 (eq(field(x,"S"),"buy")||eq(field(x,"S"),"sell"))&&bg_uint(field(x,"T")).value_or(0)>0;
-            if(t=="liquidation")return bg_strings(x,{"symbol","side","price","amount","ts"})&&symbol_ok(sv(field(x,"symbol")->as_string()),SymbolFormat::upper_alnum)&&
+            if(t=="liquidation")return bg_strings(x,{"symbol","side","price","amount","ts"})&&bitget_ws_symbol(sv(field(x,"symbol")->as_string()),r.instrument_type)&&
                 (eq(field(x,"side"),"buy")||eq(field(x,"side"),"sell"))&&bg_decimal(field(x,"price"),false)&&bg_decimal(field(x,"amount"),false)&&bg_uint(field(x,"ts")).value_or(0)>0;
             if(t=="instruments")return bg_strings(x,{"baseCoin","quoteCoin","status"});
             if(t=="funding-rate"){
@@ -294,7 +294,13 @@ namespace quaxis::gateway::catalog
             const auto* symbol=field(params,coin?"coin":"symbol");
             const auto* instrument=field(params,"instrument_type");
             const auto* interval=field(params,"interval");
-            if((!category_only&&(!str(symbol)||!symbol_ok(sv(symbol->as_string()),d->rule.symbol_format)))||
+            const auto symbol_valid=[&]{
+                if(!str(symbol))return false;
+                const auto text=sv(symbol->as_string());
+                if(bg&&eq(instrument,"coin-futures"))return bitget_ws_symbol(text,"coin-futures");
+                return symbol_ok(text,d->rule.symbol_format);
+            };
+            if((!category_only&&!symbol_valid())||
                 (category_only&&symbol)||(!bg&&instrument)||(!kline&&interval)||
                 params.as_object().size()!=static_cast<std::size_t>((category_only?0:1)+(instrument?1:0)+(kline?1:0)))return std::unexpected(ProtocolIssue::invalid_params);
             if((binary||category_only||bg_future(topic))&&!instrument)return std::unexpected(ProtocolIssue::invalid_params);
@@ -339,6 +345,12 @@ namespace quaxis::gateway::catalog
             r.quota=std::move(*quota);
             r.message=bj::serialize(msg); return r;
         } catch (const std::bad_alloc&) { return std::unexpected(ProtocolIssue::resource_limit); }
+    }
+    bool bitget_ws_symbol(std::string_view symbol,std::string_view instrument_type){
+        // Get Instruments UTA публикует coin-margined символы с суффиксом
+        // _CM (например BTCUSD_CM). На wire символ остаётся неизменным.
+        if(instrument_type=="coin-futures"&&symbol.size()<=64&&symbol.ends_with("_CM"))symbol.remove_suffix(3);
+        return symbol_ok(symbol,SymbolFormat::upper_alnum);
     }
     std::optional<std::pair<std::uint64_t,std::uint64_t>> bitget_depth_sequence(const bj::value& v){
         const auto* data=field(v,"data");if(!arr(data)||data->as_array().size()!=1)return {};

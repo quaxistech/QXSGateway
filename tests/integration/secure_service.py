@@ -59,7 +59,10 @@ def write_policy(path, data):
 
 def run_cli(path, *args, input_text=None, expected=0):
     auth = [] if '--token-file' in args else ['--token-file',str(path.parent/'owner-token')]
-    p = subprocess.run([CLI,'--socket',str(path),*auth,*args],input=input_text,text=True,capture_output=True,timeout=10)
+    # Reload заново проверяет весь каталог. На ASan проверка может занять
+    # больше 10 секунд; CLI сам ограничивает ожидание запроса 70 секундами.
+    timeout = 75 if args[-1] == 'reload' else 10
+    p = subprocess.run([CLI,'--socket',str(path),*auth,*args],input=input_text,text=True,capture_output=True,timeout=timeout)
     check(p.returncode == expected, f'CLI {args}: {p.returncode} {p.stderr}')
     obj=json.loads(p.stdout)
     print(f'CLI response: {summary(obj)}',file=sys.stderr,flush=True)

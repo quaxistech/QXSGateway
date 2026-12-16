@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Операторский OAuth-клиент hosted Bitget Agent Hub; не runtime transport.
 
-Внешние endpoints не угадываются: RFC 9728/8414 discovery, затем явное
-подтверждение origin и issuer оператором. Не выводит токены, код или
+Внешние endpoints берутся из RFC 9728/8414 discovery и сверяются с
+доверенной политикой. Не выводит токены, код или
 verifier. Нет автоматических финансовых операций или вызовов tools.
 """
 from __future__ import annotations
@@ -27,7 +27,10 @@ import urllib.parse as url
 import webbrowser
 from pathlib import Path
 
-RESOURCE = 'https://agent.bitget.com/mcp'
+AGENT_ORIGIN = 'https://agent.bitget.com'
+RESOURCE = AGENT_ORIGIN + '/mcp'
+BITGET_ISSUER = AGENT_ORIGIN + '/oauth'
+BITGET_CONSENT = 'https://www.bitget.com/account/center/agent-subaccount-oauth'
 MAX_BODY = 4 * 1024 * 1024
 MAX_TOKEN = 8192
 VERSION = 'QXG-BITGET-AGENT-OAUTH-1'
@@ -158,8 +161,13 @@ def server_metadata(http, prm, issuer):
     require(not p.query, 'issuer contains query')
     doc = fetch_metadata(http, issuer_locations(issuer))
     require(doc.get('issuer') == issuer, 'issuer metadata mismatch')
-    for key in ('authorization_endpoint', 'token_endpoint'):
-        https_endpoint(doc.get(key), http.origins)
+    # Bitget размещает UI согласия на сайте, а OAuth API — на issuer.
+    # Этот адрес разрешён только для перехода браузера. Https по умолчанию
+    # по-прежнему не отправляет token/registration/revocation на www.
+    authorization = doc.get('authorization_endpoint')
+    if issuer != BITGET_ISSUER or authorization != BITGET_CONSENT:
+        https_endpoint(authorization, http.origins)
+    https_endpoint(doc.get('token_endpoint'), http.origins)
     for key in ('registration_endpoint', 'revocation_endpoint'):
         if key in doc:
             https_endpoint(doc[key], http.origins)
@@ -446,7 +454,7 @@ def main():
     p.add_argument('--file', type=Path)
     args = p.parse_args()
     try:
-        origins = {'https://agent.bitget.com', *args.allow_origin}
+        origins = {AGENT_ORIGIN, *args.allow_origin}
         for origin in origins:
             require(url.urlsplit(origin).path == '' and not url.urlsplit(origin).query, 'allow-origin must be an origin')
             https_endpoint(origin, origins)

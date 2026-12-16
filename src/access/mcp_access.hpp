@@ -10,6 +10,7 @@ namespace quaxis::gateway::access {
         OperationIdentity identity;
         execution::McpApprovedTool tool;
         boost::json::object fixed_arguments;
+        std::optional<catalog::Schemas> action_schemas;
         std::string proof_operation;
         boost::json::object proof_arguments;
         std::vector<std::string> uid_path;

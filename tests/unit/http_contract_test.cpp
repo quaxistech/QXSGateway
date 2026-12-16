@@ -418,6 +418,11 @@ namespace
         check(prepare(s,"bitget.uta.market.history-fund-rate",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","cursor":"100","limit":"100"})").pagination_mode==cat::PaginationMode::page,"numbered funding page");
         check(prepare(s,"bitget.uta.market.cash-dividend-records",R"({"symbol":"AAPLXRPUSDT","type":"paid","cursor":"100"})").pagination_mode==cat::PaginationMode::page,"numbered dividend page");
         constexpr auto announcements="bitget.uta.public.annoucements";
+        for(const auto* type:{"trading_competitions_promotions","institutional_services","fiat"}){
+            bj::object query{{"annType",type},{"language","en_US"}};
+            check(prepare(s,announcements,bj::serialize(query)).query==
+                std::string("annType=")+type+"&language=en_US","current announcement type exact query");
+        }
         reject(s,announcements,R"({"language":"en_US","limit":"11"})");
         reject(s,announcements,R"({"language":"en_US","startTime":"9","endTime":"8"})");
         auto announcement_page=prepare(s,announcements,R"({"language":"en_US","cursor":"abc+="})");

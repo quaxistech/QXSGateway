@@ -1,5 +1,712 @@
 {
-  "review_approved": [],
-  "status": "DISCOVERY_REQUIRED",
-  "reason": "Hosted tool descriptors, permissions and schemas must be obtained and reviewed from the actual server before dispatch."
+  "catalog_revision": "bitget-2026-12-15-r24",
+  "issuer": "https://agent.bitget.com/oauth",
+  "operations": [
+    {
+      "id": "bitget.uta.mcp.search",
+      "access": "public",
+      "effect": "read",
+      "descriptor": {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": true
+        },
+        "description": "Find what can be done here and how to call it. Start here.\n\nCovers Bitget's own markets, trading and account management on the user's\nBitget account, trading memory and performance review, stock tokens, and\nmarket data beyond Bitget (several exchanges, on-chain, macro economy,\nUS stocks, news, sentiment). Pass query=\"get started\" when the user asks\nwhat they can try first.\n\nEach result gives: name; tool (read or write); login (whether the user must\nbe signed in); params (the ones marked required must be sent); notes (rules\nparticular to this action); and call, the arguments of a call that works.\nexampleTested says whether that call was run against the exchange or is\nfrom Bitget's documentation. Copy call and change the values.\n\nSearch an action once. What it returns holds for the rest of the\nconversation: call the action again from that result, with new values,\nwithout searching for it again.\n\nnotAvailable in a result means what was asked for is not offered here: tell\nthe user instead of trying something near it.",
+        "inputSchema": {
+          "properties": {
+            "query": {
+              "default": "",
+              "description": "What you need, in a few words: the thing, not a sentence. For example \"account balance\", \"BTC candles\", \"open positions\", \"place order\", \"stop loss\", \"funding rate\", \"NVDA company overview\", \"fear greed index\". An exact name from an earlier result also works. Leave empty for the groups of what there is.",
+              "examples": [
+                "account balance",
+                "BTC candles",
+                "place order",
+                "open positions"
+              ],
+              "type": "string"
+            },
+            "kind": {
+              "default": "",
+              "description": "Optional: \"read\" for queries only, \"write\" for actions that change the account.",
+              "examples": [
+                "read",
+                "write"
+              ],
+              "type": "string"
+            },
+            "limit": {
+              "default": 3,
+              "description": "How many results to give in full (1 to 10). More are listed by name.",
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "skill": {
+              "default": "",
+              "description": "Only if you are following an installed Bitget skill that tells you to: the version it gives, e.g. \"4.1.1\". Otherwise leave it out.",
+              "type": "string"
+            },
+            "domain": {
+              "default": "",
+              "description": "Limit search to a group. Leave query empty to browse it. Use data for all data groups.",
+              "examples": [
+                "market",
+                "trade",
+                "account",
+                "earn",
+                "copy_trading"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": "search",
+        "title": "Search"
+      },
+      "fixed_arguments": {}
+    },
+    {
+      "id": "bitget.uta.mcp.market.rpi-symbols",
+      "access": "public",
+      "effect": "read",
+      "descriptor": {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": true
+        },
+        "description": "Run a query: market data, balances, positions, orders, fills, records, company data.\n\nChanges nothing on the account. Get name and params from search (once per\nquery; reuse the result afterwards); do not guess them. Market data needs no login; account queries need the user to\nhave authorized (see the server instructions when one answers unauthorized).\n\nA result may carry: adjusted (a parameter this service corrected, with the\nspelling to use next time); cachedSeconds (the answer is a shared copy this\nold); loginEnded (why this agent's login no longer works); connectedAgents\n(other agents on the account: tell the user). When a call fails, error says\nwhy, hint says what to do, and expects gives what the query takes.",
+        "inputSchema": {
+          "properties": {
+            "name": {
+              "description": "The name of a query, from a search result, e.g. \"getTickers\", \"getAccountAssets\", \"crypto_spot_kline\".",
+              "type": "string"
+            },
+            "params": {
+              "additionalProperties": true,
+              "description": "The parameters of that query, as an object: the ones the search result lists, with every required one. Start from the call in the search result. Values are strings unless the result says otherwise.",
+              "examples": [
+                {
+                  "category": "USDT-FUTURES",
+                  "symbol": "BTCUSDT"
+                },
+                {}
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": "read",
+        "title": "Read"
+      },
+      "fixed_arguments": {
+        "name": "get-rpi-symbols"
+      },
+      "action_request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "get-rpi-symbols"
+          },
+          "params": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "action_success_schema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "spot",
+                    "usdt-futures",
+                    "coin-futures",
+                    "usdc-futures"
+                  ]
+                },
+                "symbol": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "category",
+                "symbol"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "code": {
+            "const": "00000"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "operationId": {
+            "const": "get-rpi-symbols"
+          },
+          "domain": {
+            "const": "market"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "code",
+          "msg",
+          "operationId",
+          "domain"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "bitget.uta.mcp.market.open-interest",
+      "access": "public",
+      "effect": "read",
+      "descriptor": {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": true
+        },
+        "description": "Run a query: market data, balances, positions, orders, fills, records, company data.\n\nChanges nothing on the account. Get name and params from search (once per\nquery; reuse the result afterwards); do not guess them. Market data needs no login; account queries need the user to\nhave authorized (see the server instructions when one answers unauthorized).\n\nA result may carry: adjusted (a parameter this service corrected, with the\nspelling to use next time); cachedSeconds (the answer is a shared copy this\nold); loginEnded (why this agent's login no longer works); connectedAgents\n(other agents on the account: tell the user). When a call fails, error says\nwhy, hint says what to do, and expects gives what the query takes.",
+        "inputSchema": {
+          "properties": {
+            "name": {
+              "description": "The name of a query, from a search result, e.g. \"getTickers\", \"getAccountAssets\", \"crypto_spot_kline\".",
+              "type": "string"
+            },
+            "params": {
+              "additionalProperties": true,
+              "description": "The parameters of that query, as an object: the ones the search result lists, with every required one. Start from the call in the search result. Values are strings unless the result says otherwise.",
+              "examples": [
+                {
+                  "category": "USDT-FUTURES",
+                  "symbol": "BTCUSDT"
+                },
+                {}
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": "read",
+        "title": "Read"
+      },
+      "fixed_arguments": {
+        "name": "getOpenInterest"
+      },
+      "action_request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "getOpenInterest"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "enum": [
+                  "USDT-FUTURES",
+                  "COIN-FUTURES",
+                  "USDC-FUTURES"
+                ]
+              },
+              "symbol": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "category"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "params"
+        ],
+        "additionalProperties": false
+      },
+      "action_success_schema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "data": {
+            "properties": {
+              "list": {
+                "items": {
+                  "properties": {
+                    "openInterest": {
+                      "type": "string"
+                    },
+                    "symbol": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "type": "array"
+              },
+              "ts": {
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "additionalProperties": true
+          },
+          "code": {
+            "const": "00000"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "operationId": {
+            "const": "getOpenInterest"
+          },
+          "domain": {
+            "const": "market"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "code",
+          "msg",
+          "operationId",
+          "domain"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "bitget.uta.mcp.market.orderbook",
+      "access": "public",
+      "effect": "read",
+      "descriptor": {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": true
+        },
+        "description": "Run a query: market data, balances, positions, orders, fills, records, company data.\n\nChanges nothing on the account. Get name and params from search (once per\nquery; reuse the result afterwards); do not guess them. Market data needs no login; account queries need the user to\nhave authorized (see the server instructions when one answers unauthorized).\n\nA result may carry: adjusted (a parameter this service corrected, with the\nspelling to use next time); cachedSeconds (the answer is a shared copy this\nold); loginEnded (why this agent's login no longer works); connectedAgents\n(other agents on the account: tell the user). When a call fails, error says\nwhy, hint says what to do, and expects gives what the query takes.",
+        "inputSchema": {
+          "properties": {
+            "name": {
+              "description": "The name of a query, from a search result, e.g. \"getTickers\", \"getAccountAssets\", \"crypto_spot_kline\".",
+              "type": "string"
+            },
+            "params": {
+              "additionalProperties": true,
+              "description": "The parameters of that query, as an object: the ones the search result lists, with every required one. Start from the call in the search result. Values are strings unless the result says otherwise.",
+              "examples": [
+                {
+                  "category": "USDT-FUTURES",
+                  "symbol": "BTCUSDT"
+                },
+                {}
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": "read",
+        "title": "Read"
+      },
+      "fixed_arguments": {
+        "name": "getOrderbook"
+      },
+      "action_request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "getOrderbook"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "enum": [
+                  "SPOT",
+                  "USDT-FUTURES",
+                  "COIN-FUTURES",
+                  "USDC-FUTURES"
+                ]
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "category",
+              "symbol"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "params"
+        ],
+        "additionalProperties": false
+      },
+      "action_success_schema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "data": {
+            "properties": {
+              "a": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "b": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "ts": {
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "a",
+              "b",
+              "ts"
+            ]
+          },
+          "code": {
+            "const": "00000"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "operationId": {
+            "const": "getOrderbook"
+          },
+          "domain": {
+            "const": "market"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "code",
+          "msg",
+          "operationId",
+          "domain"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "bitget.uta.mcp.market.tickers",
+      "access": "public",
+      "effect": "read",
+      "descriptor": {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": true
+        },
+        "description": "Run a query: market data, balances, positions, orders, fills, records, company data.\n\nChanges nothing on the account. Get name and params from search (once per\nquery; reuse the result afterwards); do not guess them. Market data needs no login; account queries need the user to\nhave authorized (see the server instructions when one answers unauthorized).\n\nA result may carry: adjusted (a parameter this service corrected, with the\nspelling to use next time); cachedSeconds (the answer is a shared copy this\nold); loginEnded (why this agent's login no longer works); connectedAgents\n(other agents on the account: tell the user). When a call fails, error says\nwhy, hint says what to do, and expects gives what the query takes.",
+        "inputSchema": {
+          "properties": {
+            "name": {
+              "description": "The name of a query, from a search result, e.g. \"getTickers\", \"getAccountAssets\", \"crypto_spot_kline\".",
+              "type": "string"
+            },
+            "params": {
+              "additionalProperties": true,
+              "description": "The parameters of that query, as an object: the ones the search result lists, with every required one. Start from the call in the search result. Values are strings unless the result says otherwise.",
+              "examples": [
+                {
+                  "category": "USDT-FUTURES",
+                  "symbol": "BTCUSDT"
+                },
+                {}
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": "read",
+        "title": "Read"
+      },
+      "fixed_arguments": {
+        "name": "getTickers"
+      },
+      "action_request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "getTickers"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "enum": [
+                  "SPOT",
+                  "USDT-FUTURES",
+                  "COIN-FUTURES",
+                  "USDC-FUTURES"
+                ]
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "symbols": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                ]
+              },
+              "sortBy": {
+                "enum": [
+                  "volume24h",
+                  "change24h",
+                  "change24hAsc",
+                  "lastPrice"
+                ]
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "category"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "params"
+        ],
+        "additionalProperties": false
+      },
+      "action_success_schema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "SPOT",
+                    "USDT-FUTURES",
+                    "COIN-FUTURES",
+                    "USDC-FUTURES"
+                  ]
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "lastPrice": {
+                  "type": "string"
+                },
+                "openPrice24h": {
+                  "type": "string"
+                },
+                "lowPrice24h": {
+                  "type": "string"
+                },
+                "highPrice24h": {
+                  "type": "string"
+                },
+                "ask1Price": {
+                  "type": "string"
+                },
+                "bid1Price": {
+                  "type": "string"
+                },
+                "bid1Size": {
+                  "type": "string"
+                },
+                "ask1Size": {
+                  "type": "string"
+                },
+                "price24hPcnt": {
+                  "type": "string"
+                },
+                "turnover24h": {
+                  "type": "string"
+                },
+                "volume24h": {
+                  "type": "string"
+                },
+                "indexPrice": {
+                  "type": "string"
+                },
+                "markPrice": {
+                  "type": "string"
+                },
+                "fundingRate": {
+                  "type": "string"
+                },
+                "openInterest": {
+                  "type": "string"
+                },
+                "deliveryStartTime": {
+                  "type": "string"
+                },
+                "deliveryTime": {
+                  "type": "string"
+                },
+                "platformTurnover24h": {
+                  "type": "string"
+                },
+                "ts": {
+                  "type": "string"
+                },
+                "deliveryStatus": {
+                  "type": "string",
+                  "enum": [
+                    "delivery_config_period",
+                    "delivery_normal",
+                    "delivery_before",
+                    "delivery_period"
+                  ]
+                }
+              },
+              "required": [
+                "category",
+                "symbol"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "code": {
+            "const": "00000"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "operationId": {
+            "const": "getTickers"
+          },
+          "domain": {
+            "const": "market"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "code",
+          "msg",
+          "operationId",
+          "domain"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ]
 }

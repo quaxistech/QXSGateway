@@ -5,6 +5,7 @@
 #include <qxs/secrets.hpp>
 #include <qxs/encoding.hpp>
 #include <openssl/crypto.h>
+#include <charconv>
 #include <stdexcept>
 
 namespace quaxis::gateway::access {
@@ -23,8 +24,32 @@ namespace quaxis::gateway::access {
         }
         bool args_valid(const McpContract& c,const bj::object& args){
             if(!exact(args,c.fixed_arguments))return false;
+            if(c.action_schemas&&c.action_schemas->validate("action-request.json",args)!=catalog::Verdict::valid)return false;
+            if(str(c.fixed_arguments.if_contains("name"))=="getOrderbook"){
+                // Agent Hub принимает строковый limit. Сверяем границу
+                // из search-контракта без преобразования отправляемых байтов.
+                const auto* params=args.if_contains("params");
+                if(!params||!params->is_object())return false;
+                if(const auto* value=params->as_object().if_contains("limit")){
+                    if(!value->is_string())return false;
+                    const auto& text=value->as_string();
+                    unsigned limit=0;
+                    const auto* end=text.data()+text.size();
+                    const auto [last,error]=std::from_chars(text.data(),end,limit);
+                    if(error!=std::errc{}||last!=end||limit<1||limit>1000)return false;
+                }
+            }
             catalog::Documents docs{{"input.json",ex::mcp_validation_schema(c.tool.descriptor.at("inputSchema"))}};
             auto schemas=catalog::Schemas::compile(std::move(docs));return schemas&&schemas->validate("input.json",args)==catalog::Verdict::valid;
+        }
+        Status action_result(const McpContract& c,const bj::object& result){
+            if(!c.action_schemas)return Status::ok;
+            const auto* payload=result.if_contains("structuredContent");
+            if(!payload||!payload->is_object())return Status::schema_mismatch;
+            const auto* success=payload->as_object().if_contains("success");
+            if(success&&success->is_bool()&&!success->as_bool())return Status::exchange_rejected;
+            return c.action_schemas->validate("action-success.json",*payload)==catalog::Verdict::valid
+                ?Status::ok:Status::schema_mismatch;
         }
         // Порядок object keys не определяет идентичность команды. Дробные
         // DOM numbers не используются для write fingerprint (exact decimal
@@ -93,7 +118,8 @@ namespace quaxis::gateway::access {
             McpContracts out;out.issuer=str(root.if_contains("issuer"));require(out.issuer.empty()||issuer_valid(out.issuer));
             const auto& entries=root.at("operations").as_array();require(entries.size()<=1024);
             for(const auto& v:entries){
-                const auto& o=v.as_object();fields(o,{"id","access","effect","descriptor","fixed_arguments","proof_operation","proof_arguments","uid_path"});
+                const auto& o=v.as_object();fields(o,{"id","access","effect","descriptor","fixed_arguments",
+                    "action_request_schema","action_success_schema","proof_operation","proof_arguments","uid_path"});
                 const auto id=str(o.if_contains("id"));const auto access=str(o.if_contains("access"));const auto effect=str(o.if_contains("effect"));
                 require(valid_identifier(id)&&id.starts_with("bitget.uta.mcp.")&&(access=="public"||access=="private")&&(effect=="read"||effect=="trade"));
                 const bool priv=access=="private",write=effect=="trade";require(priv||!write);
@@ -104,7 +130,16 @@ namespace quaxis::gateway::access {
                 // reviewed selector. Нельзя разрешить generic raw/write API
                 // через один grant на весь инструмент.
                 require(name!="raw"&&name!="guide"&&name!="do_query"&&name!="do_request_open_api"); // только текущий hosted API.
-                if(name=="read"||name=="write")require(!c.fixed_arguments.empty());
+                if(name=="read"||name=="write"){
+                    require(valid_identifier(str(c.fixed_arguments.if_contains("name")),256));
+                    const auto& request=o.at("action_request_schema").as_object();
+                    const auto& success=o.at("action_success_schema").as_object();
+                    require(str(request.if_contains("type"))=="object"&&str(success.if_contains("type"))=="object");
+                    const auto* extras=request.if_contains("additionalProperties");
+                    require(extras&&extras->is_bool()&&!extras->as_bool());
+                    auto action=catalog::Schemas::compile({{"action-request.json",request},{"action-success.json",success}});
+                    require(action.has_value());c.action_schemas=std::move(*action);
+                }else require(!o.contains("action_request_schema")&&!o.contains("action_success_schema"));
                 if(name=="write")require(write&&priv);
                 if(name=="read"||name=="search")require(!write);
                 catalog::Documents docs{{"input.json",ex::mcp_validation_schema(c.tool.descriptor.at("inputSchema"))}};
@@ -120,7 +155,8 @@ namespace quaxis::gateway::access {
                 require(out.operations.emplace(id,std::move(c)).second);
             }
             for(const auto& [id,c]:out.operations){(void)id;if(c.identity.access==Access::private_account){
-                const auto* proof=out.find(c.proof_operation);require(proof&&proof->identity.access==Access::private_account&&proof->identity.effect==Effect::read&&proof->tool.descriptor.contains("outputSchema")&&args_valid(*proof,c.proof_arguments));
+                const auto* proof=out.find(c.proof_operation);require(proof&&proof->identity.access==Access::private_account&&proof->identity.effect==Effect::read&&
+                    (proof->action_schemas||proof->tool.descriptor.contains("outputSchema"))&&args_valid(*proof,c.proof_arguments));
             }}
             return out;
         }catch(...){return std::unexpected(Status::config_error);}
@@ -165,7 +201,9 @@ namespace quaxis::gateway::access {
         if(priv){
             const auto* proof=contracts.find(c->proof_operation);if(!proof||!auth->account){close();return failure(Status::access_denied);}
             auto checked=client.call_tool(proof->tool,c->proof_arguments,ctl.deadline,ctl.stop);
-            if(!checked||!uid_matches(*checked,*c,auth->account->uid)){close();return failure(checked?Status::auth_failed:checked.error().status);}
+            if(!checked||action_result(*proof,*checked)!=Status::ok||!uid_matches(*checked,*c,auth->account->uid)){
+                close();return failure(checked?Status::auth_failed:checked.error().status);
+            }
         }
         std::optional<CommandAdmission> intent;
         if(write){
@@ -192,7 +230,7 @@ namespace quaxis::gateway::access {
         }
         close();
         if(!mcp_authorized(contracts,*c,policies,*call.admitted,call.principal,call.account_ref))return failure(Status::access_denied,delivery,command);
-        const auto status=result?(write?Status::unknown_outcome:Status::ok):
+        const auto status=result?(write?Status::unknown_outcome:action_result(*c,*result)):
             (command&&*command==CommandState::unknown_outcome?Status::unknown_outcome:result.error().status);
         // Никогда не сериализуем DOM для ответа: сохраняем точные числа,
         // escape sequences и все поля коррелированного upstream JSON-RPC.

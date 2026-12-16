@@ -5269,12 +5269,12 @@
       "status": "DOCUMENTED"
     },
     {
-      "descriptor_sha256": "c6720b4dea3f4ec52a56b652f55aa1566ab9c1be7fba15ea01cfcaa32cf9ad24",
+      "descriptor_sha256": "c7aeece9b4e6338c5b820bb59b9a3adea4d1a587e42dd449288be102e87b456a",
       "hook": "public_read",
       "id": "bitget.uta.public.annoucements",
       "reason": "r15 public safe probe succeeded; exact descriptor/schema pinned; only tested parameter variants are live evidence.",
       "schemas": {
-        "annoucements-request.json": "3b4adbfd1ffea7c3160bb921258d24349fd674aa4f23cc962cc90667d3850334",
+        "annoucements-request.json": "e238f37bb0de539b694ce956a0a27d17fe1d182db535106961ad9cf82643ac5b",
         "annoucements-success.json": "9de23cb22abe203297f60d5f06b12caf11a26d064dd67bd8227a759facb5bd45",
         "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
       },
@@ -5283,7 +5283,7 @@
         {
           "group": "market",
           "id": "publicGetAnnouncements",
-          "sha256": "6356f02707a71c4eeed456f34d48636f7802d2df3cc1652832d244113d3c77ab"
+          "sha256": "c25e65883ab319afdee8218335d18cc7b2cf16e8051245c40a0938c6dc840cd8"
         }
       ],
       "status": "LIVE_VERIFIED"

@@ -1,0 +1,21 @@
+{
+  "source": "https://agent.bitget.com/.well-known/oauth-authorization-server/oauth",
+  "verified_at": "2026-12-16",
+  "authorization_server_metadata": {
+    "issuer": "https://agent.bitget.com/oauth",
+    "authorization_endpoint": "https://www.bitget.com/account/center/agent-subaccount-oauth",
+    "token_endpoint": "https://agent.bitget.com/oauth/token",
+    "registration_endpoint": "https://agent.bitget.com/oauth/register",
+    "revocation_endpoint": "https://agent.bitget.com/oauth/revoke",
+    "jwks_uri": "https://agent.bitget.com/oauth/.well-known/jwks.json",
+    "introspection_endpoint": "https://agent.bitget.com/oauth/introspect",
+    "token_endpoint_auth_methods_supported": ["none"],
+    "introspection_endpoint_auth_methods_supported": ["none"],
+    "response_types_supported": ["code"],
+    "grant_types_supported": ["authorization_code", "refresh_token"],
+    "code_challenge_methods_supported": ["S256"],
+    "client_id_metadata_document_supported": true,
+    "scopes_supported": ["code"],
+    "authorization_response_iss_parameter_supported": true
+  }
+}

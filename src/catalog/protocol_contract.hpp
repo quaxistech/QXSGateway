@@ -133,6 +133,9 @@ namespace quaxis::gateway::catalog
     // Сопоставление только после декомпрессии и строгого JSON parse.
     // ACK сам по себе не означает LIVE; транспорт обязан сверить epoch и
     // pending command, а snapshot/delta integrity — отдельная задача engine.
+    // Проверка символа по категории инструмента: coin-margined допускает
+    // официальный суффикс _CM, сам wire-символ не изменяется.
+    [[nodiscard]] bool bitget_ws_symbol(std::string_view symbol,std::string_view instrument_type);
     // Only for reviewed Bitget JSON depth frames; exact uint64, never double.
     [[nodiscard]] std::optional<std::pair<std::uint64_t,std::uint64_t>> bitget_depth_sequence(const boost::json::value&);
     [[nodiscard]] FrameKind classify_stream_frame(const PreparedStream&,const boost::json::value&);

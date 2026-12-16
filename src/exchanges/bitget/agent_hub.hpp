@@ -6,6 +6,6 @@ namespace quaxis::gateway::bitget {
     // не заявленный лимит Bitget. Версия подтверждается в initialize.
     inline execution::McpProfile agent_hub_profile(){
         return {"bitget","uta-agent-hub","https://agent.bitget.com","/mcp",std::string(reviewed::revision),
-            {"2025-11-25","2025-03-26"},{{"local.bitget.agent-hub.ip",catalog::Scope::ip,60,1,std::chrono::minutes(1)}}};
+            {"2025-11-25"},{{"local.bitget.agent-hub.ip",catalog::Scope::ip,60,1,std::chrono::minutes(1)}}};
     }
 }

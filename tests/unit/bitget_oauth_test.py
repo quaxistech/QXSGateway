@@ -48,6 +48,34 @@ class OAuthTest(unittest.TestCase):
         with self.assertRaises(o.OAuthError):o.server_metadata(http,prm,ISS)
         http.prm['resource']='https://evil.invalid/mcp'
         with self.assertRaises(o.OAuthError):o.public_metadata(http)
+
+    def test_bitget_cross_origin_consent(self):
+        prm = {'resource': o.RESOURCE, 'authorization_servers': [o.BITGET_ISSUER]}
+        metadata = {**AS, 'issuer': o.BITGET_ISSUER, 'authorization_endpoint': o.BITGET_CONSENT,
+                    'token_endpoint': o.BITGET_ISSUER + '/token',
+                    'registration_endpoint': o.BITGET_ISSUER + '/register',
+                    'revocation_endpoint': o.BITGET_ISSUER + '/revoke',
+                    'scopes_supported': ['code'], 'authorization_response_iss_parameter_supported': True}
+
+        def http(method, endpoint):
+            self.assertEqual(method, 'GET')
+            self.assertEqual(endpoint, o.AGENT_ORIGIN + '/.well-known/oauth-authorization-server/oauth')
+            return 200, [], json.dumps(metadata).encode()
+
+        http.origins = {o.AGENT_ORIGIN}
+        self.assertEqual(o.server_metadata(http, prm, o.BITGET_ISSUER), metadata)
+        with self.assertRaises(o.OAuthError):
+            o.https_endpoint(o.BITGET_CONSENT, http.origins)
+        for field in ('token_endpoint', 'registration_endpoint', 'revocation_endpoint'):
+            with self.subTest(field=field):
+                original = metadata[field]
+                metadata[field] = o.BITGET_CONSENT
+                with self.assertRaises(o.OAuthError):
+                    o.server_metadata(http, prm, o.BITGET_ISSUER)
+                metadata[field] = original
+        metadata['authorization_endpoint'] = o.BITGET_CONSENT + '?state=other'
+        with self.assertRaises(o.OAuthError):
+            o.server_metadata(http, prm, o.BITGET_ISSUER)
     def test_pkce_and_scope(self):
         v,c=o.pkce();self.assertEqual(c,o.b64url(hashlib.sha256(v.encode()).digest()));self.assertGreaterEqual(len(v),43);self.assertNotEqual(v,o.pkce()[0])
         redirect='http://127.0.0.1:12345/oauth/callback';q=url.parse_qs(url.urlsplit(o.authorization_url(AS,'client',redirect,c,'state','market')).query)

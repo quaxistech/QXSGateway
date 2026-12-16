@@ -30,7 +30,7 @@ PERIODS={
 }
 CHANGES={('account','marginBorrowRepay'),('market','tradingStatsGetFuturesAccountLongShort'),
     ('market','tradingStatsGetFuturesLongShort'),('market','tradingStatsGetFuturesPositionLongShort'),
-    ('trading','utaTradePositionGetPositionADLRank')}
+    ('trading','utaTradePositionGetPositionADLRank'),('market','publicGetAnnouncements')}
 
 class ReviewTest(unittest.TestCase):
     @classmethod
@@ -68,7 +68,7 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(case['schema']['properties']['data']['properties']['adlPositionRank'],{'type':'string'})
         self.assertEqual(case['examples'][0]['value']['data'][0]['adlPositionRank'],'0.9400')
         for k in CHANGES:
-            if k[0]=='market':
+            if k[1].startswith('tradingStats'):
                 self.assertEqual(self.by_record[k]['rate_evidence'],['10/sec/IP'])
 
     def test_trading_stats_complete(self):

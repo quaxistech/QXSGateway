@@ -1,5 +1,4 @@
 #include "exchanges/bitget/sbe.hpp"
-#include <algorithm>
 #include <array>
 #include <bit>
 #include <new>
@@ -35,8 +34,6 @@ namespace quaxis::gateway::bitget {
             SbeMarketFrame result{};
             const auto root=bytes.subspan(8,framing->block_length);
             result.routing.symbol={reinterpret_cast<const char*>(bytes.data()+framing->symbol_offset),framing->symbol_bytes};
-            if(result.routing.symbol.empty()||result.routing.symbol.size()>64||
-                !std::ranges::all_of(result.routing.symbol,[](char c){return (c>='A'&&c<='Z')||(c>='0'&&c<='9');}))return malformed();
             std::uint8_t category=0;
             if(framing->template_id==1001&&root.size()==40) {
                 auto depth=SbeDepth50{u64(root,0),u64(root,8),u64(root,27),u8(root,35)==0,{}, {}};
@@ -47,7 +44,10 @@ namespace quaxis::gateway::bitget {
                 for(auto* levels:{&depth.asks,&depth.bids}) {
                     if(framing->symbol_offset-1<at||framing->symbol_offset-1-at<4)return malformed();
                     const auto block=u16(bytes,at),count=u16(bytes,at+2);at+=4;
-                    if(block!=16||count>50||count>(framing->symbol_offset-1-at)/16)return malformed();
+                    // XML не задаёт максимум уровней в group; live-дельты
+                    // Depth50 приходят и с >50 уровнями на сторону. Границей
+                    // служит только фактический остаток кадра.
+                    if(block!=16||count>(framing->symbol_offset-1-at)/16)return malformed();
                     levels->reserve(count);
                     for(std::uint16_t i=0;i<count;++i,at+=16) {
                         auto item=level(bytes,at);
@@ -84,6 +84,7 @@ namespace quaxis::gateway::bitget {
             }else return std::unexpected(cat::AdvancedIssue::incompatible_schema);
             if(category>=categories.size())return malformed();
             result.routing.instrument_type=categories[category];
+            if(!cat::bitget_ws_symbol(result.routing.symbol,result.routing.instrument_type))return malformed();
             return result;
         }catch(const std::bad_alloc&){return std::unexpected(cat::AdvancedIssue::memory_limit);}
     }

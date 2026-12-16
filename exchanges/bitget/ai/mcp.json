@@ -1,9 +1,14 @@
 {
   "endpoint": "https://agent.bitget.com/mcp",
   "transport": "streamable-http",
-  "offered_versions": ["2025-11-25", "2025-03-26"],
-  "confirmed_version": null,
-  "auth": {"type": "oauth", "provider_metadata_confirmed": false},
+  "offered_versions": ["2025-11-25"],
+  "confirmed_version": "2025-11-25",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://agent.bitget.com/oauth",
+    "metadata_source": "https://agent.bitget.com/.well-known/oauth-authorization-server/oauth",
+    "provider_metadata_confirmed": true
+  },
   "max_bytes": 4194304,
   "max_tools": 1024,
   "max_pages": 32,

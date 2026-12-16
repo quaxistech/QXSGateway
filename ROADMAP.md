@@ -1,22 +1,10 @@
 # QXSGateway — единая дорожная карта
 
-> r12 candidate: r11-fix1 checkpoint 16246f9 accepted (115 offline, 64 HTTP, 5 WS, 1 RPC); 29 signed GET and 3 read-only POST; 215/338 REST. Specialized entitlement remains unverified. Stage 7 open. See `docs/bitget-stage7-r12.md`.
-
-> r11 candidate: r10 checkpoint 4ddb207 accepted (112 offline, 64 HTTP, 5 WS, 1 RPC); 30 signed GET and 2 journal-bound POST; 183/338 REST. No real financial operations in acceptance. Stage 7 open. See `docs/bitget-stage7-r11.md`.
-
-> r10 candidate: r9 checkpoint 4e55522 accepted (109 offline, 64 HTTP, 5 WS, 1 RPC); 56 new signed GET, 151/338 REST. Stage 7 remains open. See `docs/bitget-stage7-r10.md`.
-
-> r9 candidate: r8 106/106 offline; 54/65 HTTP, 5/5 WS, 1/1 RPC. 10 public schema conflicts corrected from exact RAW; collateral remains disabled, 1d rejected. Added 17 signed GET (95/338 REST), not stage acceptance. See `docs/bitget-stage7-r9.md`.
-
-> r8 candidate: r7 100/100 offline; 50/53 HTTP, 5/5 WS, 1/1 RPC. Три upstream-конфликта остаются открыты. 12 Reality GET и 25 подписанных GET добавлены в кандидат; 78/338 REST. См. `docs/bitget-stage7-private-reads.md`.
-
-**Этап 7, кандидат r7:** REST baseline 342/338, r6 прошёл 97/97 offline, но live HTTP 23/25. r7 расширяет публичный каталог до 41 REST-контракта Bitget; текущая приёмка и остальные интерфейсы не завершены. См. `docs/bitget-stage7-public-rest.md`.
-
-**Дата:** 2026-12-11. **Статус:** этапы 1–5 приняты; этап 5 — 73/73 offline, 15/15 live HTTP, 5/5 live streams + RPC OK. 6 Secure Execution + Client Access: см. запись приёмки.
-
-**Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
-
-Эта дорожная карта фиксирует согласованный объём первого релиза. SPEC v1.5 — самодостаточный нормативный документ для пяти бирж. Этапы 1–5 приняты. На коде `2fc0d38f4d5060ead6c5a8c2e101ea9664e5edcf` подтверждены 73/73 offline, 15/15 live HTTP, 5/5 live WS streams и public RPC; все subscribe/unsubscribe ACK получены, 6 WS connections, 0 reconnects, 0 overflow, natural_drain=true, acceptance_passed=true. BingX r6 проверен на реальной бирже.
+**Дата сверки:** 2026-12-16. Этапы 1–6 приняты в зафиксированных границах.
+На исходной ревизии r27 `5809073` подтверждены 166/166 offline, 64/64 live HTTP,
+15/15 live WS с subscribe/unsubscribe ACK и Binance public RPC. Работы
+по этапу 7 продолжаются; [контракты и открытые проверки Bitget](docs/bitget-contracts.md).
+Этапы 8–12 открыты. [SPEC v1.5](SPEC.md) задаёт обязательный объём первого релиза.
 
 ## 1. Назначение и границы
 
@@ -88,30 +76,7 @@
 - Bybit: https://bybit-exchange.github.io/docs/v5/intro ; https://bybit-exchange.github.io/docs/v5/guide ; https://bybit-exchange.github.io/docs/v5/ws/connect ; https://bybit-exchange.github.io/docs/v5/rate-limit ; https://bybit-exchange.github.io/docs/v5/sbe/sbe-basic-info ; https://bybit-exchange.github.io/docs/fix-api/guide
 - Gate: https://www.gate.com/docs/developers/apiv4/en/ ; https://www.gate.com/docs/developers/apiv4/ws/en/ ; https://www.gate.com/docs/developers/futures/ws/en/ ; https://www.gate.com/docs/developers/agent/en/
 
-Проверено наличие основных семейств и различий протоколов. Полные endpoint-level карты Binance, BingX, Bybit и Gate ещё не собраны; полнота не заявлена. Этап 3 принят 51/51; этап 4 принят 61/61 и 15/15 live HTTP на Ubuntu. Этап 5 принят на commit `2fc0d38f4d5060ead6c5a8c2e101ea9664e5edcf`: QXSGateway::websocket, snapshot manager поверх QXS::websocket, shared RateLimiter, capacity leases, bounded queues/gzip, heartbeat, public RPC, recovery/fan-out; 73/73 offline (включая 4 TSan), 15/15 live HTTP, 5/5 live streams и RPC OK. BingX r6 исправляет ACK envelope с пустым dataType, обнаруженный live capture на e01f8e0. Последний probe подтверждает ACK, snapshot и unsubscribe ACK BingX, без reconnect. Все пять потоков имеют shared payload и ACK обеих команд, все ресурсы освобождены до shutdown. Подробности — docs/ws-execution.md. SPEC v1.5 сохраняет 12 этапов и T01–T25. История разработки этапа 6 (этап принят, см. docs/stage6-acceptance.md): `--serve` и базовый IPC подтверждены 82/82 на 84687a8; общий private REST gate и recovery на синтетическом контракте подтверждены 82/82 на 397631c; матрица миграции QXSLib v0.2.0 85/85, live HTTP/WS/RPC подтверждена на 198c95b; на 858d5fb подтверждены private WS/RPC и RAW binary synthetic tests, 85/85 offline, все live public probes и distinct-UID IPC; новая поставка расширяет conformance до 94 offline тестов, с durable credential lifecycle, per-message signing time и fair admission. Production private execution закрыт. Фактические границы кандидата — docs/secure-execution.md.
-
-> r13 candidate: r12 checkpoint 9448e2d accepted (118 offline, 64 HTTP, 5 WS, 1 RPC); batch place/cancel and P2P fee simulation; bounded multi-reference journal reconciliation and r11/r12 fingerprint replay; 218/338 REST. Stage 7 open. See `docs/bitget-stage7-r13.md`.
-
-> r14 candidate: r13 checkpoint aa0a214 accepted (121 offline, 64 HTTP, 5 WS, 1 RPC); 21 Stock+ signed GET contracts, bounded concurrent quotes and trade pacing; 239/338 REST. Stage 7 open. See `docs/bitget-stage7-r14.md`.
-
-> r15 candidate: r14 checkpoint 14bdc0e accepted (124 offline, 64 HTTP, 5 WS, 1 RPC); master-authorized UTA transfers, desired-state account settings and withdrawal address book; 245/338 REST. Stage 7 open. See `docs/bitget-stage7-r15.md`.
-
-> r16 candidate: r15 checkpoint `d034ae9468cb9a30b0f21bae7e1cd20fa6f812f2` accepted (127 offline, 64 HTTP, 5 WS, 1 RPC, 16 RAW successes + 3 known rejects). Reviewed REST compiler, explicit trust digests and SBE v5 Depth50/BBO/Trade via shared engine; 245/338 REST, 52 historical public LIVE_VERIFIED. Target 133 offline, 64 HTTP, 8 WS, 1 RPC; target acceptance pending. Stage 7 open. See `docs/bitget-stage7-r16.md`.
-
-> r17 candidate: r16 checkpoint `bb5b5f5f5034def50746444e36f9be1cc09e6de9` accepted (133 offline, 64 HTTP, 8 WS, 1 RPC, 16 RAW successes + 3 known rejects; 3 SBE streams share one session). Common external reconciliation mode, 15 reviewed REST POSTs (8 grid, 3 bulk/countdown, 4 account), 260/338 REST. Target 136 offline; live probe counts unchanged. Stage 7 open. See `docs/bitget-stage7-r17.md`.
-
-> r18 candidate: r17 checkpoint `703cae42ab8e93c5ea27c13e3dbfda25f2449afc` accepted (136 offline, 64 HTTP, 8 WS, 1 RPC, 16 RAW successes + 3 known rejects). 20 reviewed POSTs (7 CFD, 10 Copy Trading, 3 Crypto Loans), same-UID internal transfer effect and explicit r17 journal compatibility; 280/338 REST. Target 139 offline; live probe counts unchanged. Conflicting explicit immediate-unfollow enum remains blocked. Stage 7 open. See `docs/bitget-stage7-r18.md`.
-
-> r19-fix1 candidate: r18 checkpoint `6a0f30554b6968d5de81842907cf299774a95dfb` accepted (139 offline, 64 HTTP, 8 WS, 1 RPC, 16 RAW successes + 3 known rejects). 26 reviewed POSTs across account/subaccount administration, STP, institutional rate limits, Earn, order amendments and Stock+; explicit scoped target UID grants and r18 journal compatibility. 306/338 REST, 52 historical public LIVE_VERIFIED. r19 target Debug/Release passed 45/45 each; ASan 44/45 (secure_service test-driver framing/backpressure failure, exact received opcode unknown). Fix1 adds bounded continuous IPC reader, explicit close checks and fresh-data barrier. Target 145 offline, unchanged public probes. Stage 7 open. See `docs/bitget-stage7-r19.md`.
-
-> r20 candidate: r19-fix1 checkpoint `b8bdf961dcd9e268b741e856a5e429399f62edf4` accepted (145 offline, 64 HTTP, 8 WS, 1 RPC, 16 RAW successes + 3 known rejects). 16 new reviewed REST contracts, including two GET address-generation routes with admin effect, scoped withdrawals, exact decimal wire, six strategy types and directed same-master transfers. 322/338 REST, 52 historical public LIVE_VERIFIED. Target 148 offline; public probes unchanged. Credential, tax, P2P, agent and Classic-switch boundaries explicitly unresolved; WS/RPC/MCP and Stage 7 acceptance remain open. See `docs/bitget-stage7-r20.md`.
-
-> r21 candidate: r20 checkpoint `0a4b9144b41a9e3f7e6dd0f5a19102946977c3c9` accepted (148 offline, 64 HTTP, 8 WS, 1 RPC, 19 RAW diagnostics). 17 new public JSON WS descriptors, exact sequence/gap handling and interval-aware fanout. 322/338 REST unchanged; Classic switch explicitly excluded, 15 in-scope REST still open. Target 154 offline, 64 HTTP, 15 WS, 1 RPC. Private WS/RPC/MCP and Stage 7 acceptance remain open. See `docs/bitget-stage7-r21.md`.
-
-> r22 candidate: r21 offline 154/154, public HTTP 64/64, first WS frames 15/15, but unsubscribe ACK 9/15; not published. Fix late data during unsubscribe, seven private UTA WS contracts with same-key UID proof and shared engine. Target acceptance pending; Stage 7 remains OPEN. See `docs/bitget-stage7-r22.md`.
-
-> r23 candidate: r22 passed 154 offline, 64 HTTP, 15 WS (all unsubscribe ACK), 1 RPC, 19 RAW diagnostics on target; commit rejected trailing whitespace. Fix exact staged recovery, add remaining 15 UTA REST routes (337/337 in-scope), credential scope and journal, P2P query POST, tax-only key; three Reality public WS channels. REST status remains DOCUMENTED except prior live evidence; no new private live tests. Stage 7 remains OPEN: trading WS RPC, demo and MCP/OAuth. See `docs/bitget-stage7-r23.md`.
-
-> r24 candidate: r23 `fb273ec925f31dd88c19bc3cabb7ccfed62ec1f2` accepted (157 offline, 64 HTTP, 15 WS/ACK, 1 public RPC, 19 RAW). Six private trade WS RPCs with common command journal and rate limits, isolated demo profiles (14 REST descriptors, 8 public/7 private WS, 6 RPC), generic hosted MCP initialized-session transport with review gate and safe discovery probe. Target 160 offline; stage 7 remains OPEN until full coverage, actual hosted discovery/OAuth and required verification. See `docs/bitget-stage7-r24.md`.
-
-> r25 candidate: r24 `fe44dd7bea0fece18790262892990483b0c74e33` accepted (160 offline, 64 HTTP, 15 WS/ACK, 1 public RPC, 19 RAW, MCP discovery). OAuth operator lifecycle and reviewed MCP IPC integration; exact selectors, account proof, ACL and durable no-resend. Target 166 offline. Actual hosted tool descriptors and OAuth metadata must be reviewed; stage 7 remains OPEN. See `docs/bitget-stage7-r25.md`.
+Источники подтверждают существование перечисленных семейств. Полная
+endpoint-level инвентаризация Binance, BingX, Bybit и Gate.io остаётся
+условием приёмки каждого адаптера. Технические решения и результаты
+промежуточных ревизий доступны в истории Git.
