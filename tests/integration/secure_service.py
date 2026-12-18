@@ -63,8 +63,8 @@ def run_cli(path, *args, input_text=None, expected=0):
     # больше 10 секунд; CLI сам ограничивает ожидание запроса 70 секундами.
     timeout = 75 if args[-1] == 'reload' else 10
     p = subprocess.run([CLI,'--socket',str(path),*auth,*args],input=input_text,text=True,capture_output=True,timeout=timeout)
-    check(p.returncode == expected, f'CLI {args}: {p.returncode} {p.stderr}')
-    obj=json.loads(p.stdout)
+    obj=json.loads(p.stdout) if p.stdout else {}
+    check(expected is None or p.returncode == expected, f'CLI {args}: {p.returncode} {summary(obj)} {p.stderr}')
     print(f'CLI response: {summary(obj)}',file=sys.stderr,flush=True)
     return obj
 
@@ -174,6 +174,49 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     # Fake upstream is injected only by the separately compiled test runner.
     # Both real IPC clients go through the production ACL, scheduler and engine.
     policy['remote']=None;policy['principals'].pop()
+    bingx = pathlib.Path(ROOT)/'bingx'
+    bingx_ops = {}
+    for product, profile, env, marker in (
+        ('swap','swap-account','live','QXG-BINGX-SWAP-REST-1'),
+        ('vst','swap-account-vst','demo','QXG-BINGX-SWAP-VST-1')
+    ):
+        key_file = directory/f'{product}-material'
+        key_file.write_text(f'{marker}\nfixture-{product}-key\nfixture-{product}-secret\n')
+        key_file.chmod(0o600)
+        policy['accounts'].append({'id':product,'master':product,'uid':'10000001',
+            'exchange':'bingx','profile':profile,'environment':env})
+        policy['account_refs'].append({'ref':product,'account':product})
+        policy['credentials'].append({'id':product,'account':product,'file':str(key_file),'generation':1,'effects':['read']})
+        for descriptor in json.loads((bingx/'rest'/profile/'reads.json').read_text()):
+            bingx_ops[descriptor['id']] = product
+    policy['principals'][0]['grants'] = [
+        {'operation':op,'effect':'read','account_ref':product,'credential':product} for op,product in bingx_ops.items()
+    ]
+    write_policy(config,policy);p=start(sock,config,fake=True)
+    try:
+        capabilities=run_cli(sock,'capabilities')
+        check(set(capabilities['operations'])==set(bingx_ops) and not capabilities['writes_enabled'],
+              'BingX private read capabilities')
+        for op,product in bingx_ops.items():
+            fixture=bingx/'examples'/op.removeprefix('bingx.').replace('.','-')
+            call={'request_id':'bingx-read','operation':op,'account_ref':product,
+                  'params':json.loads(fixture.with_suffix('.request.json').read_text())}
+            result=run_cli(sock,'call',input_text=json.dumps(call),expected=None)
+            if result.get('status')=='RATE_LIMITED':
+                check(result['delivery']=='NOT_SENT','local quota stops dispatch')
+                time.sleep(1.05)  # Wait for the shared one-second account read budget.
+                result=run_cli(sock,'call',input_text=json.dumps(call))
+            check(result['status']=='OK' and result['raw_json']==fixture.with_suffix('.success.json').read_text(),
+                  f'{op}: exact signed read over SDK/Unix IPC: {summary(result)}')
+        call['account_ref']='swap'
+        check(req(sock,'POST','/v1/call',json.dumps(call))[0]==403,'VST cannot use live grant')
+        call['account_ref']='vst'
+        check(req(sock,'POST','/v1/call',json.dumps(call),{'Authorization':'Bearer '+token})[0]==403,
+              'BingX principal cannot borrow account grant')
+    finally:
+        stop(p,sock)
+        for key in ('accounts','account_refs','credentials'):
+            policy[key].clear()
     # Отдельная сессия IPC MCP с проверенным тестовым контрактом.
     mcp_id='bitget.uta.mcp.fixture.market'
     revision=json.loads((pathlib.Path(ROOT)/'bitget/manifest.json').read_text())['revision']

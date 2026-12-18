@@ -1221,11 +1221,89 @@ void demo_cases(const cat::MultiRevision& snapshot,const fs::path& examples,cons
     auto place=snapshot.resolve("bitget.uta.demo.trade.place-order");check(place.has_value(),"demo order");auto order=exec.execute(ac::PrivateInvocation{*place,admitted,"reader","sub-ref","demo-command",read(examples/"private-trade-place-order.request.json")},contracts.at(place->operation->identity.id),{ex::Clock::now()+5s,{}});check(order.command_state&&transport.posted==1,"demo command through signed executor");
     auto denied=exec.execute(ac::PrivateInvocation{*live,admitted,"reader","sub-ref",{},"{}"},contracts.at(assets_id),{ex::Clock::now()+5s,{}});check(denied.result.status==g::Status::access_denied,"no demo to live fallback");
 }
+void rest_runtime_inventory(const cat::MultiRevision& snapshot,const fs::path& exchange,
+                            const ac::PrivateContracts& contracts){
+    const auto revision=snapshot.exchange("bitget");
+    const auto examples=exchange/"examples";
+    const auto manifest=qxs::parse_json(read(exchange/"manifest.json"));
+    check(manifest&&manifest->is_object(),"REST inventory manifest");
+    const auto now=ex::Clock::now();
+    const auto wall=std::chrono::system_clock::now();
+    const auto fixture=[&](std::string schema,std::string_view kind){
+        const auto suffix="-"+std::string(kind)+".json";
+        check(schema.ends_with(suffix),"REST fixture schema suffix");
+        schema.resize(schema.size()-suffix.size());
+        return examples/(schema+"."+std::string(kind)+".json");
+    };
+    const std::string_view demo_material="QXG-BITGET-DEMO-REST-1\nHMAC-SHA256\nfixture-key\nfixture-pass\nfixture-secret\n";
+    std::set<std::string,std::less<>> seen;
+    for(const auto& file:manifest->as_object().at("operations").as_array()){
+        const auto descriptors=qxs::parse_json(read(exchange/std::string(file.as_string())));
+        check(descriptors&&descriptors->is_array(),"REST descriptor file");
+        for(const auto& desc:descriptors->as_array()){
+            const std::string_view id=desc.as_object().at("id").as_string();
+            const auto resolved=snapshot.resolve(id);
+            check(resolved&&seen.emplace(id).second,id);
+            const auto& op=*resolved->operation;
+            const bool public_read=op.auth=="none";
+            const auto prepare=public_read?cat::prepare_public_http:cat::prepare_private_http;
+            const auto other_access=public_read?cat::prepare_private_http:cat::prepare_public_http;
+            constexpr auto wire_limit=2U*1024U*1024U;
+            const auto req_file=fixture(op.request_schema,"request");
+            auto input=id=="bitget.uta.market.tickers"?std::string(R"({"category":"SPOT"})"):std::string("{}");
+            if(fs::exists(req_file))input=read(req_file);
+            auto request=prepare(*revision,id,input,wire_limit);
+            check(request&&request->method==op.method&&request->path==op.path,id);
+            check(!prepare(*revision,id,R"({"_unknown_parameter_":true})",wire_limit),id);
+            check(!other_access(*revision,id,input,wire_limit),id);
+            const auto* profile=revision->profile(op.identity.profile);
+            check(profile&&request->origin==profile->origin&&!request->charges.empty(),id);
+            for(const auto& charge:request->charges)
+                check(charge.weight>0&&charge.weight<=charge.maximum&&charge.window>0ms,id);
+            const auto inspect=[&](std::string raw){
+                return ex::inspect_response(*resolved,ex::WireResponse{200,{},std::move(raw),0},
+                    wire_limit,now,now,wall,wall).result;
+            };
+            const auto success=read(fixture(op.response_variants.at("success"),"success"));
+            const auto response=inspect(success);
+            check(response.status==g::Status::ok&&response.payload&&response.payload->raw==success,id);
+            check(inspect(R"({"code":"00000","data":false})").status==g::Status::schema_mismatch,id);
+            check(inspect(R"({"code":"40006","msg":"invalid access key","requestTime":1700000000000,"data":null})")
+                .status==g::Status::auth_failed,id);
+            if(public_read){
+                check(!contracts.contains(id)&&std::ranges::any_of(bg::reviewed::public_reads,[&](const auto& row){
+                    return row.id==id&&row.path==op.path;
+                }),id);
+                continue;
+            }
+            const auto found=contracts.find(id);
+            check(found!=contracts.end()&&found->second.matches(*resolved),id);
+            const auto& contract=found->second;
+            check(contract.binding&&op.permissions.size()==1&&contract.binding->permission==op.permissions.front(),id);
+            const auto proof=snapshot.resolve(contract.binding->read_operation);
+            check(proof&&proof->operation->identity.profile==op.identity.profile&&
+                proof->operation->identity.effect==g::Effect::read&&proof->operation->permissions==std::vector<std::string>{"signed-key"},id);
+            if(op.identity.effect!=g::Effect::read)
+                check(contract.bind_write&&bool(contract.reconciliation)!=contract.external_reconciliation,id);
+            const bool demo=op.identity.environment==g::Environment::demo;
+            const auto signed_fields=contract.sign(*request,qxs::encoding::bytes(demo?demo_material:material),
+                {1700000000000LL,1ms});
+            check(signed_fields&&header(*signed_fields,"ACCESS-KEY")=="fixture-key"&&
+                !header(*signed_fields,"ACCESS-SIGN").empty()&&
+                header(*signed_fields,"paptrading")== (demo?"1":""),id);
+            check(!contract.sign(*request,qxs::encoding::bytes(demo?material:demo_material),
+                {1700000000000LL,1ms}),id);
+        }
+    }
+    check(seen.size()==revision->operation_count()&&seen.size()==bg::reviewed::descriptor_count,
+        "every runtime REST descriptor audited");
+}
 int main(int argc,char** argv){
     try{
         check(argc==2,"exchanges directory required");const fs::path root=argv[1],examples=root/"bitget"/"examples";
         auto registry=g::exchanges::builtin_registry();check(registry.has_value(),"registry");cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(root);check(snapshot.has_value(),"catalogue load");
         const auto contracts=bg::private_rest_contracts();check(contracts&&contracts->size()==quaxis::gateway::bitget::reviewed::registered_private_count,"reviewed private contracts");
+        rest_runtime_inventory(**snapshot,root/"bitget",*contracts);
         for(const auto& c:cases){auto op=(*snapshot)->resolve(c.id);check(op.has_value(),c.id);
             auto request=c.is_private?cat::prepare_private_http(*op->revision,c.id,c.params):cat::prepare_public_http(*op->revision,c.id,c.params);
             check(request&&request->target()==c.target&&request->body.empty(),c.id);

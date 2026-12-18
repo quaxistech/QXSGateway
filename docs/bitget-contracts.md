@@ -366,6 +366,13 @@ TLS проверяется, redirects запрещены, bundle пишется 
 Исполняемые private MCP read/write, процесс preview/confirmation,
 reconciliation по `clientOid` и подтверждённая привязка Agentic UID
 остаются открытыми.
+Публичный `search` показывает login-required селекторы `getAccountInfo`,
+`getAccountAssets` и `getAccountFundingAssets`; для первого объявлены
+`params: {}` и чтение режимов аккаунта. Discovery не указывает, что
+`structuredContent` содержит проверяемый Agentic UID и по какому пути.
+Кандидат в proof требует схемы или безопасного подписанного наблюдения.
+UID, введённый оператором в OAuth bundle, сам по себе такого доказательства
+не даёт.
 
 ## VIP Line, Lo-La и Institutional
 
@@ -395,6 +402,17 @@ Bitget указывает явную замену домена после пол
   `gateway.bitget_agent_inventory` и три тематических Python-набора
   (`bitget_rest_inventory`, `bitget_rest_reads`, `bitget_rest_commands`)
   входят в общую regression matrix.
+- В `gateway.bitget_private` по каждому из 358 дескрипторов проверяются
+  runtime method/path/origin, положительный wire contract, отклонение
+  неизвестного поля и другого класса доступа, квоты, RAW, success/error
+  envelope и отклонение повреждённого success. Для всех 305 signed
+  операций проверяются выбор signer и изоляция Demo/live, permission и
+  binding `account.info`; у всех 109 команд подтверждена привязка
+  journal/reconciliation (13 с зарегистрированным read-back, 96 с
+  внешней сверкой). Это проверка по fixture каждой операции, сверх
+  сверки хешей. Отдельные ACL, dispatch через IPC, аварии и предметные
+  граничные варианты покрываются сценариями по семействам; полного
+  семантического прогона каждого `READY` по IPC это не доказывает.
 - На Ubuntu 26.04.1 LTS с согласованным набором каталогов Bitget r26 и
   BingX r7 прошли Debug 44/44, Release 44/44, ASan/UBSan 44/44 и TSan 7/7,
   без пропусков. TSan покрывает ядро, квоты, SQLite CommandJournal и

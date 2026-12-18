@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "symbol": {
+          "type": "string"
+        },
+        "longLeverage": {
+          "type": "integer"
+        },
+        "shortLeverage": {
+          "type": "integer"
+        },
+        "maxLongLeverage": {
+          "type": "integer"
+        },
+        "maxShortLeverage": {
+          "type": "integer"
+        },
+        "availableLongVol": {
+          "type": "string"
+        },
+        "availableShortVol": {
+          "type": "string"
+        },
+        "availableLongVal": {
+          "type": "string"
+        },
+        "availableShortVal": {
+          "type": "string"
+        },
+        "maxPositionLongVal": {
+          "type": "string"
+        },
+        "maxPositionShortVal": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "longLeverage",
+        "shortLeverage"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "commission": {
+          "type": "object",
+          "properties": {
+            "takerCommissionRate": {
+              "type": "number"
+            },
+            "makerCommissionRate": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "takerCommissionRate",
+            "makerCommissionRate"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "commission"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,201 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "orders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "side": {
+                "type": "string"
+              },
+              "positionSide": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "origQty": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "executedQty": {
+                "type": "string"
+              },
+              "avgPrice": {
+                "type": "string"
+              },
+              "cumQuote": {
+                "type": "string"
+              },
+              "stopPrice": {
+                "type": "string"
+              },
+              "profit": {
+                "type": "string"
+              },
+              "commission": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "time": {
+                "type": "integer"
+              },
+              "updateTime": {
+                "type": "integer"
+              },
+              "clientOrderId": {
+                "type": "string"
+              },
+              "leverage": {
+                "type": "string"
+              },
+              "takeProfit": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "integer"
+                  },
+                  "stopPrice": {
+                    "type": "integer"
+                  },
+                  "price": {
+                    "type": "integer"
+                  },
+                  "workingType": {
+                    "type": "string"
+                  },
+                  "stopGuaranteed": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": true
+              },
+              "stopLoss": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "integer"
+                  },
+                  "stopPrice": {
+                    "type": "integer"
+                  },
+                  "price": {
+                    "type": "integer"
+                  },
+                  "workingType": {
+                    "type": "string"
+                  },
+                  "stopGuaranteed": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": true
+              },
+              "advanceAttr": {
+                "type": "integer"
+              },
+              "positionID": {
+                "type": "integer"
+              },
+              "takeProfitEntrustPrice": {
+                "type": "integer"
+              },
+              "stopLossEntrustPrice": {
+                "type": "integer"
+              },
+              "orderType": {
+                "type": "string"
+              },
+              "workingType": {
+                "type": "string"
+              },
+              "onlyOnePosition": {
+                "type": "boolean"
+              },
+              "reduceOnly": {
+                "type": "boolean"
+              },
+              "postOnly": {
+                "type": "boolean"
+              },
+              "stopGuaranteed": {
+                "type": "string"
+              },
+              "triggerOrderId": {
+                "type": "integer"
+              },
+              "trailingStopRate": {
+                "type": "integer"
+              },
+              "trailingStopDistance": {
+                "type": "integer"
+              },
+              "is_twap": {
+                "type": "boolean"
+              },
+              "mainOrderId": {
+                "type": "string"
+              },
+              "priceRate": {
+                "type": "string"
+              },
+              "actPrice": {
+                "type": "string"
+              },
+              "closePosition": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol",
+              "orderId",
+              "status"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "orders"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

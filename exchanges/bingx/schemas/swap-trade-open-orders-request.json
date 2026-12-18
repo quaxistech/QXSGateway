@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "currency": {
+      "const": "USDT"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "LIMIT",
+        "MARKET",
+        "STOP_MARKET",
+        "TAKE_PROFIT_MARKET",
+        "STOP",
+        "TAKE_PROFIT",
+        "TRIGGER_LIMIT",
+        "TRIGGER_MARKET",
+        "TRAILING_STOP_MARKET",
+        "TRAILING_TP_SL"
+      ]
+    },
+    "recvWindow": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

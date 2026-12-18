@@ -1,0 +1,108 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "positionId": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "positionAmt": {
+            "type": "string"
+          },
+          "availableAmt": {
+            "type": "string"
+          },
+          "positionSide": {
+            "type": "string"
+          },
+          "isolated": {
+            "type": "boolean"
+          },
+          "avgPrice": {
+            "type": "string"
+          },
+          "initialMargin": {
+            "type": "string"
+          },
+          "margin": {
+            "type": "string"
+          },
+          "leverage": {
+            "type": "integer"
+          },
+          "unrealizedProfit": {
+            "type": "string"
+          },
+          "realisedProfit": {
+            "type": "string"
+          },
+          "liquidationPrice": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "pnlRatio": {
+            "type": "string"
+          },
+          "maxMarginReduction": {
+            "type": "string"
+          },
+          "riskRate": {
+            "type": "string"
+          },
+          "markPrice": {
+            "type": "string"
+          },
+          "positionValue": {
+            "type": "string"
+          },
+          "onlyOnePosition": {
+            "type": "boolean"
+          },
+          "createTime": {
+            "type": "integer"
+          },
+          "updateTime": {
+            "type": "integer"
+          },
+          "minIncreaseMargin": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "positionId",
+          "symbol",
+          "positionAmt",
+          "unrealizedProfit",
+          "realisedProfit"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

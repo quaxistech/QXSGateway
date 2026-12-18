@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "incomeType": {
+            "type": "string"
+          },
+          "income": {
+            "type": "string"
+          },
+          "asset": {
+            "type": "string"
+          },
+          "info": {
+            "type": "string"
+          },
+          "time": {
+            "type": "integer"
+          },
+          "tranId": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "tradeId": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        },
+        "required": [
+          "incomeType",
+          "income",
+          "asset",
+          "time",
+          "tranId"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

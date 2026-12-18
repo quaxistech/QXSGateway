@@ -3,6 +3,8 @@
 #include "exchanges/bitget/catalog_policy.hpp"
 #include "exchanges/protocol_policy.hpp"
 #include <algorithm>
+#include <charconv>
+#include <limits>
 
 namespace quaxis::gateway::exchanges
 {
@@ -20,11 +22,15 @@ namespace quaxis::gateway::exchanges
         AdapterDefinition bingx_definition() {
             Trust trust{"bingx",{
                     {"swap-v2",{"https://open-api.bingx.com","/openApi/swap/v2/",Environment::live}},
-                    {"swap-v3",{"https://open-api.bingx.com","/openApi/swap/v3/quote/",Environment::live}}},
-                {},{"https://bingx-api.github.io/docs/","https://github.com/BingX-API/docs/",
+                    {"swap-v3",{"https://open-api.bingx.com","/openApi/swap/v3/quote/",Environment::live}},
+                    {"swap-vst",{"https://open-api-vst.bingx.com","/openApi/swap/v2/server/",Environment::demo}},
+                    {"swap-account",{"https://open-api.bingx.com","/openApi/",Environment::live}},
+                    {"swap-account-vst",{"https://open-api-vst.bingx.com","/openApi/",Environment::demo}}},
+                {"bingx-rest-v1"},{"https://bingx-api.github.io/docs/","https://github.com/BingX-API/docs/",
                     "https://bingx.com/en/support/","https://developers.bingx.com/"},bingx_protocols()};
             trust.request_check=[](const catalog::Operation& op,const boost::json::object& params) noexcept {
-                if(op.identity.id!="bingx.swap.market.klines" && op.identity.id!="bingx.swap.market.book-ticker" &&
+                const bool account=op.auth=="bingx-rest-v1";
+                if(!account && op.identity.id!="bingx.swap.market.klines" && op.identity.id!="bingx.swap.market.book-ticker" &&
                    op.identity.id!="bingx.swap.market.contracts")return true;
                 if(const auto* value=params.if_contains("symbol")){
                     const std::string_view symbol=value->as_string();
@@ -32,13 +38,40 @@ namespace quaxis::gateway::exchanges
                     if(separator==symbol.npos||separator==0||separator+1==symbol.size()||
                        !std::ranges::all_of(symbol,[](char c){return (c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='-';}))
                         return false;
+                    if(account&&!symbol.ends_with("-USDT"))return false;
+                }
+                const auto* order_id=params.if_contains("orderId");
+                const auto* client_id=params.if_contains("clientOrderId");
+                if(op.path=="/openApi/swap/v2/trade/order"&&bool(order_id)==bool(client_id))return false;
+                if(client_id&&!valid_identifier(std::string_view(client_id->as_string()),40))return false;
+                for(const auto* id:{order_id,params.if_contains("positionId")}){
+                    if(!id||!id->is_string())continue;
+                    const std::string_view digits=id->as_string();
+                    std::uint64_t exact=0;
+                    const auto end=digits.data()+digits.size();
+                    const auto [last,error]=std::from_chars(digits.data(),end,exact);
+                    if(error!=std::errc{}||last!=end||exact==0||
+                       exact>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()))return false;
                 }
                 const auto* start=params.if_contains("startTime");
                 const auto* end=params.if_contains("endTime");
-                return !start||!end||start->to_number<std::uint64_t>()<=end->to_number<std::uint64_t>();
+                if(!start&&!end){
+                    start=params.if_contains("startTs");
+                    end=params.if_contains("endTs");
+                }
+                if(!start||!end)return true;
+                const auto first=start->to_number<std::uint64_t>(), last=end->to_number<std::uint64_t>();
+                if(last<first)return false;
+                constexpr auto day=86400000ULL;
+                if(op.path=="/openApi/swap/v2/trade/allOrders"||op.path=="/openApi/swap/v2/trade/fillHistory"||
+                   op.path=="/openApi/swap/v2/trade/allFillOrders")return last-first<=7*day;
+                if(op.path=="/openApi/swap/v2/trade/positionHistory")return last-first<=90*day;
+                return true;
             };
             bingx::apply_rest_review(trust);
-            return {std::move(trust),{{"swap-v2",{"code",CodeType::integer,"0"}},{"swap-v3",{"code",CodeType::integer,"0"}}}};
+            return {std::move(trust),{{"swap-v2",{"code",CodeType::integer,"0"}},{"swap-v3",{"code",CodeType::integer,"0"}},
+                {"swap-vst",{"code",CodeType::integer,"0"}},{"swap-account",{"code",CodeType::integer,"0"}},
+                {"swap-account-vst",{"code",CodeType::integer,"0"}}}};
         }
         AdapterDefinition bybit_definition() {
             return {Trust{"bybit",{{"v5",{"https://api.bybit.com","/v5/",Environment::live}}},

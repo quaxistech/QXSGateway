@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "asset": {
+            "const": "VST"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "equity": {
+            "type": "string"
+          },
+          "unrealizedProfit": {
+            "type": "string"
+          },
+          "realizedProfit": {
+            "type": "string"
+          },
+          "availableMargin": {
+            "type": "string"
+          },
+          "usedMargin": {
+            "type": "string"
+          },
+          "frozenMargin": {
+            "type": "string"
+          },
+          "shortUid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset",
+          "userId",
+          "balance",
+          "equity",
+          "availableMargin",
+          "usedMargin",
+          "unrealizedProfit",
+          "realizedProfit"
+        ],
+        "additionalProperties": true
+      },
+      "maxItems": 1
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

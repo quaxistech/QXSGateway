@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "positionId": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "isolated": {
+            "type": "boolean"
+          },
+          "positionSide": {
+            "type": "string"
+          },
+          "openTime": {
+            "type": "integer"
+          },
+          "updateTime": {
+            "type": "integer"
+          },
+          "avgPrice": {
+            "type": "string"
+          },
+          "avgClosePrice": {
+            "type": "string"
+          },
+          "realizedProfit": {
+            "type": "string"
+          },
+          "netProfit": {
+            "type": "string"
+          },
+          "positionAmt": {
+            "type": "string"
+          },
+          "closePositionAmt": {
+            "type": "string"
+          },
+          "leverage": {
+            "type": "integer"
+          },
+          "closeAllPositions": {
+            "type": "boolean"
+          },
+          "positionCommission": {
+            "type": "string"
+          },
+          "totalFunding": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "positionId",
+          "symbol",
+          "realizedProfit",
+          "netProfit",
+          "positionCommission",
+          "totalFunding"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

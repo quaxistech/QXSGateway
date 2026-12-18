@@ -1,4 +1,5 @@
 #include "access/service.hpp"
+#include "exchanges/bingx/private_rest.hpp"
 #include <boost/json.hpp>
 #include "exchanges/registry.hpp"
 #include <qxs/encoding.hpp>
@@ -164,14 +165,43 @@ namespace {
     }
     class Http final:public ex::Transport{
         std::atomic<unsigned> dispatches_{0},retry_reads_{0};
-        std::filesystem::path clock_disabled_;
+        std::filesystem::path clock_disabled_,bingx_examples_;
         std::atomic<bool> stopping_{false};
         std::mutex slow_mutex_;
         std::vector<std::jthread> slow_;
     public:
-        explicit Http(std::filesystem::path clock_disabled):clock_disabled_(std::move(clock_disabled)){}
+        Http(std::filesystem::path clock_disabled,std::filesystem::path bingx_examples):
+            clock_disabled_(std::move(clock_disabled)),bingx_examples_(std::move(bingx_examples)){}
         ~Http()override{request_stop();}
         std::expected<void,ex::WireFailure> send(const g::catalog::PreparedHttp& p,ex::Clock::time_point deadline,std::stop_token stop,Completion done)override{
+            if(p.identity.exchange=="bingx"){
+                const bool demo=p.identity.environment==g::Environment::demo;
+                if(p.origin!=(demo?"https://open-api-vst.bingx.com":"https://open-api.bingx.com")||
+                   p.method!=g::catalog::Method::get||!p.body.empty())
+                    return std::unexpected(ex::WireFailure{g::Status::config_error});
+                if(p.identity.id==(demo?"bingx.vst.market.time":"bingx.swap.market.time")){
+                    if(!p.headers.empty()||!p.query.empty())return std::unexpected(ex::WireFailure{g::Status::invalid_request});
+                    const auto now=std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::system_clock::now().time_since_epoch()).count();
+                    done(ex::WireResponse{200,{},bj::serialize(bj::object{{"code",0},{"msg",""},{"data",bj::object{{"serverTime",now}}}}),0L});return {};
+                }
+                auto prefix=std::string_view(p.query);
+                const auto split=prefix.rfind("&signature=");
+                const auto expected_key=demo?"fixture-vst-key":"fixture-swap-key";
+                if(split==prefix.npos||p.headers!=std::vector<std::pair<std::string,std::string>>{{"X-BX-APIKEY",expected_key}})
+                    return std::unexpected(ex::WireFailure{g::Status::auth_failed});
+                auto mac=qxs::crypto::hmac(qxs::crypto::Mac::hmac_sha256,
+                    qxs::encoding::bytes(demo?"fixture-vst-secret":"fixture-swap-secret"),qxs::encoding::bytes(prefix.substr(0,split)));
+                if(!mac)return std::unexpected(ex::WireFailure{g::Status::auth_failed});
+                auto hex=qxs::encoding::hex_encode(*mac);
+                if(!hex||prefix.substr(split+11)!=*hex)return std::unexpected(ex::WireFailure{g::Status::auth_failed});
+                auto fixture=p.identity.id.substr(6);
+                std::ranges::replace(fixture,'.','-');
+                std::ifstream input(bingx_examples_/(fixture+".success.json"),std::ios::binary);
+                if(!input)return std::unexpected(ex::WireFailure{g::Status::config_error});
+                done(ex::WireResponse{200,{{"Content-Type","application/json"}},
+                    {std::istreambuf_iterator<char>(input),std::istreambuf_iterator<char>()},0L});return {};
+            }
             // Hosted MCP fixture: production IPC, ACL, transport and parser.
             // Это синтетический инструмент, не дескриптор биржи.
             if(p.identity.id=="mcp.internal"){
@@ -406,7 +436,8 @@ int main(int argc,char** argv){
     auto session_issue=contract;
     session_issue.operation="binance.fixture.session.issue";session_issue.path="/api/v3/qxg-fixture-session-issue";
     session_issue.effect=g::Effect::credential;session_issue.session_only=true;
-    auto contracts=std::make_shared<const ac::PrivateContracts>(ac::PrivateContracts{{fixture_operation,std::move(contract)},{fixture_reconcile,std::move(reader)},{"binance.fixture.session.issue",std::move(session_issue)}});
+    auto contracts=std::make_shared<ac::PrivateContracts>(ac::PrivateContracts{{fixture_operation,std::move(contract)},{fixture_reconcile,std::move(reader)},{"binance.fixture.session.issue",std::move(session_issue)}});
+    g::bingx::register_private_rest(*contracts);
     auto registry=[root=std::filesystem::path(argv[1])]()->std::expected<cat::Registry,cat::LoadError>{
         auto builtin=g::exchanges::builtin_registry();if(!builtin)return std::unexpected(builtin.error());
         std::vector<cat::AdapterDefinition> definitions;for(const auto& [name,definition]:builtin->entries()){
@@ -419,6 +450,7 @@ int main(int argc,char** argv){
         return cat::Registry::create(std::move(definitions));
     };
     return ac::serve_with_transports(argv[1],argv[2],argv[3],{
-        [disabled=std::filesystem::path(argv[2]).parent_path()/"clock-disabled"]()->std::expected<std::unique_ptr<ex::Transport>,g::Status>{return std::make_unique<Http>(disabled);},
+        [disabled=std::filesystem::path(argv[2]).parent_path()/"clock-disabled",
+         examples=std::filesystem::path(argv[1])/"bingx"/"examples"]()->std::expected<std::unique_ptr<ex::Transport>,g::Status>{return std::make_unique<Http>(disabled,examples);},
         [markers=std::filesystem::path(argv[2]).parent_path()]()->std::expected<std::unique_ptr<ex::WsTransport>,g::Status>{return std::make_unique<Ws>(markers);},std::move(contracts),registry,{},std::move(ws_contracts),std::move(ws_sessions),std::move(ws_recs)});
 }

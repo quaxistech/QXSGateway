@@ -1,1 +1,146 @@
-[]
+[
+  {
+    "profile": "swap-account",
+    "code": "100001",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account",
+    "code": "100004",
+    "status": "ACCESS_DENIED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account",
+    "code": "100412",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account",
+    "code": "100413",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account",
+    "code": "100419",
+    "status": "ACCESS_DENIED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account",
+    "code": "100421",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account",
+    "code": "109400",
+    "status": "INVALID_REQUEST",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account",
+    "code": "109429",
+    "status": "EXCHANGE_REJECTED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account",
+    "code": "109500",
+    "status": "UPSTREAM_ERROR",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account-vst",
+    "code": "100001",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account-vst",
+    "code": "100004",
+    "status": "ACCESS_DENIED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account-vst",
+    "code": "100412",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account-vst",
+    "code": "100413",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account-vst",
+    "code": "100419",
+    "status": "ACCESS_DENIED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account-vst",
+    "code": "100421",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account-vst",
+    "code": "109400",
+    "status": "INVALID_REQUEST",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account-vst",
+    "code": "109429",
+    "status": "EXCHANGE_REJECTED",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "profile": "swap-account-vst",
+    "code": "109500",
+    "status": "UPSTREAM_ERROR",
+    "retryable_read": false,
+    "source": "https://developers.bingx.com/api-docs/?view=docs",
+    "verified_at": "2026-12-18"
+  }
+]

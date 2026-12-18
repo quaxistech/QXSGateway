@@ -48,8 +48,10 @@ def main():
     check(bingx_live["catalog_revision"] == entries["bingx"]["catalog_revision"]
           and bingx_live["transport"] == "gatewayd-unix-ipc", "BingX live evidence revision")
     check(set(bingx_live["records"]) == {row["id"] for row in bingx if row["status"] == "LIVE_VERIFIED"}
-          and len(bingx_live["records"]) == 5, "BingX live evidence coverage")
-    for row in bingx_live["records"].values():
+          and len(bingx_live["records"]) == 6, "BingX live evidence coverage")
+    for operation, row in bingx_live["records"].items():
+        check(row["environment"] == ("demo" if operation.startswith("bingx.vst.") else "live"),
+              "BingX evidence environment")
         check(row["http_status"] == 200 and row["exchange_code"] == "0"
               and row["delivery"] == "RESPONSE_RECEIVED" and row["raw_bytes"] > 0
               and row["schema_valid"] is True, "BingX live success envelope")

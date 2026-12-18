@@ -461,6 +461,15 @@ Gateway остаётся на SQLite.
 
 Источники [X01–X03]. Современные Spot, perpetual/swap, другие документированные CEX-семейства и wallet/account/trading/history/copy/earn и дополнительные продукты при наличии официального интерфейса. Проверить product-specific versions, domain, account/permission model, demo, HMAC-SHA256 signing, timestamp/recvWindow/API-key headers, точную сортировку параметров и URL encoding. Не переносить swap V2 на Spot или Standard Futures. Текущий REST `https://open-api.bingx.com`, `/openApi/swap/v2/` — один проверенный профиль, `code=0` и `msg` по конкретным response variants. Документированные лимиты per endpoint/shared IP/account проверяются до execution; локальные потолки не называются биржевыми.
 
+Для signed perpetual read-only `swap-account` использует
+`GET /openApi/account/v1/uid` с тем же ключом и явным ACL. Профиль
+`swap-account-vst` требует тот же proof на отдельном origin
+`https://open-api-vst.bingx.com`. `userId` из V3 balance может быть
+замаскирован и не подтверждает личность. Подписанный proof VST имеет только
+offline evidence; публичные часы VST подтверждены через Unix IPC в Demo.
+Scope и список поддерживаемых reads приведены в
+[карте BingX](docs/bingx-bot-copy-feasibility.md#signed-rest-собственный-usdt-m-perpetual-account).
+
 Public swap WS `wss://open-api-swap.bingx.com/swap-market`, private profile с официальным listenKey lifecycle. Subscribe/unsubscribe с `id`, `reqType` sub/unsub, `dataType`, hyphenated symbol; ACK по точному string ID и `code`; для текущего public depth5@500ms подтверждённый live subscribe ACK может содержать пустой `dataType` и `data=null`. Отсутствующий/пустой topic в ACK не участвует в маршрутизации, непустой обязан совпадать; data отсутствует или null, код успеха — integer 0. Snapshot требует точного documented topic, положительного ts и проверенных asks/bids; ACK не означает LIVE. GZIP — bounded decompression и строгий JSON parse после декодирования; server `Ping` → client `Pong` с правильным encoding. Не применять unsigned data stream к private account. Противоречия official docs/examples по topic/field variants фиксировать; не утверждать semantic correctness только по docs bundle. SBE/FIX/MCP или другие специализированные интерфейсы включаются только при официальном подтверждении; в текущей карте отдельный такой runtime profile не зарегистрирован. AI Skills/SDK являются дополнительным evidence, не самостоятельным API.
 
 ### 9.9. Bybit

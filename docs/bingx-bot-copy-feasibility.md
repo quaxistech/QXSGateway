@@ -6,6 +6,14 @@
 
 ## Источники и воспроизводимость
 
+- [Точка входа docs-v3](https://bingx-api.github.io/docs-v3/#/en/info)
+  перенаправляет в [актуальный API Portal](https://developers.bingx.com/api-docs/en?view=docs&id=apikey-create).
+  Версия каталога `3.0.0` отделена от версии method/path. Для одной
+  возможности выбирается наиболее новый действующий контракт:
+  V3 для balance и klines, V2 для position history вместо V1. `GET
+  /openApi/account/v1/uid` и `GET /openApi/swap/v1/positionSide/dual`
+  остаются в текущем портале и не имеют опубликованной замены. Номер сам
+  по себе не задаёт доступность, версию продукта или deprecation.
 - [API Portal](https://developers.bingx.com/api-docs/?view=docs),
   [Changelog](https://developers.bingx.com/api-docs/?view=docs&id=changelog),
   [OpenAPI](https://developers.bingx.com/openapi.json),
@@ -26,10 +34,11 @@
   [руководство](https://bingx.com/en/support/articles/18616918524175),
   [API Broker](https://developers.bingx.com/api-docs/?view=broker) и
   [документация для брокеров](https://bingx.com/en/support/articles/11257298778255).
-- [Прежняя публикация API](https://github.com/BingX-API/docs/tree/4cf51018b3f077782f9b58d70d9470730fa54597)
-  и [официальные AI Skills](https://github.com/BingX-API/api-ai-skills/tree/74472e365ab83d08734ff1e810c7e8d202687cdf)
-  — дополнительные источники. Skills оборачивают операции Open API;
-  их торговые примеры не запускались.
+- [Официальные AI Skills](https://github.com/BingX-API/api-ai-skills/tree/74472e365ab83d08734ff1e810c7e8d202687cdf)
+  — дополнительный источник; на дату сверки это `HEAD` репозитория.
+  Skills оборачивают операции OpenAPI. При разночтении сверяется карточка
+  точного method/path в портале, например V2 Position History вместо
+  приведённого в Skills V1. Торговые примеры не запускались.
 
 Повторная сверка без ключа:
 
@@ -74,6 +83,18 @@ Copy Trade](https://bingx.com/en/support/articles/12793977464335), а его
 | `swap/trace` | `currentTrack` (Perpetual Futures Read) | `closeTrackOrder`, `setTPSL` (Perpetual Futures Trading; `setTPSL` также вес 2 по IP). |
 | `spot` | `traderDetail`, `profitHistorySummarys`, `profitDetail`, `historyOrder` (Read) | `trader/sellOrder` (Spot Trading; вес 2 по IP). |
 
+### Что доступно для каждого сценария
+
+| Интерфейс | Каталог и параметры | История, метрики, PnL | Позиции, fills и атрибуция | Lifecycle и риск |
+|---|---|---|---|---|
+| AI Strategy Lab / Strategy Plaza | Каталог, детали, фильтры, конфигурация и версия подтверждены в UI. | Витринные метрики и результаты UI-бэктеста; официальный экспорт live equity, AUM history и вышедших стратегий не найден. | `My Copy Trading` показывает equity, зеркальные позиции и PnL; документированная связь strategy version → copy instance → order/fill не найдена. | UI поддерживает старт fixed ratio и параметры стратегии; OpenAPI для паузы, изменения аллокации, stop/restart и независимой проверки исхода не найден. |
+| Spot Grid / Spot Infinity Grid | Параметры grid и витрина в UI; только Spot Grid Copy подтверждён как отдельная описанная функция копирования. | UI-история экземпляров и результат; публичный verified time series API не найден. | Spot balance/fills имеют ID обычных ордеров; принадлежность экземпляру grid не доказана. | UI-настройки бота не означают API управляемого lifecycle или per-bot risk limits. |
+| Futures Grid / Futures Martingale (DCA) | Собственные экземпляры и параметры в Trading Bots UI; внешняя машина discovery не документирована. | История и PnL в UI; backtested APY не даёт ряд live доходностей/просадки. | Swap positions/orders/fills — данные аккаунта. Нет опубликованной гарантии поля идентификации бота. | Кнопки запуска и останова в UI. Нет подтверждённых follower API для паузы, close semantics и изменения капитала. |
+| Signal Trading / Create Signal | UI-конфигурация входящего webhook; отдельная OpenAPI публикация сигнала с правом KOL. | Нет публичного API истории результатов стратегии и equity/funding/share. | Известен результат публикации сигнала, связь с fills подписчика не документирована. | Приём/публикация сигнала не предоставляют команды управления экземпляром другого бота. |
+| Classic Spot / Perp Copy Trade | UI-каталог трейдеров и параметры фильтра/копирования. В API — профиль авторизованного лидера, Spot history или Swap tradingPairs. | Подписанные сводки и детализация прибыли лидера; нет доказанной follower equity curve и point-in-time universe. | `currentTrack` и Spot `historyOrder` относятся к лидеру. Нет опубликованного join для экземпляра копировщика. | Лидерские close/setTPSL/setCommission. [Perp fixed ratio](https://bingx.com/en/support/articles/15832862581785) и настройки копировщика подтверждены в UI; требуемые follower команды в OpenAPI не найдены. |
+| AI Skills / публичный SDK | Обёртки тех же documented endpoints. | Набор доступен в пределах исходных прав/retention, отдельной истории ботов не добавляет. | Граница атрибуции та же, что у OpenAPI. | Торговые возможности SDK управляют обычными ордерами; follower lifecycle не появился. |
+| Broker / специализированный доступ | Открытый broker reference описывает партнёрское подключение и referral/source. | Rebates и broker attribution не дают историю собственной или чужой bot strategy. | Подтверждена партнёрская атрибуция, контракт связи с copy instance не опубликован. | Дополнительные права по договору возможны; до ответа BingX нет основания проектировать такие методы. |
+
 ## Трассировка API к требованиям ТЗ
 
 Пути в таблице начинаются с `/openApi`; источник каждой строки — OpenAPI,
@@ -81,8 +102,11 @@ Copy Trade](https://bingx.com/en/support/articles/12793977464335), а его
 здесь — вход для реализации: контракт обнаружен, покрытие не засчитано.
 Для публичного рынка подпись и аккаунт не требуются. Приватный REST
 использует `X-BX-APIKEY`, HMAC-SHA256 и timestamp; права проверяются для
-конкретного продукта и аккаунта. `x-rate-limit` различает UID limits и
-IP-стоимость. Число без окна в OpenAPI нельзя считать лимитом «в секунду».
+конкретного продукта и аккаунта. Короткие `IP 2` / `IP 3` в `x-rate-limit`
+обозначают группы, а не вес или допустимую частоту. Согласно
+[официальным AI Skills](https://github.com/BingX-API/api-ai-skills/blob/74472e365ab83d08734ff1e810c7e8d202687cdf/skills/references/rate-limits.md),
+прежние IP-пределы групп 2/3 сняты 2025-12-16. Это не отменяет других
+ограничений сервиса и не повышает локальную квоту Gateway.
 Для USDT-M [VST](https://bingx.com/en/support/articles/18616973128975) есть
 `https://open-api-vst.bingx.com` и отдельное бюджетирование. Это не
 доказательство Demo для Spot, Copy Trade или Strategy Plaza.
@@ -94,10 +118,10 @@ IP-стоимость. Число без окна в OpenAPI нельзя счи
 | §3.4, §4.10 — метаданные, часы, статус и торговые ограничения | `GET /swap/v2/server/time`, `/swap/v2/quote/contracts`, `/swap/v1/tradingRules`, `/swap/v1/quote/tradingSchedule`, `/spot/v1/common/symbols`. Time — 10/с IP; правила 5/10с; schedule 20/10с IP (не-криптовалютные контракты). Точность, диапазон и status проверять по полям соответствующего продукта. | `time` и `contracts` подключены к Unix IPC; `contracts` принимает официальный необязательный `symbol`. Остальные операции остаются вне первого среза: они зависят от продукта и модели исполнения. |
 | §3.4, §4.10, §4.13 — рынок для детектора режима и оценки исполнения | `GET /swap/v2/quote/{ticker,bookTicker}` и `/swap/v3/quote/klines`. Свечи дают временной ряд для детектора, BBO — публичную цену сравнения в момент наблюдения. | `ticker`, `book-ticker` и `klines` подключены к Unix IPC с public read grant. Рыночные наблюдения не заменяют время сигнала, fills и атрибуцию к боту. |
 | §3.4, §4.10, §4.13 — реальное время рынка | Swap public `wss://open-api-swap.bingx.com/swap-market`, `{symbol}@depth{level}@{interval}`, `{symbol}@ticker`, `{symbol}@trade`, `{symbol}@kline_{interval}`; отдельные Spot profiles. Ping/Pong и bounded GZIP; не смешивать snapshot и incremental depth. | Уже есть `bingx.swap.ws.depth5` (`depth5@500ms`), тест `gateway.ws_bingx` и безопасный public probe. Остальные потоки `DOCUMENTED`, проверять ACK/NACK, match topic, recovery и exact RAW. |
-| §3.4, §4.7–4.8, §4.13–4.14 — собственные balances, equity, leverage, режимы, PnL и ордера | `GET /swap/v3/user/balance`, `/swap/v2/user/{positions,commissionRate,income}`, `/swap/v2/trade/{allOrders,openOrders,allFillOrders,fillHistory,positionHistory,marginType,leverage}`, `/swap/v1/positionSide/dual`; Spot `/spot/v1/account/balance`, `/spot/v1/trade/{myTrades,historyOrders,openOrders}`. Read; UID от 2 до 10/с по методу, плюс IP-стоимость, где объявлена. `income` — fund flow аккаунта, не отчёт по боту. | `DOCUMENTED`. Нужны проверка UID/ключа, GET-векторы, grants, точные page/time/ID boundaries, account isolation и live read-only с предоставленным доступом. |
+| §3.4, §4.7–4.8, §4.13–4.14 — собственные balances, equity, leverage, режимы, PnL и ордера | `GET /swap/v3/user/balance`, `/swap/v2/user/{positions,commissionRate,income}`, `/swap/v2/trade/{allOrders,openOrders,allFillOrders,fillHistory,positionHistory,order,marginType,leverage}`, `/swap/v1/positionSide/dual`; Spot `/spot/v1/account/balance`, `/spot/v1/trade/{myTrades,historyOrders,openOrders}`. Read, UID до 30/с по методу. `income` — fund flow аккаунта. | `READY` для 14 production GET и четырёх VST GET, включая обе операции UID proof. Реальный подписанный ответ ещё не принят. Spot не входит в этот срез. |
 | §3.4, §4.8, §4.13 — операции аккаунта в реальном времени | `POST/PUT/DELETE /user/auth/userDataStream` и private WS с listenKey для соответствующего продукта. Swap: `ACCOUNT_UPDATE` (в т.ч. `FUNDING_FEE`), `ORDER_TRADE_UPDATE`. WS payload не заменяет REST-книгу или доказательство принадлежности операции боту. | `DOCUMENTED`. Нужны provisioning/renewal/revoke, изоляция credential generation, reconnect + REST reconciliation; без отправки ключа в SDK. |
 | §3.3, §4.7–4.8, §4.12 — fixed ratio, аллокация, поддерживаемые TP/SL, пауза, стоп, restore | UI Strategy Plaza подтверждает fixed ratio. `POST /copyTrading/v1/swap/trace/{setTPSL,closeTrackOrder}` и `/copyTrading/v1/spot/trader/sellOrder` относятся к позициям лидера (10/с UID, некоторые с IP cost 2). Остановка открытия новых позиций и закрытие позиции — разные действия. | `NO_DOCUMENTED_API` для copy lifecycle бота. Контроль риска по аккаунту не является circuit breaker самой стратегии. Управление обычными ордерами нельзя выдавать за остановку копирования. |
-| §3.3, §4.8, §4.13 — защитное исполнение на собственном счёте, если оно входит в утверждённый сценарий | Swap `POST/GET/DELETE /swap/v2/trade/order`; `POST /swap/v1/trade/amend` (5/с); `POST /swap/v1/trade/closePosition` (5/с); `POST /swap/v2/trade/order/test` (5/с UID, IP cost 2). `reduceOnly` и TP/SL зависят от position mode и параметров; `clientOrderId` проверяется через чтение статуса. | `DOCUMENTED`. Нужны journal, сохранение неопределённого результата, запрет повторной отправки, signed bytes, fake/VST. Без доказанной атрибуции к копируемой стратегии или отдельного решения владельца нельзя использовать как замену её lifecycle. |
+| §3.3, §4.8, §4.13 — защитное исполнение на собственном счёте, если оно входит в утверждённый сценарий | Swap `POST/GET/DELETE /swap/v2/trade/order`; `POST /swap/v1/trade/amend` (5/с); `POST /swap/v1/trade/closePosition` (5/с); `POST /swap/v2/trade/order/test` (5/с UID, IP cost 2). `reduceOnly` и TP/SL зависят от position mode и параметров. Чтение по `clientOrderId` поддерживает recovery LIMIT/MARKET; для условных нужен `orderId`. | В срезе только `GET` деталей ордера. Потребность в write-контракте зависит от доказанной атрибуции или отдельно утверждённого исполнения на собственном счёте. |
 
 `DOCUMENTED` в этом документе не является production-статусом. `ACCESS_REQUIRED`
 присваивается в Gateway только после реализации и тестов при доказанном
@@ -123,28 +147,62 @@ IP-стоимость. Число без окна в OpenAPI нельзя счи
 как успешный, даже при HTTP 200. Оригинальный `raw_json` возвращается без
 пересериализации денежных чисел.
 
-Все пять REST-чтений `bingx-2026-12-18-r7` подтверждены в production
-через Unix IPC: HTTP 200, `code=0`, статус Gateway `OK`, схема пройдена.
+Все пять публичных production REST-чтений и `bingx.vst.market.time`
+подтверждены через Unix IPC на `bingx-2026-12-18-r8`: HTTP 200, `code=0`,
+статус Gateway `OK`, схема пройдена. Часы VST проверены на официальном
+Demo origin, отдельно от production.
 См. [метаданные наблюдений](../exchanges/bingx/live-market-evidence.json).
 В первой проверке BBO дробные цены дали `SCHEMA_MISMATCH`: локальная схема
 добавляла числовую нижнюю границу, для которой валидатор требует точное
 сравнение. После удаления этой недокументированной границы BBO прошёл.
 
-На официальном `open-api-vst.bingx.com` отдельно проверены публичные
-`server/time`, `bookTicker` и V3 `klines` для `BTC-USDT`: HTTP 200, `code=0`,
-в обоих market-ответах пришли данные. Это прямые HTTP-наблюдения среды VST.
-У пяти REST-операций Gateway используется production origin; VST не является
-резервным адресом и пока не подключён к Gateway. Для authenticated account
-monitoring нужны ключи соответствующего окружения и подтверждённая привязка
-к UID; для private WS дополнительно нужен отдельный VST/live цикл listenKey.
-`GET /openApi/v1/account/apiPermissions` описывает права текущего ключа,
-но его пример не содержит UID. `GET /openApi/account/v1/apiKey/query`
-принимает целевой UID и возвращает сведения о ключах; входной UID нельзя
-считать доказательством личности подписавшего запрос. Пример
-`GET /openApi/swap/v3/user/balance` содержит `userId`, но для USDT и USDC
-показывает разные значения: по нему нельзя выводить неизменный UID для
-всех валют. Контракт привязки нужно подтвердить для выбранного продукта,
-account model и среды. Эти API не нужны пяти публичным чтениям.
+Публичные VST `bookTicker` и V3 `klines` для `BTC-USDT` отдельно вернули
+HTTP 200 / `code=0` с данными прямым HTTP; в IPC зарегистрированы только
+часы VST. Origin VST не используется для fallback.
+
+### Signed REST: собственный USDT-M perpetual account
+
+| Окружение и профиль | Операции и доказательство идентичности |
+|---|---|
+| Production, `swap-account` | `bingx.swap.account.{uid,balance,positions,commission-rate,income}` и `bingx.swap.trade.{order-history,open-orders,fill-history,position-history,order-info,margin-mode,leverage,position-mode,all-fill-orders}`. Обязателен grant на `bingx.swap.account.uid`: `GET /openApi/account/v1/uid`, `data.uid` — точное целое, связанное с подписавшим ключом, без UID в запросе. |
+| VST, `swap-account-vst` | `bingx.vst.account.{uid,balance,positions}`, `bingx.vst.trade.open-orders`. Баланс, позиции и открытые ордера явно документируют `currency=VST`. Proof выполняется на VST origin с `bingx.vst.account.uid`: анонимный GET дошёл до `100413` (Missing API Key); успех подписанного чтения UID на VST пока есть только в тестах. |
+
+Proof и чтение требуют совпадения `account_ref`, credential и generation.
+Явный proof всегда запрашивается заново и проверяется до выдачи RAW.
+Данные другого аккаунта, неправильная среда, отсутствующий proof grant и
+несовпадающий UID закрывают доступ. Срез предназначен для собственного
+аккаунта (`master` ссылается на тот же `id`); отдельная проверка иерархии
+master/sub-account не реализована. Нельзя брать клиентский UID как proof из
+`apiKey/query`. Баланс не используется как proof: AI Skills предупреждают,
+что `userId` может быть замаскирован; OpenAPI показывает разные примеры
+для USDT и USDC. Ни в одной среде нет fallback к замаскированному UID
+или к часам и ключу другой среды.
+
+Gateway добавляет `currency=USDT` или `VST` на маршрутах с таким параметром,
+сверяет суффикс `-USDT` там, где передан `symbol`, и не смешивает profiles.
+Position mode — документированное чтение режима всего perpetual-аккаунта.
+Timestamp берётся из часов соответствующей среды. `recvWindow` ограничен
+локально значениями 0–5000 мс. GET передаёт `X-BX-APIKEY` и подписывает
+неэкранированные скалярные параметры в ASCII-порядке HMAC-SHA256 (lowercase
+hex); клиент не передаёт timestamp, ключ или signature. Каждое чтение
+проверяет upstream `code`, response schema и сохраняет исходный RAW. Для
+109429 выключен retry: это отказ конкретного endpoint из-за серии ошибок.
+
+Пределы UID из endpoint-документации применяются к UID независимо от ключа;
+`margin-mode`, `leverage`, `position-mode` — 2/5/2 в секунду соответственно.
+В каждом окружении сохраняется локальный суммарный предел 10 запросов/с
+на IP, включая public reads и UID proof. Бюджеты не вычисляются из
+идентификаторов IP-групп.
+
+`fill-history` требует обе границы и `pageIndex ≥ 1`, `position-history` —
+обе границы, `symbol` и `pageIndex ≥ 0`; максимальный span 7 и 90 суток
+соответственно. Для `order-history` span ≤7 суток при наличии обеих дат,
+для `all-fill-orders` обязательны обе даты, `symbol` и `tradingUnit`.
+Основная карточка `allFillOrders` не объявляет `lastFillId` и `limit`,
+хотя руководство сверки их упоминает. До подтверждения они не отправляются,
+автоматический обход всей 90-дневной истории не гарантирован. Код не считает
+PNL и не проводит сверку состояний после reconnect; только предоставляет
+источники для такой сверки.
 
 ## История, качество и возможности расчёта
 
@@ -227,7 +285,9 @@ credentials остаются в gatewayd.
 Требуется ACL `effect: read`. Проверять и транспортный outcome, и `status`
 в JSON. Для `AsyncStream::subscribe` доступны операция `bingx.swap.ws.depth5`
 с `{"symbol":"BTC-USDT"}` и `read` grant; нужны `subscribed` и `data` как
-отдельные события. Приватные API BingX в текущий список SDK не входят.
+отдельные события. Для signed GET тот же SDK отправляет `Route::call` с
+`account_ref`. Подключение credentials и пример проверки приведены в
+[runbook](owner-acceptance.md#bingx-signed-reads).
 
 Гибрид без приватных web endpoints: оператор запускает/останавливает
 стратегию в UI, а сервис позже сверяет официально доступное состояние
@@ -238,3 +298,47 @@ credentials остаются в gatewayd.
 permissions, правила хранения и обработки ошибок. Пользовательские cookies,
 браузерная автоматизация финансовых операций и обход контроля доступа
 не являются частью предлагаемой инфраструктуры.
+
+## Уточнение у BingX
+
+Официальное [API-руководство](https://bingx.com/en/support/articles/18616918524175)
+направляет в [Help Center → Contact support](https://bingx.com/help).
+Для продукта/договора можно попросить поддержку перенаправить запрос в
+OpenAPI/Strategy Plaza или к команде [API Broker](https://developers.bingx.com/api-docs/?view=broker).
+Запрос подготовлен, не отправлен:
+
+> **Subject: Official Strategy Plaza API for follower analytics and copy management**
+>
+> We are evaluating an integration for a user's own BingX account. Does BingX
+> provide a supported public or partner API for AI Strategy Lab / Strategy
+> Plaza, spot or futures grid (including Infinity Grid), or Futures Martingale?
+> Please distinguish these products from classic leader Copy Trading and from
+> TradingView webhooks or the KOL Create Signal endpoint.
+>
+> For each available product, please provide documented REST/WS or export
+> interfaces, versions and sample responses for:
+>
+> 1. Strategy discovery, immutable strategy/version IDs, configuration, policy
+>    changes, live days, AUM, follower count, investable amounts and status,
+>    including retired strategies.
+> 2. Timestamped live equity/returns, drawdowns, positions and closed trades
+>    with funding, fees, profit share and execution timestamps; please specify
+>    pagination, retention and whether historical point-in-time universes or
+>    licensed export are available.
+> 3. Follower instance IDs and documented joins from each instance/strategy
+>    version to the follower's orders, trades, positions, income and net PnL.
+> 4. Follower-side fixed-ratio start, allocations/adjustments, prevent new
+>    entries, resume, stop, and optional position close, with idempotency,
+>    status/read-back and recovery semantics. Please distinguish stopping
+>    copying from closing existing positions.
+> 5. Eligible account types and regions, API key permissions, partner
+>    onboarding, quotas, sandbox coverage and scope of any agreement.
+>
+> For our separate read-only USDT-M connection, please also confirm whether
+> VST accepts an existing read-only key or requires a separate key,
+> whether `GET /openApi/account/v1/uid` is supported on the VST origin and
+> returns the exact UID associated with the submitted key, whether private
+> listenKey issuance/renewal/revocation is supported in VST and on which
+> origins, and whether `allFillOrders` accepts `lastFillId` and `limit` as
+> described in the reconciliation guide. No trades or subscriptions need to
+> be enabled on our behalf.

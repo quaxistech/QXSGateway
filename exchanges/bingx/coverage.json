@@ -2,8 +2,8 @@
   {
     "id": "bingx.swap.market.time",
     "status": "LIVE_VERIFIED",
-    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
-    "verified_at": "2026-12-10",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
     "reason": "Public USDT-M server time through the standard read ACL and HTTP engine. Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
   },
   {
@@ -16,8 +16,8 @@
   {
     "id": "bingx.swap.market.ticker",
     "status": "LIVE_VERIFIED",
-    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
-    "verified_at": "2026-12-10",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
     "reason": "Public ticker; optional symbol and object/array response variants. Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
   },
   {
@@ -33,5 +33,138 @@
     "source": "https://developers.bingx.com/openapi.json",
     "verified_at": "2026-12-18",
     "reason": "Public OHLCV history for market regime observations; time range and batch size are bounded by the contract. Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.vst.market.time",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Dedicated public signing clock verified through Gateway in official VST; no production fallback."
+  },
+  {
+    "id": "bingx.swap.account.uid",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.account.balance",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.account.positions",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.account.commission-rate",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.account.income",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.trade.order-history",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.trade.open-orders",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.trade.fill-history",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.trade.position-history",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.trade.order-info",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.trade.margin-mode",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.trade.leverage",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.trade.position-mode",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.trade.all-fill-orders",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.vst.account.uid",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.vst.account.balance",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.vst.account.positions",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.vst.trade.open-orders",
+    "status": "READY",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
   }
 ]

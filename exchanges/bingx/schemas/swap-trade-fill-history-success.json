@@ -1,0 +1,93 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "fill_history_orders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "string"
+              },
+              "quoteQty": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "commission": {
+                "type": "string"
+              },
+              "commissionAsset": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "tradeId": {
+                "type": "string"
+              },
+              "filledTime": {
+                "type": "string"
+              },
+              "clientOrderId": {
+                "type": "string"
+              },
+              "realisedPNL": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string"
+              },
+              "positionSide": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol",
+              "tradeId",
+              "orderId",
+              "qty",
+              "price",
+              "commission",
+              "realisedPNL"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fill_history_orders",
+        "total"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

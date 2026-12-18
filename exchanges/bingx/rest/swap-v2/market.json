@@ -25,8 +25,8 @@
     ],
     "retry": "safe_read",
     "pagination": "none",
-    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
-    "verified_at": "2026-12-10"
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
   },
   {
     "id": "bingx.swap.market.contracts",
@@ -107,8 +107,8 @@
     ],
     "retry": "safe_read",
     "pagination": "none",
-    "source": "https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js",
-    "verified_at": "2026-12-10"
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
   },
   {
     "id": "bingx.swap.market.book-ticker",

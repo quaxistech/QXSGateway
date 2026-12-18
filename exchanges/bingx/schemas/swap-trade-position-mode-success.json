@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "integer"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "dualSidePosition": {
+          "enum": [
+            "true",
+            "false",
+            true,
+            false
+          ]
+        }
+      },
+      "required": [
+        "dualSidePosition"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

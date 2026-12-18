@@ -1,6 +1,7 @@
 #include "exchanges/bitget/reviewed_rest.hpp"
 #include "access/service.hpp"
 #include "access/mcp_access.hpp"
+#include "exchanges/bingx/private_rest.hpp"
 #include "exchanges/bitget/private_rest.hpp"
 #include "exchanges/bitget/private_ws.hpp"
 #include "exchanges/bitget/trading_ws.hpp"
@@ -59,6 +60,7 @@ namespace quaxis::gateway::access {
                 "bingx.swap.market.ticker",
                 "bingx.swap.market.book-ticker",
                 "bingx.swap.market.klines",
+                "bingx.vst.market.time",
                 "bybit.v5.market.time",
                 "bybit.v5.market.instruments",
                 "bybit.v5.market.tickers",
@@ -825,9 +827,11 @@ namespace quaxis::gateway::access {
         }catch(...){std::cerr<<"Gateway service failed\n";return 1;}
     }
     int serve(const std::filesystem::path& root,const std::filesystem::path& path,const std::filesystem::path& socket,Settings settings){
+        auto contracts=std::make_shared<PrivateContracts>(*bitget::private_rest_contracts());
+        bingx::register_private_rest(*contracts);
         return serve_with_transports(root,path,socket,ServiceTransports{
             [limits=settings.limits]{ex::PoolOptions pool;pool.response_bytes=response_limit(limits);pool.request_bytes=std::min(pool.request_bytes,limits.request_bytes);pool.connect_timeout=std::min(limits.connect_timeout,60000ms);pool.host_connections=static_cast<long>(std::min(limits.http_per_origin,std::size_t{4}));return ex::make_public_transport(pool);},
-            []{return ex::make_ws_transport();},bitget::private_rest_contracts(),{},std::move(settings),bitget::private_ws_contracts(),bitget::private_ws_sessions(),bitget::trading_ws_reconciliations()});
+            []{return ex::make_ws_transport();},std::move(contracts),{},std::move(settings),bitget::private_ws_contracts(),bitget::private_ws_sessions(),bitget::trading_ws_reconciliations()});
     }
 
 }

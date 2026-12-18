@@ -1,0 +1,170 @@
+[
+  {
+    "id": "bingx.vst.account.uid",
+    "profile": "swap-account-vst",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/account/v1/uid",
+    "auth": "bingx-rest-v1",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "recvWindow",
+        "in": "query"
+      }
+    ],
+    "request_schema": "swap-account-uid-request.json",
+    "response_variants": {
+      "success": "swap-account-uid-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.vst.account.uid",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bingx.vst.account.balance",
+    "profile": "swap-account-vst",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v3/user/balance",
+    "auth": "bingx-rest-v1",
+    "permissions": [
+      "bingx-swap-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "currency",
+        "in": "query"
+      },
+      {
+        "name": "recvWindow",
+        "in": "query"
+      }
+    ],
+    "request_schema": "vst-account-balance-request.json",
+    "response_variants": {
+      "success": "vst-account-balance-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.vst.account.balance",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bingx.vst.account.positions",
+    "profile": "swap-account-vst",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/user/positions",
+    "auth": "bingx-rest-v1",
+    "permissions": [
+      "bingx-swap-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "currency",
+        "in": "query"
+      },
+      {
+        "name": "recvWindow",
+        "in": "query"
+      }
+    ],
+    "request_schema": "vst-account-positions-request.json",
+    "response_variants": {
+      "success": "vst-account-positions-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.vst.account.positions",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bingx.vst.trade.open-orders",
+    "profile": "swap-account-vst",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/trade/openOrders",
+    "auth": "bingx-rest-v1",
+    "permissions": [
+      "bingx-swap-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "currency",
+        "in": "query"
+      },
+      {
+        "name": "type",
+        "in": "query"
+      },
+      {
+        "name": "recvWindow",
+        "in": "query"
+      }
+    ],
+    "request_schema": "vst-trade-open-orders-request.json",
+    "response_variants": {
+      "success": "vst-trade-open-orders-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.vst.trade.open-orders",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
+  }
+]

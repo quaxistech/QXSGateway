@@ -1,0 +1,31 @@
+[
+  {
+    "id": "bingx.vst.market.time",
+    "profile": "swap-vst",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/server/time",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "empty-request.json",
+    "response_variants": {
+      "success": "time-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bingx.swap.time",
+        "scope": "ip",
+        "max": 60,
+        "weight": 1,
+        "window_ms": 60000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
+  }
+]
