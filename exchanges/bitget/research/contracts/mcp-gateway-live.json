@@ -1,0 +1,42 @@
+{
+  "catalog_revision": "bitget-2026-12-18-r26",
+  "date": "2026-12-18",
+  "transport": "gatewayd-unix-ipc",
+  "operations": {
+    "bitget.uta.mcp.search": {
+      "http_status": 200,
+      "delivery": "RESPONSE_RECEIVED",
+      "raw_bytes": 4648,
+      "schema_valid": true,
+      "is_error": false
+    },
+    "bitget.uta.mcp.market.rpi-symbols": {
+      "http_status": 200,
+      "delivery": "RESPONSE_RECEIVED",
+      "raw_bytes": 73126,
+      "schema_valid": true,
+      "is_error": false
+    },
+    "bitget.uta.mcp.market.open-interest": {
+      "http_status": 200,
+      "delivery": "RESPONSE_RECEIVED",
+      "raw_bytes": 532,
+      "schema_valid": true,
+      "is_error": false
+    },
+    "bitget.uta.mcp.market.orderbook": {
+      "http_status": 200,
+      "delivery": "RESPONSE_RECEIVED",
+      "raw_bytes": 802,
+      "schema_valid": true,
+      "is_error": false
+    },
+    "bitget.uta.mcp.market.tickers": {
+      "http_status": 200,
+      "delivery": "RESPONSE_RECEIVED",
+      "raw_bytes": 1110,
+      "schema_valid": true,
+      "is_error": false
+    }
+  }
+}

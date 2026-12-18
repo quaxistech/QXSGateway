@@ -10,6 +10,7 @@
 #include "core/request.hpp"
 #include "core/application.hpp"
 #include "core/admission.hpp"
+#include "exchanges/http_policy.hpp"
 #include "exchanges/registry.hpp"
 #include "execution/http_engine.hpp"
 #include "execution/qxs_http_transport.hpp"
@@ -56,6 +57,8 @@ namespace quaxis::gateway::access {
                 "bingx.swap.market.time",
                 "bingx.swap.market.contracts",
                 "bingx.swap.market.ticker",
+                "bingx.swap.market.book-ticker",
+                "bingx.swap.market.klines",
                 "bybit.v5.market.time",
                 "bybit.v5.market.instruments",
                 "bybit.v5.market.tickers",
@@ -170,7 +173,7 @@ namespace quaxis::gateway::access {
         struct Resolved {OperationIdentity identity;bool enabled=false;};
         std::optional<Resolved> resolve_catalog(const catalog::MultiRevision& s,std::string_view id){
             if(auto r=s.resolve(id))return Resolved{r->operation->identity,rest_ids.contains(id)&&r->operation->auth=="none"&&r->operation->identity.effect==Effect::read&&r->operation->identity.access==Access::public_data};
-            if(auto r=s.resolve_stream(id))return Resolved{r->descriptor->identity,stream_ids.contains(id)&&r->descriptor->identity.access==Access::public_data&&r->descriptor->identity.effect==Effect::read};
+            if(auto r=s.resolve_stream(id))return Resolved{r->descriptor->identity,stream_ids.contains(id)&&r->descriptor->identity.effect==Effect::read};
             if(auto r=s.resolve_rpc(id))return Resolved{r->descriptor->identity,stream_ids.contains(id)&&r->descriptor->identity.access==Access::public_data&&r->descriptor->identity.effect==Effect::read};
             return {};
         }
@@ -179,7 +182,8 @@ namespace quaxis::gateway::access {
                 auto op_time=snapshot->resolve(c.time_operation);if(!op_time||!rest_ids.contains(c.time_operation)||op_time->operation->auth!="none")return std::unexpected(Status::config_error);
                 const auto& id=op_time->operation->identity;
                 if(id.kind!=OperationKind::rest||id.access!=Access::public_data||id.effect!=Effect::read||id.exchange!=c.exchange||id.environment!=c.environment||id.profile!=c.time_profile)return std::unexpected(Status::config_error);
-                auto future=http->submit(c.time_operation,"{}",{"qxg.internal.clock",std::min(ctl.deadline,ex::Clock::now()+std::min(max_timeout,60000ms)),ctl.stop,{},true});
+                auto future=http->submit(c.time_operation,exchanges::server_time_parameters(c.time_operation),
+                    {"qxg.internal.clock",std::min(ctl.deadline,ex::Clock::now()+std::min(max_timeout,60000ms)),ctl.stop,{},true});
                 if(!future)return std::unexpected(future.error());
                 const auto result=future->get();
                 if(result.status!=Status::ok)return std::unexpected(result.status);
@@ -683,7 +687,7 @@ namespace quaxis::gateway::access {
                                 ops.emplace_back(g.operation);continue;
                             }
                             if(op->identity.access==Access::private_account){const auto* contract=trusted_ws(*bundle_.snapshot,g.operation);
-                                if(!contract||!ws_write_supported(*contract)||!ws_binding(op->identity,p->id,g.account_ref))continue;
+                                 if((contract&&!ws_write_supported(*contract))||!ws_binding(op->identity,p->id,g.account_ref))continue;
                                 private_enabled=true;writes|=op->identity.effect!=Effect::read;}
                             ops.emplace_back(g.operation);
                         }
@@ -778,7 +782,8 @@ namespace quaxis::gateway::access {
                 auto lease=application_->resources().acquire({0,0,1024U*1024U+raw->size()});if(!lease){fail(Status::overloaded,request);return;}
                 std::shared_ptr<ex::WsBinding> binding;
                 if(has_ref){auto bound=ws_binding(resolved->identity,c.principal,std::string(ref));if(!bound){fail(bound.error(),request);return;}binding=std::move(*bound);}
-                auto id=trusted_ws(*bundle_.snapshot,operation)?bundle_.ws->trusted(c.principal,operation,*raw,{},std::move(binding)):bundle_.ws->subscribe(c.principal,operation,*raw);if(!id){fail(id.error(),request);return;}
+                auto id=trusted_ws(*bundle_.snapshot,operation)?bundle_.ws->trusted(c.principal,operation,*raw,{},std::move(binding)):
+                    bundle_.ws->subscribe(c.principal,operation,*raw,std::move(binding));if(!id){fail(id.error(),request);return;}
                 try{c.subscriptions.emplace(*id,Subscription{*id,std::string(request),std::string(operation),resolved->identity.catalog_revision,false,{},0,std::move(*lease),std::string(ref),has_ref?policy_:nullptr});}catch(...){(void)bundle_.ws->unsubscribe(c.principal,*id);throw;}
             }
             using ReloadResult=std::expected<std::pair<Policy,std::optional<Bundle>>,Status>;

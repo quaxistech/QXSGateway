@@ -38,7 +38,10 @@
               "interestBase": {
                 "type": "string"
               },
-              "locked": {
+              "loan": {
+              "type": "string"
+            },
+            "locked": {
                 "type": "string"
               },
               "usdValue": {

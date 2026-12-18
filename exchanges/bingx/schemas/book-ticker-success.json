@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "book_ticker": {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string"
+            },
+            "bid_price": {
+              "type": "number"
+            },
+            "bid_qty": {
+              "type": "number"
+            },
+            "ask_price": {
+              "type": "number"
+            },
+            "ask_qty": {
+              "type": "number"
+            },
+            "lastUpdateId": {
+              "type": "integer"
+            },
+            "time": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            }
+          },
+          "required": [
+            "symbol",
+            "bid_price",
+            "bid_qty",
+            "ask_price",
+            "ask_qty",
+            "lastUpdateId",
+            "time"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "book_ticker"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "code",
+    "msg",
+    "data"
+  ],
+  "additionalProperties": true
+}

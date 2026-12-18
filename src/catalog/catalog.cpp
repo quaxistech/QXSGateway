@@ -469,7 +469,8 @@ namespace quaxis::gateway::catalog
                     } else {
                         const auto& pg=object(pagination);
                         fields(pg,{{"kind",F::string},{"request_parameter",F::string},{"response_path",F::array},
-                            {"disabled_when",F::object,false},{"has_more_path",F::array,false},{"cursor_value_type",F::string,false}});
+                            {"disabled_when",F::object,false},{"has_more_path",F::array,false},{"cursor_value_type",F::string,false},
+                            {"null_is_terminal",F::boolean,false}});
                         const auto kind=text(pg,"kind");
                         if(kind!="cursor" && kind!="last_item_cursor" && kind!="min_item_cursor" && kind!="uniform_item_cursor")throw Unsupported{};
                         CursorPagination value{identifier(pg,"request_parameter"),{}};
@@ -477,7 +478,9 @@ namespace quaxis::gateway::catalog
                         value.min_array_item=kind=="min_item_cursor";
                         value.uniform_array_item=kind=="uniform_item_cursor";
                         if(const auto* type=pg.if_contains("cursor_value_type")){
-                            require(kind=="cursor"&&string(*type)=="uint64");value.uint64_value=true;
+                            require(kind=="cursor");
+                            value.value_type=choice<CursorValueType>(string(*type),{{"uint64",CursorValueType::uint64},
+                                {"string_or_uint64",CursorValueType::string_or_uint64}});
                         }
                         pagination_mode=value.last_array_item?PaginationMode::last_item_cursor:
                             value.min_array_item?PaginationMode::min_item_cursor:
@@ -504,6 +507,10 @@ namespace quaxis::gateway::catalog
                             require(kind=="cursor"&&!segments.empty()&&segments.size()<=16);
                             for(const auto& entry:segments){auto segment=string(entry);require(valid_identifier(segment));value.has_more_path.push_back(std::move(segment));}
                             require(value.has_more_path!=value.response_path);
+                        }
+                        if(const auto* null_end=pg.if_contains("null_is_terminal")){
+                            require(kind=="cursor"&&value.value_type==CursorValueType::string&&value.has_more_path.empty());
+                            value.null_is_terminal=null_end->as_bool();
                         }
                         require(effect==Effect::read);
                         cursor=std::move(value);

@@ -8,7 +8,7 @@
       "type": "object",
       "properties": {
         "list": {
-          "type": "array",
+          "type": ["array", "null"],
           "items": {
             "type": "object",
             "properties": {

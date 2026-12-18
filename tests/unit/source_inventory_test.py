@@ -48,7 +48,7 @@ class SourceInventoryTests(unittest.TestCase):
         self.assertIs(manifest["activated"], False)
         self.assertEqual(len(manifest["groups"]), 19)
         self.assertEqual(len(self.groups), 19)
-        self.assertEqual(len(self.records), 342)
+        self.assertEqual(len(self.records), 349)
         paths = {g["file"] for g in manifest["groups"]}
         self.assertEqual(paths, {str(p.relative_to(DATA)) for p in (DATA / "groups").glob("*.json")})
         counts = {g["group"]: g["contracts"] for g in manifest["groups"]}
@@ -59,15 +59,15 @@ class SourceInventoryTests(unittest.TestCase):
         self.assertTrue(all(r["profile"] == "uta-v3" and r["path"].startswith("/api/v3/") and
                             r["state"] == "SOURCE_EXTRACTED_NOT_REVIEWED" and r["executable"] is False
                             for r in self.records))
-        self.assertEqual(len({(r["group"], r["id"]) for r in self.records}), 342)
+        self.assertEqual(len({(r["group"], r["id"]) for r in self.records}), 349)
         self.assertEqual([x["profile"] for x in self.inventory["rest"]], ["uta-v3"])
-        self.assertEqual(self.inventory["source_corpus"]["records"], 342)
+        self.assertEqual(self.inventory["source_corpus"]["records"], 349)
 
     def test_aliases_are_not_silently_removed(self):
         endpoints = defaultdict(set)
         for r in self.records:
             endpoints[(r["method"], r["path"])].add((r["group"], r["id"]))
-        self.assertEqual(len(endpoints), 338)
+        self.assertEqual(len(endpoints), 345)
         duplicate = {key: values for key, values in endpoints.items() if len(values) > 1}
         self.assertEqual(len(duplicate), 4)
         aliases = read(DATA / "aliases.json")
@@ -87,10 +87,10 @@ class SourceInventoryTests(unittest.TestCase):
         actual = {(e["group"], e["id"], e["case"], e["example_index"]) for e in examples}
         self.assertEqual(expected, actual)
         self.assertEqual(len(actual), len(examples))
-        self.assertEqual(len(examples), 386)
-        self.assertEqual(Counter(e["verdict"] for e in examples), {"valid": 350, "invalid": 36})
-        self.assertEqual(sum(len(r["structural_cases"]) for r in self.records), 684)
-        self.assertEqual(self.audit["counts"]["schemas"], 684)
+        self.assertEqual(len(examples), 396)
+        self.assertEqual(Counter(e["verdict"] for e in examples), {"valid": 360, "invalid": 36})
+        self.assertEqual(sum(len(r["structural_cases"]) for r in self.records), 698)
+        self.assertEqual(self.audit["counts"]["schemas"], 698)
         self.assertEqual(len(self.audit["source_example_conflicts"]), 36)
         self.assertEqual(self.audit["schema_errors"], [])
         self.assertIs(self.audit["semantic_approval"], False)
@@ -162,6 +162,54 @@ class SourceInventoryTests(unittest.TestCase):
         excluded = self.protocol_audit["excluded_source_examples"]
         self.assertEqual({e["template_id"] for e in excluded}, {1002, 1003})
         self.assertTrue(all("frame_hex" not in e for e in excluded))
+
+    def test_additional_interfaces_match_catalog_and_audit(self):
+        interface_rows = self.inventory["additional_interfaces"]
+        rows = {r["name"]: r for r in interface_rows}
+        self.assertEqual(len(interface_rows), len(rows))
+        self.assertEqual(set(rows), {"uta-ws-json", "uta-sbe", "agent-hub-mcp", "demo-vip-lo-la"})
+        runtime = read(ROOT / "protocols.json")
+        counts = Counter(r["profile"] for r in runtime["streams"])
+        ws = rows["uta-ws-json"]
+        self.assertEqual(ws["public_live_channels"], counts["uta-ws-public"])
+        self.assertEqual(ws["public_demo_channels"], counts["uta-ws-public-demo"])
+        reviewed = read(DATA / "ws-r21-review.json")["records"]
+        self.assertEqual(ws["public_live_with_data"], 1 + sum(r["evidence"] == "LIVE_VERIFIED" for r in reviewed))
+        self.assertEqual(ws["public_demo_with_data"], counts["uta-ws-public-demo"])
+        self.assertEqual(ws["private_live_acks"], ws["private_live_channels"])
+        self.assertEqual(ws["private_live_with_data"], 2)
+        self.assertEqual(ws["authenticated_reality_channels"], counts["uta-ws-reality"])
+        self.assertEqual(ws["reality_access_denial"]["channels"], counts["uta-ws-reality"])
+        self.assertEqual(ws["reality_access_denial"]["exchange_code"], 30035)
+        self.assertEqual(sum(ws[key] for key in ("public_live_channels", "public_demo_channels",
+                                                "authenticated_reality_channels", "private_live_channels",
+                                                "private_demo_channels")), 43)
+        self.assertEqual((ws["trading_rpc_live"], ws["trading_rpc_demo"]), (6, 6))
+        sbe = rows["uta-sbe"]
+        xml = self.protocol_audit["current_xml"]
+        self.assertEqual(sbe["channels"], [t["name"] for t in xml["templates"]])
+        self.assertEqual(sbe["schema_version"], xml["version"])
+        self.assertEqual(sbe["live_verified_channels"], counts["uta-sbe"])
+        self.assertEqual(sbe["status"], "LIVE_VERIFIED")
+        mcp = rows["agent-hub-mcp"]
+        self.assertEqual(mcp["discovery_version"], read(ROOT / "ai/mcp.json")["confirmed_version"])
+        tools = read(ROOT / "ai/tools.json")
+        self.assertEqual(mcp["reviewed_public_operations"], len(tools["operations"]))
+        live = read(DATA / "mcp-gateway-live.json")
+        self.assertEqual(live["catalog_revision"], tools["catalog_revision"])
+        self.assertEqual(tools["catalog_revision"], read(ROOT / "manifest.json")["revision"])
+        self.assertEqual(live["transport"], "gatewayd-unix-ipc")
+        self.assertEqual(set(live["operations"]), {r["id"] for r in tools["operations"]})
+        self.assertEqual(mcp["live_verified_public_operations"], len(live["operations"]))
+        for result in live["operations"].values():
+            self.assertEqual((result["http_status"], result["delivery"]), (200, "RESPONSE_RECEIVED"))
+            self.assertGreater(result["raw_bytes"], 0)
+            self.assertIs(result["is_error"], False)
+            self.assertIs(result["schema_valid"], True)
+        self.assertIs(mcp["tool_execution_coverage_complete"], False)
+        self.assertEqual(self.inventory["source_corpus"]["live_mcp_tools_verified"],
+                         self.protocol_audit["live_mcp_tools_verified"])
+        self.assertIs(rows["demo-vip-lo-la"]["demo_private_live_verified"], False)
 
 
 if __name__ == "__main__":

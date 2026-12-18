@@ -8,10 +8,10 @@
       "type": "object",
       "properties": {
         "cursor": {
-          "type": "string"
+          "type": ["string", "null"]
         },
         "list": {
-          "type": "array",
+          "type": ["array", "null"],
           "items": {
             "type": "object",
             "properties": {

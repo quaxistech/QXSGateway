@@ -191,9 +191,9 @@
   {
     "id": "bitget.uta.account.custom-collateral-coins",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
-    "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "DOCUMENTED, DISABLED: unsigned live HTTP 400 / 40006 conflicts with official public permission. Separate negative diagnostic; not counted as callable or verified. Not enabled: source/live conflict."
+    "verified_at": "2026-12-17",
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.market.cash-dividend-records",
@@ -290,176 +290,176 @@
     "id": "bitget.uta.account.info",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-13",
-    "status": "ACCESS_REQUIRED",
-    "reason": "Signed account identity and rejection of mismatched UID/master verified offline by gateway.bitget_private. Live requires a Bitget UTA API key."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.settings",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.deduct-info",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.delta-info",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.assets",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "ACCESS_REQUIRED",
-    "reason": "Signed assets read, response schema, UID binding and permission refusal verified offline by gateway.bitget_private. Live requires a UTA management read key."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.fee-rate",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.funding-assets",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "ACCESS_REQUIRED",
-    "reason": "Signed funding assets read and same-key UID proof reuse verified offline by gateway.bitget_private. Live requires a UTA management read key."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.collateral-type",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.max-transferable",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.max-withdrawal",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.convert-records",
     "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.max-borrowable",
     "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "ACCESS_REQUIRED",
+    "reason": "Reviewed offline request and response contract; signed Gateway call returned HTTP 400 / 25657. The key's account uses a different repayment mode; Bitget requires manual repayment for this read."
   },
   {
     "id": "bitget.uta.account.payment-coins",
     "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.repayable-coins",
     "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.all-fee-rate",
     "source": "https://www.bitget.com/docs/catalog/account/risk-position",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.eligible-discount-rate",
     "source": "https://www.bitget.com/docs/catalog/account/risk-position",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.eligible-loan-info",
     "source": "https://www.bitget.com/docs/catalog/account/risk-position",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.eligible-margin-tier",
     "source": "https://www.bitget.com/docs/catalog/account/risk-position",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.eligible-symbols",
     "source": "https://www.bitget.com/docs/catalog/account/risk-position",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.small-assets",
     "source": "https://www.bitget.com/docs/catalog/account/small-assets",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.trade.order-info",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: source reviewed, UID and permission verification enforced, descriptor/schemas/wire tests complete; authenticated live access not tested."
   },
   {
     "id": "bitget.uta.trade.fills",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.trade.history-orders",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.trade.loan-data",
     "source": "https://www.bitget.com/docs/catalog/trading/position-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.market.interest-rate-history",
     "source": "https://www.bitget.com/docs/catalog/market/trading-risk-rules",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source GET candidate; signed read, UID and permission verification required; authenticated live access not tested. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.reality.company-overview",
@@ -549,1911 +549,1960 @@
     "id": "bitget.uta.account.financial-records",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.funding-financial-records",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.deposit-records",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.withdrawal-records",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.user.sub-list",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.trade.unfilled-orders",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.position.current-position",
     "source": "https://www.bitget.com/docs/catalog/trading/position-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.position.history-position",
     "source": "https://www.bitget.com/docs/catalog/trading/position-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.position.adl-rank",
     "source": "https://www.bitget.com/docs/catalog/trading/position-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.copy.copy-max-transferable",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: exact ACL, account proof and descriptor/schemas/wire tests complete; no private live evidence."
   },
   {
     "id": "bitget.uta.copy.copy-profit-details",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: exact ACL, account proof and descriptor/schemas/wire tests complete; no private live evidence."
   },
   {
     "id": "bitget.uta.copy.copy-settings",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: exact ACL, account proof and descriptor/schemas/wire tests complete; no private live evidence."
   },
   {
     "id": "bitget.uta.copy.copy-transfer-record",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: exact ACL, account proof and descriptor/schemas/wire tests complete; no private live evidence."
   },
   {
     "id": "bitget.uta.copy.current-copy",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: exact ACL, account proof and descriptor/schemas/wire tests complete; no private live evidence."
   },
   {
     "id": "bitget.uta.copy.current-positions",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: exact ACL, account proof and descriptor/schemas/wire tests complete; no private live evidence."
   },
   {
     "id": "bitget.uta.copy.current-tpsl-orders",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: exact ACL, account proof and descriptor/schemas/wire tests complete; no private live evidence."
   },
   {
     "id": "bitget.uta.copy.tpsl-order-history",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; no private live evidence; exact ACL and account proof required. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: exact ACL, account proof and descriptor/schemas/wire tests complete; no private live evidence."
   },
   {
     "id": "bitget.uta.account.pre-set-leverage",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.account.sub-transfer-record",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.sub-deposit-records",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.account.transferable-coins",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.user.sub-api-list",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.account.sub-unified-assets",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.convert.small-assets-history",
     "source": "https://www.bitget.com/docs/catalog/account/small-assets",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.user.rate-limit-quota",
     "source": "https://www.bitget.com/docs/catalog/account/rate-limit-quota",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.bot-detail",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.list-details",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.neutral-bot-detail",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.neutral-list-details",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.history-strategy-orders",
     "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.trade.strategy-sub-orders",
     "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.unfilled-strategy-orders",
     "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.account.move-position-history",
     "source": "https://www.bitget.com/docs/catalog/trading/position-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.loan.borrow-history",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.loan.borrow-ongoing",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.loan.coins",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.loan.debts",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.loan.interest",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.loan.reduces",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.loan.pledge-rate-history",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.loan.repay-history",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans/crypto-loans",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.cashplus.history-orders",
     "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.cashplus.positions",
     "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.cashplus.redeem-info",
     "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.cashplus.redeem-result",
     "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.cashplus.subscribe-info",
     "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.cashplus.subscribe-result",
     "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.elite-assets",
     "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.elite-product",
     "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.elite-records",
     "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.elite-subscribe-info",
     "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.elite-subscribe-result",
     "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.elite-redeem-info",
     "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.ins-loan.loan-order",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.ins-loan.ensure-coins-convert",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.ins-loan.product-infos",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.ins-loan.repaid-history",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.ins-loan.risk-unit",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.ins-loan.symbols",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.custody.assets",
     "source": "https://www.bitget.com/docs/catalog/custody/custody",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.custody.binding-info",
     "source": "https://www.bitget.com/docs/catalog/custody/custody",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.custody.delegated-records",
     "source": "https://www.bitget.com/docs/catalog/custody/custody",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.custody.settlement-records",
     "source": "https://www.bitget.com/docs/catalog/custody/custody",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.account.reality-fills",
     "source": "https://www.bitget.com/docs/catalog/reality/market-data",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "ACCESS_REQUIRED",
+    "reason": "Reviewed offline request and response contract; signed Gateway call returned HTTP 400 / 40025. Bitget rejected this Reality read for the calling account."
   },
   {
     "id": "bitget.uta.account.reality-orderbook",
     "source": "https://www.bitget.com/docs/catalog/reality/market-data",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "ACCESS_REQUIRED",
+    "reason": "Reviewed offline request and response contract; signed Gateway call returned HTTP 400 / 40025. Bitget rejected this Reality read for the calling account."
   },
   {
     "id": "bitget.uta.account.reality-orderbook-segmented",
     "source": "https://www.bitget.com/docs/catalog/reality/market-data",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "ACCESS_REQUIRED",
+    "reason": "Reviewed offline request and response contract; signed Gateway call returned HTTP 400 / 40025. Bitget rejected this Reality read for the calling account."
   },
   {
     "id": "bitget.uta.account.stp-groups",
     "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.cfd.account.instruments",
     "source": "https://www.bitget.com/docs/catalog/cfd-account/cfd-account",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.cfd.market.history-candlestick",
     "source": "https://www.bitget.com/docs/catalog/cfd-market/cfd-market",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.cfd.market.tickers",
     "source": "https://www.bitget.com/docs/catalog/cfd-market/cfd-market",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.cfd.trade.current-positions",
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.cfd.trade.history-order",
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.cfd.trade.unfilled-order",
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed signed GET candidate; local explicit ACL, verified account proof and provider eligibility; private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready signed GET: local explicit ACL, account proof and provider eligibility enforced; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.account.switch-status",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.account.open-interest-limit",
     "source": "https://www.bitget.com/docs/catalog/account/risk-position",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.cfd.account.financial-records",
     "source": "https://www.bitget.com/docs/catalog/cfd-account/cfd-account",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.cfd.account.fund-detail",
     "source": "https://www.bitget.com/docs/catalog/cfd-account/cfd-account",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.cfd.account.transfer-records",
     "source": "https://www.bitget.com/docs/catalog/cfd-account/cfd-account",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.current-follower",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.history-follower",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.max-transferable",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.portfolio-overview",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.position-summary",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.profit-details",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.profit-summary",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.trading-pairs",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.transfer-record",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/public-private",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.savings.account",
     "source": "https://www.bitget.com/docs/catalog/earn/savings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.savings.assets",
     "source": "https://www.bitget.com/docs/catalog/earn/savings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.savings.product",
     "source": "https://www.bitget.com/docs/catalog/earn/savings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.savings.records",
     "source": "https://www.bitget.com/docs/catalog/earn/savings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.savings.redeem-result",
     "source": "https://www.bitget.com/docs/catalog/earn/savings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.savings.subscribe-info",
     "source": "https://www.bitget.com/docs/catalog/earn/savings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.savings.subscribe-result",
     "source": "https://www.bitget.com/docs/catalog/earn/savings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.sharkfin.account",
     "source": "https://www.bitget.com/docs/catalog/earn/sharkfin",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.earn.sharkfin.assets",
     "source": "https://www.bitget.com/docs/catalog/earn/sharkfin",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.sharkfin.product",
     "source": "https://www.bitget.com/docs/catalog/earn/sharkfin",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.sharkfin.records",
     "source": "https://www.bitget.com/docs/catalog/earn/sharkfin",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.sharkfin.subscribe-info",
     "source": "https://www.bitget.com/docs/catalog/earn/sharkfin",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.earn.sharkfin.subscribe-result",
     "source": "https://www.bitget.com/docs/catalog/earn/sharkfin",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.ins-loan.ltv-convert",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.ins-loan.max-transferable",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.ins-loan.transfered",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan/loan",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
   },
   {
     "id": "bitget.uta.trade.cancel-order",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.place-order",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract and mock execution only; live private evidence absent. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, mock execution and contract tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.affiliate.customer-asset",
     "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.affiliate.customer-commission",
     "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.affiliate.customer-deposit",
     "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.affiliate.customer-kyc-result",
     "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.affiliate.customer-list",
     "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.affiliate.customer-trade-volume",
     "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.affiliate.sub-affiliate-commission",
     "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.affiliate.sub-affiliate-info",
     "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.affiliate.sub-customer-list",
     "source": "https://www.bitget.com/docs/catalog/affiliate/affiliate",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.broker.all-sub-deposit-withdrawal",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.broker.commission",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.broker.order-commission",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.broker.rebate-info",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.broker.subaccount-email",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.broker.sub-list",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.broker.total-commission",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.broker.trade-volume",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.balance",
     "source": "https://www.bitget.com/docs/catalog/p2p/common",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.ad-info",
     "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.ad-limit",
     "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.ad-list",
     "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.exchange-rate",
     "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.my-ads",
     "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.all-orders",
     "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.order-info",
     "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.pending-orders",
     "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.currencies",
     "source": "https://www.bitget.com/docs/catalog/p2p/user-info",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.pay-method",
     "source": "https://www.bitget.com/docs/catalog/p2p/user-info",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.p2p.user-info",
     "source": "https://www.bitget.com/docs/catalog/p2p/user-info",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.validate",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.validate-neutral",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.account.max-open-available",
     "source": "https://www.bitget.com/docs/catalog/trading/position-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed candidate; offline contract only; live private evidence and specialized entitlement not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas and wire tests complete; specialized entitlement enforced upstream; live private access not verified."
   },
   {
     "id": "bitget.uta.trade.place-batch",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Offline contract reviewed; private upstream verification pending. No stage acceptance. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, wire and contract tests complete; private live access not verified."
   },
   {
     "id": "bitget.uta.trade.cancel-batch",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Offline contract reviewed; private upstream verification pending. No stage acceptance. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, wire and contract tests complete; private live access not verified."
   },
   {
     "id": "bitget.uta.p2p.fee-simulate",
     "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Offline contract reviewed; private upstream verification pending. No stage acceptance. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, wire and contract tests complete; private live access not verified."
   },
   {
     "id": "bitget.uta.stockplus.asset.account",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.asset.cash-flow",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.asset.stock-position",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.asset.transfer-records",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.option-chain-info",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/options-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.option-expiry-date",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/options-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.option-quote",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/options-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.option-volume",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/options-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.trade.max-purchase",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.trade.history-executions",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.trade.history-orders",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.trade.order-detail",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.trade.today-executions",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.trade.today-orders",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.candlestick",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.depth",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.history-candlestick",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.intraday",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.quote",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.static",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.stockplus.market.trade",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/stock-quotes",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Stock+ signed read candidate; explicit ACL and account identity required, product entitlement enforced upstream. Private live not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready Stock+ signed GET: explicit ACL and account identity enforced, product entitlement enforced upstream; descriptor/schemas/wire tests complete; live private access not verified."
   },
   {
     "id": "bitget.uta.account.transfer",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "r15 private candidate, offline tested; live permission and provider behavior not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, wire and permission tests complete; live permission and provider behavior not verified."
   },
   {
     "id": "bitget.uta.account.sub-transfer",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "r15 private candidate, offline tested; live permission and provider behavior not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, wire and permission tests complete; live permission and provider behavior not verified."
   },
   {
     "id": "bitget.uta.account.set-hold-mode",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "r15 private candidate, offline tested; live permission and provider behavior not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, wire and permission tests complete; live permission and provider behavior not verified."
   },
   {
     "id": "bitget.uta.account.set-repay-mode",
     "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "r15 private candidate, offline tested; live permission and provider behavior not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, wire and permission tests complete; live permission and provider behavior not verified."
   },
   {
     "id": "bitget.uta.account.switch-deduct",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "r15 private candidate, offline tested; live permission and provider behavior not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, wire and permission tests complete; live permission and provider behavior not verified."
   },
   {
     "id": "bitget.uta.account.withdraw-address",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "r15 private candidate, offline tested; live permission and provider behavior not verified. Existing r15 execution registration does not establish full review or live access."
+    "status": "READY",
+    "reason": "Ready offline contract: descriptor/hook, schemas, wire and permission tests complete; live permission and provider behavior not verified."
   },
   {
     "id": "bitget.uta.trade.grid.add-investment",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; grid has no client command ID, bot detail describes current state, close is shared by regular/neutral grids; no automatic terminal attribution; live access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.close-bot",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; grid has no client command ID, bot detail describes current state, close is shared by regular/neutral grids; no automatic terminal attribution; live access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.create-bot",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; grid has no client command ID, bot detail describes current state, close is shared by regular/neutral grids; no automatic terminal attribution; live access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.create-neutral-bot",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; grid has no client command ID, bot detail describes current state, close is shared by regular/neutral grids; no automatic terminal attribution; live access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.modify-bot",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; grid has no client command ID, bot detail describes current state, close is shared by regular/neutral grids; no automatic terminal attribution; live access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.modify-grid-interval",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; grid has no client command ID, bot detail describes current state, close is shared by regular/neutral grids; no automatic terminal attribution; live access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.modify-neutral-bot",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; grid has no client command ID, bot detail describes current state, close is shared by regular/neutral grids; no automatic terminal attribution; live access not verified."
   },
   {
     "id": "bitget.uta.trade.grid.modify-neutral-grid-interval",
     "source": "https://www.bitget.com/docs/catalog/trading/grid-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Grid has no client command ID; bot detail describes current state, not the causal mutation. Close is shared by regular/neutral grids; no automatic terminal attribution."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; grid has no client command ID, bot detail describes current state, close is shared by regular/neutral grids; no automatic terminal attribution; live access not verified."
   },
   {
     "id": "bitget.uta.trade.cancel-symbol-order",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Bulk command has no immutable set of upstream orders or client command ID; ACK list is evidence only."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; bulk command has no immutable set of upstream orders or client command ID, ACK list is evidence only; live access not verified."
   },
   {
     "id": "bitget.uta.trade.close-positions",
     "source": "https://www.bitget.com/docs/catalog/trading/position-management",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Market close generates orders without a client command ID; current position may change independently. Source list type contradicts official object-array example; reviewed object-array variant."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; market close generates orders without a client command ID, current position may change independently; source list type contradicts official object-array example, reviewed object-array variant; live access not verified."
   },
   {
     "id": "bitget.uta.trade.countdown-cancel-all",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Provider requires BD entitlement; caller must explicitly invoke each heartbeat with a fresh command ID. No automatic heartbeat or replay."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; provider requires BD entitlement, caller must explicitly invoke each heartbeat with a fresh command ID; no automatic heartbeat or replay; live access not verified."
   },
   {
     "id": "bitget.uta.account.set-margin",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No mutation ID; balance or margin cannot establish causation."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; no mutation ID, balance or margin cannot establish causation; live access not verified."
   },
   {
     "id": "bitget.uta.account.borrow",
     "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. Stable custom borrow clientOid; no UTA borrow lookup by this ID is documented in baseline or current margin page."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; stable custom borrow clientOid, no UTA borrow lookup by this ID is documented; live access not verified."
   },
   {
     "id": "bitget.uta.account.repay",
     "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No mutation ID; result and repayAmount are acknowledgement, not causal evidence after loss/restart."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; no mutation ID, result and repayAmount are acknowledgement, not causal evidence after loss/restart; live access not verified."
   },
   {
     "id": "bitget.uta.account.deposit-account",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed external reconciliation candidate; offline contract and journal tests; private live/entitlement unverified. No separate read-back of permanent deposit routing; do not call deposit-address to infer the outcome."
+    "status": "READY",
+    "reason": "Ready offline external-reconciliation contract: descriptor/hook, schemas and journal tests complete; no separate read-back of permanent deposit routing, do not call deposit-address to infer the outcome; live access not verified."
   },
   {
     "id": "bitget.uta.cfd.account.transfer",
     "source": "https://www.bitget.com/docs/catalog/cfd-account/cfd-account",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Explicit same-UID internal product transfer only, no target UID or withdrawal address. No pre-dispatch correlated identifier; return schema-validated ACK only to original authorized principal, never replay; external reconciliation."
+    "status": "READY",
+    "reason": "Ready offline internal-transfer contract: same-UID only, no target UID or withdrawal address; schema-validated ACK returned only to the original authorized principal, no replay; external reconciliation; live access not verified."
   },
   {
     "id": "bitget.uta.cfd.trade.cancel-all",
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.cfd.trade.cancel-order",
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.cfd.trade.close-all-positions",
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.cfd.trade.close-positions",
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.cfd.trade.modify-order",
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.cfd.trade.place-order",
     "source": "https://www.bitget.com/docs/catalog/cfd-trade/cfd-trade",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.copy.futures.cancel-tpsl",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.copy.futures.close-all",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.copy.futures.close-positions",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.copy.futures.copy-transfer",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Explicit same-UID internal product transfer only, no target UID or withdrawal address. No pre-dispatch correlated identifier; return schema-validated ACK only to original authorized principal, never replay; external reconciliation."
+    "status": "READY",
+    "reason": "Ready offline internal-transfer contract: same-UID only, no target UID or withdrawal address; schema-validated ACK returned only to the original authorized principal, no replay; external reconciliation; live access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.follower-settings",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target. The exact create-copy grant includes documented automatic allocation from the caller account; separate transfer commands require transfer grant."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, the exact create-copy grant includes automatic allocation from the caller account; separate transfer commands require transfer grant."
   },
   {
     "id": "bitget.uta.copy.futures.modify-follower-settings",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.copy.futures.modify-tpsl",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.copy.futures.place-tpsl",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.copy.futures.transfer",
     "source": "https://www.bitget.com/docs/catalog/copy-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Explicit same-UID internal product transfer only, no target UID or withdrawal address. No pre-dispatch correlated identifier; return schema-validated ACK only to original authorized principal, never replay; external reconciliation."
+    "status": "READY",
+    "reason": "Ready offline internal-transfer contract: same-UID only, no target UID or withdrawal address; schema-validated ACK returned only to the original authorized principal, no replay; external reconciliation; live access not verified."
   },
   {
     "id": "bitget.uta.copy.futures.unfollow",
     "source": "https://www.bitget.com/docs/catalog/copy-trading/follower",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target. Structured catalog instant_close vs legacy UTA market_close; explicit immediate-close token not accepted until provider confirmation. Common follow_close and omission accepted."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope; structured catalog instant_close vs legacy UTA market_close, common follow_close and omission accepted."
   },
   {
     "id": "bitget.uta.loan.borrow",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.loan.repay",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.loan.revise-pledge",
     "source": "https://www.bitget.com/docs/catalog/crypto-loans",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "No client correlation ID in documented request; provider ACK is not durable terminal evidence. Same-UID scope; no automatic replay or cross-UID target."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed wire, schemas and tests; documented request has no client correlation ID, provider ACK is not durable terminal evidence; same-UID scope, no automatic replay or cross-UID target."
   },
   {
     "id": "bitget.uta.account.set-leverage",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.account.adjust-account-mode",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.account.set-collateral-type",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.convert.small-assets-trade",
     "source": "https://www.bitget.com/docs/catalog/account/small-assets",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.user.create-sub",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.user.create-custody-sub",
     "source": "https://www.bitget.com/docs/catalog/custody/custody",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.account.create-stp-groups",
     "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.user.delete-sub",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.user.freeze-sub",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.account.add-groups-members",
     "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.account.remove-groups-members",
     "source": "https://www.bitget.com/docs/catalog/stp-group/uta-account-stp-group",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.user.set-rate-limit-quota",
     "source": "https://www.bitget.com/docs/catalog/account/rate-limit-quota",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.earn.cashplus.redeem",
     "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.earn.elite-subscribe",
     "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.earn.elite-redeem",
     "source": "https://www.bitget.com/docs/catalog/earn/onchain-earn",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.earn.savings.redeem",
     "source": "https://www.bitget.com/docs/catalog/earn/savings",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.earn.savings.subscribe",
     "source": "https://www.bitget.com/docs/catalog/earn/savings",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.earn.sharkfin.subscribe",
     "source": "https://www.bitget.com/docs/catalog/earn/sharkfin",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.trade.modify-order",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.trade.batch-modify-order",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.trade.cancel-strategy-order",
     "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.trade.modify-strategy-order",
     "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.stockplus.asset.transfer",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/assets",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.stockplus.trade.place-order",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.stockplus.trade.modify-order",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.stockplus.trade.cancel-order",
     "source": "https://www.bitget.com/docs/catalog/stock-plus/orders",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.account.sub-master-transfer",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.account.move-positions",
     "source": "https://www.bitget.com/docs/catalog/trading/position-management",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.earn.cashplus.subscribe",
     "source": "https://www.bitget.com/docs/catalog/earn/cashplus",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.trade.place-reality-order",
     "source": "https://www.bitget.com/docs/catalog/reality/trading",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.trade.cancel-reality-order",
     "source": "https://www.bitget.com/docs/catalog/reality/trading",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.trade.place-strategy-order",
     "source": "https://www.bitget.com/docs/catalog/trading/strategy-trading",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.broker.create-sub",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.broker.modify-sub",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.broker.modify-subaccount-email",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.broker.sub-deposit-address",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.ins-loan.bind-uid",
     "source": "https://www.bitget.com/docs/catalog/institutional-loan",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.account.deposit-address",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed GET may generate address/invoice. Local admin effect, durable command and no retry; no live private evidence."
+    "status": "READY",
+    "reason": "Ready offline GET contract: address/invoice generation, local admin effect, durable command and no-retry policy tested; no private live evidence."
   },
   {
     "id": "bitget.uta.account.sub-deposit-address",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed GET may generate address/invoice. Local admin effect, durable command and no retry; no live private evidence."
+    "status": "READY",
+    "reason": "Ready offline GET contract: address/invoice generation, local admin effect, durable command and no-retry policy tested; no private live evidence."
   },
   {
     "id": "bitget.uta.account.cancel-withdrawal",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.account.withdrawal",
     "source": "https://www.bitget.com/docs/catalog/account/deposit-withdrawal",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.broker.sub-withdrawal",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Reviewed source, exact wire and local policy; external reconciliation, no private live evidence."
+    "status": "READY",
+    "reason": "Ready offline contract: reviewed source, exact wire, descriptor/hook, schemas and tests; external reconciliation required; no private live evidence."
   },
   {
     "id": "bitget.uta.user.sub-account.agent-create",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+    "status": "READY",
+    "reason": "Ready offline credential contract: local explicit grant, child/key SHA-256 ACL and no-retry policy tested; secret response only on first authorized delivery; provider entitlement not inferred; live access not verified."
   },
   {
     "id": "bitget.uta.user.create-sub-api",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+    "status": "READY",
+    "reason": "Ready offline credential contract: local explicit grant, child/key SHA-256 ACL and no-retry policy tested; secret response only on first authorized delivery; provider entitlement not inferred; live access not verified."
   },
   {
     "id": "bitget.uta.user.delete-sub-api",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+    "status": "READY",
+    "reason": "Ready offline credential contract: local explicit grant, child/key SHA-256 ACL and no-retry policy tested; secret response only on first authorized delivery; provider entitlement not inferred; live access not verified."
   },
   {
     "id": "bitget.uta.user.update-sub-api",
     "source": "https://www.bitget.com/docs/catalog/account/sub-accounts",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+    "status": "READY",
+    "reason": "Ready offline credential contract: local explicit grant, child/key SHA-256 ACL and no-retry policy tested; secret response only on first authorized delivery; provider entitlement not inferred; live access not verified."
   },
   {
     "id": "bitget.uta.broker.create-sub-apikey",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+    "status": "READY",
+    "reason": "Ready offline credential contract: local explicit grant, child/key SHA-256 ACL and no-retry policy tested; secret response only on first authorized delivery; provider entitlement not inferred; live access not verified."
   },
   {
     "id": "bitget.uta.broker.delete-sub-apikey",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+    "status": "READY",
+    "reason": "Ready offline credential contract: local explicit grant, child/key SHA-256 ACL and no-retry policy tested; secret response only on first authorized delivery; provider entitlement not inferred; live access not verified."
   },
   {
     "id": "bitget.uta.broker.query-sub-apikey",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+    "status": "READY",
+    "reason": "Ready offline credential contract: local explicit grant, child/key SHA-256 ACL and no-retry policy tested; secret response only on first authorized delivery; provider entitlement not inferred; live access not verified."
   },
   {
     "id": "bitget.uta.broker.modify-sub-apikey",
     "source": "https://www.bitget.com/docs/catalog/broker/broker",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+    "status": "READY",
+    "reason": "Ready offline credential contract: local explicit grant, child/key SHA-256 ACL and no-retry policy tested; secret response only on first authorized delivery; provider entitlement not inferred; live access not verified."
   },
   {
     "id": "bitget.uta.user.create-custody-sub-api",
     "source": "https://www.bitget.com/docs/catalog/custody/custody",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Local administrator and credential effect; child/key SHA-256 ACL; secret response only first authorized delivery."
+    "status": "READY",
+    "reason": "Ready offline credential contract: local explicit grant, child/key SHA-256 ACL and no-retry policy tested; secret response only on first authorized delivery; provider entitlement not inferred; live access not verified."
   },
   {
     "id": "bitget.uta.p2p.ad-create",
     "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+    "status": "READY",
+    "reason": "Ready offline P2P contract: local explicit grant, official query wire and no-retry policy tested; array encoding JSON query validated offline; provider checks entitlement; live access not verified."
   },
   {
     "id": "bitget.uta.p2p.ad-operate",
     "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+    "status": "READY",
+    "reason": "Ready offline P2P contract: local explicit grant, official query wire and no-retry policy tested; array encoding JSON query validated offline; provider checks entitlement; live access not verified."
   },
   {
     "id": "bitget.uta.p2p.ad-update",
     "source": "https://www.bitget.com/docs/catalog/p2p/ad-management",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+    "status": "READY",
+    "reason": "Ready offline P2P contract: local explicit grant, official query wire and no-retry policy tested; array encoding JSON query validated offline; provider checks entitlement; live access not verified."
   },
   {
     "id": "bitget.uta.p2p.order-pay",
     "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+    "status": "READY",
+    "reason": "Ready offline P2P contract: local explicit grant, official query wire and no-retry policy tested; array encoding JSON query validated offline; provider checks entitlement; live access not verified."
   },
   {
     "id": "bitget.uta.p2p.order-release",
     "source": "https://www.bitget.com/docs/catalog/p2p/order-management",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Local explicit grant; provider entitlement not inferred. No retry; ACK not terminal. Official query wire; P2P permission label not machine claim, provider checks entitlement. Array encoding JSON query (not live confirmed)."
+    "status": "READY",
+    "reason": "Ready offline P2P contract: local explicit grant, official query wire and no-retry policy tested; array encoding JSON query validated offline; provider checks entitlement; live access not verified."
   },
   {
     "id": "bitget.uta.tax.records",
     "source": "https://www.bitget.com/docs/catalog/tax/tax-records",
     "verified_at": "2026-12-15",
-    "status": "DOCUMENTED",
-    "reason": "Dedicated tax key and account binding proof; no fallback to trading keys."
+    "status": "READY",
+    "reason": "Ready offline tax read: dedicated tax_only credential and account binding proof tested; no fallback to trading keys; live access not verified."
   },
   {
     "id": "bitget.uta.demo.account.assets",
     "source": "https://www.bitget.com/docs/catalog/account/assets-balance",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Signed Demo read, paptrading header, same-environment proof and isolation verified with a seeded offline clock. Demo clock refresh is unresolved: unsigned market/time with paptrading returned HTTP 404 / 40404."
+    "status": "READY",
+    "reason": "Ready offline Demo read: paptrading header, same-environment proof and isolation tested; Demo clock refresh uses bitget.uta.demo.market.instruments headers; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.account.info",
     "source": "https://www.bitget.com/docs/catalog/account/account-settings",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Signed Demo account proof, paptrading header and isolation verified with a seeded offline clock. Demo clock refresh is unresolved: unsigned market/time with paptrading returned HTTP 404 / 40404."
+    "status": "READY",
+    "reason": "Ready offline Demo read: account proof, paptrading header and isolation tested; Demo clock refresh uses bitget.uta.demo.market.instruments headers; signed Demo live access not verified without a Demo key."
   },
   {
-    "id": "bitget.uta.demo.market.time",
-    "source": "https://www.bitget.com/docs/catalog/market/market-data",
+    "id": "bitget.uta.demo.market.instruments",
+    "source": "https://www.bitget.com/docs/catalog/market-market-data/market-instruments",
     "verified_at": "2026-12-10",
-    "status": "DOCUMENTED",
-    "reason": "Unsigned GET /api/v3/market/time with paptrading: 1 returned HTTP 404 / 40404. No live Demo clock source confirmed."
+    "status": "LIVE_VERIFIED",
+    "reason": "Demo REST reference and gatewayd live probe confirmed paptrading: 1, HTTP 200 / 00000 and both server timing headers. Demo /market/time returned 404 / 40404."
   },
   {
     "id": "bitget.uta.demo.position.current-position",
     "source": "https://www.bitget.com/docs/catalog/trading/position-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.batch-modify-order",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.cancel-batch",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.cancel-order",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.fills",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.history-orders",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.modify-order",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-14",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.order-info",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.place-batch",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.place-order",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
   },
   {
     "id": "bitget.uta.demo.trade.unfilled-orders",
     "source": "https://www.bitget.com/docs/catalog/trading/order-management",
     "verified_at": "2026-12-13",
-    "status": "DOCUMENTED",
-    "reason": "Demo environment: official paptrading header and separate credential, offline review only; provider-specific availability not live verified."
+    "status": "READY",
+    "reason": "Ready Demo contract: official paptrading header, separate credential, isolation and offline tests complete; signed Demo live access not verified without a Demo key."
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.borrow",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "status": "READY",
+    "reason": "Reviewed fixed-loan command without clientOid; offline contract with external reconciliation."
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.history-orders",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.max-renewable",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "status": "READY",
+    "reason": "Reviewed signed fixed-loan read; exact wire, UID quota and response contract tested offline."
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.orders",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "status": "LIVE_VERIFIED",
+    "reason": "Signed GET through gatewayd Unix IPC with read-only grants; same-key UID proof and HTTP 200 / 00000 success schema verified."
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.rates",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "status": "ACCESS_REQUIRED",
+    "reason": "Reviewed signed read returned HTTP 400 / 25657 through gatewayd. Bitget requires manual repayment for this read."
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.renew",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "status": "READY",
+    "reason": "Reviewed fixed-loan command without clientOid; offline contract with external reconciliation."
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.repay",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "status": "READY",
+    "reason": "Reviewed fixed-loan command without clientOid; offline contract with external reconciliation."
   }
 ]

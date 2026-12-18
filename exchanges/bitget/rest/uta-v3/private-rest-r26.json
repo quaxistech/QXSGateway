@@ -1,0 +1,332 @@
+[
+  {
+    "id": "bitget.uta.account.fixed-loan.borrow",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/account/fixed-loan/borrow",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "autoToFloating",
+        "in": "body"
+      },
+      {
+        "name": "coin",
+        "in": "body"
+      },
+      {
+        "name": "term",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-account-fixed-loan-borrow-request.json",
+    "response_variants": {
+      "success": "private-account-fixed-loan-borrow-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.fixed-loan.borrow",
+        "scope": "uid",
+        "max": 2,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.history-orders",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/fixed-loan/history-orders",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "coin",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-fixed-loan-history-orders-request.json",
+    "response_variants": {
+      "success": "private-account-fixed-loan-history-orders-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.fixed-loan.history-orders",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "data",
+        "cursor"
+      ]
+    },
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.max-renewable",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/fixed-loan/max-renewable",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-fixed-loan-max-renewable-request.json",
+    "response_variants": {
+      "success": "private-account-fixed-loan-max-renewable-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.fixed-loan.max-renewable",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.orders",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/fixed-loan/orders",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "coin",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-fixed-loan-orders-request.json",
+    "response_variants": {
+      "success": "private-account-fixed-loan-orders-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.fixed-loan.orders",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.rates",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/api/v3/account/fixed-loan/rates",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_mgt"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      },
+      {
+        "name": "term",
+        "in": "query"
+      }
+    ],
+    "request_schema": "private-account-fixed-loan-rates-request.json",
+    "response_variants": {
+      "success": "private-account-fixed-loan-rates-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.fixed-loan.rates",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.renew",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/account/fixed-loan/renew",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "coin",
+        "in": "body"
+      },
+      {
+        "name": "orderId",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-account-fixed-loan-renew-request.json",
+    "response_variants": {
+      "success": "private-account-fixed-loan-renew-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.fixed-loan.renew",
+        "scope": "uid",
+        "max": 2,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "body_format": "json"
+  },
+  {
+    "id": "bitget.uta.account.fixed-loan.repay",
+    "profile": "uta-v3",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/api/v3/account/fixed-loan/repay",
+    "auth": "bitget-rest-v1",
+    "permissions": [
+      "uta_trade_write"
+    ],
+    "effect": "write",
+    "parameters": [
+      {
+        "name": "amount",
+        "in": "body"
+      },
+      {
+        "name": "coin",
+        "in": "body"
+      },
+      {
+        "name": "orderId",
+        "in": "body"
+      }
+    ],
+    "request_schema": "private-account-fixed-loan-repay-request.json",
+    "response_variants": {
+      "success": "private-account-fixed-loan-repay-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bitget.uta.account.fixed-loan.repay",
+        "scope": "uid",
+        "max": 2,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://www.bitget.com/docs/catalog/account/margin-borrow",
+    "verified_at": "2026-12-18",
+    "body_format": "json"
+  }
+]

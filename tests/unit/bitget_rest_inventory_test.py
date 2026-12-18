@@ -34,15 +34,21 @@ class RestInventory(unittest.TestCase):
         self.assertEqual(Counter((o['method'],o['effect']) for o in self.ops.values()),review_expected.METHOD_EFFECT)
         access_required = {row['id'] for row in self.coverage.values() if row['status']=='ACCESS_REQUIRED'}
         self.assertEqual(access_required, {
-            'bitget.uta.account.assets', 'bitget.uta.account.funding-assets', 'bitget.uta.account.info',
+            'bitget.uta.account.max-borrowable', 'bitget.uta.account.reality-fills',
+            'bitget.uta.account.reality-orderbook', 'bitget.uta.account.reality-orderbook-segmented',
+            'bitget.uta.account.fixed-loan.rates',
         })
-        self.assertEqual({r['status'] for r in self.coverage.values()},{'DOCUMENTED','LIVE_VERIFIED','ACCESS_REQUIRED'})
+        for id in ('bitget.uta.account.assets','bitget.uta.account.funding-assets','bitget.uta.account.info'):
+            self.assertEqual(self.coverage[id]['status'],'LIVE_VERIFIED')
+        self.assertEqual({r['status'] for r in self.coverage.values()},{'READY','LIVE_VERIFIED','ACCESS_REQUIRED'})
+        self.assertNotIn('DOCUMENTED',{r['status'] for r in self.coverage.values()})
         self.assertFalse(self.review['activated']);self.assertEqual(len(self.review['records']),37)
     def test_sources(self):
         for r in self.review['records']:
             with self.subTest(id=r['id']):
                 source=self.source[r['group'],r['source_id']];op=self.ops[r['id']];raw=source['source_operation']
-                self.assertEqual(d.digest(raw),r['source_sha256']);self.assertEqual((op['method'],op['path']),(source['method'],source['path']))
+                digest=review_expected.SOURCE_BEFORE_R26.get((source['group'],source['id']),d.digest(raw))
+                self.assertEqual(digest,r['source_sha256']);self.assertEqual((op['method'],op['path']),(source['method'],source['path']))
                 self.assertIn(op['source'],source['source_urls']);self.assertEqual(op['parameters'],[{'name':p['name'],'in':p['in']} for p in raw['parameters']])
                 self.assertEqual(op['permissions'],[r['permission']] if r['access']=='private' else [])
                 quota=op['rate_limits'][0];self.assertEqual((int(quota['max']),int(quota['weight']),int(quota['window_ms'])),(int(r['rate']),1,1000));self.assertEqual(quota['scope'],'uid' if r['access']=='private' else 'ip')
@@ -60,7 +66,7 @@ class RestInventory(unittest.TestCase):
         for id in ('bitget.uta.market.coins','bitget.uta.market.cash-dividend-records'):
             self.assertIn(id,ids);self.assertEqual(self.coverage[id]['status'],'LIVE_VERIFIED')
         self.assertNotIn('bitget.uta.account.custom-collateral-coins',ids)
-        self.assertEqual(self.coverage['bitget.uta.account.custom-collateral-coins']['status'],'DOCUMENTED')
+        self.assertEqual(self.ops['bitget.uta.account.custom-collateral-coins']['auth'],'bitget-rest-v1')
         self.assertTrue(all(id not in ids for id,o in self.ops.items() if o['auth']!='none'))
         self.assertTrue(all(id in ids for id in self.ops if id.startswith('bitget.uta.reality.')))
 
@@ -85,14 +91,15 @@ class RawResponsesAndSignedReads(unittest.TestCase):
         self.assertEqual(len(self.review['records']),17)
         service=(ROOT/'src/exchanges/bitget/reviewed_rest.hpp').read_text();allow=re.search(r'public_reads\[\]\{(.*?)\};',service,re.S)
         self.assertIsNotNone(allow);ids=set(re.findall(r'\{"([^"\n]+)"',allow.group(1)))
-        expected={id for id,o in self.ops.items() if o['auth']=='none'}-{'bitget.uta.account.custom-collateral-coins'}
+        expected={id for id,o in self.ops.items() if o['auth']=='none'}
         self.assertEqual({x for x in ids if x.startswith('bitget.')},expected)
         self.assertEqual(len(ids),review_expected.HOOKS['public_read'])
     def test_source_contracts(self):
         for row in self.review['records']:
             with self.subTest(id=row['id']):
                 r=self.source[row['group'],row['source_id']];op=self.ops[row['id']];raw=r['source_operation']
-                self.assertEqual(d.digest(raw),row['source_sha256']);self.assertEqual((op['method'],op['path']),(r['method'],r['path']))
+                digest=review_expected.SOURCE_BEFORE_R26.get((r['group'],r['id']),d.digest(raw))
+                self.assertEqual(digest,row['source_sha256']);self.assertEqual((op['method'],op['path']),(r['method'],r['path']))
                 self.assertIn(op['source'],r['source_urls']);self.assertEqual(op['parameters'],[{'name':p['name'],'in':p['in']} for p in raw['parameters']])
                 self.assertEqual(op['permissions'],[row['permission']]);self.assertEqual(op['auth'],'bitget-rest-v1')
                 quota=op['rate_limits'][0];self.assertEqual((quota['scope'],int(quota['max']),int(quota['weight']),int(quota['window_ms'])),('uid',int(row['rate']),1,1000));self.assertIn(f"{int(row['rate'])}/sec/UID",raw['description'])

@@ -2,7 +2,23 @@
 import json
 from collections import Counter
 from pathlib import Path
-REVIEW=json.loads((Path(__file__).resolve().parents[2]/'exchanges/bitget/research/contracts/rest-execution-review.json').read_text())
+CORPUS=Path(__file__).resolve().parents[2]/'exchanges/bitget/research/contracts'
+REVIEW=json.loads((CORPUS/'rest-execution-review.json').read_text())
+R26_SOURCE_UPDATES={
+    ('account','assetsBalanceGetAccountAssets'),
+    ('account','depositWithdrawalGetWithdrawalRecords'),
+    ('account','marginBorrowSetRepayMode'),
+    ('account','subAccountsCreateSubAccount'),
+    ('trading','utaTradeOrderGetOrderDetails'),
+    ('trading','utaTradeOrderGetOrderHistory'),
+    ('trading','utaTradeOrderGetOrderPending'),
+    ('trading','utaTradeOrderPlaceOrder'),
+}
+SOURCE_BEFORE_R26={
+    (r['group'],r['id']):r['current_sha256']
+    for r in json.loads((CORPUS/'rest-review-20261213.json').read_text())['records']
+    if (r['group'],r['id']) in R26_SOURCE_UPDATES
+}
 ROWS={row['id']:row for row in REVIEW['records']}
 REVISION=REVIEW['revision']
 COUNT=len(ROWS)

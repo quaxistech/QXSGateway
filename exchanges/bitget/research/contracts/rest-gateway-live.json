@@ -1,0 +1,460 @@
+{
+  "access_denials": {
+    "bitget.uta.account.fixed-loan.rates": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "25657",
+      "http_status": 400,
+      "raw_bytes": 125
+    },
+    "bitget.uta.account.max-borrowable": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "25657",
+      "http_status": 400,
+      "raw_bytes": 125
+    },
+    "bitget.uta.account.reality-fills": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "40025",
+      "http_status": 400,
+      "raw_bytes": 107
+    },
+    "bitget.uta.account.reality-orderbook": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "40025",
+      "http_status": 400,
+      "raw_bytes": 107
+    },
+    "bitget.uta.account.reality-orderbook-segmented": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "40025",
+      "http_status": 400,
+      "raw_bytes": 107
+    }
+  },
+  "catalog_revision": "bitget-2026-12-18-r26",
+  "date": "2026-12-18",
+  "public_reads": {
+    "bitget.uta.demo.market.instruments": {
+      "clock_sample": true,
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 614
+    }
+  },
+  "signed_reads": {
+    "bitget.uta.account.all-fee-rate": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 64794,
+      "schema_valid": true
+    },
+    "bitget.uta.account.assets": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 310,
+      "schema_valid": true
+    },
+    "bitget.uta.account.collateral-type": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 125,
+      "schema_valid": true
+    },
+    "bitget.uta.account.convert-records": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 95,
+      "schema_valid": true
+    },
+    "bitget.uta.account.custom-collateral-coins": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 15645,
+      "schema_valid": true
+    },
+    "bitget.uta.account.deduct-info": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 84,
+      "schema_valid": true
+    },
+    "bitget.uta.account.delta-info": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 146,
+      "schema_valid": true
+    },
+    "bitget.uta.account.deposit-records": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.account.eligible-discount-rate": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 287649,
+      "schema_valid": true
+    },
+    "bitget.uta.account.eligible-loan-info": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 50046,
+      "schema_valid": true
+    },
+    "bitget.uta.account.eligible-margin-tier": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 514409,
+      "schema_valid": true
+    },
+    "bitget.uta.account.eligible-symbols": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 283295,
+      "schema_valid": true
+    },
+    "bitget.uta.account.fee-rate": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 117,
+      "schema_valid": true
+    },
+    "bitget.uta.account.financial-records": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 95,
+      "schema_valid": true
+    },
+    "bitget.uta.account.fixed-loan.history-orders": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 91,
+      "schema_valid": true
+    },
+    "bitget.uta.account.fixed-loan.orders": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 79,
+      "schema_valid": true
+    },
+    "bitget.uta.account.funding-assets": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 173,
+      "schema_valid": true
+    },
+    "bitget.uta.account.funding-financial-records": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 93,
+      "schema_valid": true
+    },
+    "bitget.uta.account.info": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 311,
+      "schema_valid": true
+    },
+    "bitget.uta.account.max-transferable": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 159,
+      "schema_valid": true
+    },
+    "bitget.uta.account.max-withdrawal": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 244,
+      "schema_valid": true
+    },
+    "bitget.uta.account.move-position-history": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 91,
+      "schema_valid": true
+    },
+    "bitget.uta.account.open-interest-limit": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 171,
+      "schema_valid": true
+    },
+    "bitget.uta.account.payment-coins": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 110,
+      "schema_valid": true
+    },
+    "bitget.uta.account.repayable-coins": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 111,
+      "schema_valid": true
+    },
+    "bitget.uta.account.settings": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 3062,
+      "schema_valid": true
+    },
+    "bitget.uta.account.small-assets": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.account.sub-transfer-record": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 4768,
+      "schema_valid": true
+    },
+    "bitget.uta.account.sub-unified-assets": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.account.withdrawal-records": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.convert.small-assets-history": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 91,
+      "schema_valid": true
+    },
+    "bitget.uta.earn.cashplus.history-orders": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 98,
+      "schema_valid": true
+    },
+    "bitget.uta.earn.cashplus.positions": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 137,
+      "schema_valid": true
+    },
+    "bitget.uta.earn.cashplus.redeem-info": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 546,
+      "schema_valid": true
+    },
+    "bitget.uta.earn.cashplus.subscribe-info": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 559,
+      "schema_valid": true
+    },
+    "bitget.uta.earn.elite-assets": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 85,
+      "schema_valid": true
+    },
+    "bitget.uta.earn.elite-product": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 474,
+      "schema_valid": true
+    },
+    "bitget.uta.earn.savings.account": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 242,
+      "schema_valid": true
+    },
+    "bitget.uta.earn.savings.product": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 122533,
+      "schema_valid": true
+    },
+    "bitget.uta.earn.sharkfin.account": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 254,
+      "schema_valid": true
+    },
+    "bitget.uta.ins-loan.risk-unit": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 103,
+      "schema_valid": true
+    },
+    "bitget.uta.ins-loan.transfered": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 122,
+      "schema_valid": true
+    },
+    "bitget.uta.loan.borrow-history": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.loan.borrow-ongoing": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.loan.coins": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 63688,
+      "schema_valid": true
+    },
+    "bitget.uta.loan.pledge-rate-history": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.loan.reduces": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.loan.repay-history": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.market.interest-rate-history": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 1343,
+      "schema_valid": true
+    },
+    "bitget.uta.position.adl-rank": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.position.current-position": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 81,
+      "schema_valid": true
+    },
+    "bitget.uta.position.history-position": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 95,
+      "schema_valid": true
+    },
+    "bitget.uta.trade.fills": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 627,
+      "schema_valid": true
+    },
+    "bitget.uta.trade.history-orders": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 856,
+      "schema_valid": true
+    },
+    "bitget.uta.trade.history-strategy-orders": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 733,
+      "schema_valid": true
+    },
+    "bitget.uta.trade.loan-data": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 144,
+      "schema_valid": true
+    },
+    "bitget.uta.trade.unfilled-orders": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 93,
+      "schema_valid": true
+    },
+    "bitget.uta.trade.unfilled-strategy-orders": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 70,
+      "schema_valid": true
+    },
+    "bitget.uta.user.sub-list": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "00000",
+      "http_status": 200,
+      "raw_bytes": 108,
+      "schema_valid": true
+    }
+  }
+}

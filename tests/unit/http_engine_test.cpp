@@ -1,5 +1,6 @@
 #include <quaxis/gateway/http.hpp>
 #include "exchanges/registry.hpp"
+#include "exchanges/http_policy.hpp"
 #include <condition_variable>
 #include <cstdlib>
 #include <deque>
@@ -16,6 +17,7 @@ namespace {
     void check(bool condition,const char* message){if(!condition){std::cerr<<message<<'\n';std::exit(1);}}
     struct Pending {
         std::string target;
+        std::vector<std::pair<std::string,std::string>> headers;
         std::stop_token token;
         std::mutex mutex;
         ex::Transport::Completion callback;
@@ -44,7 +46,7 @@ namespace {
         explicit Fake(std::shared_ptr<Shared> s):shared_(std::move(s)){}
         std::expected<void,ex::WireFailure> send(const cat::PreparedHttp& p,ex::Clock::time_point,
             std::stop_token token,Completion callback) override {
-            auto pending=std::make_shared<Pending>();pending->target=p.target();pending->token=token;
+            auto pending=std::make_shared<Pending>();pending->target=p.target();pending->headers=p.headers;pending->token=token;
             pending->callback=std::move(callback);
             pending->cancellation=std::make_unique<std::stop_callback<Pending::Cancel>>(token,Pending::Cancel{pending});
             {std::lock_guard lock(shared_->mutex);shared_->requests.push_back(std::move(pending));++shared_->count;}
@@ -58,7 +60,8 @@ namespace {
     }
     ex::WireResponse response(unsigned code,std::string body){return {code,{{"Content-Type","application/json"},{"Set-Cookie","sensitive"}},std::move(body),1L};}
     constexpr std::string_view binance="binance.spot.market.time",bitget="bitget.uta.market.time",
-        bybit="bybit.v5.market.time",gate="gate.v4.spot.time",bingx="bingx.swap.market.time";
+        bybit="bybit.v5.market.time",gate="gate.v4.spot.time",bingx="bingx.swap.market.time",
+        demo_clock="bitget.uta.demo.market.instruments";
     const std::string binance_raw=" { \"serverTime\" : 1700000000000, \"unknown\":9007199254740993 } \n";
     const std::string bitget_raw=R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":{"serverTime":"1700000000000","serverTimeMicros":"1700000000000000"}})";
 }
@@ -67,7 +70,7 @@ int main(int argc,char** argv){
     auto registry=g::exchanges::builtin_registry();check(registry.has_value(),"registry");
     cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(argv[1]);check(snapshot.has_value(),"catalog");
     ex::HttpOptions options;options.max_pending=8;options.max_per_principal=4;options.max_active=2;options.max_per_origin=2;
-    for(auto id:{binance,bitget,bybit,gate,bingx})options.enabled_operations.emplace(id);
+    for(auto id:{binance,bitget,bybit,gate,bingx,demo_clock})options.enabled_operations.emplace(id);
     options.enabled_operations.emplace("bitget.uta.market.futures-account-long-short");
     options.enabled_operations.emplace("bitget.uta.market.futures-active-buy-sell");
     options.enabled_operations.emplace("bitget.uta.market.futures-long-short");
@@ -104,7 +107,6 @@ int main(int argc,char** argv){
     options.enabled_operations.emplace("bitget.uta.market.risk-reserve");
     options.enabled_operations.emplace("bitget.uta.market.risk-reserve-all");
     options.enabled_operations.emplace("bitget.uta.market.risk-reserve-hour");
-    options.enabled_operations.emplace("bitget.uta.account.custom-collateral-coins");
     options.enabled_operations.emplace("bitget.uta.reality.company-overview");
     options.enabled_operations.emplace("bitget.uta.reality.dividends");
     options.enabled_operations.emplace("bitget.uta.reality.earnings-forecast");
@@ -141,6 +143,25 @@ int main(int argc,char** argv){
     auto retry=engine.submit(bitget,"{}",{"one",deadline()});check(retry.has_value(),"retry admission");
     shared->take()->finish(response(503,"{}"));shared->take()->finish(response(200,bitget_raw));
     auto retried=get(retry);check(retried.status==g::Status::ok&&retried.attempts==2,"safe read retry");
+    {
+        const auto params=g::exchanges::server_time_parameters(demo_clock);
+        const std::string raw=R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":[]})";
+        for(bool duplicate:{false,true}){
+            auto demo=engine.submit(demo_clock,params,{"one",deadline()});check(demo.has_value(),"Demo clock admission");
+            auto wire=shared->take();
+            check(wire->target=="/api/v3/market/instruments?category=SPOT&symbol=BTCUSDT"&&
+                std::ranges::find(wire->headers,std::pair<std::string,std::string>{"paptrading","1"})!=wire->headers.end(),
+                "Demo clock route and environment header");
+            auto upstream=response(200,raw);
+            upstream.headers.emplace_back("X-BG-Request-Accept-Time","1700000000000");
+            upstream.headers.emplace_back("x-bg-response-complete-time","1700000000002");
+            if(duplicate)upstream.headers.emplace_back("x-bg-request-accept-time","1700000000000");
+            wire->finish(std::move(upstream));const auto result=get(demo);
+            check(result.status==g::Status::ok&&result.payload&&result.payload->raw==raw,"Demo clock response RAW");
+            const auto& sample=result.payload->server_time;
+            check(duplicate?!sample:(sample&&sample->server_ms==1700000000001LL),"Demo clock validates timing headers");
+        }
+    }
     auto invalid=engine.submit(gate,"{}",{"one",deadline()});check(invalid.has_value(),"schema test admission");
     shared->take()->finish(response(200,"{}"));check(get(invalid).status==g::Status::schema_mismatch,"schema mismatch");
     auto rate=engine.submit(binance,"{}",{"one",deadline()});check(rate.has_value(),"429 admission");
@@ -219,7 +240,6 @@ int main(int argc,char** argv){
         {"bitget.uta.market.risk-reserve","risk-reserve.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/risk-reserve?category=USDT-FUTURES&symbol=BTCUSDT"},
         {"bitget.uta.market.risk-reserve-all","risk-reserve-all.success.json",R"({"category":"USDT-FUTURES"})","/api/v3/market/risk-reserve-all?category=USDT-FUTURES"},
         {"bitget.uta.market.risk-reserve-hour","risk-reserve-hour.success.json",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/risk-reserve-hour?category=USDT-FUTURES&symbol=BTCUSDT"},
-        {"bitget.uta.account.custom-collateral-coins","custom-collateral-coins.success.json",R"({})","/api/v3/account/custom-collateral-coins"},
     };
     for(const auto& c:public_cases){
         const auto file=std::filesystem::path(argv[1])/"bitget"/"examples"/c.file;

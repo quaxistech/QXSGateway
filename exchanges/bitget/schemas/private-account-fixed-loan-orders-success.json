@@ -1,0 +1,82 @@
+{
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "autoToFloating": {
+                "type": "string"
+              },
+              "borrowTime": {
+                "type": "string"
+              },
+              "coin": {
+                "type": "string"
+              },
+              "fixedRate": {
+                "type": "string"
+              },
+              "maturityTime": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "outstandingAmount": {
+                "type": "string"
+              },
+              "paidInterest": {
+                "type": "string"
+              },
+              "penaltyInterest": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "term": {
+                "type": "string"
+              },
+              "updatedTime": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "list"
+      ]
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

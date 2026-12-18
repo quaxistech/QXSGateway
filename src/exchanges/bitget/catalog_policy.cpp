@@ -488,7 +488,8 @@ namespace quaxis::gateway::bitget
             if(path=="/api/v3/account/set-collateral-type")return (str("collateralType")=="custom")==present("collateralCoins")&&
                 (!present("collateralCoins")||unique_csv(str("collateralCoins"),100U,false));
             if(path=="/api/v3/convert/small-assets-trade")return distinct_strings(params.if_contains("fromCoinList"),100U);
-            if(path=="/api/v3/user/create-sub"||path=="/api/v3/user/create-custody-sub")return !str("username").empty()&&
+            if(path=="/api/v3/user/create-sub")return true; // r26 retains the schema's length limit.
+            if(path=="/api/v3/user/create-custody-sub")return !str("username").empty()&&
                 std::ranges::all_of(str("username"),[](char c){return c>='a'&&c<='z';});
             if(path=="/api/v3/account/create-stp-groups")return !str("groupName").empty();
             if(path=="/api/v3/user/delete-sub"||path=="/api/v3/user/freeze-sub")return uid("subUid");
@@ -745,6 +746,12 @@ namespace quaxis::gateway::bitget
             if(path=="/api/v3/trade/countdown-cancel-all"){
                 std::uint64_t v=0;return unsigned_decimal(params.if_contains("countdown"),v)&&(v==0||(v>=5&&v<=60));
             }
+            if(path.starts_with("/api/v3/account/fixed-loan/")){
+                if(!positive_decimal(str("amount")))return false;
+                if(path!="/api/v3/account/fixed-loan/borrow")return order_id(str("orderId"));
+                std::uint64_t days=0;
+                return unsigned_decimal(params.if_contains("term"),days)&&days>0;
+            }
             if(path=="/api/v3/account/set-margin"||path=="/api/v3/account/borrow"){
                 if(!positive_decimal(str("amount"))||str("amount").size()>64U)return false;
                 return !present("clientOid")||str("clientOid").size()==32U;
@@ -900,6 +907,22 @@ namespace quaxis::gateway::bitget
             return std::ranges::any_of(reviewed::external_get_admin,matches)&&validate_external(path,params);
         }
         if(path=="/api/v3/tax/records")return validate_r23(path,params);
+        if(path.starts_with("/api/v3/account/fixed-loan/")){
+            const auto* coin=params.if_contains("coin");
+            if(coin&&!valid_identifier(text_field(params,"coin"),64U))return false;
+            if(params.if_contains("orderId")&&!order_id(text_field(params,"orderId")))return false;
+            if(const auto* term=params.if_contains("term")){
+                std::uint64_t days=0;
+                if(!unsigned_decimal(term,days)||days==0)return false;
+            }
+            if(path!="/api/v3/account/fixed-loan/history-orders")return true;
+            if(params.if_contains("orderId"))return true; // Bitget ignores the other filters for an exact order.
+            if(const auto* status=params.if_contains("status")){
+                if(*status!="repaid"&&*status!="convertedToFloating"&&
+                   *status!="repaid,convertedToFloating"&&*status!="convertedToFloating,repaid")return false;
+            }
+            return bounded(params,"limit",100U)&&time_window(params,true);
+        }
         if(path=="/api/v3/account/withdraw-address")return bounded(params,"limit",10U)&&
             (!params.if_contains("coin")||!params.if_contains("type")||text_field(params,"type")=="regular");
         if(path.starts_with("/api/v3/stockplus/"))return validate_stockplus(path,params);

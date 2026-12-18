@@ -65,11 +65,11 @@ namespace quaxis::gateway::catalog
         bool operator==(const CountWeight&) const = default;
     };
     enum class PaginationMode { none, cursor, page, time_range, last_item_cursor, min_item_cursor, uniform_item_cursor };
+    enum class CursorValueType { string, uint64, string_or_uint64 };
     struct CursorPagination {
         std::string request_parameter;
         std::vector<std::string> response_path;
-        // Пустой cursor означает последнюю страницу; недостающий или
-        // неправильный тип не принимается автоматически за конец.
+        // Пустой строковый cursor означает последнюю страницу.
         std::optional<std::pair<std::string,std::string>> disabled_when{};
         bool last_array_item=false;
         bool min_array_item=false;
@@ -77,8 +77,10 @@ namespace quaxis::gateway::catalog
         std::vector<std::string> has_more_path{};
         // Новый режим требует одинаковый token во всех элементах.
         bool uniform_array_item=false;
-        // Точный беззнаковый целочисленный cursor, без double.
-        bool uint64_value=false;
+        // Числовые токены допускаются только как точные uint64, без double.
+        CursorValueType value_type=CursorValueType::string;
+        // Только для явно проверенного варианта ответа с cursor: null.
+        bool null_is_terminal=false;
     };
     struct RateLimit {
         std::string group;

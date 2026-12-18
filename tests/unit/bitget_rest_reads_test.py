@@ -6,6 +6,7 @@ import re
 import sys
 import unittest
 from collections import Counter
+from functools import cache
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -29,6 +30,7 @@ class SignedReadContracts(unittest.TestCase):
         groups,_=d.baseline(EX);cls.source=d.by_record(groups);cls.manifest=load(EX/'manifest.json')
         cls.ops={o['id']:o for n in cls.manifest['operations'] for o in load(EX/n)}
         cls.review=load(EX/'research/contracts/rest-r10-review.json');cls.new={r['id']:r for r in cls.review['records']}
+    @cache
     def schema(self,n):
         schema=load(EX/'schemas'/n);Draft202012Validator.check_schema(schema);return Draft202012Validator(schema)
     def test_inventory(self):
@@ -68,6 +70,7 @@ class SignedReadsAndOrderEffects(unittest.TestCase):
         groups,_=d.baseline(EX);cls.source=d.by_record(groups);cls.manifest=load(EX/'manifest.json')
         cls.ops={o['id']:o for n in cls.manifest['operations'] for o in load(EX/n)}
         cls.review=load(EX/'research/contracts/rest-r11-review.json');cls.new={r['id']:r for r in cls.review['records']}
+    @cache
     def schema(self,n):
         schema=load(EX/'schemas'/n);Draft202012Validator.check_schema(schema);return Draft202012Validator(schema)
     def test_inventory(self):
@@ -84,7 +87,8 @@ class SignedReadsAndOrderEffects(unittest.TestCase):
         for r in self.new.values():
             with self.subTest(id=r['id']):
                 o=self.ops[r['id']]; src=self.source[r['group'],r['source_id']];raw=src['source_operation']
-                self.assertEqual(d.digest(raw),r['source_sha256']); self.assertEqual((o['method'],o['path']),(src['method'],src['path']));self.assertIn(o['source'],src['source_urls'])
+                digest=review_expected.SOURCE_BEFORE_R26.get((src['group'],src['id']),d.digest(raw))
+                self.assertEqual(digest,r['source_sha256']); self.assertEqual((o['method'],o['path']),(src['method'],src['path']));self.assertIn(o['source'],src['source_urls'])
                 self.assertEqual(o['permissions'],[r['permission']]);self.assertEqual(o['rate_limits'],[{'group':o['id'],'scope':'uid','max':r['local_rate'],'weight':1,'window_ms':1000}]);self.assertLessEqual(r['local_rate'],r['documented_rate'])
                 req=self.schema(o['request_schema']);res=self.schema(o['response_variants']['success']);self.assertFalse(req.schema['additionalProperties'])
                 self.assertEqual(set(req.schema['properties']),{x['name'] for x in o['parameters']})
@@ -116,6 +120,7 @@ class AccountAndInstitutionalReads(unittest.TestCase):
         groups,_=d.baseline(EX);cls.source=d.by_record(groups);cls.manifest=load(EX/'manifest.json')
         cls.ops={o['id']:o for n in cls.manifest['operations'] for o in load(EX/n)}
         cls.review=load(EX/'research/contracts/rest-r12-review.json');cls.new={r['id']:r for r in cls.review['records']}
+    @cache
     def schema(self,n):
         schema=load(EX/'schemas'/n);Draft202012Validator.check_schema(schema);return Draft202012Validator(schema)
     def test_inventory(self):
@@ -178,6 +183,7 @@ class StockPlusReadContracts(unittest.TestCase):
         groups,_=d.baseline(EX);cls.source=d.by_record(groups);cls.manifest=load(EX/'manifest.json')
         cls.ops={o['id']:o for n in cls.manifest['operations'] for o in load(EX/n)}
         cls.review=load(EX/'research/contracts/rest-r14-review.json');cls.new={r['id']:r for r in cls.review['records']}
+    @cache
     def schema(self,n):
         s=load(EX/'schemas'/n);Draft202012Validator.check_schema(s);return Draft202012Validator(s)
     def test_inventory(self):

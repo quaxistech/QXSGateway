@@ -49,6 +49,9 @@ namespace quaxis::gateway::exchanges
         const std::string q="https://www.bitget.com/docs/uta/quick-start";
         profile(t,"uta-ws-public","wss://ws.bitget.com/v3/ws/public",q,P::websocket_stream,E::json,A::none,H::client_text,pub);
         profile(t,"uta-ws-private","wss://ws.bitget.com/v3/ws/private",q,P::websocket_stream,E::json,A::signed_login,H::client_text,priv);
+        const std::string reality="uta-ws-reality";
+        const std::string reality_source="https://www.bitget.com/docs/uta/websocket/reality/public/Reality-Fills-Channel";
+        profile(t,reality,"wss://ws.bitget.com/v3/ws/public",reality_source,P::websocket_stream,E::json,A::signed_login,H::client_text,priv);
         profile(t,"uta-sbe","wss://ws.bitget.com/v3/ws/public/sbe",q,P::websocket_stream,E::json_sbe,A::none,H::client_text,pub);
         profile(t,"uta-agent-hub","https://agent.bitget.com/mcp","https://www.bitget.com/docs/uta/agent-hub",P::mcp,E::json,A::oauth,H::unreviewed,priv);
         // Layout вычислен из актуального bitget-v5.xml (не из старых
@@ -69,6 +72,8 @@ namespace quaxis::gateway::exchanges
         // counters. SBE is a codec, not a second connection manager.
         t.profiles.at("uta-sbe").quotas=t.profiles.at(id).quotas;
         t.profiles.at("uta-ws-private").quotas=t.profiles.at(id).quotas;
+        t.profiles.at(reality).quotas=t.profiles.at(id).quotas;
+        quota(t,reality,QA::login,q,{{"bitget.uta.ws.login",conn,2,1,5s}});
         quota(t,"uta-ws-private",QA::login,q,{{"bitget.uta.ws.login",conn,2,1,5s}});
         // На одном private socket идут подписки и торговые RPC. Расходы
         // конкретной команды берутся из REST descriptor (shared UID/IP).
@@ -103,9 +108,9 @@ namespace quaxis::gateway::exchanges
         stream(t,"bitget.uta.ws.margin-loan","uta-ws-public","margin-loan","https://www.bitget.com/docs/uta/websocket/public/Margin-Loan-Channel",W::bitget_args,S::upper_alnum,D::event);
         stream(t,"bitget.uta.ws.open-interest-limit","uta-ws-public","open-interest-limit","https://www.bitget.com/docs/uta/websocket/public/Open-Interest-Limit-Channel",W::bitget_args,S::upper_alnum,D::event);
         stream(t,"bitget.uta.ws.position-tier","uta-ws-public","position-tier","https://www.bitget.com/docs/uta/websocket/public/Position-Tier-Channel",W::bitget_args,S::upper_alnum,D::event);
-        stream(t,"bitget.uta.ws.reality-fills","uta-ws-public","reality-fills","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-Fills-Channel",W::bitget_args,S::upper_alnum,D::event);
-        stream(t,"bitget.uta.ws.reality-orderbook","uta-ws-public","reality-orderbook","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
-        stream(t,"bitget.uta.ws.reality-orderbook-segmented","uta-ws-public","reality-orderbook-segmented","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Segmented-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
+        stream(t,"bitget.uta.ws.reality-fills",reality,"reality-fills",reality_source,W::bitget_args,S::upper_alnum,D::event);
+        stream(t,"bitget.uta.ws.reality-orderbook",reality,"reality-orderbook","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
+        stream(t,"bitget.uta.ws.reality-orderbook-segmented",reality,"reality-orderbook-segmented","https://www.bitget.com/docs/uta/websocket/reality/public/Reality-OrderBook-Segmented-Channel",W::bitget_args,S::upper_alnum,D::snapshot);
         for(const std::string_view channel:{"ticker","books","books1","books5","books50","kline","public-trade","funding-rate"}){
             auto rule=t.streams.at("bitget.uta.ws."+std::string(channel));rule.profile="uta-ws-public-demo";
             t.streams.emplace("bitget.uta.demo.ws."+std::string(channel),std::move(rule));

@@ -198,6 +198,7 @@ namespace
             Probe{"gate.v4.spot.time","{}"},
             Probe{"gate.v4.spot.currency-pair",R"({"currency_pair":"BTC_USDT"})"},
             Probe{"gate.v4.spot.tickers",R"({"currency_pair":"BTC_USDT"})"},
+            Probe{"bitget.uta.demo.market.instruments",R"({"category":"SPOT","symbol":"BTCUSDT"})"},
             Probe{"bitget.uta.market.futures-account-long-short",R"({"symbol":"BTCUSDT","period":"5m"})"},
             Probe{"bitget.uta.market.futures-active-buy-sell",R"({"symbol":"BTCUSDT","period":"1d"})"},
             Probe{"bitget.uta.market.futures-long-short",R"({"symbol":"BTCUSDT","period":"1Dutc"})"},
@@ -282,7 +283,10 @@ namespace
                 if(!futures[e])continue;
                 const auto& probe=probes[index(e)];
                 auto r=futures[e]->get();boost::json::object out;
-                out["operation"]=probe.id;out["status"]=std::string(wire_name(r.status));
+                const bool missing_demo_clock=r.status==Status::ok&&std::string_view(probe.id)=="bitget.uta.demo.market.instruments"&&
+                    (!r.payload||!r.payload->server_time);
+                const auto status=missing_demo_clock?Status::schema_mismatch:r.status;
+                out["operation"]=probe.id;out["status"]=std::string(wire_name(status));
                 out["variant"]=probe.variant;out["public_probe_params"]=probe.params;
                 out["delivery"]=std::string(wire_name(r.delivery));out["attempts"]=r.attempts;
                 if(r.payload){
@@ -304,7 +308,7 @@ namespace
                         out["uncertainty_ms"]=r.payload->server_time->uncertainty.count();}
                 }
                 if(r.cause){out["error_category"]=r.cause.category().name();out["error_value"]=r.cause.value();}
-                if(r.status==Status::ok){if(probe.variant)++variants_passed;else ++passed;}
+                if(status==Status::ok){if(probe.variant)++variants_passed;else ++passed;}
                 std::cout<<boost::json::serialize(out)<<std::endl;
             }
         }

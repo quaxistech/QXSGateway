@@ -73,10 +73,13 @@ namespace quaxis::gateway::catalog
             return p.endpoint.starts_with(scheme) && p.endpoint.size()>std::string_view(scheme).size() &&
                 std::ranges::all_of(p.endpoint,[](char c){return c>' ' && c<'~' && c!='@' && c!='?' && c!='#' && c!='\\';});
         }
-        bool public_stream(const ProtocolProfile& p) {
-            return p.protocol==Protocol::websocket_stream && p.auth==SessionAuth::none &&
-                p.access==Access::public_data && (p.encoding==FrameEncoding::json || p.encoding==FrameEncoding::gzip_json ||
-                    (p.encoding==FrameEncoding::json_sbe && p.sbe_frame && p.binary_decoder));
+        bool read_stream(const ProtocolProfile& p) {
+            if(p.protocol!=Protocol::websocket_stream)return false;
+            if(p.auth==SessionAuth::signed_login)
+                return p.access==Access::private_account&&p.encoding==FrameEncoding::json&&quota_plan(p.quotas,QuotaAction::login).has_value();
+            return p.auth==SessionAuth::none&&p.access==Access::public_data&&
+                (p.encoding==FrameEncoding::json||p.encoding==FrameEncoding::gzip_json||
+                 (p.encoding==FrameEncoding::json_sbe&&p.sbe_frame&&p.binary_decoder));
         }
         auto invalid() { return std::unexpected(ProtocolIssue::invalid_catalog); }
         bool same_identity(const OperationIdentity& a,const OperationIdentity& b) {
@@ -91,17 +94,17 @@ namespace quaxis::gateway::catalog
         bj::object bitget_arg(const PreparedStream& r) {
             bj::object arg{{"instType",r.instrument_type},{"topic",r.rule.channel}};
             if(bg_coin(r.rule.channel))arg["coin"]=r.symbol;
-            else if(!bg_category(r.rule.channel))arg["symbol"]=r.symbol;
+            else if(!r.symbol.empty())arg["symbol"]=r.symbol;
             if(!r.interval.empty())arg["interval"]=r.interval;
             return arg;
         }
-        bool bg_arg(const bj::value* v,const PreparedStream& r,bool coin_from_rows) {
+        bool bg_arg(const bj::value* v,const PreparedStream& r,bool coin_from_rows,bool tier_from_data) {
             if(!obj(v)||!eq(field(*v,"instType"),r.instrument_type)||!eq(field(*v,"topic"),r.rule.channel))return false;
             if(bg_coin(r.rule.channel)){
                 if((!coin_from_rows&&!eq(field(*v,"coin"),r.symbol))||field(*v,"symbol"))return false;
-            }else if(bg_category(r.rule.channel)){
+            }else if(bg_category(r.rule.channel)&&r.symbol.empty()){
                 if(field(*v,"symbol")||field(*v,"coin"))return false;
-            }else if(!eq(field(*v,"symbol"),r.symbol)||field(*v,"coin"))return false;
+            }else if((!tier_from_data&&!eq(field(*v,"symbol"),r.symbol))||field(*v,"coin"))return false;
             return r.interval.empty()?!field(*v,"interval"):eq(field(*v,"interval"),r.interval);
         }
         std::optional<std::uint64_t> bg_uint(const bj::value* v){
@@ -154,6 +157,7 @@ namespace quaxis::gateway::catalog
             if(t=="publicTrade")return bg_strings(x,{"p","S","T","v","i"})&&bg_decimal(field(x,"p"),false)&&bg_decimal(field(x,"v"),false)&&
                 (eq(field(x,"S"),"buy")||eq(field(x,"S"),"sell"))&&bg_uint(field(x,"T")).value_or(0)>0;
             if(t=="liquidation")return bg_strings(x,{"symbol","side","price","amount","ts"})&&bitget_ws_symbol(sv(field(x,"symbol")->as_string()),r.instrument_type)&&
+                (r.symbol.empty()||eq(field(x,"symbol"),r.symbol))&&
                 (eq(field(x,"side"),"buy")||eq(field(x,"side"),"sell"))&&bg_decimal(field(x,"price"),false)&&bg_decimal(field(x,"amount"),false)&&bg_uint(field(x,"ts")).value_or(0)>0;
             if(t=="instruments")return bg_strings(x,{"baseCoin","quoteCoin","status"});
             if(t=="funding-rate"){
@@ -216,10 +220,10 @@ namespace quaxis::gateway::catalog
                     !eq(field(value,"profile"),it->second.profile) || !eq(field(value,"channel"),it->second.channel) ||
                     !it->second.source.starts_with("https://")) return invalid();
                 const auto* p=result.profile(it->second.profile);
-                if (!p || !public_stream(*p) || !quota_plan(p->quotas,QuotaAction::connect) ||
+                if (!p || !read_stream(*p) || !quota_plan(p->quotas,QuotaAction::connect) ||
                     !quota_plan(p->quotas,QuotaAction::subscribe) || !quota_plan(p->quotas,QuotaAction::unsubscribe)) return invalid();
                 StreamDescriptor d{{id,std::string(exchange),p->id,std::string(revision),p->environment,
-                    OperationKind::websocket_subscription,Access::public_data,Effect::read,false},it->second};
+                     OperationKind::websocket_subscription,p->access,Effect::read,false},it->second};
                 if (!result.streams_.emplace(std::move(id),std::move(d)).second) return invalid();
             }
             for (const auto& value:rpcs) {
@@ -302,13 +306,14 @@ namespace quaxis::gateway::catalog
             const auto* d=catalog.stream(operation);
             if (!d) return std::unexpected(ProtocolIssue::unsupported);
             const auto* p=catalog.profile(d->identity.profile);
-            if (!p || !public_stream(*p)) return std::unexpected(ProtocolIssue::unsupported);
+            if (!p || !read_stream(*p)) return std::unexpected(ProtocolIssue::unsupported);
             if(!params.is_object())return std::unexpected(ProtocolIssue::invalid_params);
             const bool binary=p->encoding==FrameEncoding::json_sbe;
             const bool bg=d->rule.wire==StreamWire::bitget_args;
             const auto topic=std::string_view(d->rule.channel);
-            const bool coin=bg&&!binary&&bg_coin(topic),category_only=bg&&!binary&&bg_category(topic),kline=bg&&!binary&&topic=="kline";
+            const bool coin=bg&&!binary&&bg_coin(topic),kline=bg&&!binary&&topic=="kline";
             const auto* symbol=field(params,coin?"coin":"symbol");
+            const bool category_only=bg&&!binary&&(topic=="instruments"||(topic=="liquidation"&&!symbol));
             const auto* instrument=field(params,"instrument_type");
             const auto* interval=field(params,"interval");
             const auto symbol_valid=[&]{
@@ -385,11 +390,17 @@ namespace quaxis::gateway::catalog
             const auto* arg=field(v,"arg");
             const auto* action=field(v,"action");
             const bool snapshot=eq(action,"snapshot"),update=eq(action,"update");
+            // Bitget returns an uncorrelated whitelist rejection on the dedicated
+            // signed Reality connection. The rejection applies to the credential.
+            if(!arg&&r.profile.auth==SessionAuth::signed_login&&bg_reality(r.rule.channel)&&
+                eq(event,"error")&&(numeric_eq(code,30035)||eq(code,"30035")))return FrameKind::access_denied;
             // Bitget опускает arg.coin в margin push, но возвращает его
             // в ACK. RAW можно маршрутизировать, только если все строки
             // относятся к монете этой подписки.
             const bool coin_from_rows=(snapshot||update)&&!event&&bg_coin(r.rule.channel)&&obj(arg)&&!field(*arg,"coin");
-            if(!bg_arg(arg,r,coin_from_rows))return FrameKind::unrelated;
+            const bool tier_from_data=(snapshot||update)&&!event&&r.rule.channel=="position-tier"&&obj(arg)&&!field(*arg,"symbol");
+            if(!bg_arg(arg,r,coin_from_rows,tier_from_data))return FrameKind::unrelated;
+            if(tier_from_data&&(!obj(data)||!eq(field(*data,"symbol"),r.symbol)))return FrameKind::unrelated;
             if(coin_from_rows&&(!arr(data)||data->as_array().empty()||
                 !std::ranges::all_of(data->as_array(),[&](const auto& row){return eq(bg_push_coin(r.rule.channel,row),r.symbol);})))
                 return FrameKind::unrelated;
@@ -404,6 +415,12 @@ namespace quaxis::gateway::catalog
             if(r.rule.channel=="reality-orderbook"||r.rule.channel=="reality-orderbook-segmented"){
                 const auto width=r.rule.channel=="reality-orderbook"?2U:3U;
                 return snapshot&&obj(data)&&bg_levels(field(*data,"a"),width,16384U)&&bg_levels(field(*data,"b"),width,16384U)?FrameKind::snapshot:FrameKind::malformed;
+            }
+            if(r.rule.channel=="position-tier"){
+                const bool valid=obj(data)?bg_row(r,*data,update):
+                    arr(data)&&data->as_array().size()==1&&bg_row(r,data->as_array().front(),update);
+                if(!valid)return FrameKind::malformed;
+                return snapshot?FrameKind::snapshot:FrameKind::event;
             }
             if(!arr(data)||data->as_array().empty()||(bg_depth(r.rule.channel)&&data->as_array().size()!=1)||!std::ranges::all_of(data->as_array(),[&](const auto& x){return bg_row(r,x,update);}))return FrameKind::malformed;
             if(r.rule.data==StreamData::delta){

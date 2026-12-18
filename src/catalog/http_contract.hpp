@@ -23,7 +23,8 @@ namespace quaxis::gateway::catalog
     };
     enum class CursorIssue { disabled, malformed, too_large, memory_limit };
     // Вход — ранее классифицированный и проверенный success response.
-    // cursor: пустой токен — конец; has_more_path=false — явный конец.
+    // cursor: пустой токен — конец; null — только при null_is_terminal.
+    // has_more_path=false — явный конец.
     // last_item_cursor/min_item_cursor: пустой массив — конец; ID непустой.
     // min_item_cursor сравнивает десятичные ID без округления. Ошибка типа/отсутствие — ошибка.
     [[nodiscard]] std::expected<std::optional<std::string>,CursorIssue> read_next_cursor(

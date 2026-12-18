@@ -196,7 +196,8 @@ namespace quaxis::gateway::catalog
             if (!value) return std::unexpected(CursorIssue::malformed);
         }
         // Числовой cursor строго целочисленный, не конвертируем double.
-        if(cursor.uint64_value){
+        if(cursor.value_type==CursorValueType::uint64||
+            (cursor.value_type==CursorValueType::string_or_uint64&&!value->is_string())){
             std::uint64_t numeric=0;
             if(value->is_uint64())numeric=value->as_uint64();
             else if(value->is_int64()&&value->as_int64()>=0)numeric=static_cast<std::uint64_t>(value->as_int64());
@@ -207,6 +208,7 @@ namespace quaxis::gateway::catalog
                 return std::optional<std::string>{std::move(token)};
             }catch(const std::bad_alloc&){return std::unexpected(CursorIssue::memory_limit);}
         }
+        if(cursor.null_is_terminal&&value->is_null())return std::optional<std::string>{};
         if (!value->is_string()) return std::unexpected(CursorIssue::malformed);
         const auto token=view(value->as_string());
         if (token.size()>max_bytes || token.size()>4096) return std::unexpected(CursorIssue::too_large);

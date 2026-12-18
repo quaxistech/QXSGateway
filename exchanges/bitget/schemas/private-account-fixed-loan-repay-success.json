@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "orderId": {
+          "type": "string"
+        },
+        "outstandingAmount": {
+          "type": "string"
+        },
+        "penaltyInterest": {
+          "type": "string"
+        },
+        "remainingHours": {
+          "type": "string"
+        },
+        "repaidAmount": {
+          "type": "string"
+        },
+        "repayTime": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

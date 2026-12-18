@@ -25,7 +25,7 @@
                 "type": "string"
               },
               "channelCode": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "clientOid": {
                 "type": "string"
@@ -91,16 +91,16 @@
                 "type": "string"
               },
               "slLimitPrice": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "slOrderType": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "slTriggerBy": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "stopLoss": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "stpMode": {
                 "type": "string"
@@ -109,19 +109,19 @@
                 "type": "string"
               },
               "takeProfit": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "timeInForce": {
                 "type": "string"
               },
               "tpLimitPrice": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "tpOrderType": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "tpTriggerBy": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "updatedTime": {
                 "type": "string"

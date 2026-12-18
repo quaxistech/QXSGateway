@@ -1,10 +1,12 @@
 #include "exchanges/http_policy.hpp"
+#include <algorithm>
 #include <charconv>
 #include <limits>
 
 namespace quaxis::gateway::exchanges {
     namespace {
         namespace bj=boost::json;
+        constexpr std::string_view bitget_demo_clock="bitget.uta.demo.market.instruments";
         const bj::value* field(const bj::value* value,std::string_view key) {
             return value&&value->is_object()?value->as_object().if_contains(key):nullptr;
         }
@@ -20,15 +22,43 @@ namespace quaxis::gateway::exchanges {
             }
             return {};
         }
+        bool header_is(std::string_view name,std::string_view expected) noexcept {
+            return std::ranges::equal(name,expected,[](char actual,char lower){
+                if(actual>='A'&&actual<='Z')actual=static_cast<char>(actual-'A'+'a');
+                return actual==lower;
+            });
+        }
     }
     bool is_server_time(std::string_view id) noexcept {
-        return id=="bitget.uta.market.time"||id=="bitget.uta.demo.market.time"||id=="binance.spot.market.time"||id=="bingx.swap.market.time"||
+        return id=="bitget.uta.market.time"||id==bitget_demo_clock||id=="binance.spot.market.time"||id=="bingx.swap.market.time"||
             id=="bybit.v5.market.time"||id=="gate.v4.spot.time";
     }
-    std::optional<std::int64_t> server_time_ms(const OperationIdentity& id,const bj::value& v) {
+    std::string_view server_time_parameters(std::string_view id) noexcept {
+        // Документированный Demo REST route с paptrading; запрашиваем один инструмент.
+        return id==bitget_demo_clock?R"({"category":"SPOT","symbol":"BTCUSDT"})":"{}";
+    }
+    std::optional<std::int64_t> server_time_ms(const OperationIdentity& id,const bj::value& v,
+        std::span<const std::pair<std::string,std::string>> headers) {
+        if(id.id==bitget_demo_clock&&id.profile=="uta-v3-demo"&&id.environment==Environment::demo){
+            // Quick Start: время приёма запроса и завершения обработки,
+            // оба в миллисекундах. Не используем произвольные поля data.
+            std::optional<std::int64_t> accepted,completed;
+            for(const auto& [name,value]:headers){
+                auto* stamp=header_is(name,"x-bg-request-accept-time")?&accepted:
+                    header_is(name,"x-bg-response-complete-time")?&completed:nullptr;
+                if(!stamp)continue;
+                std::int64_t number=0;
+                const auto* end=value.data()+value.size();
+                const auto [last,error]=std::from_chars(value.data(),end,number);
+                if(*stamp||error!=std::errc{}||last!=end||number<=0)return {};
+                *stamp=number;
+            }
+            if(!accepted||!completed||*completed<*accepted||*completed-*accepted>10'000)return {};
+            return *accepted+(*completed-*accepted)/2;
+        }
         // Подтверждённые server time endpoints (не произвольный timestamp).
         // Bitget UTA/BingX swap: data.serverTime ms, Binance: serverTime ms.
-        if(id.id=="bitget.uta.market.time"||id.id=="bitget.uta.demo.market.time"||id.id=="bingx.swap.market.time")
+        if(id.id=="bitget.uta.market.time"||id.id=="bingx.swap.market.time")
             return integer(field(field(&v,"data"),"serverTime"));
         if(id.id=="binance.spot.market.time")return integer(field(&v,"serverTime"));
         // Bybit V5 /market/time документирует timeNano как строку ns.

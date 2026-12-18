@@ -664,6 +664,7 @@
     "retry": "safe_read",
     "pagination": {
       "kind": "cursor",
+      "cursor_value_type": "string_or_uint64",
       "request_parameter": "cursor",
       "response_path": [
         "data",
@@ -1285,6 +1286,7 @@
     "retry": "safe_read",
     "pagination": {
       "kind": "cursor",
+      "null_is_terminal": true,
       "request_parameter": "cursor",
       "response_path": [
         "data",

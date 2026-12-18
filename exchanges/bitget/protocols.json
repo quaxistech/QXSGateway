@@ -2,6 +2,7 @@
   "profiles": [
     "uta-ws-public",
     "uta-ws-private",
+    "uta-ws-reality",
     "uta-sbe",
     "uta-agent-hub",
     "uta-ws-public-demo",
@@ -115,17 +116,17 @@
     },
     {
       "id": "bitget.uta.ws.reality-fills",
-      "profile": "uta-ws-public",
+      "profile": "uta-ws-reality",
       "channel": "reality-fills"
     },
     {
       "id": "bitget.uta.ws.reality-orderbook",
-      "profile": "uta-ws-public",
+      "profile": "uta-ws-reality",
       "channel": "reality-orderbook"
     },
     {
       "id": "bitget.uta.ws.reality-orderbook-segmented",
-      "profile": "uta-ws-public",
+      "profile": "uta-ws-reality",
       "channel": "reality-orderbook-segmented"
     },
     {

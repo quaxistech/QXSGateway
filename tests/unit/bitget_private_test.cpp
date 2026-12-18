@@ -32,6 +32,7 @@ using namespace std::chrono_literals;
 constexpr auto info_id="bitget.uta.account.info";
 constexpr auto assets_id="bitget.uta.account.assets";
 constexpr auto funding_id="bitget.uta.account.funding-assets";
+constexpr auto collateral_id="bitget.uta.account.custom-collateral-coins";
 constexpr auto fee_id="bitget.uta.account.fee-rate";
 constexpr std::string_view material="QXG-BITGET-REST-1\nHMAC-SHA256\nfixture-key\nfixture-pass\nfixture-secret\n";
 void check(bool value,std::string_view name){if(!value)throw std::runtime_error(std::string(name));}
@@ -51,9 +52,11 @@ std::shared_ptr<const ac::Policy> policy(const Temp& tmp,bool with_info=true,boo
     bj::array grants;
     const auto ws=bg::private_ws_contracts();
     for(const auto& [id,contract]:*ws){if(contract.identity.environment==g::Environment::live&&(contract.identity.effect==g::Effect::read||writes_enabled))grants.push_back(bj::object{{"operation",id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect",contract.identity.effect==g::Effect::read?"read":"trade"}});}
-    for(auto op:{assets_id,funding_id,fee_id,"bitget.uta.user.sub-list","bitget.uta.position.current-position","bitget.uta.position.adl-rank","bitget.uta.position.history-position","bitget.uta.account.move-position-history"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
+    for(auto op:{assets_id,funding_id,collateral_id,fee_id,"bitget.uta.user.sub-list","bitget.uta.position.current-position","bitget.uta.position.adl-rank","bitget.uta.position.history-position","bitget.uta.account.move-position-history"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     for(const auto* op:{"bitget.uta.affiliate.customer-asset","bitget.uta.p2p.balance","bitget.uta.account.max-open-available","bitget.uta.trade.grid.validate","bitget.uta.trade.grid.validate-neutral","bitget.uta.p2p.fee-simulate","bitget.uta.stockplus.market.quote","bitget.uta.stockplus.trade.today-orders"})
         grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
+    for(const auto& row:bg::reviewed::reads)if(std::string_view(row.path).starts_with("/api/v3/account/fixed-loan/"))
+        grants.push_back(bj::object{{"operation",row.id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     if(with_info)grants.push_back(bj::object{{"operation",info_id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","read"}});
     if(writes_enabled){
         for(const auto* op:{"bitget.uta.trade.place-order","bitget.uta.trade.cancel-order","bitget.uta.trade.place-batch","bitget.uta.trade.cancel-batch"})grants.push_back(bj::object{{"operation",op},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect","trade"}});
@@ -104,7 +107,7 @@ public:
     explicit Fake(const fs::path& root):root_(root){}
     std::string uid="101",parent="100",permission="uta_mgt",perm_type="read-only";
     std::vector<std::string> paths;
-    bool allow_post=false,lose_ack=false,wrong_echo=false,demo=false;
+    bool allow_post=false,lose_ack=false,wrong_echo=false,demo=false,null_parent=false;
     std::size_t posted=0;
     std::string placed_oid,order_status="live",external_path,external_reply,external_sent_body;
     std::expected<void,ex::WireFailure> send(const cat::PreparedHttp& p,ex::Clock::time_point,std::stop_token,Completion done)override{
@@ -149,9 +152,12 @@ public:
             body=bj::serialize(bj::object{{"code","00000"},{"msg","success"},{"requestTime",1700000000000LL},{"data",bj::object{{"orderId","111111111111111111"},{"clientOid",placed_oid}}}});
         }else if(p.path=="/api/v3/trade/order-info"){
             body=bj::serialize(bj::object{{"code","00000"},{"msg","success"},{"requestTime",1700000000000LL},{"data",bj::object{{"orderId","111111111111111111"},{"clientOid",wrong_echo?"other":placed_oid},{"category","SPOT"},{"orderStatus",order_status}}}});
-        }else if(p.path=="/api/v3/account/info")body=bj::serialize(bj::object{{"code","00000"},{"msg","success"},{"requestTime",1700000000000LL},{"data",bj::object{{"userId",uid},{"parentId",parent},{"permType",perm_type},{"permissions",(permission=="combined"?bj::array{"uta_mgt","uta_trade"}:bj::array{permission})}}}});
+        }else if(p.path=="/api/v3/account/info")body=bj::serialize(bj::object{{"code","00000"},{"msg","success"},{"requestTime",1700000000000LL},{"data",bj::object{{"userId",uid},{"parentId",null_parent?bj::value(nullptr):bj::value(parent)},{"permType",perm_type},{"permissions",(permission=="combined"?bj::array{"uta_mgt","uta_trade"}:bj::array{permission})}}}});
         else if(p.path=="/api/v3/account/assets")body=read(root_/"private-account-assets.success.json");
+        else if(p.path.starts_with("/api/v3/account/fixed-loan/"))
+            body=read(root_/("private-account-fixed-loan-"+p.path.substr(p.path.rfind('/')+1)+".success.json"));
         else if(p.path=="/api/v3/account/funding-assets")body=read(root_/"private-account-funding-assets.success.json");
+        else if(p.path=="/api/v3/account/custom-collateral-coins")body=read(root_/"custom-collateral-coins.success.json");
         else if(p.path=="/api/v3/user/sub-list")body=read(root_/"private-user-sub-list.success.json");
         else if(p.path=="/api/v3/position/current-position")body=read(root_/"private-position-current-position.success.json");
         else if(p.path=="/api/v3/position/history-position")body=read(root_/"private-position-history-position.success.json");
@@ -311,6 +317,9 @@ void private_ws_cases(const cat::MultiRevision& snapshot,const fs::path& root,co
     const auto obj=bj::parse(login->message).as_object().at("args").as_array().at(0).as_object();
     check(obj.at("timestamp")=="1700000000000"&&obj.at("sign")=="f3TiHZHsTPiHOohMMr2i+EqHs6W+oG0V2XRy5NOr4FU=","independent WS signature");
     check(session->classify_login(*login,R"({"event":"login","code":"0"})",true)==ex::WsFrameClass::ack,"login success");
+    check(session->classify_login(*login,R"({"event":"login","code":0})",true)==ex::WsFrameClass::ack,"live integer login code");
+    check(session->classify_login(*login,R"({"event":"login","code":0.0})",true)==ex::WsFrameClass::nack,"non-integer login code");
+    check(session->classify_login(*login,R"({"event":"login","code":30005})",true)==ex::WsFrameClass::nack,"integer login failure code");
     check(session->classify_login(*login,R"({"event":"login","code":"30005"})",true)==ex::WsFrameClass::nack,"login rejected");
     check(!session->login(qxs::encoding::bytes(material),{1700000000000LL,3s},1),"uncertain login clock");
     Temp tmp;auto admitted=policy(tmp);ac::PolicySlot slot(admitted);ac::SigningClock clock;ex::RateLimiter limiter;Fake transport(root/"bitget/examples");
@@ -325,8 +334,11 @@ void private_ws_cases(const cat::MultiRevision& snapshot,const fs::path& root,co
 }
 void executor_case(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts,int scenario){
     Temp tmp;auto admitted=policy(tmp,scenario!=4);ac::PolicySlot slot(admitted);ac::SigningClock clock;ex::RateLimiter limiter;Fake transport(examples);
+    if(scenario==0)transport.perm_type="read_and_write";
     if(scenario==1||scenario==5)transport.uid="999";
     if(scenario==2)transport.parent="999";
+    if(scenario==7)transport.null_parent=true;
+    if(scenario==8)transport.perm_type="unknown";
     if(scenario==3)transport.permission="uta_trade";
     const auto time=snapshot.resolve("bitget.uta.market.time");check(time.has_value(),"time resolve");
     check(clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"clock seed");
@@ -339,8 +351,13 @@ void executor_case(const cat::MultiRevision& snapshot,const fs::path& examples,c
         check(transport.paths[0]=="/api/v3/account/info"&&transport.paths[1]=="/api/v3/account/assets","proof precedes read");
         auto second=invoke(funding_id,"{}");check(second.result.status==g::Status::ok&&transport.paths.size()==3,"reuse verified binding without extra request");
         auto direct=invoke(info_id,"{}");check(direct.result.status==g::Status::ok&&transport.paths.size()==4,"explicit info fresh");
+        auto collateral=invoke(collateral_id,"{}");
+        check(collateral.result.status==g::Status::ok&&collateral.result.payload&&
+            collateral.result.payload->raw==read(examples/"custom-collateral-coins.success.json")&&
+            transport.paths.size()==5&&transport.paths.back()=="/api/v3/account/custom-collateral-coins","signed collateral list preserves RAW");
     }else{
-        check(result.result.status==g::Status::access_denied&&!result.result.payload,"fail closed without payload");
+        const auto expected=scenario==8?g::Status::auth_failed:g::Status::access_denied;
+        check(result.result.status==expected&&!result.result.payload,"fail closed without payload");
         check(transport.paths.size()==(scenario==4?0U:1U),"no operation sent without verified proof");
     }
 }
@@ -350,9 +367,10 @@ void claim_cases(const cat::MultiRevision& snapshot,const fs::path& examples,con
     for(int scenario=0;scenario<6;++scenario){
         const bool master=scenario==1||scenario==5;
         Temp tmp;auto admitted=policy(tmp,true,master);ac::PolicySlot slot(admitted);ac::SigningClock clock;ex::RateLimiter limiter;Fake transport(examples);
-        if(master){transport.uid="100";transport.parent="";}
+        if(master){transport.uid="100";transport.parent="";transport.null_parent=scenario==1;}
         if(scenario>=2)transport.permission="uta_trade";
-        if(scenario==3)transport.perm_type="read-and-write";
+        if(scenario==2)transport.perm_type="read_only";
+        if(scenario==3)transport.perm_type="read_and_write";
         const auto time=snapshot.resolve("bitget.uta.market.time");check(time.has_value(),"time resolve for new claims");
         check(clock.publish(time->operation->identity,ex::TimeSample{1700000000000LL,0,1ms,ex::Clock::now()}),"clock seed");
         ac::PrivateExecutor executor(slot,clock,limiter,transport,nullptr,{},0);
@@ -391,6 +409,19 @@ void cursor_cases(const cat::MultiRevision& snapshot){
         check(!read_cursor(sub,bad),"malformed hasNext");
     auto copy=prepare("bitget.uta.copy.copy-profit-details",R"({"projectId":"123"})");
     eq(copy,R"({"data":{"nextCursor":"abc"}})","abc");end(copy,R"({"data":{"nextCursor":""}})");
+    check(!read_cursor(copy,R"({"data":{"nextCursor":null}})"),"null cursor requires a reviewed contract");
+    auto financial=prepare("bitget.uta.account.financial-records",R"({"category":"USDT-FUTURES"})");
+    end(financial,R"({"data":{"cursor":null,"list":null}})");
+    const auto financial_op=snapshot.resolve(financial.identity.id);
+    check(financial_op&&financial_op->revision->validate_response(financial.identity.id,"success",bj::parse(
+        R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":{"cursor":null,"list":null}})"))==
+        cat::Verdict::valid,"empty live financial response");
+    check(!read_cursor(financial,R"({"data":{"list":null}})"),"missing cursor remains malformed");
+    check(!read_cursor(financial,R"({"data":{"cursor":false,"list":[]}})"),"boolean cursor remains malformed");
+    auto strategies=prepare("bitget.uta.trade.history-strategy-orders",R"({"category":"USDT-FUTURES"})");
+    eq(strategies,R"({"data":{"cursor":9223372036854775809}})","9223372036854775809");
+    eq(strategies,R"({"data":{"cursor":"00123"}})","00123");
+    check(!read_cursor(strategies,R"({"data":{"cursor":1.5}})"),"fractional strategy cursor malformed");
     auto numeric=prepare("bitget.uta.trade.strategy-sub-orders",R"({"orderId":"123"})");
     eq(numeric,R"({"data":{"cursor":18446744073709551615}})","18446744073709551615");
     eq(numeric,R"({"data":{"cursor":0}})","0");
@@ -912,6 +943,10 @@ void external_cases(const cat::MultiRevision& snapshot,const fs::path& examples,
     const auto test=[&](const bg::reviewed::Reviewed& row){
         const std::string id(row.id),path(row.path);auto op=snapshot.resolve(id);check(op.has_value(),"r17 resolve");
         const auto& contract=contracts.at(id);check(contract.matches(*op)&&contract.external_reconciliation&&!contract.reconciliation,"explicit external rule");
+        const bool fixed_loan=std::string_view(path).starts_with("/api/v3/account/fixed-loan/");
+        if(fixed_loan)check(contract.external_compatible_revisions.empty(),"fixed loan has no legacy revision");
+        else for(const auto* prior:{"bitget-2026-12-15-r24","bitget-2026-12-17-r25"})
+            check(contract.external_compatible_revisions.contains(prior),"r24/r25 external command recovery");
         auto invalid=contract;invalid.evidence=[](const ex::Inspected&){return g::CommandState::confirmed;};check(!invalid.matches(*op),"contradictory terminal policy rejected");
         std::string stem="private-"+path.substr(std::string("/api/v3/").size());std::ranges::replace(stem,'/','-');
         const auto args=read(examples/(stem+".request.json")),reply=read(examples/(stem+".success.json"));
@@ -986,6 +1021,10 @@ void external_cases(const cat::MultiRevision& snapshot,const fs::path& examples,
             else check(payload&&(payload->is_object()||(path=="/api/v3/trade/batch-modify-order"&&payload->is_array())),"external sent JSON");
             if(path=="/api/v3/account/borrow"||path=="/api/v3/account/sub-master-transfer"||path=="/api/v3/trade/place-strategy-order"||path=="/api/v3/trade/place-reality-order")check(payload->as_object().at("clientOid").as_string().size()==32U,"stable ID");
             if(path=="/api/v3/earn/cashplus/subscribe")check(transport.external_sent_body.find("\"amount\":1.234567890123456789")!=std::string::npos&&payload->as_object().at("idempotentNo").as_string().size()==32U,"exact Cash+ number");
+            if(fixed_loan){
+                auto expected=qxs::parse_json(args);
+                check(expected&&*payload==*expected&&!payload->as_object().if_contains("clientOid"),"exact fixed-loan wire without injected fields");
+            }
             journal->reset();journal=ac::CommandJournal::open(tmp.root/"commands.sqlite");check(journal.has_value(),"r17 restart");
             auto pending=(*journal)->recovery_page("",100);check(pending&&pending->size()==1U,"r17 durable unknown");
             const auto before=transport.paths.size();ex::RateLimiter limiter;ac::PrivateExecutor exec(slot,clock,limiter,transport,journal->get(),{},0);
@@ -1037,6 +1076,11 @@ void external_cases(const cat::MultiRevision& snapshot,const fs::path& examples,
     reject("bitget.uta.account.withdrawal",R"({"coin":"USDT","transferType":"internal_transfer","address":"555","size":"1","chain":"ERC20"})");
     reject("bitget.uta.account.cancel-withdrawal",R"({"clientOid":"abc","orderId":"123"})");
     reject("bitget.uta.account.borrow",R"({"coin":"USDT","amount":"0"})");
+    reject("bitget.uta.account.fixed-loan.borrow",R"({"coin":"USDT","amount":"0","term":"30"})");
+    reject("bitget.uta.account.fixed-loan.borrow",R"({"coin":"USDT","amount":"1","term":"0"})");
+    reject("bitget.uta.account.fixed-loan.borrow",R"({"coin":"USDT","amount":"1","term":"30","clientOid":"not-supported"})");
+    reject("bitget.uta.account.fixed-loan.renew",R"({"coin":"USDT","amount":"-1","orderId":"12"})");
+    reject("bitget.uta.account.fixed-loan.repay",R"({"coin":"USDT","amount":"1e-8","orderId":"12"})");
     reject("bitget.uta.trade.countdown-cancel-all",R"({"countdown":"4"})");
     reject("bitget.uta.trade.countdown-cancel-all",R"({"countdown":"61"})");
     reject("bitget.uta.cfd.trade.place-order",R"({"symbol":"XAUUSD","orderType":"limit","side":"buy","qty":"1"})");
@@ -1055,6 +1099,39 @@ void external_cases(const cat::MultiRevision& snapshot,const fs::path& examples,
 
 }
 namespace {
+void fixed_loan_reads(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
+    constexpr std::string_view prefix="bitget.uta.account.fixed-loan.";
+    Temp tmp;auto admitted=policy(tmp);ac::SigningClock clock;
+    const auto time=snapshot.resolve("bitget.uta.market.time");
+    check(time&&clock.publish(time->operation->identity,{1700000000000LL,0,1ms,ex::Clock::now()}),"fixed-loan clock");
+    for(const auto* leaf:{"rates","orders","history-orders","max-renewable"}){
+        const auto id=std::string(prefix)+leaf, stem=std::string("private-account-fixed-loan-")+leaf;
+        const auto op=snapshot.resolve(id);check(op.has_value(),"fixed-loan operation");
+        const auto args=read(examples/(stem+".request.json"));
+        for(const bool authorized:{true,false}){
+            ac::PolicySlot slot(admitted);
+            Fake transport(examples);if(!authorized)transport.permission="uta_trade";
+            ex::RateLimiter limits;ac::PrivateExecutor exec(slot,clock,limits,transport,nullptr,{},0);
+            const auto r=exec.execute(ac::PrivateInvocation{*op,admitted,"reader","sub-ref","",args},contracts.at(id),{ex::Clock::now()+5s,{}});
+            check(!r.command_state&&transport.posted==0U,"fixed-loan read never journals");
+            if(!authorized){
+                check(r.result.status==g::Status::access_denied&&transport.paths.size()==1U,"fixed-loan provider permission");
+                continue;
+            }
+            const auto reply=read(examples/(stem+".success.json"));
+            check(r.result.status==g::Status::ok&&r.result.payload&&r.result.payload->raw==reply&&transport.paths.size()==2U,"fixed-loan signed read exact RAW");
+            if(std::string_view(leaf)=="history-orders"){
+                const auto request=cat::prepare_private_http(*op->revision,id,args);
+                const auto value=qxs::parse_json(reply);
+                check(request&&value,"history cursor fixtures");
+                const auto cursor=cat::read_next_cursor(*request,*value);
+                check(cursor&&*cursor&&**cursor=="1234567890123456790","fixed-loan cursor keeps all digits");
+                check(!cat::prepare_private_http(*op->revision,id,R"({"limit":"101"})"),"fixed-loan history limit");
+            }
+        }
+    }
+}
+
 void r23_cases(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts){
     const auto test=[&](const std::string& id){
         const auto op=snapshot.resolve(id);check(op.has_value(),id+" resolve");const auto& c=contracts.at(id);check(c.matches(*op),id+" match");
@@ -1138,7 +1215,7 @@ void demo_cases(const cat::MultiRevision& snapshot,const fs::path& examples,cons
     for(const auto* op_id:{"bitget.uta.demo.account.info","bitget.uta.demo.account.assets","bitget.uta.demo.trade.order-info","bitget.uta.demo.trade.place-order"})grants.push_back(bj::object{{"operation",op_id},{"account_ref","sub-ref"},{"credential","sub-key"},{"effect",std::string_view(op_id).ends_with("place-order")?"trade":"read"}});
     write_secret(tmp.root/"credential",demo_material);write_secret(tmp.root/"policy.json",bj::serialize(cfg));auto loaded=ac::Policy::load(tmp.root/"policy.json");check(loaded.has_value(),"demo policy");auto admitted=std::make_shared<const ac::Policy>(std::move(*loaded));
     ac::PolicySlot slot(admitted);ac::SigningClock clock;ex::RateLimiter limits;Fake transport(examples);transport.demo=true;transport.permission="combined";transport.perm_type="read-and-write";transport.allow_post=true;
-    auto time=snapshot.resolve("bitget.uta.demo.market.time");check(time&&clock.publish(time->operation->identity,{1700000000000LL,0,1ms,ex::Clock::now()}),"demo clock");
+    auto time=snapshot.resolve("bitget.uta.demo.market.instruments");check(time&&clock.publish(time->operation->identity,{1700000000000LL,0,1ms,ex::Clock::now()}),"demo clock");
     auto journal=ac::CommandJournal::open(tmp.root/"demo.sqlite");check(journal.has_value(),"demo journal");ac::PrivateExecutor exec(slot,clock,limits,transport,journal->get(),{},0);
     auto asset=exec.execute(ac::PrivateInvocation{*op,admitted,"reader","sub-ref",{},"{}"},contracts.at(demo_id),{ex::Clock::now()+5s,{}});check(asset.result.status==g::Status::ok&&transport.paths.size()==2,"demo proof and account read");
     auto place=snapshot.resolve("bitget.uta.demo.trade.place-order");check(place.has_value(),"demo order");auto order=exec.execute(ac::PrivateInvocation{*place,admitted,"reader","sub-ref","demo-command",read(examples/"private-trade-place-order.request.json")},contracts.at(place->operation->identity.id),{ex::Clock::now()+5s,{}});check(order.command_state&&transport.posted==1,"demo command through signed executor");
@@ -1174,7 +1251,8 @@ int main(int argc,char** argv){
         check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,3s}),"clock uncertainty");
         request->query="symbol=BTCUSDT&symbol=ETHUSDT";check(!bg::sign_rest(*request,qxs::encoding::bytes(material),{1700000000000LL,1ms}),"duplicate query key");
         demo_cases(**snapshot,examples,*contracts);private_ws_cases(**snapshot,root,*contracts);private_ws_scheduler(*snapshot);trading_rpc_cases(*snapshot,examples,*contracts);
-        for(int i=0;i<7;++i)executor_case(**snapshot,examples,*contracts,i);
+        fixed_loan_reads(**snapshot,examples,*contracts);
+        for(int i=0;i<9;++i)executor_case(**snapshot,examples,*contracts,i);
         claim_cases(**snapshot,examples,*contracts);cursor_cases(**snapshot);replay_public_evidence(**snapshot,root);r10_response_negatives(**snapshot,root);r11_response_negatives(**snapshot,root);write_cases(**snapshot,examples,*contracts);r12_cases(**snapshot,root,examples,*contracts);r13_cases(**snapshot,examples,*contracts);r13_revision_replay(**snapshot,examples,*contracts);r14_cases(**snapshot,examples,*contracts);r15_cases(**snapshot,examples,*contracts);external_cases(**snapshot,examples,*contracts);r23_cases(**snapshot,examples,*contracts);
         std::cout<<"Bitget reviewed read contracts, signatures, account proof and denial tests passed\n";return 0;
     }catch(const std::exception& e){std::cerr<<"BITGET TEST FAILED: "<<e.what()<<'\n';return 1;}

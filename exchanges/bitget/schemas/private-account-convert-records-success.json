@@ -6,7 +6,7 @@
     "data": {
       "properties": {
         "cursor": {
-          "type": "string"
+          "type": ["string", "null"]
         },
         "list": {
           "items": {
@@ -33,7 +33,7 @@
             "type": "object",
             "additionalProperties": true
           },
-          "type": "array"
+          "type": ["array", "null"]
         }
       },
       "type": "object",

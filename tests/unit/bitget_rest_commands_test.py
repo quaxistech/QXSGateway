@@ -101,7 +101,9 @@ class TransfersAndAccountSettings(unittest.TestCase):
     def test_sources(self):
         for id,r in self.new.items():
             with self.subTest(id=id):
-                op=self.ops[id];src=self.source[r['group'],r['source_id']];raw=src['source_operation'];self.assertEqual(d.digest(raw),r['source_sha256']);self.assertEqual((op['method'],op['path']),(src['method'],src['path']));self.assertIn(op['source'],src['source_urls'])
+                op=self.ops[id];src=self.source[r['group'],r['source_id']];raw=src['source_operation']
+                digest=review_expected.SOURCE_BEFORE_R26.get((src['group'],src['id']),d.digest(raw))
+                self.assertEqual(digest,r['source_sha256']);self.assertEqual((op['method'],op['path']),(src['method'],src['path']));self.assertIn(op['source'],src['source_urls'])
                 req=self.schema(op['request_schema']);res=self.schema(op['response_variants']['success']);stem=r['fixture']
                 if op['method']=='GET':keys={x['name'] for x in raw['parameters']};required={x['name'] for x in raw['parameters'] if x['required']}
                 else:
@@ -160,7 +162,7 @@ class ExternallyReconciledCommands(unittest.TestCase):
                 self.assertIn(op['source'],source['source_urls']);permission,effect,rate=RECONCILED_COMMANDS[id.removeprefix('bitget.uta.')]
                 self.assertEqual((op['permissions'],op['effect'],op['auth'],op['retry']),([permission],effect,'bitget-rest-v1','none'))
                 self.assertEqual(op['rate_limits'],[{'group':id,'scope':'uid','max':rate,'weight':1,'window_ms':1000}])
-                self.assertTrue(r['external_reconciliation_reason']);self.assertEqual(review_expected.ROWS[id]['status'],'DOCUMENTED')
+                self.assertTrue(r['external_reconciliation_reason']);self.assertEqual(review_expected.ROWS[id]['status'],'READY')
                 req=load(EX/'schemas'/op['request_schema']);res=load(EX/'schemas'/op['response_variants']['success'])
                 Draft202012Validator.check_schema(req);Draft202012Validator.check_schema(res);body=raw['requestBody']['content'][0]['schema']
                 self.assertEqual(set(req['properties']),set(body['properties']));self.assertEqual(set(req.get('required',[])),set(body.get('required',[]))-{'clientOid'})
@@ -235,7 +237,7 @@ class CfdCopyAndLoanCommands(unittest.TestCase):
                                  ('bitget-rest-v1', [permission], effect, 'none', 'json'))
                 self.assertEqual(o['rate_limits'], [{'group':id,'scope':'uid','max':rate,'weight':1,'window_ms':1000}])
                 self.assertEqual(row['hook'], 'external_'+effect)
-                self.assertEqual(review_expected.ROWS[id]['status'], 'DOCUMENTED')
+                self.assertEqual(review_expected.ROWS[id]['status'], 'READY')
                 req = load(EX/'schemas'/o['request_schema'])
                 res = load(EX/'schemas'/o['response_variants']['success'])
                 Draft202012Validator.check_schema(req)
@@ -339,9 +341,10 @@ class AccountAdministrationAndOrders(unittest.TestCase):
                 row=self.rows[id];o=self.ops[id];r=self.source[row['group'],row['source_id']];raw=r['source_operation']
                 self.assertEqual((o['method'],o['path']),('POST','/api/v3/'+path))
                 self.assertEqual((o['method'],o['path']),(r['method'],r['path']))
-                self.assertIn(o['source'],r['source_urls']);self.assertEqual(d.digest(raw),row['source_sha256'])
+                digest=review_expected.SOURCE_BEFORE_R26.get((r['group'],r['id']),d.digest(raw))
+                self.assertIn(o['source'],r['source_urls']);self.assertEqual(digest,row['source_sha256'])
                 self.assertEqual((o['permissions'],o['effect'],o['auth'],o['retry']),([permission],effect,'bitget-rest-v1','none'))
-                self.assertEqual(review_expected.ROWS[id]['status'],'DOCUMENTED');self.assertEqual(review_expected.ROWS[id]['hook'],'external_'+effect)
+                self.assertEqual(review_expected.ROWS[id]['status'],'READY');self.assertEqual(review_expected.ROWS[id]['hook'],'external_'+effect)
                 self.assertEqual(row['scope'],SCOPES.get(path,'self'))
                 if path.startswith('stockplus/trade/'):
                     self.assertEqual(o['rate_limits'],[{'group':'bitget.stockplus.trade','scope':'uid','max':30,'weight':1,'window_ms':30000},{'group':'local.bitget.stockplus.trade.spacing','scope':'uid','max':1,'weight':1,'window_ms':20}])
@@ -414,7 +417,7 @@ class ScopedFinancialCommands(unittest.TestCase):
     self.assertIn(o['source'],r['source_urls']);self.assertEqual(d.digest(raw),row['source_sha256'])
     self.assertEqual((o['permissions'],o['effect'],o['auth'],o['retry']),([permission],effect,'bitget-rest-v1','none'))
     self.assertEqual(row['scope'],scope)
-    self.assertEqual(review_expected.ROWS[id]['status'],'DOCUMENTED')
+    self.assertEqual(review_expected.ROWS[id]['status'],'READY')
     self.assertEqual(review_expected.ROWS[id]['hook'],'external_get_admin' if method=='GET' else 'external_'+effect)
     self.assertEqual(o['body_format'],'none' if method=='GET' else 'json')
     self.assertEqual(o['rate_limits'][0],{'group':id,'scope':'uid','max':rate,'weight':1,'window_ms':1000})
@@ -463,12 +466,12 @@ class CredentialP2pAndTaxContracts(unittest.TestCase):
   review=load('research/contracts/rest-r23-review.json')['records']
   self.assertEqual(len(review),15);self.assertEqual({r['id'] for r in review},{'bitget.uta.'+k.replace('/','.') for k in CREDENTIAL_P2P_AND_TAX_OPERATIONS})
   actual={(o['method'],o['path']) for o in ops.values()};official={(r['method'],r['path']) for r in source.values() if r['path'].startswith('/api/v3/')}
-  self.assertEqual(len(actual),337);self.assertEqual(official-actual,{('POST','/api/v3/account/switch')});self.assertFalse(actual-official)
+  self.assertEqual(len(actual),344);self.assertEqual(official-actual,{('POST','/api/v3/account/switch')});self.assertFalse(actual-official)
   for r in review:
    with self.subTest(id=r['id']):
     o=ops[r['id']];raw=source[r['group'],r['source_id']]['source_operation'];path=o['path'][8:];method,effect,rate=CREDENTIAL_P2P_AND_TAX_OPERATIONS[path]
     self.assertEqual((o['method'],o['effect'],o['rate_limits'][0]['max']),(method,effect,rate))
-    self.assertEqual(d.digest(raw),r['source_sha256']);self.assertEqual(o['retry'],'none');self.assertEqual(review_expected.ROWS[o['id']]['status'],'DOCUMENTED')
+    self.assertEqual(d.digest(raw),r['source_sha256']);self.assertEqual(o['retry'],'none');self.assertEqual(review_expected.ROWS[o['id']]['status'],'READY')
     req=load('schemas/'+o['request_schema']);res=load('schemas/'+o['response_variants']['success'])
     a=load('examples/'+r['fixture']+'.request.json');b=load('examples/'+r['fixture']+'.success.json')
     Draft202012Validator.check_schema(req);Draft202012Validator.check_schema(res);Draft202012Validator(req).validate(a);Draft202012Validator(res).validate(b)
@@ -476,6 +479,60 @@ class CredentialP2pAndTaxContracts(unittest.TestCase):
     self.assertEqual(d.digest(b),d.digest(raw['responses'][0]['content'][0]['examples'][0]['value']))
     loc='body' if effect=='credential' and method=='POST' else 'query'
     self.assertEqual({(p['name'],p['in']) for p in o['parameters']},{(k,loc) for k in req['properties']})
+
+
+class FixedLoanContracts(unittest.TestCase):
+    def test_exact_wire_and_official_examples(self):
+        groups, _ = d.baseline(EX)
+        sources = {r['path']: r for r in groups['account'] if '/fixed-loan/' in r['path']}
+        ops = load('rest/uta-v3/private-rest-r26.json')
+        self.assertEqual(len(ops), 7)
+        self.assertEqual({o['path'] for o in ops}, set(sources))
+        for op in ops:
+            with self.subTest(operation=op['id']):
+                source = sources[op['path']]
+                raw = source['source_operation']
+                is_read = source['method'] == 'GET'
+                rate, permission = (10, 'uta_mgt') if is_read else (2, 'uta_trade_write')
+                self.assertEqual((op['method'], op['permissions'], op['auth']),
+                                 (source['method'], [permission], 'bitget-rest-v1'))
+                self.assertEqual(op['rate_limits'], [{
+                    'group': op['id'], 'scope': 'uid', 'max': rate, 'weight': 1, 'window_ms': 1000,
+                }])
+                self.assertIn(f'{rate}/sec/UID', raw['description'])
+                self.assertEqual(op['retry'], 'safe_read' if is_read else 'none')
+                self.assertEqual(review_expected.ROWS[op['id']]['hook'], 'reads' if is_read else 'external_write')
+                request = load('schemas/' + op['request_schema'])
+                success = load('schemas/' + op['response_variants']['success'])
+                stem = op['request_schema'].removesuffix('-request.json')
+                args = load('examples/' + stem + '.request.json')
+                response = load('examples/' + stem + '.success.json')
+                validator = Draft202012Validator(request)
+                validator.validate(args)
+                Draft202012Validator(success).validate(response)
+                self.assertEqual(d.digest(response), d.digest(raw['responses'][0]['content'][0]['examples'][0]['value']))
+                if is_read:
+                    self.assertEqual(op['parameters'], [{'name': p['name'], 'in': p['in']} for p in raw['parameters']])
+                    self.assertEqual(request['required'], [p['name'] for p in raw['parameters'] if p['required']])
+                else:
+                    body = raw['requestBody']['content'][0]
+                    self.assertEqual(request['required'], body['schema']['required'])
+                    self.assertEqual(args, body['examples'][0]['value'])
+                    self.assertEqual(op['body_format'], 'json')
+                    self.assertFalse(validator.is_valid(dict(args, clientOid='unsupported')))
+                for key in request['required']:
+                    self.assertFalse(validator.is_valid({k: v for k, v in args.items() if k != key}))
+
+    def test_assets_shape(self):
+        groups, _ = d.baseline(EX)
+        assets = next(r for r in groups['account'] if r['id'] == 'assetsBalanceGetAccountAssets')
+        schema = Draft202012Validator(load('schemas/private-account-assets-success.json'))
+        example = assets['source_operation']['responses'][0]['content'][0]['examples'][0]['value']
+        example = json.loads(d.encode(example))
+        schema.validate(example)
+        schema.validate(load('examples/private-account-assets.success.json'))
+        example['data']['assets'][0]['loan'] = 1
+        self.assertFalse(schema.is_valid(example))
 
 
 if __name__ == "__main__":

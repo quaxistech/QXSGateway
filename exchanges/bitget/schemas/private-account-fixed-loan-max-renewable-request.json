@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coin": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "orderId",
+    "coin"
+  ]
+}

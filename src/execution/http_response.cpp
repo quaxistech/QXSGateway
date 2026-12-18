@@ -25,8 +25,9 @@ namespace quaxis::gateway::execution {
             return r;
         }
         std::optional<TimeSample> time_sample(const OperationIdentity& id,const bj::value& v,
+            std::span<const std::pair<std::string,std::string>> headers,
             Clock::time_point start,Clock::time_point end,Wall::time_point ws,Wall::time_point we) {
-            const auto server=exchanges::server_time_ms(id,v);
+            const auto server=exchanges::server_time_ms(id,v,headers);
             const auto elapsed=std::chrono::duration_cast<Ms>(end-start);
             const auto wall_elapsed=std::chrono::duration_cast<Ms>(we-ws);
             // Wall clock jump или подозрительный epoch -> не публикуем sample.
@@ -118,7 +119,7 @@ namespace quaxis::gateway::execution {
         case catalog::ResponseKind::success:
             if(!parsed||op.revision->validate_response(identity.id,"success",*parsed)!=catalog::Verdict::valid)
                 out.result.status=Status::schema_mismatch;
-            else {out.result.status=Status::ok;payload->server_time=time_sample(identity,*parsed,started,received,wall_started,wall_received);}
+            else {out.result.status=Status::ok;payload->server_time=time_sample(identity,*parsed,response.headers,started,received,wall_started,wall_received);}
             break;
         case catalog::ResponseKind::exchange_error:
             out.result.status=rule?rule->status:Status::exchange_rejected;

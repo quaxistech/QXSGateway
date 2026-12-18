@@ -139,6 +139,29 @@ namespace
         for (auto raw:{R"({"currency_pair":".."})",R"({"currency_pair":"BTC/USDT"})",R"({"currency_pair":"%2F"})",R"({"currency_pair":"https://evil"})",R"({})"}) reject(s,pair,raw);
         auto bingx=prepare(s,"bingx.swap.market.ticker",R"({"symbol":"BTC-USDT"})");
         check(bingx.target()=="/openApi/swap/v2/quote/ticker?symbol=BTC-USDT","BingX query");
+        auto contracts=prepare(s,"bingx.swap.market.contracts",R"({"symbol":"BTC-USDT"})");
+        check(contracts.target()=="/openApi/swap/v2/quote/contracts?symbol=BTC-USDT","BingX symbol filter");
+        constexpr auto klines="bingx.swap.market.klines",book="bingx.swap.market.book-ticker";
+        const auto bars=prepare(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","timeZone":0,"limit":1440})");
+        const auto bbo=prepare(s,book,R"({"symbol":"BTC-USDT"})");
+        check(bars.target()=="/openApi/swap/v3/quote/klines?symbol=BTC-USDT&interval=1d&timeZone=0&limit=1440" &&
+              bbo.target()=="/openApi/swap/v2/quote/bookTicker?symbol=BTC-USDT" && bars.origin==bbo.origin,"BingX REST version and exact query");
+        for(const auto* request:{&bars,&bbo}){
+            check(std::ranges::any_of(request->charges,[](const auto& charge){
+                return charge.group=="bingx.market-data-ip"&&charge.maximum==500&&charge.weight==1&&charge.window==std::chrono::seconds(10);
+            }),"shared BingX market-data quota across versions");
+        }
+        reject(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","limit":1441})");
+        reject(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","startTime":1700000000001,"endTime":1700000000000})");
+        reject(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","timeZone":"0"})");
+        reject(s,book,R"({"symbol":"BTCUSDT"})");
+        const auto bx=s.exchange("bingx");
+        for(const auto* id:{klines,book}){
+            const auto leaf=std::string_view(id).substr(std::string_view(id).rfind('.')+1);
+            const auto fixture=qxs::load_json(root/"bingx"/"examples"/(std::string(leaf)+".success.json"));
+            check(fixture&&bx->validate_response(id,"success",*fixture)==cat::Verdict::valid,"BingX official response fixture");
+        }
+        check(bx->validate_response(book,"success",bj::parse(R"({"code":0,"msg":"","data":{"book_ticker":[]}})"))==cat::Verdict::invalid,"BingX BBO shape");
         auto bitget=prepare(s,"bitget.uta.market.instruments",R"({"symbol":"BTCUSDT","category":"SPOT"})");
         check(bitget.query=="category=SPOT&symbol=BTCUSDT","descriptor order, not JSON input order");
         constexpr auto instruments="bybit.v5.market.instruments";
@@ -224,7 +247,6 @@ namespace
             {"bitget.uta.market.risk-reserve",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/risk-reserve?category=USDT-FUTURES&symbol=BTCUSDT",20U},
             {"bitget.uta.market.risk-reserve-all",R"({"category":"USDT-FUTURES"})","/api/v3/market/risk-reserve-all?category=USDT-FUTURES",3U},
             {"bitget.uta.market.risk-reserve-hour",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT"})","/api/v3/market/risk-reserve-hour?category=USDT-FUTURES&symbol=BTCUSDT",20U},
-            {"bitget.uta.account.custom-collateral-coins",R"({})","/api/v3/account/custom-collateral-coins",10U},
         };
         for(const auto& c:public_cases){
             const auto req=prepare(s,c.id,c.raw);
@@ -387,7 +409,7 @@ namespace
         reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":"USDT-FUTURES","symbol":true})");
         reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":"USDT-FUTURES","symbol":"BTCUSDT","marginCoin":true})");
         reject(s,"bitget.uta.market.risk-reserve-hour",R"({"category":"INVALID_ENUM","symbol":"BTCUSDT"})");
-        reject(s,"bitget.uta.account.custom-collateral-coins",R"({"unknown":"x"})");
+        reject(s,"bitget.uta.account.custom-collateral-coins","{}",E::unsupported);
         constexpr auto funding="bitget.uta.market.current-fund-rate";
         reject(s,funding,"{}");
         check(prepare(s,funding,R"({"symbol":"BTCUSDT"})").query=="symbol=BTCUSDT","funding symbol only");

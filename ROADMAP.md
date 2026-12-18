@@ -1,10 +1,11 @@
 # QXSGateway — единая дорожная карта
 
-**Дата сверки:** 2026-12-16. Этапы 1–6 приняты в зафиксированных границах.
+**Дата сверки:** 2026-12-18. Этапы 1–6 приняты в зафиксированных границах.
 На исходной ревизии r27 `5809073` подтверждены 166/166 offline, 64/64 live HTTP,
 15/15 live WS с subscribe/unsubscribe ACK и Binance public RPC. Работы
 по этапу 7 продолжаются; [контракты и открытые проверки Bitget](docs/bitget-contracts.md).
-Этапы 8–12 открыты. [SPEC v1.5](SPEC.md) задаёт обязательный объём первого релиза.
+После Bitget следует целевая интеграция BingX, затем production-приёмка.
+[SPEC v1.5](SPEC.md) задаёт технические требования.
 
 ## 1. Назначение и границы
 
@@ -14,11 +15,11 @@
 
 ## 2. Обязательное покрытие
 
-Пять адаптеров — часть одной приёмки. Bitget UTA V3, Binance действующие продуктовые API, BingX действующие Spot/Derivatives/другие документированные CEX API, Bybit V5 и действующие дополнительные CEX API, Gate API V4 и действующие дополнительные CEX API. Версия определяется официальным статусом конкретного интерфейса, а не сравнением цифр в URL. Bitget Classic, выведенные из эксплуатации API, старые MCP/SDK и устаревшие SBE-схемы не поддерживаются. Старый адрес сайта документации допустим как источник действующего контракта, если он ещё актуален.
+Текущий релиз: полный утверждённый Bitget UTA V3 и целевой BingX для будущего BingX Bot Copy Service (ТЗ v4.0). Для BingX исследуются официальные интерфейсы целиком; реализуются документированные возможности, необходимые сервису, и их технические зависимости. Отдельно проверяются боты и стратегии, классический копитрейдинг и возможности, доступные только через UI или партнёрский доступ.
 
-Для каждой биржи: все актуальные официальные операции целевых CEX-семейств REST, public/private WebSocket, WS RPC, SBE и другие бинарные форматы, официальные CEX MCP/OAuth при наличии, market/account/trade/positions/history/fees/wallet/transfer/withdrawal/copy trading/earn/loans/P2P/institutional и прочие доступные продукты. Наличие категории не означает наличие API или одинаковую функциональность на каждой бирже. Demo/testnet, VIP, broker, institutional и региональные варианты — явные документированные профили; отсутствие доступа не подменять ложными успешными результатами.
+Для Bitget сохраняются все актуальные официальные операции утверждённых CEX-семейств REST, public/private WebSocket, WS RPC, SBE, hosted Agent Hub MCP/OAuth, Demo, VIP Line, Lo-La и institutional. Версия определяется официальным статусом семейства. Bitget Classic, выведенные из эксплуатации API, старые локальные MCP и устаревшие SBE-схемы не поддерживаются. Недоступность профиля требует подтверждения и не заменяет контрактную реализацию.
 
-**Обязательное покрытие, закреплённое в SPEC v1.5:** действующие FIX API Binance и Bybit включить в обязательную инвентаризацию и реализацию первого релиза как отдельный транспорт, поскольку цель — полное покрытие современных CEX-интерфейсов. Проверить наличие других актуальных FIX/специализированных интерфейсов по официальной документации. Отдельные Web3 Wallet/DEX, merchant payment, fiat banking и самостоятельные продукты не включать автоматически: нужен отдельный согласованный scope. Публичный SDK/CLI/AI Skills — источники, а не отдельные сетевые протоколы; не дублировать их исполнение.
+Полные адаптеры Binance, Bybit и Gate.io отложены до требований прикладных сервисов. Их существующие контракты и регрессии сохраняются. FIX Binance/Bybit остаётся в технической карте отложенной интеграции. Финансовая логика и PostgreSQL-хранилище будущего сервиса находятся вне Gateway; биржевой доступ сервиса — через общий SDK и IPC.
 
 ## 3. Архитектурные правила
 
@@ -43,14 +44,12 @@
 | 2. Foundation | Ядро, config, lifecycle, ресурсы | Принято; регрессия принятой ревизии 30/30 на целевой Ubuntu |
 | 3. Multi-exchange contracts | SPEC с пятью биржами, реестр, совместимый формат каталога, карты протоколов и источники всех пяти | Принято: 51/51 на целевой Ubuntu, общий quota contract, advanced contracts, build-tree library API; 18 REST, 5 WS, 1 RPC, 39 профилей. |
 | 4. HTTP execution | Общий dispatcher, QXS HTTP connection pool, public auth gate/time hooks, атомарные квоты, retries, RAW, public REST | Принято: 61/61 offline (включая loopback TLS reuse), 15/15 live public probes пяти бирж, 9 новых соединений на 15 запросов. Private signer/ACL и selective session lifecycle остаются в соответствующих этапах. |
-| 5. WS execution | Общий manager, subscriptions, heartbeat, reconnect, fan-out, integrity, gzip и session-bound/multi-account identity | Принято на целевой Ubuntu: 73/73 offline, 5/5 public snapshots с двумя потребителями, 1 public WS RPC, все subscribe/unsubscribe ACK, shared payload, 6 connections, 0 reconnects, 0 overflow, natural drain. Private/delta/SBE/FIX hooks остаются обязательными на этапах 6–11. |
+| 5. WS execution | Общий manager, subscriptions, heartbeat, reconnect, fan-out, integrity, gzip и session-bound/multi-account identity | Принято на целевой Ubuntu: 73/73 offline, 5/5 public snapshots с двумя потребителями, 1 public WS RPC, все subscribe/unsubscribe ACK, shared payload, 6 connections, 0 reconnects, 0 overflow, natural drain. Специфические механизмы проверяются на этапах соответствующих адаптеров. |
 | 6. Secure execution + client access | Входящий Unix HTTP/WS, remote TLS/mTLS, AccountRegistry/CredentialStore/rotation, ACL, secrets, SQLite command journal, reconciliation, SDK/CLI основной API | Входящий сервис, ACL, journal-компонент и SDK/CLI подтверждены 82/82 на 84687a8. Private gate, durable intent, refresh времени и read-only recovery подтверждены 82/82 и live public probes на 397631c. Общий lifecycle provider, durable credential command, signing time refresh, fair worker/control admission и IPC conformance; итоговая приёмка фиксируется по матрице. Нет доступа по умолчанию; journal и ACL готовы до разрешения private writes. Fake exchange crash/restart и отказные сценарии, изоляция demo/live. Клиенту доступны работающие вызов/подписка/отписка |
 | 7. Bitget | Полный современный UTA REST/WS/RPC + SBE + Agent Hub MCP/OAuth, профили | Все целевые контракты описаны и проверены; live safe reads, demo/fake writes; coverage. На этом этапе уже используется общее ядро |
-| 8. Binance | Все действующие целевые продуктовые REST/WS/RPC/SBE/FIX и другие подтверждённые CEX интерфейсы | Та же приёмка, новые механизмы реализованы общими компонентами при подтверждённой необходимости |
-| 9. BingX | Все действующие целевые REST/WS и прочие официальные CEX интерфейсы | Та же приёмка; GZIP с лимитами и lifecycle listen key, если применимо |
-| 10. Bybit | V5 и остальные действующие целевые CEX интерфейсы, SBE/FIX | Та же приёмка; профили, auth, shared REST/WS quotas, подтверждение событий |
-| 11. Gate.io | V4 и остальные действующие целевые CEX интерфейсы, SBE | Та же приёмка; подпись SHA512, продуктовые потоки и path parameters |
-| 12. Production Acceptance | Все пять адаптеров одновременно, полный SDK/CLI, systemd, эксплуатация, аварийное восстановление, аудит | Все T01–T25 применены к пяти биржам и к совместной работе, включая FIX, библиотечный интерфейс, многоключевую и multi-account изоляцию; все обязательные операции закрыты, измерения на целевой Ubuntu |
+| 8. BingX | Полное исследование API и реализация целевого scope для BingX Bot Copy Service | Трассировка ТЗ до официальных контрактов, реализации и тестов; заключение о данных стратегий, управлении копированием и границах автоматизации |
+| 9. Production Acceptance | Bitget и целевой BingX одновременно, SDK/CLI, systemd, эксплуатация, восстановление, аудит | Применимая матрица T01–T25, регрессии действующих контрактов и проверка многоключевой и multi-account изоляции на целевой Ubuntu |
+| 10. Дальнейшее расширение бирж | Binance, Bybit, Gate.io и другие расширения по требованиям прикладных сервисов | Объём и приоритет определяются отдельно; этап вне текущего релиза |
 
 Этапы 4–5 — вертикальная проверка общей архитектуры на пяти реальных интерфейсах, не объявление адаптеров полностью готовыми. Общие транспортные механизмы SBE, MCP, FIX вводятся при реализации первого документированного потребителя, затем переиспользуются; отдельный движок только при реальном отличии wire protocol. Операции с побочным эффектом до этапа 6 не разрешены. Обзор официальных интерфейсов всех пяти необходим до фиксации общего контракта; детальная endpoint-level проверка выполняется до реализации соответствующего семейства. Не ждать ручного разбора всех endpoint пяти бирж перед первым рабочим public engine.
 
@@ -60,7 +59,7 @@
 
 Проверки: Debug, Release, ASan/UBSan, TSan в поддерживаемом контуре; исключения санитайзеров явно перечислять. Fake upstream, точные signed bytes, throttling/429/time drift, TLS/DNS, stale/delta/gap, parser bounds, replay/duplicate command, restart/crash, ACL/secret leakage, per-exchange isolation. Live public read и потоки; private read при наличии ключей, demo/fake writes, production writes только по отдельному разрешению. Не ждать накопления недель истории. Не считать запрет торговой операции на конкретном аккаунте дефектом доступности всего Gateway.
 
-Финальная приёмка: пять бирж параллельно, не менее десяти локальных клиентов по исходному T22 и сценарии одновременного fan-out, нагрузка и ограничение CPU/RSS/очередей с фактическими измерениями. Недоступность одной биржи не останавливает остальные. Отдельный тест добавления синтетического тестового адаптера через публичные точки расширения без изменения SDK/transport. Синтетический адаптер существует только в тестах и не считается шестой биржей. Не обещать zero loss при внешнем обрыве, exactly-once на бирже или фиксированную задержку без измерений.
+Финальная приёмка: Bitget и BingX одновременно в одном gatewayd, не менее десяти локальных клиентов по T22 и сценарии одновременного fan-out, нагрузка и ограничение CPU/RSS/очередей с фактическими измерениями. Недоступность одной биржи не останавливает остальные. Отдельный тест добавления синтетического адаптера через публичные точки расширения без изменения SDK/transport. Не обещать zero loss при внешнем обрыве, exactly-once на бирже или фиксированную задержку без измерений.
 
 ## 6. Дисциплина разработки
 
@@ -72,11 +71,10 @@
 
 - Bitget: https://www.bitget.com/docs/uta/catalog ; https://www.bitget.com/docs/uta/quick-start ; https://www.bitget.com/docs/uta/websocket/sbe/sbe-intro ; https://www.bitget.com/docs/uta/agent-hub
 - Binance: https://developers.binance.com/en/docs/catalog ; https://developers.binance.com/en/docs/introduction ; https://developers.binance.com/en/docs/products/spot/rest-api
-- BingX: https://github.com/BingX-API/docs ; https://bingx.com/en/support/articles/18616918524175 ; https://bingx-api.github.io/api-ai-skills/ (дополнительная сверка, не замена первичных API reference)
+- BingX: https://developers.bingx.com/api-docs/?view=docs ; https://developers.bingx.com/openapi.json ; https://bingx.com/en/support/articles/18616918524175 ; [сверка предпосылок ТЗ](docs/bingx-bot-copy-feasibility.md)
 - Bybit: https://bybit-exchange.github.io/docs/v5/intro ; https://bybit-exchange.github.io/docs/v5/guide ; https://bybit-exchange.github.io/docs/v5/ws/connect ; https://bybit-exchange.github.io/docs/v5/rate-limit ; https://bybit-exchange.github.io/docs/v5/sbe/sbe-basic-info ; https://bybit-exchange.github.io/docs/fix-api/guide
 - Gate: https://www.gate.com/docs/developers/apiv4/en/ ; https://www.gate.com/docs/developers/apiv4/ws/en/ ; https://www.gate.com/docs/developers/futures/ws/en/ ; https://www.gate.com/docs/developers/agent/en/
 
-Источники подтверждают существование перечисленных семейств. Полная
-endpoint-level инвентаризация Binance, BingX, Bybit и Gate.io остаётся
-условием приёмки каждого адаптера. Технические решения и результаты
-промежуточных ревизий доступны в истории Git.
+Источники — начальная карта. Endpoint-level инвентаризация для текущей
+приёмки обязательна в полном scope Bitget и целевом scope BingX. Технические
+решения и результаты промежуточных ревизий доступны в истории Git.

@@ -114,7 +114,7 @@ namespace quaxis::gateway::catalog
         std::string interval{};
     };
     // Не открывает сеть и НЕ даёт разрешения на dispatch. Принимает только
-    // документированные public read streams. Права и лимиты — в engine.
+    // документированные read streams. Права и лимиты — в engine.
     [[nodiscard]] std::expected<PreparedStream,ProtocolIssue> prepare_stream(
         const ProtocolCatalog&,std::string_view operation,const boost::json::value& params,
         StreamCommand,StreamContext);
@@ -129,7 +129,7 @@ namespace quaxis::gateway::catalog
         const ProtocolCatalog&,std::string_view operation,const boost::json::value& params,std::uint64_t request_id);
     enum class RpcFrame { unrelated, success, error, malformed };
     [[nodiscard]] RpcFrame classify_rpc_frame(const PreparedRpc&,const boost::json::value&);
-    enum class FrameKind { unrelated, ack, nack, snapshot, event, delta, ignored, malformed };
+    enum class FrameKind { unrelated, ack, nack, access_denied, snapshot, event, delta, ignored, malformed };
     // Сопоставление только после декомпрессии и строгого JSON parse.
     // ACK сам по себе не означает LIVE; транспорт обязан сверить epoch и
     // pending command, а snapshot/delta integrity — отдельная задача engine.

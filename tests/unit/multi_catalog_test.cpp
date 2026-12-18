@@ -90,9 +90,11 @@ namespace
                 op.identity.environment==Environment::live && op.identity.kind==OperationKind::rest &&
                 op.identity.access==Access::public_data && op.identity.effect==Effect::read &&
                 op.identity.catalog_revision==resolved->revision->id(),"operation identity");
+            auto expected_coverage=cat::Coverage::documented;
+            if(c.exchange=="bitget"||c.exchange=="bingx")expected_coverage=cat::Coverage::live_verified;
             check(op.path==c.path && op.method==cat::Method::get && op.auth=="none" &&
-                op.permissions.empty() && op.coverage==(c.exchange=="bitget"?cat::Coverage::live_verified:cat::Coverage::documented) && !op.cache_ttl,
-                "public time descriptor is not executable");
+                op.permissions.empty() && op.coverage==expected_coverage && !op.cache_ttl,
+                "public time descriptor");
             check(resolved->envelope==c.envelope,"profile envelope isolation");
             check(resolved->revision->validate_request(c.id,bj::object{})==V::valid,"empty request");
             check(resolved->revision->validate_request(c.id,bj::object{{"host","evil"}})==V::invalid,"unknown param");
@@ -159,7 +161,7 @@ namespace
         check(!store.snapshot() && !store.initialize(tmp.path) && !store.snapshot(),"missing catalog set not published");
         for (const auto name : names) copy_fixture(source/std::string(name),tmp.path/std::string(name));
         auto loaded=store.initialize(tmp.path);
-        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+14,"all five loaded atomically");
+        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+16,"all five loaded atomically");
         const auto first=store.snapshot();
         check(first==*loaded && !store.initialize(tmp.path),"initial publication once");
         check_contracts(source,*first);

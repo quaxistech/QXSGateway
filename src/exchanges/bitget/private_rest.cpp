@@ -18,6 +18,7 @@ namespace quaxis::gateway::bitget {
         namespace bj=boost::json;
         using Claims=std::set<std::string,std::less<>>;
         constexpr std::string_view auth="bitget-rest-v1", revision=reviewed::revision;
+        constexpr const char* previous_revisions[]{"bitget-2026-12-15-r24","bitget-2026-12-17-r25"};
         constexpr std::string_view info_id="bitget.uta.account.info", info_path="/api/v3/account/info";
         struct Credentials {std::string_view algorithm,key,passphrase,secret;};
         std::optional<std::string_view> line(std::string_view& input) noexcept {
@@ -82,14 +83,21 @@ namespace quaxis::gateway::bitget {
             const auto* data=doc->as_object().if_contains("data");if(!data||!data->is_object())return std::unexpected(Status::auth_failed);
             const auto& d=data->as_object();
             const auto* uid=d.if_contains("userId"),*parent=d.if_contains("parentId"),*type=d.if_contains("permType"),*perms=d.if_contains("permissions");
-            if(!uid||!uid->is_string()||!parent||!parent->is_string()||!type||!type->is_string()||!perms||!perms->is_array()||perms->as_array().size()>128U)
+            if(!uid||!uid->is_string()||!parent||(!parent->is_string()&&!parent->is_null())||
+                !type||!type->is_string()||!perms||!perms->is_array()||perms->as_array().size()>128U)
                 return std::unexpected(Status::auth_failed);
             const auto view=[](const bj::value& v){return std::string_view(v.as_string().data(),v.as_string().size());};
+            const auto parent_uid=parent->is_null()?std::string_view{}:view(*parent);
             if(view(*uid)!=account.uid||master.id!=account.master||
-                (account.id==master.id?!view(*parent).empty():view(*parent)!=master.uid))return std::unexpected(Status::access_denied);
-            if(view(*type)!="read-only"&&view(*type)!="read-and-write")return std::unexpected(Status::auth_failed);
+                (account.id==master.id?!parent_uid.empty():parent_uid!=master.uid))return std::unexpected(Status::access_denied);
+            const auto permission_type=view(*type);
+            // account.info возвращает read_and_write в live UTA;
+            // официальный пример использует форму с дефисами.
+            const bool can_write=permission_type=="read-and-write"||permission_type=="read_and_write";
+            if(!can_write&&permission_type!="read-only"&&permission_type!="read_only")
+                return std::unexpected(Status::auth_failed);
             Claims claims{"signed-key"};
-            if(view(*type)=="read-and-write")claims.emplace("signed-key-write");
+            if(can_write)claims.emplace("signed-key-write");
             // Локальное подтверждение master identity, НЕ provider entitlement.
             if(account.id==master.id)claims.emplace("signed-key-master");
             for(const auto& item:perms->as_array()){
@@ -97,7 +105,7 @@ namespace quaxis::gateway::bitget {
                 const auto permission=view(item);
                 if(permission=="uta_mgt"){
                     claims.emplace(permission);
-                    if(view(*type)=="read-and-write"){
+                    if(can_write){
                         claims.emplace("uta_mgt_write");
                         if(account.id==master.id)claims.emplace("uta_mgt_master_write");
                     }
@@ -105,9 +113,9 @@ namespace quaxis::gateway::bitget {
                     if(account.id==master.id)claims.emplace("uta_mgt_master");
                 }else if(permission=="copy_futures_order"||permission=="copy_futures_position"){
                     claims.emplace(permission);
-                    if(permission=="copy_futures_order"&&view(*type)=="read-and-write")claims.emplace("copy_futures_order_write");
+                    if(permission=="copy_futures_order"&&can_write)claims.emplace("copy_futures_order_write");
                 }else if(permission=="withdraw"){
-                    if(view(*type)=="read-and-write"){
+                    if(can_write){
                         claims.emplace("withdraw_write");if(account.id==master.id)claims.emplace("withdraw_master_write");
                     }
                 }else if(permission=="uta_trade"){
@@ -115,7 +123,7 @@ namespace quaxis::gateway::bitget {
                     if(account.id==master.id)claims.emplace("uta_trade_master");
                     // Некоторые GET (ADL и история позиций) требуют RW key
                     // у Bitget, но остаются локальными read-only grants.
-                    if(view(*type)=="read-and-write"){
+                    if(can_write){
                         claims.emplace("uta_trade_write");
                         if(account.id==master.id)claims.emplace("uta_trade_master_write");
                     }
@@ -756,7 +764,7 @@ namespace quaxis::gateway::bitget {
         auto out=std::make_shared<access::PrivateContracts>();
         for(const auto& row:reads){
             access::PrivateContract c;c.operation=row.id;c.exchange="bitget";const bool demo=c.operation.starts_with("bitget.uta.demo.");c.profile=demo?"uta-v3-demo":"uta-v3";
-            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.time":"bitget.uta.market.time";
+            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.instruments":"bitget.uta.market.time";
             c.method=catalog::Method::get;c.effect=Effect::read;c.environment=demo?Environment::demo:Environment::live;
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{demo?"bitget.uta.demo.account.info":std::string(info_id),std::string(info_path),row.permission,proof_claims};
@@ -764,7 +772,7 @@ namespace quaxis::gateway::bitget {
         }
         for(const auto& row:post_reads){
             access::PrivateContract c;c.operation=row.id;c.exchange="bitget";const bool demo=c.operation.starts_with("bitget.uta.demo.");c.profile=demo?"uta-v3-demo":"uta-v3";
-            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.time":"bitget.uta.market.time";
+            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.instruments":"bitget.uta.market.time";
             // POST calculation is a read: no journal reservation, no retry.
             c.method=catalog::Method::post;c.effect=Effect::read;c.environment=demo?Environment::demo:Environment::live;
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
@@ -773,7 +781,7 @@ namespace quaxis::gateway::bitget {
         }
         for(const auto& row:writes){
             access::PrivateContract c;c.operation=row.id;c.exchange="bitget";const bool demo=c.operation.starts_with("bitget.uta.demo.");c.profile=demo?"uta-v3-demo":"uta-v3";
-            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.time":"bitget.uta.market.time";
+            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.instruments":"bitget.uta.market.time";
             c.method=catalog::Method::post;c.effect=Effect::write;c.environment=demo?Environment::demo:Environment::live;
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{demo?"bitget.uta.demo.account.info":std::string(info_id),std::string(info_path),row.permission,proof_claims};
@@ -805,11 +813,12 @@ namespace quaxis::gateway::bitget {
             c.reconciliation->compatible_revisions.emplace("bitget-2026-12-15-r21");
             c.reconciliation->compatible_revisions.emplace("bitget-2026-12-15-r23");
             if(demo)c.reconciliation->compatible_revisions.clear();
+            for(const auto* prior:previous_revisions)c.reconciliation->compatible_revisions.emplace(prior);
             out->emplace(c.operation,std::move(c));
         }
         for(const auto& row:transfers){
             access::PrivateContract c;c.operation=row.id;c.exchange="bitget";const bool demo=c.operation.starts_with("bitget.uta.demo.");c.profile=demo?"uta-v3-demo":"uta-v3";
-            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.time":"bitget.uta.market.time";
+            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.instruments":"bitget.uta.market.time";
             c.method=catalog::Method::post;c.effect=Effect::transfer;c.environment=demo?Environment::demo:Environment::live;
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{demo?"bitget.uta.demo.account.info":std::string(info_id),std::string(info_path),row.permission,proof_claims};
@@ -817,12 +826,13 @@ namespace quaxis::gateway::bitget {
             c.reconciliation=access::ReconciliationRule{"bitget.uta.account.sub-transfer-record",transfer_query,transfer_evidence,{}};
             const bool sub=c.path=="/api/v3/account/sub-transfer";
             c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17","bitget-2026-12-14-r18","bitget-2026-12-14-r19","bitget-2026-12-15-r20","bitget-2026-12-15-r21","bitget-2026-12-15-r23"};
+            for(const auto* prior:previous_revisions)c.reconciliation->compatible_revisions.emplace(prior);
             c.reconciliation->authorize_reference=[sub](const access::Authorization& authz,std::string_view ref){return transfer_authorized(authz,ref,sub);};
             out->emplace(c.operation,std::move(c));
         }
         for(const auto& row:settings){
             access::PrivateContract c;c.operation=row.id;c.exchange="bitget";const bool demo=c.operation.starts_with("bitget.uta.demo.");c.profile=demo?"uta-v3-demo":"uta-v3";
-            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.time":"bitget.uta.market.time";
+            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.instruments":"bitget.uta.market.time";
             c.method=catalog::Method::post;c.effect=Effect::admin;c.environment=demo?Environment::demo:Environment::live;
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{demo?"bitget.uta.demo.account.info":std::string(info_id),std::string(info_path),row.permission,proof_claims};
@@ -830,21 +840,28 @@ namespace quaxis::gateway::bitget {
             const char kind=c.path=="/api/v3/account/switch-deduct"?'d':c.path=="/api/v3/account/set-repay-mode"?'r':'h';
             c.reconciliation=access::ReconciliationRule{kind=='d'?"bitget.uta.account.deduct-info":"bitget.uta.account.settings",setting_query,setting_evidence,{}};
             c.reconciliation->compatible_revisions={"bitget-2026-12-14-r15","bitget-2026-12-14-r16","bitget-2026-12-14-r17","bitget-2026-12-14-r18","bitget-2026-12-14-r19","bitget-2026-12-15-r20","bitget-2026-12-15-r21","bitget-2026-12-15-r23"};
+            for(const auto* prior:previous_revisions)c.reconciliation->compatible_revisions.emplace(prior);
             c.reconciliation->authorize_reference=[kind](const access::Authorization& authz,std::string_view ref){return setting_authorized(authz,ref,kind);};
             out->emplace(c.operation,std::move(c));
         }
         const auto add_external=[&](const Reviewed& row,Effect effect,catalog::Method method=catalog::Method::post){
             access::PrivateContract c;c.operation=row.id;c.exchange="bitget";const bool demo=c.operation.starts_with("bitget.uta.demo.");c.profile=demo?"uta-v3-demo":"uta-v3";
-            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.time":"bitget.uta.market.time";
+            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.instruments":"bitget.uta.market.time";
             c.method=method;c.effect=effect;c.environment=demo?Environment::demo:Environment::live;
             c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{demo?"bitget.uta.demo.account.info":std::string(info_id),std::string(info_path),row.permission,proof_claims};
             c.bind_write=bind_external;c.external_reconciliation=true;
+            // Fixed loans first appear in r26 and have no legacy fingerprints.
+            if(c.path.starts_with("/api/v3/account/fixed-loan/")){
+                out->emplace(c.operation,std::move(c));
+                return;
+            }
             // All r20 external REST contracts are unchanged in r21.
             c.external_compatible_revisions.emplace("bitget-2026-12-15-r20");
             c.external_compatible_revisions.emplace("bitget-2026-12-15-r21");
             c.external_compatible_revisions.emplace("bitget-2026-12-15-r23");
             if(demo)c.external_compatible_revisions.clear();
+            for(const auto* prior:previous_revisions)c.external_compatible_revisions.emplace(prior);
             // Точный список принятых external-контрактов r18. Новые операции
             // не наследуют совместимость только по совпадению префикса.
             constexpr std::string_view r18_ids[]{
@@ -981,11 +998,12 @@ namespace quaxis::gateway::bitget {
         for(const auto& row:external_withdraw)add_external(row,Effect::withdraw);
         const auto add_new=[&](const Reviewed& row,Effect effect,catalog::Method method){
             access::PrivateContract c;c.operation=row.id;c.exchange="bitget";const bool demo=c.operation.starts_with("bitget.uta.demo.");c.profile=demo?"uta-v3-demo":"uta-v3";
-            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.time":"bitget.uta.market.time";
+            c.revision=revision;c.auth=auth;c.time_profile=c.profile;c.path=row.path;c.time_operation=demo?"bitget.uta.demo.market.instruments":"bitget.uta.market.time";
             c.method=method;c.effect=effect;c.environment=demo?Environment::demo:Environment::live;c.max_sample_age=30s;c.max_uncertainty=2s;c.sign=sign_rest;
             c.binding=access::AccountProofRule{demo?"bitget.uta.demo.account.info":std::string(info_id),std::string(info_path),row.permission,proof_claims};
             c.external_reconciliation=true;
             c.external_compatible_revisions.emplace("bitget-2026-12-15-r23");
+            for(const auto* prior:previous_revisions)c.external_compatible_revisions.emplace(prior);
             if(effect==Effect::credential){c.bind_write=bind_credential;c.authorize_request=scoped_credential;c.authorize_response=credential_response;}
             else c.bind_write=bind_query_command;
             out->emplace(c.operation,std::move(c));

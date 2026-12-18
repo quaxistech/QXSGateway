@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "code": {
+      "const": "00000"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "amount": {
+          "type": "string"
+        },
+        "autoToFloating": {
+          "type": "string"
+        },
+        "borrowTime": {
+          "type": "string"
+        },
+        "coin": {
+          "type": "string"
+        },
+        "fixedHourlyRate": {
+          "type": "string"
+        },
+        "maturityTime": {
+          "type": "string"
+        },
+        "orderId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "term": {
+          "type": "string"
+        }
+      }
+    },
+    "msg": {
+      "type": "string"
+    },
+    "requestTime": {
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "required": [
+    "code",
+    "msg",
+    "requestTime",
+    "data"
+  ]
+}

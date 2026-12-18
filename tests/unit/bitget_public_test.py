@@ -17,6 +17,7 @@ sys.dont_write_bytecode=True
 import bitget_documentation as d
 EX=ROOT/'exchanges/bitget'
 CORPUS=EX/'research/contracts'
+SIGNED_COLLATERAL='bitget.uta.account.custom-collateral-coins'
 
 class PublicContracts(unittest.TestCase):
     @classmethod
@@ -41,9 +42,10 @@ class PublicContracts(unittest.TestCase):
                   if r['method']=='GET' and re.search(r'\d+/sec/IP',r['source_operation']['description'] or '')
                   and ('permission' not in (r['source_operation']['description'] or '').lower() or re.search(r'permission\s*:\s*none\b',r['source_operation']['description'] or '',re.I))}
         actual={(op['method'],op['path']) for op in self.ops if op['auth']=='none'}
-        self.assertEqual(expected,actual)
+        collateral=('GET','/api/v3/account/custom-collateral-coins')
+        self.assertIn(collateral,expected)
+        self.assertEqual(expected-{collateral},actual)
         self.assertNotIn(('GET','/api/v3/market/interest-rate-history'),actual)
-        self.assertIn(('GET','/api/v3/account/custom-collateral-coins'),actual)
         self.assertEqual(Counter(x['status'] for x in self.coverage.values()),review_expected.STATUS)
         ledger=d.ledger(EX,self.groups)
         self.assertEqual((ledger['rest_unique'],ledger['rest_catalogued'],ledger['rest_uncatalogued']),(review_expected.BASELINE,review_expected.UNIQUE,review_expected.BASELINE-review_expected.UNIQUE))
@@ -61,7 +63,8 @@ class PublicContracts(unittest.TestCase):
                 upstream=source['source_operation']
                 self.assertEqual(d.digest(upstream),entry['source_sha256'])
                 self.assertEqual((op['method'],op['path']),(source['method'],source['path']))
-                self.assertEqual((op['auth'],op['permissions'],op['effect'],op['retry']),('none',[],'read','safe_read'))
+                auth,permissions=('bitget-rest-v1',['signed-key']) if op['id']==SIGNED_COLLATERAL else ('none',[])
+                self.assertEqual((op['auth'],op['permissions'],op['effect'],op['retry']),(auth,permissions,'read','safe_read'))
                 self.assertEqual(op['parameters'],[{'name':p['name'],'in':p['in']} for p in upstream['parameters']])
                 self.assertIn(op['source'],source['source_urls'])
                 quota=op['rate_limits'][0]

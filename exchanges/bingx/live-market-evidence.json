@@ -1,0 +1,42 @@
+{
+  "catalog_revision": "bingx-2026-12-18-r7",
+  "observed_at": "2026-12-18",
+  "records": {
+    "bingx.swap.market.book-ticker": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 185,
+      "schema_valid": true
+    },
+    "bingx.swap.market.contracts": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 488,
+      "schema_valid": true
+    },
+    "bingx.swap.market.klines": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 253,
+      "schema_valid": true
+    },
+    "bingx.swap.market.ticker": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 388,
+      "schema_valid": true
+    },
+    "bingx.swap.market.time": {
+      "delivery": "RESPONSE_RECEIVED",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 55,
+      "schema_valid": true
+    }
+  },
+  "transport": "gatewayd-unix-ipc"
+}

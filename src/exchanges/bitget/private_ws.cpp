@@ -71,7 +71,9 @@ namespace quaxis::gateway::bitget {
             auto v=qxs::parse_json(raw);if(!v||!v->is_object())return F::unrelated;
             const auto& o=v->as_object();if(text(o,"event")=="error")return F::nack;
             if(text(o,"event")!="login")return F::unrelated;
-            return text(o,"code")=="0"?F::ack:F::nack;
+            const auto* code=o.if_contains("code");
+            const bool zero=code&&((code->is_int64()&&code->as_int64()==0)||(code->is_uint64()&&code->as_uint64()==0));
+            return zero||text(o,"code")=="0"?F::ack:F::nack;
         }
     }
     std::shared_ptr<const execution::WsOperationContracts> private_ws_contracts(){
@@ -90,12 +92,23 @@ namespace quaxis::gateway::bitget {
         for(bool demo:{false,true}){
         auto c=std::make_shared<access::PrivateWsSessionContract>();
         c->exchange="bitget";c->profile=demo?"uta-ws-private-demo":"uta-ws-private";c->revision=reviewed::revision;c->environment=demo?Environment::demo:Environment::live;
-        c->auth=catalog::SessionAuth::signed_login;c->time_operation=demo?"bitget.uta.demo.market.time":"bitget.uta.market.time";c->time_profile=demo?"uta-v3-demo":"uta-v3";
+        c->auth=catalog::SessionAuth::signed_login;c->time_operation=demo?"bitget.uta.demo.market.instruments":"bitget.uta.market.time";c->time_profile=demo?"uta-v3-demo":"uta-v3";
         c->max_sample_age=30s;c->max_uncertainty=2s;c->login=demo?sign_demo_ws_login:sign_ws_login;c->classify_login=login_result;
         c->proof_read=demo?"bitget.uta.demo.account.info":"bitget.uta.account.info";
         for(const auto& r:rules)c->proof_permissions.emplace(std::string(demo?"bitget.uta.demo.ws.":"bitget.uta.ws.")+r.topic,r.permission);
         ex::WsOperationContracts registrations;register_trading_ws(registrations,c.get(),demo);
         out->emplace(access::ws_session_key(c->exchange,c->profile),c);
-        }return out;
+        }
+        auto reality=std::make_shared<access::PrivateWsSessionContract>();
+        reality->exchange="bitget";reality->profile="uta-ws-reality";reality->revision=reviewed::revision;reality->environment=Environment::live;
+        reality->auth=catalog::SessionAuth::signed_login;
+        reality->time_operation="bitget.uta.market.time";reality->time_profile="uta-v3";
+        reality->max_sample_age=30s;reality->max_uncertainty=2s;
+        reality->login=sign_ws_login;reality->classify_login=login_result;
+        reality->proof_read="bitget.uta.account.info";
+        for(const auto* topic:{"reality-fills","reality-orderbook","reality-orderbook-segmented"})
+            reality->proof_permissions.emplace(std::string("bitget.uta.ws.")+topic,"signed-key");
+        out->emplace(access::ws_session_key(reality->exchange,reality->profile),reality);
+        return out;
     }
 }

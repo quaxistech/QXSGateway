@@ -2,24 +2,27 @@
 
 Библиотечно-ориентированный технический слой и самостоятельный сервис взаимодействия с API криптовалютных бирж.
 C++23, Linux, CMake 3.28+, Ninja. Нормативный baseline — [SPEC.md](SPEC.md);
-согласованный объём пяти бирж и 12 этапов — [ROADMAP.md](ROADMAP.md).
-SPEC v1.5 согласует scope пяти бирж, HTTP/WS engines и account/credential identity.
+порядок реализации и принятый объём — [ROADMAP.md](ROADMAP.md).
+Текущий релиз: полный Bitget UTA V3 и целевой BingX для BingX Bot Copy Service.
 
 ## Текущее состояние
 
 Этапы 1–6 приняты в границах [ROADMAP.md](ROADMAP.md). Этап 7 (Bitget)
 открыт; адаптеры Binance, BingX, Bybit и Gate.io предоставляют ограниченный
-публичный доступ. Производственная приёмка всех пяти бирж не выполнена.
+публичный доступ. Полная интеграция Binance, Bybit и Gate.io отложена.
+Производственная приёмка текущего релиза не выполнена.
 
-Каталог содержит 365 REST-дескрипторов (Bitget: 351, из них 14 Demo)
-и 36 публичных WS-потоков (Bitget: 32, включая SBE и Demo). Отдельно
+Каталог содержит 374 REST-дескриптора (Bitget: 358, из них 14 Demo; BingX: 5)
+и 36 WS-дескрипторов (Bitget: 32, включая три потока с авторизацией Reality,
+SBE и Demo). Отдельно
 зарегистрированы 14 приватных потоков и 12 торговых RPC Bitget live/demo;
 у Binance есть публичный WS RPC `time`. Наличие дескриптора или
 доверенной runtime-привязки не означает private live-верификацию.
 
 Общие компоненты и подключение клиентов описаны в
 [docs/secure-execution.md](docs/secure-execution.md); актуальные
-контракты и ограничения Bitget — в [docs/bitget-contracts.md](docs/bitget-contracts.md).
+контракты и ограничения Bitget — в [docs/bitget-contracts.md](docs/bitget-contracts.md),
+проверка предпосылок ТЗ BingX Bot Copy — в [docs/bingx-bot-copy-feasibility.md](docs/bingx-bot-copy-feasibility.md).
 
 ## Зависимость QXSLib
 
@@ -33,6 +36,12 @@ untracked файлов на configure и build. Ignored build-артефакты
 нужного preset. Требуются установленные зависимости принятой QXSLib:
 Boost.JSON, spdlog, CLI11 и C++23 toolchain, а для тестов — Python 3.
 Для HTTP нужны принятые QXSLib зависимости: libcurl >= 8.10 с OpenSSL backend, OpenSSL >= 3, Boost.URL; для локальных TLS-тестов openssl CLI. Для gzip — zlib development headers/library (Ubuntu: zlib1g-dev). Для кандидата этапа 6 дополнительно нужны SQLite development headers/library (Ubuntu: libsqlite3-dev) ; потоковый SDK использует нативный QXS::websocket (libcurl WS API не требуется). PostgreSQL не нужен.
+
+Если родительское приложение использует PostgreSQL, задайте
+`QXSGATEWAY_ENABLE_QXSLIB_POSTGRES=ON` перед `add_subdirectory(QXSGateway)`.
+Это подключит `QXS::postgres` из того же закреплённого QXSLib и потребует
+libpq development files. Приложение линкует `QXSGateway::client`,
+`QXS::postgres`, `QXS::json` и `QXS::log`; журнал Gateway остаётся на SQLite.
 
 ## Сборка и тестирование
 
@@ -121,8 +130,8 @@ int main(int argc, char** argv) {
 для другой биржи требуется явный `--catalog-exchange`.
 `--check-catalog-set` требует все зарегистрированные каталоги сразу,
 выводит отдельные ревизии и суммарные счётчики; сетевой доступ не включается.
-`--probe-http` выполняет 64 безопасных публичных чтения; `--probe-ws`
-проверяет 15 публичных потоков и один публичный RPC, включая fan-out,
+`--probe-http` выполняет 65 безопасных публичных чтений; `--probe-ws`
+проверяет 29 публичных потоков и один публичный RPC, включая fan-out,
 subscribe/unsubscribe ACK и естественный drain. `--probe-ws-bingx exchanges`
 изолирует диагностику одного потока BingX. Эти проверки используют общие
 движки без входящего listener. `--check-config` не создаёт workers,

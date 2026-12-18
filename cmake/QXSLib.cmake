@@ -1,6 +1,8 @@
 # Только локальный checkout принятой ревизии, без FetchContent/network.
 set(QXSLIB_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../QXSLib" CACHE PATH
     "Local checkout of QXSLib v0.2.0")
+option(QXSGATEWAY_ENABLE_QXSLIB_POSTGRES
+    "Expose QXS::postgres from the same pinned checkout for SDK consumers" OFF)
 include("${CMAKE_CURRENT_LIST_DIR}/VerifyQXSLib.cmake")
 # Не допускаем успешную incremental build после изменения checkout между
 # конфигурациями. Git status не заменяет доверенную цепочку поставки.
@@ -19,6 +21,9 @@ endforeach()
 foreach(component IN ITEMS CONCURRENCY METRICS HEALTH RUNTIME ENCODING SQLITE JOURNAL CRYPTO)
     set(QXSLIB_BUILD_${component} ON)
 endforeach()
+if(QXSGATEWAY_ENABLE_QXSLIB_POSTGRES)
+    set(QXSLIB_BUILD_POSTGRES ON)
+endif()
 if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     # Нативные transport profiles и durable Journal QXSLib v0.2.0.
     foreach(component IN ITEMS JSON LOG CLI PROCESS NET HTTP WEBSOCKET SERVER)
@@ -30,7 +35,7 @@ if(TARGET QXS::core)
 endif()
 add_subdirectory("${_qxslib_root}" "${CMAKE_CURRENT_BINARY_DIR}/qxslib" EXCLUDE_FROM_ALL)
 foreach(target IN ITEMS qxs_core qxs_json qxs_config qxs_log qxs_concurrency
-    qxs_process qxs_metrics qxs_health qxs_cli qxs_runtime qxs_encoding qxs_net qxs_http qxs_websocket qxs_server qxs_db qxs_sqlite qxs_journal qxs_crypto)
+    qxs_process qxs_metrics qxs_health qxs_cli qxs_runtime qxs_encoding qxs_net qxs_http qxs_websocket qxs_server qxs_db qxs_postgres qxs_sqlite qxs_journal qxs_crypto)
     if(TARGET ${target})
         add_dependencies(${target} gateway_verify_qxslib)
     endif()

@@ -62,23 +62,32 @@
     "verified_at": "2026-12-13"
   },
   {
-    "id": "bitget.uta.demo.market.time",
+    "id": "bitget.uta.demo.market.instruments",
     "profile": "uta-v3-demo",
     "kind": "rest",
     "method": "GET",
-    "path": "/api/v3/market/time",
+    "path": "/api/v3/market/instruments",
     "auth": "none",
     "permissions": [],
     "effect": "read",
-    "parameters": [],
-    "request_schema": "empty-request.json",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "instruments-request.json",
     "response_variants": {
-      "success": "uta-time-success.json",
+      "success": "instruments-success.json",
       "exchange_error": "rest-error.json"
     },
     "rate_limits": [
       {
-        "group": "bitget.uta.market.time",
+        "group": "bitget.uta.market.instruments",
         "scope": "ip",
         "max": 20,
         "weight": 1,
@@ -87,7 +96,7 @@
     ],
     "retry": "safe_read",
     "pagination": "none",
-    "source": "https://www.bitget.com/docs/catalog/market/market-data",
+    "source": "https://www.bitget.com/docs/catalog/market-market-data/market-instruments",
     "verified_at": "2026-12-10"
   },
   {
@@ -760,6 +769,7 @@
     "retry": "safe_read",
     "pagination": {
       "kind": "cursor",
+      "null_is_terminal": true,
       "request_parameter": "cursor",
       "response_path": [
         "data",

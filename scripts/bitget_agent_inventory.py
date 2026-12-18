@@ -255,7 +255,7 @@ def collect(call, output, max_queries, extra_names=(), extra_domains=(), pause=6
             errors.append(count)
             consecutive_failures += 1
         save(output / f'search-{count:04d}.json', record)
-        # Профиль r25 ограничивает 60 HTTP dispatch/minute. Одна IPC search
+        # Профиль Agent Hub ограничивает 60 HTTP dispatch/minute. Одна IPC search
         # требует initialize, notification, list, call и close; запас 6.5 s.
         if queue and count < max_queries and consecutive_failures < 3:
             time.sleep(pause)

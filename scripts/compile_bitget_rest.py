@@ -18,6 +18,7 @@ import bitget_documentation as source
 ROOT = Path(__file__).resolve().parents[1]
 EX = ROOT / 'exchanges/bitget'
 REVIEW = 'research/contracts/rest-execution-review.json'
+GATEWAY_LIVE = 'research/contracts/rest-gateway-live.json'
 GENERATED = 'src/exchanges/bitget/reviewed_rest.hpp'
 HOOKS = {'reads': ('GET', 'read'), 'post_reads': ('POST', 'read'),
          'writes': ('POST', 'write'), 'transfers': ('POST', 'transfer'),
@@ -25,7 +26,8 @@ HOOKS = {'reads': ('GET', 'read'), 'post_reads': ('POST', 'read'),
          'external_admin': ('POST', 'admin'), 'external_transfer': ('POST', 'transfer'),
          'external_get_admin': ('GET', 'admin'), 'external_withdraw': ('POST', 'withdraw'), 'public_read': ('GET', 'read'),
          'blocked': ('GET', 'read'), 'external_credential': ('POST','credential'), 'external_get_credential': ('GET','credential'), 'external_query_write': ('POST','write'), 'external_query_withdraw': ('POST','withdraw')}
-REVIEW_STATUSES = {'DOCUMENTED': 'documented', 'LIVE_VERIFIED': 'live_verified', 'ACCESS_REQUIRED': 'access_required'}
+REVIEW_STATUSES = {'READY': 'ready', 'LIVE_VERIFIED': 'live_verified',
+                   'ACCESS_REQUIRED': 'access_required'}
 
 def check(condition, message):
     if not condition:
@@ -41,7 +43,11 @@ def literal(value):
 def load_model(exchange=EX):
     manifest = source.load(exchange / 'manifest.json')
     review = source.load(exchange / REVIEW)
-    exact_keys(review, ('format','baseline_commit','revision','source_baseline_unique','profiles','records','errors_sha256','live_evidence_sha256'))
+    review_fields = ('format','baseline_commit','revision','source_baseline_unique','profiles',
+                     'records','errors_sha256','live_evidence_sha256')
+    if 'gateway_live_evidence_sha256' in review:
+        review_fields += ('gateway_live_evidence_sha256',)
+    exact_keys(review, review_fields)
     check(int(review['format']) == 1 and review['revision'] == manifest['revision'], 'review revision mismatch')
     groups, _ = source.baseline(exchange)
     corpus = defaultdict(list)
@@ -60,7 +66,7 @@ def load_model(exchange=EX):
             check(op['id'] not in ops and route not in routes, 'duplicate descriptor')
             ops[op['id']] = op
             routes.add(route)
-    demo_ids = {'bitget.uta.demo.'+x for x in ('market.time','account.info','account.assets','position.current-position','trade.order-info','trade.fills','trade.history-orders','trade.unfilled-orders','trade.place-order','trade.cancel-order','trade.modify-order','trade.place-batch','trade.cancel-batch','trade.batch-modify-order')}
+    demo_ids = {'bitget.uta.demo.'+x for x in ('market.instruments','account.info','account.assets','position.current-position','trade.order-info','trade.fills','trade.history-orders','trade.unfilled-orders','trade.place-order','trade.cancel-order','trade.modify-order','trade.place-batch','trade.cancel-batch','trade.batch-modify-order')}
     check({i for i,o in ops.items() if o['profile']=='uta-v3-demo'} == demo_ids, 'demo profile scope drift')
     for id in demo_ids:
         base=id.replace('bitget.uta.demo.','bitget.uta.',1)
@@ -71,7 +77,34 @@ def load_model(exchange=EX):
     check(evidence['commit']==review['baseline_commit'], 'live evidence commit mismatch')
     check(source.digest(evidence)==review['live_evidence_sha256'], 'live evidence drift')
     check(source.digest(source.load(exchange/manifest['errors']))==review['errors_sha256'], 'error classification drift')
-    live = evidence['records']
+    public_live = evidence['records']
+    private_live, access_denials = {}, {}
+    if 'gateway_live_evidence_sha256' in review:
+        evidence = source.load(exchange/GATEWAY_LIVE)
+        exact_keys(evidence, ('catalog_revision','date','public_reads','signed_reads','access_denials'))
+        check(evidence['catalog_revision']==review['revision'] and re.fullmatch(r'\d{4}-\d{2}-\d{2}',evidence['date']),
+              'gateway evidence revision/date mismatch')
+        check(source.digest(evidence)==review['gateway_live_evidence_sha256'], 'gateway live evidence drift')
+        private_live = evidence['signed_reads']
+        new_public_live = evidence['public_reads']
+        check(isinstance(new_public_live,dict) and not (set(new_public_live)&set(public_live)),
+              'duplicate public live evidence')
+        for id, ev in new_public_live.items():
+            exact_keys(ev, ('http_status','exchange_code','delivery','raw_bytes','clock_sample'))
+            check(ev['clock_sample'] is True, 'missing Demo clock sample: '+id)
+        public_live = {**public_live, **{id:[ev] for id,ev in new_public_live.items()}}
+        check(isinstance(private_live,dict) and bool(private_live), 'missing signed read records')
+        for id, ev in private_live.items():
+            exact_keys(ev, ('http_status','exchange_code','delivery','raw_bytes','schema_valid'))
+            check(ev['schema_valid'] is True, 'private response did not pass the contract schema: '+id)
+        access_denials = evidence['access_denials']
+        check(isinstance(access_denials,dict), 'invalid access evidence')
+        for id, ev in access_denials.items():
+            exact_keys(ev, ('http_status','exchange_code','delivery','raw_bytes'))
+            check(int(ev['http_status'])==400 and ev['exchange_code'] in ('40025','25657') and
+                  ev['delivery']=='RESPONSE_RECEIVED' and int(ev['raw_bytes'])>0, 'unverified account restriction: '+id)
+    check(not (set(public_live)&set(private_live)), 'public and private evidence overlap')
+    check((set(public_live)|set(private_live)|set(access_denials))<=set(ops), 'live evidence includes an unknown operation')
     decisions = {}
     for row in review['records']:
         exact_keys(row, ('id','hook','descriptor_sha256','sources','schemas','status','reason','source_url_exception'))
@@ -98,17 +131,37 @@ def load_model(exchange=EX):
             check(op['auth']=='bitget-rest-v1' and len(op['permissions'])==1, 'private permission mismatch: '+id)
         check(row['status'] in REVIEW_STATUSES, 'unreviewed readiness status: '+id)
         if row['status']=='LIVE_VERIFIED':
-            check(hook=='public_read' and id in live and bool(live[id]), 'no live evidence: '+id)
-            for ev in live[id]:
+            if hook=='public_read':
+                observations = public_live.get(id,[])
+            else:
+                check(hook in ('reads','post_reads') and id in private_live, 'no verified private read evidence: '+id)
+                observations = [private_live[id]]
+            check(bool(observations) and (id in public_live)==(hook=='public_read'), 'no live evidence: '+id)
+            for ev in observations:
                 check(int(ev['http_status'])==200 and ev['exchange_code']=='00000' and ev['delivery']=='RESPONSE_RECEIVED' and int(ev['raw_bytes'])>0, 'invalid live evidence: '+id)
         else:
-            check(id not in live, 'unaccounted live evidence: '+id)
+            check(id not in public_live and id not in private_live, 'unaccounted live evidence: '+id)
+            check(isinstance(row['reason'],str) and bool(row['reason'].strip()), 'missing readiness reason: '+id)
         if row['status']=='ACCESS_REQUIRED':
             check(hook in ('reads','post_reads') and isinstance(row['reason'],str) and bool(row['reason'].strip()),
                   'access-required read must have a reviewed binding and reason: '+id)
+            if 'gateway_live_evidence_sha256' in review:
+                check(id in access_denials, 'no verified access restriction: '+id)
+        else:
+            check(id not in access_denials, 'unaccounted access restriction: '+id)
         decisions[id]=row
     check(set(decisions)==set(ops), 'review/descriptor inventory mismatch')
-    baseline = {'rest_unique':len(corpus),'rest_uncatalogued':len(set(corpus)-{(method,path) for profile,method,path in routes if profile=='uta-v3'})}
+    uncatalogued = set(corpus) - {(method,path) for profile,method,path in routes if profile=='uta-v3'}
+    exclusions = source.load(exchange/'research/contracts/rest-scope-exclusions.json')['records']
+    check(len(exclusions)==len(uncatalogued) and
+          {(row['method'],row['path']) for row in exclusions}==uncatalogued,
+          'official REST baseline must have a runtime descriptor or an explicit exclusion')
+    for row in exclusions:
+        records = corpus[row['method'],row['path']]
+        check(any(r['id']==row['source_id'] and source.digest(r)==row['source_sha256'] for r in records)
+              and row['reason'].strip() and row['disposition']=='EXCLUDED_CLASSIC_MODE',
+              'unverified REST scope exclusion: '+row['path'])
+    baseline = {'rest_unique':len(corpus),'rest_uncatalogued':len(uncatalogued)}
     return manifest, ops, decisions, baseline, review
 
 def render_header(manifest, ops, decisions, review):
@@ -140,7 +193,7 @@ def render_header(manifest, ops, decisions, review):
     out.append('    };')
     out.append('    inline constexpr std::size_t descriptor_count='+str(len(ops))+';')
     out.append('    inline constexpr std::size_t registered_private_count='+str(sum(r['hook'] not in ('blocked','public_read') for r in decisions.values()))+';')
-    out.append('    inline constexpr std::size_t live_public_count='+str(sum(r['status']=='LIVE_VERIFIED' for r in decisions.values()))+';')
+    out.append('    inline constexpr std::size_t live_public_count='+str(sum(r['status']=='LIVE_VERIFIED' and r['hook']=='public_read' for r in decisions.values()))+';')
     out.append('}')
     return '\n'.join(out)+'\n'
 
@@ -168,7 +221,10 @@ def run(root=ROOT, generate=False):
         check(path.is_file() and path.read_text()==expected,'generated artifact drift: '+str(path)+'; run --generate after explicit review')
     return {'revision':manifest['revision'],'source_unique':baseline['rest_unique'],'descriptors':len(ops),'demo_descriptors':sum(o['profile']=='uta-v3-demo' for o in ops.values()),
             'missing':baseline['rest_uncatalogued'],'hooks':dict(Counter(r['hook'] for r in decisions.values())),
-            'live_public_evidence':inventory['live_verified'],'access_required':inventory['access_required']}
+            'live_public_evidence':sum(r['status']=='LIVE_VERIFIED' and r['hook']=='public_read' for r in decisions.values()),
+            'live_private_evidence':sum(r['status']=='LIVE_VERIFIED' and r['hook'] in ('reads','post_reads') for r in decisions.values()),
+            'ready':inventory['ready'],
+            'access_required':inventory['access_required']}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--generate',action='store_true');a=p.parse_args()

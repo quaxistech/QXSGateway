@@ -323,13 +323,7 @@ namespace quaxis::gateway::execution {
         }
         bool trusted_send(Session& s,Channel& ch,Clock::time_point now,bool remove){
             // Login/connect and rate waits can outlive a previously cached UID proof.
-            if(!remove&&ch.binding&&ch.binding->preflight){
-                if(ch.proof_deadline==Clock::time_point{})ch.proof_deadline=ch.is_rpc?ch.deadline:now+options.ack_timeout;
-                auto proof=ch.binding->preflight(ch.proof_deadline,ch.proof_stop.get_token());
-                if(!proof){end(ch,proof.error());return false;}
-                if(!*proof)return false;
-                ch.proof_deadline={};
-            }
+            if(!remove&&!prepare_subscription_access(ch,now))return false;
             auto plan=cat::quota_plan(ch.profile.quotas,ch.is_rpc?cat::QuotaAction::rpc:
                 remove?cat::QuotaAction::unsubscribe:cat::QuotaAction::subscribe);
             if(!plan||(ch.is_rpc&&!plan->acquire.empty())){end(ch,Status::unsupported_operation);return false;}
@@ -448,6 +442,17 @@ namespace quaxis::gateway::execution {
                 if(f==cat::FrameKind::unrelated)continue;
                 if(f==cat::FrameKind::ignored)return;
                 if(f==cat::FrameKind::malformed){record(s,"malformed_stream_frame",&ch);close(s,"protocol_error",Status::schema_mismatch);return;}
+                if(f==cat::FrameKind::access_denied){
+                    record(s,"subscription_access_denied",&ch);
+                    for(auto& [other_id,other]:channels){
+                        (void)other_id;
+                        if(other.session!=s.id||other.stage==Stage::done)continue;
+                        if(other.stage==Stage::pending){++stats.nacks;++operations.at(other.operation).nacks;}
+                        end(other,Status::access_denied);
+                    }
+                    close(s,"subscription_access_denied",Status::access_denied);
+                    return;
+                }
                 if(f==cat::FrameKind::nack){++stats.nacks;++operations.at(ch.operation).nacks;record(s,"nack",&ch);end(ch,Status::exchange_rejected);close(s,"subscription_rejected",Status::exchange_rejected);return;}
                 if(f==cat::FrameKind::ack){
                     if(ch.stage==Stage::removing){++stats.unsubscribe_acks;++operations.at(ch.operation).unsubscribe_acks;record(s,"unsubscribe_ack",&ch);ch.held.clear();ch.stream.reset();ch.upstream_sequence.reset();ch.resync_requested=false;ch.session=0;ch.stage=ch.consumers.empty()?Stage::done:Stage::waiting;ch.due=now;
@@ -574,15 +579,18 @@ namespace quaxis::gateway::execution {
             if(!accepted){++stats.connect_rejected;record(s,"connect_rejected");close(s,"connect_rejected",Status::unavailable);return;}
             s.started=true;++stats.connects;
         }
+        bool prepare_subscription_access(Channel& ch,Clock::time_point now){
+            if(!ch.binding||!ch.binding->preflight)return true;
+            if(ch.proof_deadline==Clock::time_point{})ch.proof_deadline=ch.is_rpc?ch.deadline:now+options.ack_timeout;
+            auto proof=ch.binding->preflight(ch.proof_deadline,ch.proof_stop.get_token());
+            if(!proof){end(ch,proof.error());return false;}
+            if(!*proof)return false;
+            ch.proof_deadline={};
+            return true;
+        }
         void attach(Channel& ch,Clock::time_point now){
             if(ch.session||ch.due>now||ch.consumers.empty()||ch.stage!=Stage::waiting)return;
-            if(ch.binding&&ch.binding->preflight){
-                if(ch.proof_deadline==Clock::time_point{})ch.proof_deadline=ch.is_rpc?ch.deadline:now+options.ack_timeout;
-                auto proof=ch.binding->preflight(ch.proof_deadline,ch.proof_stop.get_token());
-                if(!proof){end(ch,proof.error());return;}
-                if(!*proof)return;
-                ch.proof_deadline={};
-            }
+            if(!prepare_subscription_access(ch,now))return;
             const auto& id=ch.revision->exchange();
             auto channel_limit=options.max_channels_per_session;
             if(!ch.is_rpc){auto plan=cat::quota_plan(ch.profile.quotas,cat::QuotaAction::subscribe);if(!plan){end(ch,Status::unsupported_operation);return;}
@@ -677,6 +685,7 @@ namespace quaxis::gateway::execution {
                 if(ch.stage==Stage::waiting){
                     if(ch.is_rpc){auto req=cat::prepare_rpc(ch.revision->protocols(),ch.operation,ch.params,wire_id());if(!req){end(ch,Status::unsupported_operation);continue;}
                         if(send(s,req->quota,std::stoull(req->request_id),req->message,now,&ch)){ch.rpc=std::move(*req);ch.stage=Stage::pending;++stats.rpcs;publish(ch,StreamState::subscribing);}continue;}
+                    if(!prepare_subscription_access(ch,now))continue;
                     auto req=cat::prepare_stream(ch.revision->protocols(),ch.operation,ch.params,cat::StreamCommand::subscribe,{wire_id(),utc_seconds()});
                     if(!req){end(ch,Status::unsupported_operation);continue;}
                     if(!capacity(s,req->quota.acquire)){++operations.at(ch.operation).capacity_denials;publish(ch,StreamState::rate_limited,Status::rate_limited);continue;}
@@ -703,7 +712,8 @@ namespace quaxis::gateway::execution {
             for(auto& [id,s]:sessions){(void)id;try{finish_ticket(s.connect_ticket);for(auto& [token,ticket]:s.tickets){(void)token;finish_ticket(ticket);} (void)limiter->retire_connection(s.context);}catch(...){}}
             sessions.clear();channels.clear();for(auto& [id,c]:consumers){(void)id;if(!c.state.terminal){clear(c);c.state={StreamState::unavailable,c.state.epoch,Status::unavailable,true,0};}}
         }
-        std::expected<std::uint64_t,Status> admit(std::string_view principal,std::string_view op,std::string_view raw,bool rpc,Clock::time_point deadline){
+        std::expected<std::uint64_t,Status> admit(std::string_view principal,std::string_view op,std::string_view raw,bool rpc,
+            Clock::time_point deadline,std::shared_ptr<WsBinding> binding={}){
             if(!valid_identifier(principal)||raw.size()>4096)return std::unexpected(Status::invalid_request);
             if(!options.enabled_operations.contains(op))return std::unexpected(Status::access_denied);
             qxs::JsonLimits limits;limits.max_bytes=4096;limits.max_depth=8;limits.max_nodes=128;
@@ -714,10 +724,14 @@ namespace quaxis::gateway::execution {
             }else{auto r=snapshot->resolve_stream(op);if(!r)return std::unexpected(Status::unsupported_operation);ch.revision=r->revision;
                 auto p=cat::prepare_stream(ch.revision->protocols(),op,ch.params,cat::StreamCommand::subscribe,{1,utc_seconds()});if(!p)return std::unexpected(Status::invalid_request);
                 if(p->rule.data!=cat::StreamData::snapshot&&!p->profile.binary_decoder&&p->rule.wire!=cat::StreamWire::bitget_args)return std::unexpected(Status::unsupported_operation);
+                if(p->profile.access==Access::private_account){
+                    if(!binding||binding->principal!=principal||!valid_binding(*binding,p->identity)||
+                        !binding->authorized()||!binding->login||p->profile.auth!=cat::SessionAuth::signed_login)
+                        return std::unexpected(Status::access_denied);
+                    ch.binding=std::move(binding);
+                }else if(binding)return std::unexpected(Status::access_denied);
                 ch.symbol=p->symbol;ch.instrument_type=p->instrument_type;ch.interval=p->interval;ch.data=p->rule.data;ch.profile=p->profile;}
-            if(ch.profile.environment==Environment::unspecified||ch.profile.auth!=cat::SessionAuth::none||ch.profile.access!=Access::public_data||
-                (ch.profile.encoding!=cat::FrameEncoding::json&&ch.profile.encoding!=cat::FrameEncoding::gzip_json&&
-                    !(ch.profile.encoding==cat::FrameEncoding::json_sbe&&ch.profile.binary_decoder&&!rpc)))return std::unexpected(Status::unsupported_operation);
+            if(ch.profile.environment==Environment::unspecified)return std::unexpected(Status::unsupported_operation);
             return admit_channel(principal,std::move(ch));
         }
         std::expected<std::uint64_t,Status> admit_trusted(std::string_view principal,std::string_view op,
@@ -782,7 +796,8 @@ namespace quaxis::gateway::execution {
             auto* self=result->impl_.get();self->worker=std::jthread([self](std::stop_token stop){self->run(stop);});return result;}
         catch(...){return std::unexpected(Status::internal_error);}}
     WsEngine::~WsEngine(){shutdown();}
-    std::expected<std::uint64_t,Status> WsEngine::subscribe(std::string_view principal,std::string_view op,std::string_view params){try{return impl_->admit(principal,op,params,false,{});}catch(...){return std::unexpected(Status::overloaded);}}
+    std::expected<std::uint64_t,Status> WsEngine::subscribe(std::string_view principal,std::string_view op,std::string_view params,
+        std::shared_ptr<WsBinding> binding){try{return impl_->admit(principal,op,params,false,{},std::move(binding));}catch(...){return std::unexpected(Status::overloaded);}}
     std::expected<std::uint64_t,Status> WsEngine::rpc(std::string_view principal,std::string_view op,std::string_view params,Clock::time_point deadline){try{return impl_->admit(principal,op,params,true,deadline);}catch(...){return std::unexpected(Status::overloaded);}}
     std::expected<std::uint64_t,Status> WsEngine::trusted(std::string_view principal,std::string_view op,
         std::string_view params,Clock::time_point deadline,std::shared_ptr<WsBinding> binding){

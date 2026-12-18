@@ -71,7 +71,7 @@ namespace quaxis::gateway::execution {
         // Прикладной поток получает pull handle; engine никогда не вызывает
         // клиентский код и не блокируется на медленном потребителе.
         [[nodiscard]] std::expected<std::uint64_t,Status> subscribe(std::string_view principal,
-            std::string_view operation,std::string_view params);
+            std::string_view operation,std::string_view params,std::shared_ptr<WsBinding> binding={});
         // Public read RPC без автоматического replay, deadline абсолютный.
         [[nodiscard]] std::expected<std::uint64_t,Status> rpc(std::string_view principal,
             std::string_view operation,std::string_view params,Clock::time_point deadline);

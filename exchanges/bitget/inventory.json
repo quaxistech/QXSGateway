@@ -1,36 +1,67 @@
 {
-  "access_required": 3,
+  "access_required": 5,
   "additional_interfaces": [
     {
+      "authenticated_reality_channels": 3,
       "name": "uta-ws-json",
+      "private_demo_channels": 7,
+      "private_live_acks": 7,
+      "private_live_channels": 7,
+      "private_live_with_data": 2,
+      "public_demo_channels": 8,
+      "public_demo_with_data": 8,
+      "public_live_channels": 18,
+      "public_live_with_data": 17,
+      "reality_access_denial": {
+        "channels": 3,
+        "exchange_code": 30035,
+        "reason": "Bitget requires a whitelisted API key. Signed gatewayd subscriptions returned ACCESS_DENIED; the session drained."
+      },
       "source": "https://www.bitget.com/docs/uta/quick-start",
-      "state": "SOURCE_EXTRACTED_NOT_REVIEWED"
+      "trading_rpc_demo": 6,
+      "trading_rpc_live": 6
     },
     {
-      "documented_channels": [
+      "channels": [
         "Depth50",
         "BestBidAsk",
         "Trade"
       ],
+      "live_verified_channels": 3,
       "name": "uta-sbe",
       "schema_version": 5,
       "source": "https://www.bitget.com/docs/uta/websocket/sbe/sbe-intro",
-      "state": "XML_EXTRACTED_NOT_REVIEWED"
+      "status": "LIVE_VERIFIED"
     },
     {
+      "discovery_version": "2025-11-25",
+      "live_verified_public_operations": 5,
       "name": "agent-hub-mcp",
+      "open": [
+        "complete selector contracts",
+        "Agentic UID proof and private selector activation",
+        "preview and confirmation",
+        "reconciliation by clientOid",
+        "live OAuth consent, refresh and revoke"
+      ],
+      "reviewed_public_operations": 5,
       "source": "https://www.bitget.com/docs/uta/agent-hub",
-      "state": "INVENTORY_REQUIRED"
+      "tool_execution_coverage_complete": false
     },
     {
+      "demo_private_live_verified": false,
       "name": "demo-vip-lo-la",
       "source": "https://www.bitget.com/docs/uta/quick-start",
-      "state": "INVENTORY_REQUIRED"
+      "unregistered_profiles": [
+        "VIP Line",
+        "Lo-La High-Speed",
+        "Lo-La High-Availability"
+      ]
     }
   ],
-  "descriptors_in_this_revision": 351,
-  "live_verified": 52,
-  "ready": 0,
+  "descriptors_in_this_revision": 358,
+  "live_verified": 112,
+  "ready": 241,
   "rest": [
     {
       "advertised_total": 308,
@@ -171,22 +202,22 @@
       ],
       "profile": "uta-v3",
       "source": "https://www.bitget.com/docs/uta/catalog",
-      "structured_records": 342,
+      "structured_records": 349,
       "target_scope": true,
-      "unique_method_path_within_profile": 338
+      "unique_method_path_within_profile": 345
     }
   ],
-  "rest_reviewed_at": "2026-12-13T05:17:32.352414+00:00",
+  "rest_reviewed_at": "2026-12-17",
   "scope": "Current UTA V3 only; published group counters are not an acceptance denominator.",
   "source_corpus": {
     "groups": 19,
     "live_mcp_tools_verified": false,
     "protocol_documents": 35,
-    "records": 342,
-    "schema_count": 684,
+    "records": 349,
+    "schema_count": 698,
     "semantic_review_complete": false,
     "source_example_conflicts": 36,
-    "unique_method_path": 338,
+    "unique_method_path": 345,
     "unresolved_evidence": [
       {
         "method": "POST",

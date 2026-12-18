@@ -47,14 +47,22 @@ class ReviewTest(unittest.TestCase):
         expected={(r['group'],r['id']):r for r in report['records']}
         self.assertEqual(len(expected),len(report['records']))
         self.assertEqual(len(expected),342)
-        self.assertEqual(expected.keys(),self.by_record.keys())
+        self.assertEqual(set(self.by_record)-set(expected),{
+            ('account','marginBorrowFixedLoan'+name) for name in
+            ('Borrow','GetHistoryOrders','GetMaxRenewable','GetOrders','GetRates','Renew','Repay')
+        })
+        self.assertLessEqual(expected.keys(),self.by_record.keys())
         self.assertEqual({k for k,r in expected.items() if r['old_sha256']!=r['current_sha256']},CHANGES)
         self.assertEqual({(r['group'],r['id']) for r in report['changes']},CHANGES)
-        for k,r in self.by_record.items():
+        changed=set()
+        for k,row in expected.items():
             with self.subTest(key=k):
-                self.assertEqual((r['method'],r['path']),(expected[k]['method'],expected[k]['path']))
-                self.assertEqual(d.digest(r['source_operation']),expected[k]['current_sha256'])
-                self.assertIs(r['executable'],False)
+                current=self.by_record[k]
+                self.assertEqual((current['method'],current['path']),(row['method'],row['path']))
+                if d.digest(current['source_operation'])!=row['current_sha256']:
+                    changed.add(k)
+        self.assertEqual(changed,review_expected.R26_SOURCE_UPDATES)
+        self.assertTrue(all(r['executable'] is False for r in self.by_record.values()))
         for r in report['changes']:
             self.assertEqual(d.digest(r['current']['source_operation']),expected[(r['group'],r['id'])]['current_sha256'])
 

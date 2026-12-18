@@ -96,8 +96,8 @@ int main(int argc, char** argv) {
         }
         require(expected.empty(),"unmatched audit examples");
         // Неподвижный regression fixture — не результат текущего live discovery.
-        require(operations == 342 && schemas == 684 && valid == 350 && invalid == 36 &&
-            unique_endpoints.size() == 338,"UTA source snapshot regression counts changed");
+        require(operations == 349 && schemas == 698 && valid == 360 && invalid == 36 &&
+            unique_endpoints.size() == 345,"UTA source snapshot regression counts changed");
         std::cout << "Source contracts: " << operations << "; schemas: " << schemas
                   << "; valid examples: " << valid << "; source contradictions: " << invalid
                   << "; unique UTA endpoints: " << unique_endpoints.size() << '\n';

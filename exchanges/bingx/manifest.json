@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "bingx-2026-12-11-r6",
+  "revision": "bingx-2026-12-18-r7",
   "exchange": "bingx",
   "profiles": "profiles.json",
   "schemas": [
@@ -10,10 +10,15 @@
     "contracts-request.json",
     "contracts-success.json",
     "ticker-request.json",
-    "ticker-success.json"
+    "ticker-success.json",
+    "book-ticker-request.json",
+    "book-ticker-success.json",
+    "klines-request.json",
+    "klines-success.json"
   ],
   "operations": [
-    "rest/swap-v2/market.json"
+    "rest/swap-v2/market.json",
+    "rest/swap-v3/market.json"
   ],
   "coverage": "coverage.json",
   "errors": "errors.json",
