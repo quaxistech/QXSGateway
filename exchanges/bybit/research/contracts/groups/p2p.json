@@ -1,0 +1,3965 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "p2p",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "p2p.ad.ad-detail",
+   "title": "Get My Ad Details",
+   "sidebar_label": "Get My Ad Details",
+   "source_file": "docs/p2p/ad/ad-detail.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/ad/ad-detail",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/item/info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "itemId",
+       "**true**",
+       "string",
+       "Advertisement ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Advertisement ID"
+      ],
+      [
+       "accountId",
+       "string",
+       "Account ID"
+      ],
+      [
+       "userId",
+       "string",
+       "User ID"
+      ],
+      [
+       "nickName",
+       "string",
+       "Nick name"
+      ],
+      [
+       "tokenId",
+       "string",
+       "Token ID"
+      ],
+      [
+       "currencyId",
+       "string",
+       "Currency ID"
+      ],
+      [
+       "side",
+       "integer",
+       "Ad side for token. `0`: buy; `1`: sell"
+      ],
+      [
+       "priceType",
+       "integer",
+       "Ad pricing model. `0`: fixed price; `1`: floating price"
+      ],
+      [
+       "price",
+       "string",
+       "Ad price"
+      ],
+      [
+       "premium",
+       "string",
+       "The premium applied to the reference price. E.g, a value of 130 means 130% of the reference price"
+      ],
+      [
+       "lastQuantity",
+       "string",
+       "Remaining tradable quantity of ad"
+      ],
+      [
+       "quantity",
+       "string",
+       "Quantity of token"
+      ],
+      [
+       "frozenQuantity",
+       "string",
+       "Frozen quantity of token for ongoing transactions"
+      ],
+      [
+       "executedQuantity",
+       "string",
+       "Executed qty of token"
+      ],
+      [
+       "minAmount",
+       "string",
+       "Min transaction amount in currency"
+      ],
+      [
+       "maxAmount",
+       "string",
+       "Max transaction amount in currency"
+      ],
+      [
+       "remark",
+       "string",
+       "Advertisement description"
+      ],
+      [
+       "status",
+       "integer",
+       "Ads Status. `10`: online; `20`: offline; `30`: completed"
+      ],
+      [
+       "createDate",
+       "string",
+       "Creation time (timestamp)"
+      ],
+      [
+       "payments",
+       "array&lt;string&gt;",
+       "Payment method type ID"
+      ],
+      [
+       "tradingPreferenceSet",
+       "object",
+       "Trading Preferences"
+      ],
+      [
+       "> hasUnPostAd",
+       "integer",
+       "Whether the counterparty has posted any advertisements or not. `0`: not required; `1`: required"
+      ],
+      [
+       "> isKyc",
+       "integer",
+       "Whether or not the counterparty must complete identity authentication. `0`: not required; `1`: required"
+      ],
+      [
+       "> isEmail",
+       "integer",
+       "Whether or not the counterparty must bind an email address. `0`: not required; `1`: required"
+      ],
+      [
+       "> isMobile",
+       "integer",
+       "Whether or not the counterparty must bind a mobile number. `0`: not required; `1`: required"
+      ],
+      [
+       "> hasRegisterTime",
+       "integer",
+       "Is the registration time required to be no less than {} days? `0`: not required; `1`: required"
+      ],
+      [
+       "> registerTimeThreshold",
+       "integer",
+       "Registration time threshold (unit: number of days)"
+      ],
+      [
+       "> orderFinishNumberDay30",
+       "integer",
+       "Limit on number of completed orders in the last 30 days"
+      ],
+      [
+       "> completeRateDay30",
+       "string",
+       "Completion rate in the last 30 days"
+      ],
+      [
+       "> nationalLimit",
+       "string",
+       "KYC restricted countries. Format: three-letter <a href=\"https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3\">ISO country code</a>"
+      ],
+      [
+       "> hasOrderFinishNumberDay30",
+       "integer",
+       "Is it necessary to have no less than {} orders in the last 30 days? `0`: not required; `1`: required"
+      ],
+      [
+       "> hasCompleteRateDay30",
+       "integer",
+       "Is it necessary to have a completion rate of no less than {} in the last 30 days? `0`: not required; `1`: required"
+      ],
+      [
+       "> hasNationalLimit",
+       "integer",
+       "Whether or not KYC restricted countries list enabled; `0`: disabled; `1`: enabled"
+      ],
+      [
+       "updateDate",
+       "string",
+       "Update time (timestamp)"
+      ],
+      [
+       "feeRate",
+       "string",
+       "Fee rate"
+      ],
+      [
+       "version",
+       "integer",
+       "Ad version, a way of posting advertisements that existed in the past, is divided into two types: pre-freezing funds for posting advertisements and not pre-freezing funds for posting advertisements.<br/>`1`: pre-freezing funds; `2`: not pre-freezing funds"
+      ],
+      [
+       "paymentPeriod",
+       "integer",
+       "Payment period (unit: minutes)"
+      ],
+      [
+       "itemType",
+       "string",
+       "`ORIGIN`: original P2P advertisement, generally refers to non-bulk advertisements <br/>`BULK`: bulk advertisement"
+      ],
+      [
+       "paymentTerms",
+       "array&lt;object&gt;",
+       "Payment methods"
+      ],
+      [
+       "> id",
+       "string",
+       "Payment method ID"
+      ],
+      [
+       "> paymentType",
+       "string",
+       "Payment method type"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/item/info HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741767097117\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"itemId\": \"1898988222063644672\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"id\": \"1898988222063644672\",\n        \"accountId\": \"1448940\",\n        \"userId\": \"1448939\",\n        \"nickName\": \"\",\n        \"tokenId\": \"USDT\",\n        \"tokenName\": \"USDT\",\n        \"currencyId\": \"EUR\",\n        \"side\": 0,\n        \"priceType\": 0,\n        \"price\": \"0.91\",\n        \"premium\": \"0\",\n        \"lastQuantity\": \"5000\",\n        \"quantity\": \"5000\",\n        \"frozenQuantity\": \"0\",\n        \"executedQuantity\": \"0\",\n        \"minAmount\": \"10\",\n        \"maxAmount\": \"5000\",\n        \"remark\": \"1. 付款賬號名稱應和 Bybit 賬號名稱一致。\\n2. 請確保轉賬留言中不要出現 USDT 等幣種名稱，否則轉賬將會失敗。\",\n        \"status\": 10,\n        \"createDate\": \"1741589049000\",\n        \"payments\": [\n            \"377\"\n        ],\n        \"orderNum\": 0,\n        \"finishNum\": 0,\n        \"recentOrderNum\": 0,\n        \"recentExecuteRate\": 0,\n        \"fee\": \"\",\n        \"isOnline\": false,\n        \"lastLogoutTime\": \"0\",\n        \"symbolInfo\": {\n            \"id\": \"13\",\n            \"exchangeId\": \"301\",\n            \"orgId\": \"9001\",\n            \"tokenId\": \"USDT\",\n            \"currencyId\": \"EUR\",\n            \"status\": 1,\n            \"lowerLimitAlarm\": 90,\n            \"upperLimitAlarm\": 110,\n            \"itemDownRange\": \"70\",\n            \"itemUpRange\": \"130\",\n            \"currencyMinQuote\": \"2\",\n            \"currencyMaxQuote\": \"46500\",\n            \"currencyLowerMaxQuote\": \"2\",\n            \"tokenMinQuote\": \"1\",\n            \"tokenMaxQuote\": \"50000\",\n            \"kycCurrencyLimit\": \"900\",\n            \"itemSideLimit\": 3,\n            \"buyFeeRate\": \"\",\n            \"sellFeeRate\": \"\",\n            \"orderAutoCancelMinute\": 15,\n            \"orderFinishMinute\": 10,\n            \"tradeSide\": 9,\n            \"currency\": {\n                \"id\": \"14\",\n                \"exchangeId\": \"0\",\n                \"orgId\": \"9001\",\n                \"currencyId\": \"EUR\",\n                \"scale\": 3\n            },\n            \"token\": {\n                \"id\": \"1\",\n                \"exchangeId\": \"0\",\n                \"orgId\": \"9001\",\n                \"tokenId\": \"USDT\",\n                \"scale\": 4,\n                \"sequence\": 1\n            },\n            \"buyAd\": {\n                \"paymentPeriods\": [\n                    15,\n                    30\n                ]\n            },\n            \"sellAd\": {\n                \"paymentPeriods\": [\n                    15,\n                    30\n                ]\n            }\n        },\n        \"tradingPreferenceSet\": {\n            \"hasUnPostAd\": 1,\n            \"isKyc\": 1,\n            \"isEmail\": 1,\n            \"isMobile\": 0,\n            \"hasRegisterTime\": 1,\n            \"registerTimeThreshold\": 15,\n            \"orderFinishNumberDay30\": 60,\n            \"completeRateDay30\": \"95\",\n            \"nationalLimit\": \"\",\n            \"hasOrderFinishNumberDay30\": 1,\n            \"hasCompleteRateDay30\": 1,\n            \"hasNationalLimit\": 0\n        },\n        \"paymentTerms\": [\n            {\n                \"id\": \"-1\",\n                \"realName\": \"\",\n                \"paymentType\": 377,\n                \"bankName\": \"\",\n                \"branchName\": \"\",\n                \"accountNo\": \"\",\n                \"qrcode\": \"\",\n                \"visible\": 0,\n                \"payMessage\": \"\",\n                \"firstName\": \"\",\n                \"lastName\": \"\",\n                \"secondLastName\": \"\",\n                \"clabe\": \"\",\n                \"debitCardNumber\": \"\",\n                \"mobile\": \"\",\n                \"businessName\": \"\",\n                \"concept\": \"\",\n                \"paymentExt1\": \"\",\n                \"paymentExt2\": \"\",\n                \"paymentExt3\": \"\",\n                \"paymentExt4\": \"\",\n                \"paymentExt5\": \"\",\n                \"paymentExt6\": \"\",\n                \"paymentTemplateVersion\": 0,\n                \"paymentConfig\": {\n                    \"paymentType\": 377,\n                    \"paymentName\": \"Balance\",\n                    \"paymentDialect\": \"payment_field_balance\",\n                    \"paymentTemplateItem\": []\n                },\n                \"realNameVerified\": false\n            }\n        ],\n        \"version\": 2,\n        \"updateDate\": \"1741753781000\",\n        \"feeRate\": \"0\",\n        \"paymentPeriod\": 15,\n        \"itemType\": \"ORIGIN\"\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741767097.388146\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "536411a6312648855b7b0d337280a7f94e2ca0ec90becbf68ba0baafd9aa5797",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.ad.ad-list",
+   "title": "Get My Ads",
+   "sidebar_label": "Get My Ads",
+   "source_file": "docs/p2p/ad/ad-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/ad/ad-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/item/personal/list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "itemId",
+       "false",
+       "string",
+       "Advertisement ID"
+      ],
+      [
+       "status",
+       "false",
+       "string",
+       "`1`: Sold Out; `2`: Available"
+      ],
+      [
+       "side",
+       "false",
+       "string",
+       "Ad side for token. `0`: buy; `1`: sell"
+      ],
+      [
+       "tokenId",
+       "false",
+       "string",
+       "Token id. e.g. USDT,ETH,BTC"
+      ],
+      [
+       "page",
+       "false",
+       "string",
+       "Page number. Default Value is 1"
+      ],
+      [
+       "size",
+       "false",
+       "string",
+       "Page size. Default Value is 10, max is 30"
+      ],
+      [
+       "currencyId",
+       "false",
+       "string",
+       "Currency id e.g HKD,USD,EUR"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "count",
+       "integer",
+       "Total page count"
+      ],
+      [
+       "items",
+       "array&lt;object&gt;",
+       "List of advertisements"
+      ],
+      [
+       "> id",
+       "string",
+       "Ads ID"
+      ],
+      [
+       "> accountId",
+       "string",
+       "Account ID"
+      ],
+      [
+       "> userId",
+       "string",
+       "User ID"
+      ],
+      [
+       "> nickName",
+       "string",
+       "Nickname"
+      ],
+      [
+       "> tokenId",
+       "string",
+       "Token ID"
+      ],
+      [
+       "> currencyId",
+       "string",
+       "Currency ID"
+      ],
+      [
+       "> side",
+       "integer",
+       "`0`: buy; `1`: sell"
+      ],
+      [
+       "> priceType",
+       "integer",
+       "Ad pricing model. `0`: fixed rate; `1`: variable rate"
+      ],
+      [
+       "> price",
+       "string",
+       "Price"
+      ],
+      [
+       "> premium",
+       "string",
+       "The premium applied to the reference price. E.g, a value of 130 means 130% of the reference price"
+      ],
+      [
+       "> lastQuantity",
+       "string",
+       "Remaining tradable quantity of token in an advertisement"
+      ],
+      [
+       "> quantity",
+       "string",
+       "Quantity"
+      ],
+      [
+       "> frozenQuantity",
+       "string",
+       "Frozen qty of token for ongoing transactions"
+      ],
+      [
+       "> executedQuantity",
+       "string",
+       "Executed qty of token"
+      ],
+      [
+       "> minAmount",
+       "string",
+       "Min transaction amount of currency"
+      ],
+      [
+       "> maxAmount",
+       "string",
+       "Max transaction amount of currency"
+      ],
+      [
+       "> remark",
+       "string",
+       "Advertisement description"
+      ],
+      [
+       "> status",
+       "integer",
+       "Ads Status. `10`: online; `20`: offline; `30`: completed"
+      ],
+      [
+       "> createDate",
+       "string",
+       "Creation time (timestamp)"
+      ],
+      [
+       "> payments",
+       "array&lt;string&gt;",
+       "Payment method type ID"
+      ],
+      [
+       "> hiddenReason",
+       "string",
+       "The reason why advertisement was hidden. If empty string - the ad is not hidden"
+      ],
+      [
+       "> tradingPreferenceSet",
+       "object",
+       "Trading preferences"
+      ],
+      [
+       ">> hasUnPostAd",
+       "integer",
+       "Whether the counterparty must not have posted any advertisements. `0`: not required; `1`: required"
+      ],
+      [
+       ">> isKyc",
+       "integer",
+       "Whether or not the counterparty must complete identity authentication. `0`: not required; `1`: required"
+      ],
+      [
+       ">> isEmail",
+       "integer",
+       "Whether or not the counterparty must bind an email address. `0`: not required; `1`: required"
+      ],
+      [
+       ">> isMobile",
+       "integer",
+       "Whether or not the counterparty must bind a mobile number. `0`: not required; `1`: required"
+      ],
+      [
+       ">> registerTimeThreshold",
+       "integer",
+       "Registration time threshold(Unit: Day)"
+      ],
+      [
+       ">> orderFinishNumberDay30",
+       "integer",
+       "Limit on number of completed orders in the last 30 days"
+      ],
+      [
+       ">> completeRateDay30",
+       "string",
+       "Completion rate in the last 30 days"
+      ],
+      [
+       ">> nationalLimit",
+       "string",
+       "KYC restricted countries. Format: three-letter <a href=\"https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3\">ISO country code</a>"
+      ],
+      [
+       ">> hasOrderFinishNumberDay30",
+       "integer",
+       "Is it necessary to have no less than {} orders in the last 30 days? `0`: not required; `1`: required"
+      ],
+      [
+       ">> hasCompleteRateDay30",
+       "integer",
+       "Is it necessary to have a completion rate of no less than {} in the last 30 days? `0`: not required; `1`: required"
+      ],
+      [
+       ">> hasNationalLimit",
+       "integer",
+       "Whether or not KYC restricted countries list enabled; `0`: disabled; `1`: enabled"
+      ],
+      [
+       "> updateDate",
+       "string",
+       "Update time (timestamp)"
+      ],
+      [
+       "> feeRate",
+       "string",
+       "Fee Rate"
+      ],
+      [
+       "> paymentPeriod",
+       "integer",
+       "Payment period (unit: minutes)"
+      ],
+      [
+       "> itemType",
+       "string",
+       "`ORIGIN`: original P2P advertisement, generally refers to non-bulk advertisement; <br/>`BULK`: bulk advertisement"
+      ],
+      [
+       "> paymentTerms",
+       "array&lt;object&gt;",
+       "Payment methods"
+      ],
+      [
+       ">> id",
+       "string",
+       "Payment method ID"
+      ],
+      [
+       ">> paymentType",
+       "string",
+       "Payment method type"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/item/personal/list HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741761792313\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"count\": 1,\n        \"items\": [\n            {\n                \"id\": \"1898988222063644672\",\n                \"accountId\": \"1448940\",\n                \"userId\": \"1448939\",\n                \"nickName\": \"\",\n                \"tokenId\": \"USDT\",\n                \"tokenName\": \"USDT\",\n                \"currencyId\": \"EUR\",\n                \"side\": 0,\n                \"priceType\": 0,\n                \"price\": \"0.91\",\n                \"premium\": \"0\",\n                \"lastQuantity\": \"5000\",\n                \"quantity\": \"5000\",\n                \"frozenQuantity\": \"0\",\n                \"executedQuantity\": \"0\",\n                \"minAmount\": \"10\",\n                \"maxAmount\": \"5000\",\n                \"remark\": \"\",\n                \"status\": 10,\n                \"createDate\": \"1741589049000\",\n                \"payments\": [\n                    \"377\"\n                ],\n                \"orderNum\": 0,\n                \"finishNum\": 0,\n                \"recentOrderNum\": 0,\n                \"recentExecuteRate\": 0,\n                \"fee\": \"\",\n                \"isOnline\": false,\n                \"lastLogoutTime\": \"0\",\n                \"symbolInfo\": {\n                    \"id\": \"13\",\n                    \"exchangeId\": \"301\",\n                    \"orgId\": \"9001\",\n                    \"tokenId\": \"USDT\",\n                    \"currencyId\": \"EUR\",\n                    \"status\": 1,\n                    \"lowerLimitAlarm\": 90,\n                    \"upperLimitAlarm\": 110,\n                    \"itemDownRange\": \"70\",\n                    \"itemUpRange\": \"130\",\n                    \"currencyMinQuote\": \"2\",\n                    \"currencyMaxQuote\": \"46500\",\n                    \"currencyLowerMaxQuote\": \"2\",\n                    \"tokenMinQuote\": \"1\",\n                    \"tokenMaxQuote\": \"50000\",\n                    \"kycCurrencyLimit\": \"900\",\n                    \"itemSideLimit\": 3,\n                    \"buyFeeRate\": \"\",\n                    \"sellFeeRate\": \"\",\n                    \"orderAutoCancelMinute\": 15,\n                    \"orderFinishMinute\": 10,\n                    \"tradeSide\": 9,\n                    \"currency\": {\n                        \"id\": \"14\",\n                        \"exchangeId\": \"0\",\n                        \"orgId\": \"9001\",\n                        \"currencyId\": \"EUR\",\n                        \"scale\": 3\n                    },\n                    \"token\": {\n                        \"id\": \"1\",\n                        \"exchangeId\": \"0\",\n                        \"orgId\": \"9001\",\n                        \"tokenId\": \"USDT\",\n                        \"scale\": 4,\n                        \"sequence\": 1\n                    },\n                    \"buyAd\": {\n                        \"paymentPeriods\": [\n                            15,\n                            30\n                        ]\n                    },\n                    \"sellAd\": {\n                        \"paymentPeriods\": [\n                            15,\n                            30\n                        ]\n                    }\n                },\n                \"tradingPreferenceSet\": {\n                    \"hasUnPostAd\": 1,\n                    \"isKyc\": 1,\n                    \"isEmail\": 1,\n                    \"isMobile\": 0,\n                    \"hasRegisterTime\": 1,\n                    \"registerTimeThreshold\": 15,\n                    \"orderFinishNumberDay30\": 60,\n                    \"completeRateDay30\": \"95\",\n                    \"nationalLimit\": \"\",\n                    \"hasOrderFinishNumberDay30\": 1,\n                    \"hasCompleteRateDay30\": 1,\n                    \"hasNationalLimit\": 0\n                },\n                \"paymentTerms\": [\n                    {\n                        \"id\": \"-1\",\n                        \"realName\": \"\",\n                        \"paymentType\": 377,\n                        \"bankName\": \"\",\n                        \"branchName\": \"\",\n                        \"accountNo\": \"\",\n                        \"qrcode\": \"\",\n                        \"visible\": 0,\n                        \"payMessage\": \"\",\n                        \"firstName\": \"\",\n                        \"lastName\": \"\",\n                        \"secondLastName\": \"\",\n                        \"clabe\": \"\",\n                        \"debitCardNumber\": \"\",\n                        \"mobile\": \"\",\n                        \"businessName\": \"\",\n                        \"concept\": \"\",\n                        \"paymentExt1\": \"\",\n                        \"paymentExt2\": \"\",\n                        \"paymentExt3\": \"\",\n                        \"paymentExt4\": \"\",\n                        \"paymentExt5\": \"\",\n                        \"paymentExt6\": \"\",\n                        \"paymentTemplateVersion\": 0,\n                        \"paymentConfig\": {\n                            \"paymentType\": 377,\n                            \"paymentName\": \"Balance\",\n                            \"paymentDialect\": \"payment_field_balance\",\n                            \"paymentTemplateItem\": []\n                        },\n                        \"realNameVerified\": false\n                    }\n                ],\n                \"version\": 2,\n                \"updateDate\": \"1741753781000\",\n                \"feeRate\": \"0\",\n                \"paymentPeriod\": 15,\n                \"itemType\": \"ORIGIN\"\n            }\n        ],\n        \"hiddenFlag\": false\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741761792.917532\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "6dc5c8054135cadd631615046548e70f10c3e9b71880b69f22a4afe896b896c6",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.ad.online-ad-list",
+   "title": "Get Ads",
+   "sidebar_label": "Get Ads",
+   "source_file": "docs/p2p/ad/online-ad-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/ad/online-ad-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/item/online"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "**true**",
+       "string",
+       "Token ID. E.g. USDT, ETH, BTC"
+      ],
+      [
+       "currencyId",
+       "**true**",
+       "string",
+       "Currency ID. E.g. HKD, USD, EUR"
+      ],
+      [
+       "side",
+       "**true**",
+       "string",
+       "`0`: buy; `1`: sell"
+      ],
+      [
+       "page",
+       "false",
+       "string",
+       "Page number. Default value is 1"
+      ],
+      [
+       "size",
+       "false",
+       "string",
+       "Page size. Default value is 10, max is 300"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "count",
+       "int",
+       "Total count"
+      ],
+      [
+       "items",
+       "array&lt;object&gt;",
+       ""
+      ],
+      [
+       "> id",
+       "string",
+       "Ad ID"
+      ],
+      [
+       "> userId",
+       "int",
+       "User ID"
+      ],
+      [
+       "> nickName",
+       "string",
+       "Nickname of ad maker"
+      ],
+      [
+       "> tokenId",
+       "string",
+       "Token ID"
+      ],
+      [
+       "> currencyId",
+       "string",
+       "Currency ID"
+      ],
+      [
+       "> side",
+       "string",
+       "`0`: buy; `1`: sell"
+      ],
+      [
+       "> price",
+       "string",
+       "Ad price"
+      ],
+      [
+       "> lastQuantity",
+       "string",
+       "Tradable quantity of token"
+      ],
+      [
+       "> minAmount",
+       "string",
+       "Min transaction amount of currency"
+      ],
+      [
+       "> maxAmount",
+       "string",
+       "Max transaction amount of currency"
+      ],
+      [
+       "> payments",
+       "array[string]",
+       "Payment method type ID"
+      ],
+      [
+       "> recentOrderNum",
+       "string",
+       "Recent order number"
+      ],
+      [
+       "> recentExecuteRate",
+       "string",
+       "Recent execute rate"
+      ],
+      [
+       "> isOnline",
+       "boolean",
+       "Whether or not the user is online"
+      ],
+      [
+       "> lastLogoutTime",
+       "string",
+       "User's last logout time"
+      ],
+      [
+       "> authTag",
+       "array[string]",
+       "User tag; GA for General Advertiser, VA for Verified Advertiser, BA for Block Advertiser"
+      ],
+      [
+       "> paymentPeriod",
+       "int",
+       "Payment period (unit: minutes)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/item/online HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675866354698\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenId\":\"USDT\",\n    \"currencyId\":\"EUR\",\n    \"side\":\"0\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"count\": 3,\n        \"items\": [\n            {\n                \"id\": \"1899658238346616832\",\n                \"accountId\": \"290120\",\n                \"userId\": \"290118\",\n                \"nickName\": \"cjmtest\",\n                \"tokenId\": \"USDT\",\n                \"tokenName\": \"\",\n                \"currencyId\": \"EUR\",\n                \"side\": 0,\n                \"priceType\": 0,\n                \"price\": \"0.93\",\n                \"premium\": \"0\",\n                \"lastQuantity\": \"10000\",\n                \"quantity\": \"10000\",\n                \"frozenQuantity\": \"0\",\n                \"executedQuantity\": \"0\",\n                \"minAmount\": \"200\",\n                \"maxAmount\": \"9300\",\n                \"remark\": \"1111121212\",\n                \"status\": 10,\n                \"createDate\": \"1741748793000\",\n                \"payments\": [\n                    \"14\"\n                ],\n                \"orderNum\": 0,\n                \"finishNum\": 0,\n                \"recentOrderNum\": 0,\n                \"recentExecuteRate\": 0,\n                \"fee\": \"\",\n                \"isOnline\": true,\n                \"lastLogoutTime\": \"1741749194\",\n                \"blocked\": \"N\",\n                \"makerContact\": false,\n                \"symbolInfo\": {\n                    \"id\": \"13\",\n                    \"exchangeId\": \"301\",\n                    \"orgId\": \"9001\",\n                    \"tokenId\": \"USDT\",\n                    \"currencyId\": \"EUR\",\n                    \"status\": 1,\n                    \"lowerLimitAlarm\": 90,\n                    \"upperLimitAlarm\": 110,\n                    \"itemDownRange\": \"70\",\n                    \"itemUpRange\": \"130\",\n                    \"currencyMinQuote\": \"2\",\n                    \"currencyMaxQuote\": \"46500\",\n                    \"currencyLowerMaxQuote\": \"2\",\n                    \"tokenMinQuote\": \"1\",\n                    \"tokenMaxQuote\": \"50000\",\n                    \"kycCurrencyLimit\": \"900\",\n                    \"itemSideLimit\": 3,\n                    \"buyFeeRate\": \"0\",\n                    \"sellFeeRate\": \"0\",\n                    \"orderAutoCancelMinute\": 15,\n                    \"orderFinishMinute\": 10,\n                    \"tradeSide\": 9,\n                    \"currency\": {\n                        \"id\": \"14\",\n                        \"exchangeId\": \"0\",\n                        \"orgId\": \"9001\",\n                        \"currencyId\": \"EUR\",\n                        \"scale\": 3\n                    },\n                    \"token\": {\n                        \"id\": \"1\",\n                        \"exchangeId\": \"0\",\n                        \"orgId\": \"9001\",\n                        \"tokenId\": \"USDT\",\n                        \"scale\": 4,\n                        \"sequence\": 1\n                    },\n                    \"buyAd\": null,\n                    \"sellAd\": null\n                },\n                \"tradingPreferenceSet\": {\n                    \"hasUnPostAd\": 0,\n                    \"isKyc\": 1,\n                    \"isEmail\": 0,\n                    \"isMobile\": 0,\n                    \"hasRegisterTime\": 0,\n                    \"registerTimeThreshold\": 0,\n                    \"orderFinishNumberDay30\": 0,\n                    \"completeRateDay30\": \"0\",\n                    \"nationalLimit\": \"\",\n                    \"hasOrderFinishNumberDay30\": 0,\n                    \"hasCompleteRateDay30\": 0,\n                    \"hasNationalLimit\": 0\n                },\n                \"version\": 0,\n                \"authStatus\": 1,\n                \"recommend\": false,\n                \"recommendTag\": \"\",\n                \"authTag\": [\n                    \"BA\"\n                ],\n                \"userType\": \"ORG\",\n                \"itemType\": \"ORIGIN\",\n                \"paymentPeriod\": 15\n            },\n            {\n                \"id\": \"1899659847717838848\",\n                \"accountId\": \"290120\",\n                \"userId\": \"290118\",\n                \"nickName\": \"cjmtest\",\n                \"tokenId\": \"USDT\",\n                \"tokenName\": \"\",\n                \"currencyId\": \"EUR\",\n                \"side\": 0,\n                \"priceType\": 0,\n                \"price\": \"0.92\",\n                \"premium\": \"0\",\n                \"lastQuantity\": \"20000\",\n                \"quantity\": \"20000\",\n                \"frozenQuantity\": \"0\",\n                \"executedQuantity\": \"0\",\n                \"minAmount\": \"20\",\n                \"maxAmount\": \"18400\",\n                \"remark\": \"test\",\n                \"status\": 10,\n                \"createDate\": \"1741749177000\",\n                \"payments\": [\n                    \"377\"\n                ],\n                \"orderNum\": 0,\n                \"finishNum\": 0,\n                \"recentOrderNum\": 0,\n                \"recentExecuteRate\": 0,\n                \"fee\": \"\",\n                \"isOnline\": true,\n                \"lastLogoutTime\": \"1741749194\",\n                \"blocked\": \"N\",\n                \"makerContact\": false,\n                \"symbolInfo\": {\n                    \"id\": \"13\",\n                    \"exchangeId\": \"301\",\n                    \"orgId\": \"9001\",\n                    \"tokenId\": \"USDT\",\n                    \"currencyId\": \"EUR\",\n                    \"status\": 1,\n                    \"lowerLimitAlarm\": 90,\n                    \"upperLimitAlarm\": 110,\n                    \"itemDownRange\": \"70\",\n                    \"itemUpRange\": \"130\",\n                    \"currencyMinQuote\": \"2\",\n                    \"currencyMaxQuote\": \"46500\",\n                    \"currencyLowerMaxQuote\": \"2\",\n                    \"tokenMinQuote\": \"1\",\n                    \"tokenMaxQuote\": \"50000\",\n                    \"kycCurrencyLimit\": \"900\",\n                    \"itemSideLimit\": 3,\n                    \"buyFeeRate\": \"0\",\n                    \"sellFeeRate\": \"0\",\n                    \"orderAutoCancelMinute\": 15,\n                    \"orderFinishMinute\": 10,\n                    \"tradeSide\": 9,\n                    \"currency\": {\n                        \"id\": \"14\",\n                        \"exchangeId\": \"0\",\n                        \"orgId\": \"9001\",\n                        \"currencyId\": \"EUR\",\n                        \"scale\": 3\n                    },\n                    \"token\": {\n                        \"id\": \"1\",\n                        \"exchangeId\": \"0\",\n                        \"orgId\": \"9001\",\n                        \"tokenId\": \"USDT\",\n                        \"scale\": 4,\n                        \"sequence\": 1\n                    },\n                    \"buyAd\": null,\n                    \"sellAd\": null\n                },\n                \"tradingPreferenceSet\": {\n                    \"hasUnPostAd\": 0,\n                    \"isKyc\": 1,\n                    \"isEmail\": 0,\n                    \"isMobile\": 0,\n                    \"hasRegisterTime\": 0,\n                    \"registerTimeThreshold\": 0,\n                    \"orderFinishNumberDay30\": 60,\n                    \"completeRateDay30\": \"95\",\n                    \"nationalLimit\": \"\",\n                    \"hasOrderFinishNumberDay30\": 1,\n                    \"hasCompleteRateDay30\": 1,\n                    \"hasNationalLimit\": 0\n                },\n                \"version\": 0,\n                \"authStatus\": 1,\n                \"recommend\": false,\n                \"recommendTag\": \"\",\n                \"authTag\": [\n                    \"BA\"\n                ],\n                \"userType\": \"ORG\",\n                \"itemType\": \"ORIGIN\",\n                \"paymentPeriod\": 15\n            },\n            {\n                \"id\": \"1898988222063644672\",\n                \"accountId\": \"1448940\",\n                \"userId\": \"1448939\",\n                \"nickName\": \"Saaaul\",\n                \"tokenId\": \"USDT\",\n                \"tokenName\": \"\",\n                \"currencyId\": \"EUR\",\n                \"side\": 0,\n                \"priceType\": 0,\n                \"price\": \"0.91\",\n                \"premium\": \"0\",\n                \"lastQuantity\": \"5000\",\n                \"quantity\": \"5000\",\n                \"frozenQuantity\": \"0\",\n                \"executedQuantity\": \"0\",\n                \"minAmount\": \"10\",\n                \"maxAmount\": \"4550\",\n                \"remark\": \"1. 付款賬號名稱應和 Bybit 賬號名稱一致。\\n2. 請確保轉賬留言中不要出現 USDT 等幣種名稱,否則轉賬將會失敗。\",\n                \"status\": 10,\n                \"createDate\": \"1741589049000\",\n                \"payments\": [\n                    \"377\"\n                ],\n                \"orderNum\": 0,\n                \"finishNum\": 0,\n                \"recentOrderNum\": 0,\n                \"recentExecuteRate\": 0,\n                \"fee\": \"\",\n                \"isOnline\": true,\n                \"lastLogoutTime\": \"1741751952\",\n                \"blocked\": \"N\",\n                \"makerContact\": false,\n                \"symbolInfo\": {\n                    \"id\": \"13\",\n                    \"exchangeId\": \"301\",\n                    \"orgId\": \"9001\",\n                    \"tokenId\": \"USDT\",\n                    \"currencyId\": \"EUR\",\n                    \"status\": 1,\n                    \"lowerLimitAlarm\": 90,\n                    \"upperLimitAlarm\": 110,\n                    \"itemDownRange\": \"70\",\n                    \"itemUpRange\": \"130\",\n                    \"currencyMinQuote\": \"2\",\n                    \"currencyMaxQuote\": \"46500\",\n                    \"currencyLowerMaxQuote\": \"2\",\n                    \"tokenMinQuote\": \"1\",\n                    \"tokenMaxQuote\": \"50000\",\n                    \"kycCurrencyLimit\": \"900\",\n                    \"itemSideLimit\": 3,\n                    \"buyFeeRate\": \"0\",\n                    \"sellFeeRate\": \"0\",\n                    \"orderAutoCancelMinute\": 15,\n                    \"orderFinishMinute\": 10,\n                    \"tradeSide\": 9,\n                    \"currency\": {\n                        \"id\": \"14\",\n                        \"exchangeId\": \"0\",\n                        \"orgId\": \"9001\",\n                        \"currencyId\": \"EUR\",\n                        \"scale\": 3\n                    },\n                    \"token\": {\n                        \"id\": \"1\",\n                        \"exchangeId\": \"0\",\n                        \"orgId\": \"9001\",\n                        \"tokenId\": \"USDT\",\n                        \"scale\": 4,\n                        \"sequence\": 1\n                    },\n                    \"buyAd\": null,\n                    \"sellAd\": null\n                },\n                \"tradingPreferenceSet\": {\n                    \"hasUnPostAd\": 1,\n                    \"isKyc\": 1,\n                    \"isEmail\": 1,\n                    \"isMobile\": 0,\n                    \"hasRegisterTime\": 1,\n                    \"registerTimeThreshold\": 15,\n                    \"orderFinishNumberDay30\": 60,\n                    \"completeRateDay30\": \"95\",\n                    \"nationalLimit\": \"\",\n                    \"hasOrderFinishNumberDay30\": 1,\n                    \"hasCompleteRateDay30\": 1,\n                    \"hasNationalLimit\": 0\n                },\n                \"version\": 0,\n                \"authStatus\": 1,\n                \"recommend\": false,\n                \"recommendTag\": \"\",\n                \"authTag\": [\n                    \"BA\"\n                ],\n                \"userType\": \"PERSONAL\",\n                \"itemType\": \"ORIGIN\",\n                \"paymentPeriod\": 15\n            }\n        ]\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741761340.014127\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "19417ec44d4b3c9689c1ee5c2f1be307917ce74f3be752fef0a1f41ea4ab4bf0",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.ad.post-new-ad",
+   "title": "Post Ad",
+   "sidebar_label": "Post Ad",
+   "source_file": "docs/p2p/ad/post-new-ad.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/ad/post-new-ad",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/item/create"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "**true**",
+       "string",
+       "Token ID. E.g. USDT,ETH,BTC"
+      ],
+      [
+       "currencyId",
+       "**true**",
+       "string",
+       "Currency ID. E.g. HKD,USD,EUR"
+      ],
+      [
+       "side",
+       "**true**",
+       "string",
+       "Buying or selling the token. `0`: buy; `1`: sell"
+      ],
+      [
+       "priceType",
+       "**true**",
+       "string",
+       "Ad pricing model. `0`: fixed rate; `1`: variable rate"
+      ],
+      [
+       "premium",
+       "**true**",
+       "string",
+       "The premium applied to the reference price. E.g, a value of 130 means 130% of the reference price"
+      ],
+      [
+       "price",
+       "**true**",
+       "string",
+       "Price"
+      ],
+      [
+       "minAmount",
+       "**true**",
+       "string",
+       "Min. transaction amount"
+      ],
+      [
+       "maxAmount",
+       "**true**",
+       "string",
+       "Max. transaction amount"
+      ],
+      [
+       "remark",
+       "**true**",
+       "string",
+       "Advertisement description (max length: 900)"
+      ],
+      [
+       "tradingPreferenceSet",
+       "**true**",
+       "Object",
+       "Trading preferences"
+      ],
+      [
+       "> hasUnPostAd",
+       "false",
+       "string",
+       "Whether the counterparty must not have posted any advertisements. `0`: not required; `1`: required"
+      ],
+      [
+       "> isKyc",
+       "false",
+       "string",
+       "Is it necessary for the counterparty to complete identity authentication? `0`: not required; `1`: required"
+      ],
+      [
+       "> isEmail",
+       "false",
+       "string",
+       "Is it necessary for the counterparty to bind an email address? `0`: not required; `1`: required"
+      ],
+      [
+       "> isMobile",
+       "false",
+       "string",
+       "Is it necessary for the counterparty to bind a mobile number? `0`: not required`1`: required"
+      ],
+      [
+       "> hasRegisterTime",
+       "false",
+       "string",
+       "Is the registration time required to be no less than {} days? `0`: not required; `1`: required"
+      ],
+      [
+       "> registerTimeThreshold",
+       "false",
+       "string",
+       "Registration time threshold(Unit: Day)"
+      ],
+      [
+       "> orderFinishNumberDay30",
+       "false",
+       "string",
+       "Limit on number of completed orders in the last 30 days"
+      ],
+      [
+       "> completeRateDay30",
+       "false",
+       "string",
+       "Completion rate in the last 30 days"
+      ],
+      [
+       "> nationalLimit",
+       "false",
+       "string",
+       "KYC restricted countries. Format: three-letter <a href=\"https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3\">ISO country code</a>"
+      ],
+      [
+       "> hasOrderFinishNumberDay30",
+       "false",
+       "string",
+       "Is it necessary to have no less than {} orders in the last 30 days? `0`: not required; `1`: required"
+      ],
+      [
+       "> hasCompleteRateDay30",
+       "false",
+       "string",
+       "Is it necessary to have a completion rate of no less than {} in the last 30 days? `0`: not required; `1`: required"
+      ],
+      [
+       "> hasNationalLimit",
+       "false",
+       "string",
+       "Whether or not KYC restricted countries list enabled; `0`: disabled; `1`: enabled"
+      ],
+      [
+       "paymentIds",
+       "**true**",
+       "array[string]",
+       "Payment method type ID (len<=5). Please use `Get User Payment` to get `id` of a payment method added to your account."
+      ],
+      [
+       "quantity",
+       "**true**",
+       "string",
+       "Amount of tokens in an advertisement"
+      ],
+      [
+       "paymentPeriod",
+       "**true**",
+       "string",
+       "Payment period (unit: minutes)"
+      ],
+      [
+       "itemType",
+       "**true**",
+       "string",
+       "`ORIGIN`: original P2P advertisement, generally refers to non-bulk advertisement; <br/>`BULK`: bulk advertisement"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "itemId",
+       "string",
+       "item Id"
+      ],
+      [
+       "securityRiskToken",
+       "string",
+       "security risk token"
+      ],
+      [
+       "riskTokenType",
+       "string",
+       "risk token type"
+      ],
+      [
+       "riskVersion",
+       "string",
+       "risk version"
+      ],
+      [
+       "needSecurityRisk",
+       "boolean",
+       "Whether security risk is necessary"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/item/create HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675866354698\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenId\": \"USDT\",\n    \"currencyId\":\"EUR\",\n    \"side\": \"0\",\n    \"priceType\":\"0\",\n    \"premium\":\"\",\n    \"price\":\"0.92\",\n    \"minAmount\":\"20\",\n    \"maxAmount\":\"45000\",\n    \"paymentIds\":[\"7110\"],\n    \"remark\":\"test\",\n    \"tradingPreferenceSet\":{\n        \"isKyc\": \"1\",\n        \"hasCompleteRateDay30\": \"1\",\n        \"completeRateDay30\": \"95\",\n        \"hasOrderFinishNumberDay30\": \"1\",\n        \"hasRegisterTime\":\"0\",\n        \"hasUnPostAd\":\"0\",\n        \"isEmail\":\"0\",\n        \"isMobile\":\"0\",\n        \"nationalLimit\":\"\",\n        \"orderFinishNumberDay30\":\"60\",\n        \"registerTimeThreshold\": \"0\",\n    },\n    \"quantity\":\"20000\",\n    \"paymentPeriod\":\"15\",\n    \"itemType\":\"ORIGIN\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"itemId\": \"1899659847717838848\",\n        \"securityRiskToken\": \"\",\n        \"riskTokenType\": \"\",\n        \"riskVersion\": \"\",\n        \"needSecurityRisk\": false\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"ext_map\": {},\n    \"time_now\": \"1741749176.939208\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "66147cfce7eb0d992c3dbec62fbbce39dea5df85e4d6de53d1b8312cefce6b6b",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.ad.remove-ad",
+   "title": "Remove Ad",
+   "sidebar_label": "Remove Ad",
+   "source_file": "docs/p2p/ad/remove-ad.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/ad/remove-ad",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/item/cancel"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "itemId",
+       "**true**",
+       "string",
+       "Advertisement ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/item/cancel HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741769960147\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"itemId\": \"1899667660027793408\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": null,\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741769960.432023\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "af52c306be8406651d8506fa007a80884d1a21e8770ea206e09e8f4922ff3d0b",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.ad.update-list-ad",
+   "title": "Update / Relist Ad",
+   "sidebar_label": "Update / Relist Ad",
+   "source_file": "docs/p2p/ad/update-list-ad.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/ad/update-list-ad",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/item/update"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "**true**",
+       "string",
+       "Advertisement ID"
+      ],
+      [
+       "priceType",
+       "**true**",
+       "string",
+       "Ad pricing model. `0`: fixed rate; `1`: variable rate"
+      ],
+      [
+       "premium",
+       "**true**",
+       "string",
+       "The premium applied to the reference price. E.g, a value of 130 means 130% of the reference price"
+      ],
+      [
+       "price",
+       "**true**",
+       "string",
+       "Price per token, in currency"
+      ],
+      [
+       "minAmount",
+       "**true**",
+       "string",
+       "Min transaction amount in currency"
+      ],
+      [
+       "maxAmount",
+       "**true**",
+       "string",
+       "Max transaction amount in currency"
+      ],
+      [
+       "remark",
+       "**true**",
+       "string",
+       "Advertisement description (max length: 900)"
+      ],
+      [
+       "tradingPreferenceSet",
+       "**true**",
+       "Object",
+       "Trading Preferences"
+      ],
+      [
+       "> hasUnPostAd",
+       "false",
+       "string",
+       "Whether the counterparty must not have posted any advertisements. `0`: not required, `1`: required"
+      ],
+      [
+       "> isKyc",
+       "false",
+       "string",
+       "Is it necessary for the counterparty to complete identity authentication? `0`: not required, `1`: required"
+      ],
+      [
+       "> isEmail",
+       "false",
+       "string",
+       "Is it necessary for the counterparty to bind an email address? `0`: not required, `1`: required"
+      ],
+      [
+       "> isMobile",
+       "false",
+       "string",
+       "Is it necessary for the counterparty to bind a mobile number? `0`: not required`1`: required"
+      ],
+      [
+       "> hasRegisterTime",
+       "false",
+       "string",
+       "Is the registration time required to be no less than {} days? `0`: not required, `1`: required"
+      ],
+      [
+       "> registerTimeThreshold",
+       "false",
+       "string",
+       "Registration time threshold(Unit: Day)"
+      ],
+      [
+       "> orderFinishNumberDay30",
+       "false",
+       "string",
+       "Limit on number of completed orders in the last 30 days"
+      ],
+      [
+       "> completeRateDay30",
+       "false",
+       "string",
+       "Completion rate in the last 30 days"
+      ],
+      [
+       "> nationalLimit",
+       "false",
+       "string",
+       "KYC restricted countries. Format: three-letter <a href=\"https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3\">ISO country code</a>"
+      ],
+      [
+       "> hasOrderFinishNumberDay30",
+       "false",
+       "string",
+       "Is it necessary to have no less than {} orders in the last 30 days? `0`: not required, `1`: required"
+      ],
+      [
+       "> hasCompleteRateDay30",
+       "false",
+       "string",
+       "Is it necessary to have a completion rate of no less than {} in the last 30 days? `0`: not required, `1`: required"
+      ],
+      [
+       "> hasNationalLimit",
+       "false",
+       "string",
+       "Are country restrictions required? `0`: not required, `1`: required"
+      ],
+      [
+       "paymentIds",
+       "**true**",
+       "array[string]",
+       "Payment method type ID (len<=5). Please use `Get User Payment` to get `id` of a payment method added to your account."
+      ],
+      [
+       "actionType",
+       "**true**",
+       "string",
+       "Operation type: `MODIFY`: modify ad; `ACTIVE`: reonline adv"
+      ],
+      [
+       "quantity",
+       "**true**",
+       "string",
+       "Number of tokens in an advertisement"
+      ],
+      [
+       "paymentPeriod",
+       "**true**",
+       "string",
+       "Payment period (unit: minutes)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/item/update HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741769463827\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"priceType\": \"0\",\n    \"premium\": \"\",\n    \"quantity\": \"1000\",\n    \"minAmount\": \"25\",\n    \"maxAmount\": \"5000\",\n    \"paymentPeriod\": \"15\",\n    \"remark\": \"\",\n    \"price\": \"0.914\",\n    \"paymentIds\": [\n        \"-1\"\n    ],\n    \"tradingPreferenceSet\": {},\n    \"actionType\": \"ACTIVE\",\n    \"id\": \"1898988222063644672\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"securityRiskToken\": \"\",\n        \"riskTokenType\": \"\",\n        \"riskVersion\": \"\",\n        \"needSecurityRisk\": false\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741769514.655369\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "38fa7688632b49c7e62f84aacaea5ffe42c7729db101d7cc70df60fad18f3cfc",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.all-balance",
+   "title": "Get Coin Balance",
+   "sidebar_label": "Get Coin Balance",
+   "source_file": "docs/p2p/all-balance.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/all-balance",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/asset/transfer/query-account-coins-balance"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "memberId",
+       "false",
+       "string",
+       "User Id. It is <b>required</b> when you use master api key to check sub account coin balance"
+      ],
+      [
+       "[accountType](../v5/enum#accounttype)",
+       "**true**",
+       "string",
+       "Account type"
+      ],
+      [
+       "coin",
+       "false",
+       "string",
+       "Coin name, uppercase only <ul><li>Query all coins if not passed</li><li>Can query multiple coins, separated by comma. `USDT,USDC,ETH`</li></ul>**Note:** this field is **mandatory** for accountType=`UNIFIED`, and supports up to 10 coins each request"
+      ],
+      [
+       "withBonus",
+       "false",
+       "integer",
+       "`0`(default): not query bonus. `1`: query bonus"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[accountType](../v5/enum#accounttype)",
+       "string",
+       "Account type"
+      ],
+      [
+       "memberId",
+       "string",
+       "UserID"
+      ],
+      [
+       "balance",
+       "array",
+       "Object"
+      ],
+      [
+       "> coin",
+       "string",
+       "Currency"
+      ],
+      [
+       "> walletBalance",
+       "string",
+       "Wallet balance"
+      ],
+      [
+       "> transferBalance",
+       "string",
+       "Transferable balance"
+      ],
+      [
+       "> bonus",
+       "string",
+       "Bonus"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/asset/transfer/query-account-coins-balance?accountType=FUND&coin=USDC HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675866354698\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"memberId\": \"XXXX\",\n        \"accountType\": \"FUND\",\n        \"balance\": [\n            {\n                \"coin\": \"USDC\",\n                \"transferBalance\": \"0\",\n                \"walletBalance\": \"0\",\n                \"bonus\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1675866354913\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0e1bed6fb81be908d40358fd1b5f555dc5c5aa18ed815bef672263adaf7d0935",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.chat.chat-websocket",
+   "title": "P2P Chat Message WebSocket",
+   "sidebar_label": "Chat Message WebSocket",
+   "source_file": "docs/p2p/chat/chat-websocket.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/chat/chat-websocket",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "p2p_chat_open_api"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Environment",
+      "WebSocket URL"
+     ],
+     "rows": [
+      [
+       "Testnet",
+       "`wss://stream-testnet.bybit.com/v5/private`"
+      ],
+      [
+       "Mainnet",
+       "`wss://stream.bybit.com/v5/private`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Type",
+      "Meaning"
+     ],
+     "rows": [
+      [
+       "`topic`",
+       "string",
+       "Always `p2p_chat_open_api` for this stream."
+      ],
+      [
+       "`ts`",
+       "integer",
+       "Time when the server packaged the update, in Unix milliseconds."
+      ],
+      [
+       "`data`",
+       "object",
+       "One chat message, corresponding to an entry in `result.messages` from [Get Chat Message List](./get-message-list#response-parameters)."
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\"op\": \"subscribe\", \"args\": [\"p2p_chat_open_api\"]}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ts\": 1796651692906,\n    \"topic\": \"p2p_chat_open_api\",\n    \"data\": {\n        \"sendUserNickName\": \"<sender nickname>\",\n        \"id\": 3005913527,\n        \"contentType\": \"str\",\n        \"message\": \"{\\\"content\\\":\\\"P2P WebSocket documentation test. No action needed.\\\",\\\"msgType\\\":301,\\\"fileName\\\":\\\"\\\",\\\"duration\\\":\\\"\\\",\\\"voiceStatus\\\":\\\"\\\"}\",\n        \"createDate\": 1796651692766,\n        \"sessionId\": \"<encrypted session ID>\"\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "`p2p_chat_open_api` topic"
+   ],
+   "gaps": [],
+   "sha256": "f4a3192ca768f8b8471854b50fd8160406bd48387659d200ffa7ba2e0643c9c5",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.chat.get-chat-session-list",
+   "title": "Get Chat Session List",
+   "sidebar_label": "Get Chat Session List",
+   "source_file": "docs/p2p/chat/get-chat-session-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/chat/get-chat-session-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/chat/session/list_v1"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "lastId",
+       "**true**",
+       "integer",
+       "Cursor for pagination. Pass `0` for the first page"
+      ],
+      [
+       "size",
+       "**true**",
+       "integer",
+       "Page size, default is 20"
+      ],
+      [
+       "readStatus",
+       "**true**",
+       "integer",
+       "Read status filter <ul><li>`0`: unread</li><li>`1`: read</li><li>`2`: all</li></ul>"
+      ],
+      [
+       "type",
+       "false",
+       "string",
+       "Session type <ul><li>`GROUP`: group chat</li><li>`SINGLE`: single chat</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "chatSession",
+       "array&lt;object&gt;",
+       "Session list"
+      ],
+      [
+       "> sessionName",
+       "string",
+       "Session name, counterparty nickname"
+      ],
+      [
+       "> sessionId",
+       "string",
+       "Session ID, AES encrypted"
+      ],
+      [
+       "> type",
+       "string",
+       "Session type, `SINGLE`: single chat"
+      ],
+      [
+       "> id",
+       "integer",
+       "Record ID, used as cursor for next page"
+      ],
+      [
+       "> unreadCount",
+       "integer",
+       "Unread message count"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/chat/session/list_v1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741832094881\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"lastId\": 0,\n    \"size\": 10,\n    \"readStatus\": 2\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"\",\n    \"result\": {\n        \"chatSession\": [\n            {\n                \"sessionName\": \"TestUser\",\n                \"sessionId\": \"aes_encrypted_session_id\",\n                \"type\": \"SINGLE\",\n                \"id\": \"128\",\n                \"unreadCount\": \"5\"\n            },\n            {\n                \"sessionName\": \"AnotherUser\",\n                \"sessionId\": \"aes_encrypted_session_id_2\",\n                \"type\": \"SINGLE\",\n                \"id\": \"96\",\n                \"unreadCount\": \"0\"\n            }\n        ]\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "24ff8f8e0a6ec4ffd2ca7949892c9c5082e4ff5e231eb1f4a29d7671fc8edbed",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.chat.get-message-list",
+   "title": "Get Chat Message List",
+   "sidebar_label": "Get Chat Message List",
+   "source_file": "docs/p2p/chat/get-message-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/chat/get-message-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/chat/message/listpage_v1"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "lastId",
+       "**true**",
+       "integer",
+       "Cursor for pagination. Pass `0` to query from the latest message"
+      ],
+      [
+       "limit",
+       "**true**",
+       "integer",
+       "Page size, max is 30"
+      ],
+      [
+       "sessionId",
+       "**true**",
+       "string",
+       "Session ID, AES encrypted"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "messages",
+       "array&lt;object&gt;",
+       "Message list, ordered by create time desc"
+      ],
+      [
+       "> id",
+       "integer",
+       "Message ID, used as cursor for next page"
+      ],
+      [
+       "> sendUserNickName",
+       "string",
+       "Sender's nickname"
+      ],
+      [
+       "> contentType",
+       "string",
+       "Message type <ul><li>`str`: text</li><li>`pic`: image</li><li>`pdf`: PDF</li><li>`video`: video</li></ul>"
+      ],
+      [
+       "> message",
+       "string",
+       "Message content, JSON string containing `content`, `msgCode`, `msgType`, `fileName`, `size`"
+      ],
+      [
+       "> createDate",
+       "integer",
+       "Message create time, timestamp ms"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/chat/message/listpage_v1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741832094881\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"lastId\": 0,\n    \"limit\": 10,\n    \"sessionId\": \"aes_encrypted_session_id\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"\",\n    \"result\": {\n        \"messages\": [\n            {\n                \"id\": \"1920001234567890\",\n                \"sendUserNickName\": \"Saaaul\",\n                \"contentType\": \"str\",\n                \"message\": \"{\\\"content\\\":\\\"Hello, I have paid.\\\",\\\"msgCode\\\":\\\"\\\",\\\"msgType\\\":\\\"\\\",\\\"fileName\\\":\\\"\\\",\\\"size\\\":\\\"\\\"}\",\n                \"createDate\": \"1741832094000\"\n            },\n            {\n                \"id\": \"1920001234567889\",\n                \"sendUserNickName\": \"TestUser\",\n                \"contentType\": \"pic\",\n                \"message\": \"{\\\"content\\\":\\\"/fiat/p2p/oss/showObj/otc/9001/payment-proof.png\\\",\\\"msgCode\\\":\\\"\\\",\\\"msgType\\\":\\\"\\\",\\\"fileName\\\":\\\"payment-proof.png\\\",\\\"size\\\":\\\"102400\\\"}\",\n                \"createDate\": \"1741831997000\"\n            }\n        ]\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d8db1a6d205615a3fda702c34bcd9b4f060adff666afd147131d8f860eac59a5",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.chat.get-session-id",
+   "title": "Get Session ID",
+   "sidebar_label": "Get Session ID",
+   "source_file": "docs/p2p/chat/get-session-id.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/chat/get-session-id",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/chat/session/getSessionId"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "userMaskId",
+       "**true**",
+       "string",
+       "Counterparty user mask ID, obtained from order detail `targetUserMaskId` field"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "sessionId",
+       "string",
+       "AES encrypted session ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/chat/session/getSessionId HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741832094881\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"userMaskId\": \"sb731f42293f74b278dc37d482bc5ff72\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"\",\n    \"result\": {\n        \"sessionId\": \"aes_encrypted_session_id\"\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "cbdd1ee1d3a25e317ddbb1551ba96d50c0aae5190adf4ee2889bad3c40563e20",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.chat.mark-chat-messages-as-read",
+   "title": "Mark Chat Messages as Read",
+   "sidebar_label": "Mark Chat Messages as Read",
+   "source_file": "docs/p2p/chat/mark-chat-messages-as-read.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/chat/mark-chat-messages-as-read",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/chat/message/read_v1"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "sessionId",
+       "**true**",
+       "string",
+       "Encrypted session ID from [Get Chat Session List](./get-chat-session-list.mdx) or [Get Session ID](./get-session-id.mdx)."
+      ],
+      [
+       "messageId",
+       "**true**",
+       "string",
+       "Inclusive cutoff message ID from [Get Chat Message List](./get-message-list.mdx)."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/chat/message/read_v1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741832094881\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"sessionId\": \"aes_encrypted_session_id\",\n    \"messageId\": \"3005881774\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": null,\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1796335640.669212\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d82b32ddaa6214f567386f40eb374f399c42d5fee520d5e2d9a51f42e1407bf8",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.chat.send-chat-msg",
+   "title": "Send Chat Message",
+   "sidebar_label": "Send Chat Message",
+   "source_file": "docs/p2p/chat/send-chat-msg.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/chat/send-chat-msg",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/chat/message/send_v1"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "message",
+       "**true**",
+       "string",
+       "Chat message content. Max length 1000 characters"
+      ],
+      [
+       "contentType",
+       "**true**",
+       "string",
+       "Message type <ul><li>`str`: text</li><li>`pic`: image</li><li>`pdf`: PDF</li><li>`video`: video</li></ul>"
+      ],
+      [
+       "sessionId",
+       "**true**",
+       "string",
+       "Session ID, AES encrypted, obtained from Get Session ID"
+      ],
+      [
+       "orderId",
+       "**true**",
+       "string",
+       "Order ID, used to validate order parties"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/chat/message/send_v1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741832094881\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"message\": \"Hello, I have paid.\",\n    \"contentType\": \"str\",\n    \"sessionId\": \"aes_encrypted_session_id\",\n    \"orderId\": \"1900004704665923584\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": null,\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1796332737.138482\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "17867aa81c7804d0418f28649ea8e8c13dafb8ceee2e30ecf0ea6f3ab808ba14",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.chat.upload-chat-file",
+   "title": "Upload Chat File",
+   "sidebar_label": "Upload Chat File",
+   "source_file": "docs/p2p/chat/upload-chat-file.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/chat/upload-chat-file",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/oss/upload_file"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "upload_file",
+       "**true**",
+       "MultipartFile",
+       "Only supports: jpg, png, jpeg, pdf, mp4"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "url",
+       "string",
+       "File URL"
+      ],
+      [
+       "type",
+       "string",
+       "File type"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/oss/upload_file HTTP/1.1\nHost: api-testnet.bybit.com\nContent-Type: multipart/form-data; boundary=boundary-for-file\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-SIGN: XXXXX\nX-BAPI-TIMESTAMP: 1742311654006\nX-BAPI-RECV-WINDOW: 5000\n\n--boundary-for-file\nContent-Disposition: form-data; name=\"upload_file\"; filename=\"grub.png\"\nContent-Type: image/png\n\n<binary contents>\n--boundary-for-file--"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"result\": {\n    \"uploadId\": null,\n    \"type\": \"IMAGE\",\n    \"url\": \"/fiat/p2p/oss/showObj/otc/9001/100571889JXxfevzu0QqH93PeleC7F4y89zX2U9Qu-lq5Gt3JJxg.png?e=1742570854&token=HtEBxTu3r4o_eUyf_NTQ-3-S00IDrlT_pP8MhvOqjzI=\"\n  },\n  \"token\": null,\n  \"ret_code\": 0,\n  \"ret_msg\": \"成功\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The correct way to operate file uploads is:\n1. Upload the file to get your `url`\n2. Use Send Message with a correct `contentType`, like \"PIC\", \"PDF\" or \"VIDEO\". Put URL into `message`"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "84e41b6c92c949052e51fcca4d5b21a11e86c2e27a9b391bace6c76f89ba174f",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.guide",
+   "title": "P2P Authentication",
+   "sidebar_label": "P2P Authentication",
+   "source_file": "docs/p2p/guide.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/guide",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "number",
+       "Success/Error code"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Success/Error msg. `OK`, `success`, `SUCCESS`, `\"\"` indicates a successful response"
+      ],
+      [
+       "result",
+       "Object",
+       "Business data result"
+      ],
+      [
+       "retExtInfo",
+       "Object",
+       "Extend info. Most of the time it is `{}`"
+      ],
+      [
+       "time",
+       "number",
+       "Current timestamp (ms)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/order/realtime?category=option&symbol=BTC-29JUL22-25000-C HTTP/1.1\nHost: api-testnet.bybit.com\n-H 'X-BAPI-SIGN: XXXXXXXXXX' \\\n-H 'X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx' \\\n-H 'X-BAPI-TIMESTAMP: 1658384431891' \\\n-H 'X-BAPI-RECV-WINDOW: 5000'"
+    },
+    {
+     "language": "http",
+     "body": "POST /v5/order/create HTTP/1.1\nHost: api-testnet.bybit.com\n-H 'X-Referer: XXXXXXXXXX' \\ [the header for broker users only]\n-H 'X-BAPI-SIGN: XXXXXXXXXX' \\\n-H 'X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx' \\\n-H 'X-BAPI-TIMESTAMP: 1658385589135' \\\n-H 'X-BAPI-RECV-WINDOW: 5000' \\\n-H 'Content-Type: application/json' \\\n-d '{\"category\": \"option\"}'"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n    },\n    \"retExtInfo\": {},\n    \"time\": 1671017382656\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "The P2P API is only accessible by General Advertisers or above. Users without a P2P advertiser status cannot access the P2P API. You can check your account status on this page: P2P Advertiser Program"
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Please visit Bybit's  testnet or  mainnet to generate an API key"
+    },
+    {
+     "kind": "info",
+     "title": "important",
+     "text": "* **Netherlands users:** use `https://api.bybit.nl` for mainnet\n* **Turkey users:** use `https://api.bybit.tr` for mainnet\n* **Kazakhstan users:** use `https://api.bybit.kz` for mainnet\n* **Georgia users:** use `https://api.bybitgeorgia.ge` for mainnet\n* **United Arab Emirates users:** use `https://api.bybit.ae` for mainnet\n* **EEA users:** use `https://api.bybit.eu` for mainnet (EU site API only support \"Connect to Third-Party Applications\" feature for API broker user)\n* **Indonesia users**: use `https://api.bybit.id` for mainnet\n* **Japan users**: use `api.manepa.jp` for mainnet, and `api-testnet.manepa.jp` for testnet\n* **Argentina users**: use `api.bybit.com`, add `x-site-id`: **ARG_BTL** in the request header"
+    },
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "Please make sure that the timestamp parameter adheres to the **following rule**:\n_server_time - recv_window <= timestamp < server_time + 1000_\nwhich means your timestamp should lie in range: [server_time - recv_window; server_time + 1000)\nserver_time stands for Bybit server time, which can be queried via the [Server Time endpoint](../v5/market/time#). Keep in mind it's highly recommended that you use local device time for `timestamp` and keep it NTP-synchronized at all times."
+    },
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "To assist in diagnosing advanced network problems, you may consider adding `cdn-request-id` to your request headers. Its value should be unique for each request."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Example signature algorithms can be found here."
+    }
+   ],
+   "section_headings": [
+    "API Resources and Support Channels",
+    "Authentication",
+    "Select Your API Key Type",
+    "HTTP Headers for Authenticated Endpoints",
+    "Create A Request",
+    "Common response parameters"
+   ],
+   "gaps": [],
+   "sha256": "130b31eb8b113cde64639a6921e85d6a86f183aae64b1013c613163a79819644",
+   "role": "reference"
+  },
+  {
+   "id": "p2p.order.mark-order-as-paid",
+   "title": "Mark Order as Paid",
+   "sidebar_label": "Mark Order as Paid",
+   "source_file": "docs/p2p/order/mark-order-as-paid.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/order/mark-order-as-paid",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/order/pay"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "**true**",
+       "string",
+       "Order ID"
+      ],
+      [
+       "paymentType",
+       "**true**",
+       "string",
+       "Payment method used"
+      ],
+      [
+       "paymentId",
+       "**true**",
+       "string",
+       "Payment method ID used"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/order/pay HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675866354698\nX-BAPI-RECV-WINDOW: 5000\n\n{\n    \"orderId\":\"1899736339155943424\",\n    \"paymentType\":\"14\",\n    \"paymentId\":\"7110\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": null,\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741763625.212991\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "At this point in time, \"Balance\" payment method is not supported by Bybit P2P API. Sorry for any inconvenience caused."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7919e14dd9c2c5c7aa0e8b7b6e9285760427f59d27f4de6b05ce08b8d9dc00ad",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.order.order-detail",
+   "title": "Get Order Detail",
+   "sidebar_label": "Get Order Detail",
+   "source_file": "docs/p2p/order/order-detail.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/order/order-detail",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/order/info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "**true**",
+       "string",
+       "Order ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Order ID"
+      ],
+      [
+       "side",
+       "int",
+       "Order trade type. `0`: Buy,  `1`: Sell"
+      ],
+      [
+       "itemId",
+       "string",
+       "Adv id"
+      ],
+      [
+       "userId",
+       "string",
+       "The UID of the current query user"
+      ],
+      [
+       "nickName",
+       "string",
+       "The nickname of the current query user"
+      ],
+      [
+       "makerUserId",
+       "string",
+       "Adv owner user"
+      ],
+      [
+       "targetUserId",
+       "string",
+       "Counterparty UID"
+      ],
+      [
+       "targetNickName",
+       "string",
+       "Counterparty nickname"
+      ],
+      [
+       "targetUserMaskId",
+       "string",
+       "Counterparty user mask ID"
+      ],
+      [
+       "targetConnectInformation",
+       "string",
+       "Counterparty contact information"
+      ],
+      [
+       "sellerRealName",
+       "string",
+       "Seller's real name"
+      ],
+      [
+       "buyerRealName",
+       "string",
+       "Buyer's real name"
+      ],
+      [
+       "tokenId",
+       "string",
+       "Token ID. E.g. USDT,ETH,BTC"
+      ],
+      [
+       "currencyId",
+       "string",
+       "Currency ID. E.g. USD,VND"
+      ],
+      [
+       "price",
+       "string",
+       "Order price"
+      ],
+      [
+       "quantity",
+       "string",
+       "Seller/buyer trade quantity"
+      ],
+      [
+       "amount",
+       "string",
+       "Seller/buyer trade amount"
+      ],
+      [
+       "paymentType",
+       "int",
+       "Payment method used"
+      ],
+      [
+       "transferDate",
+       "string",
+       "Buyer pay time"
+      ],
+      [
+       "status",
+       "int",
+       "Order status <ul><li>`5`: waiting for chain (only web3)</li><li>`10`: waiting for buy pay</li><li>`20`: waiting for seller release</li><li>`30`: Appealing</li><li>`90`: waiting buyer select tokenId</li><li>`100`: objectioning</li><li>`110`: Waiting for the user to raise an objection</li></ul>"
+      ],
+      [
+       "createDate",
+       "string",
+       "Order create time"
+      ],
+      [
+       "paymentTermList",
+       "array&lt;object&gt;",
+       "Payment method provided by the seller"
+      ],
+      [
+       "> id",
+       "string",
+       "Payment ID"
+      ],
+      [
+       "> realName",
+       "string",
+       "User's real name"
+      ],
+      [
+       "> paymentType",
+       "int",
+       "Payment type"
+      ],
+      [
+       "> bankName",
+       "string",
+       "Bank name"
+      ],
+      [
+       "> branchName",
+       "string",
+       "Branch name"
+      ],
+      [
+       "> accountNo",
+       "string",
+       "Account number"
+      ],
+      [
+       "> qrcode",
+       "string",
+       "QR code image URL"
+      ],
+      [
+       "remark",
+       "string",
+       "Description"
+      ],
+      [
+       "transferLastSeconds",
+       "string",
+       "The buyer's remaining transfer time"
+      ],
+      [
+       "appealContent",
+       "string",
+       "Appeal content"
+      ],
+      [
+       "appealType",
+       "int",
+       "Appeal type"
+      ],
+      [
+       "appealNickName",
+       "string",
+       "Appeal user nickname"
+      ],
+      [
+       "canAppeal",
+       "string",
+       "User can appeal"
+      ],
+      [
+       "confirmedPayTerm",
+       "object",
+       "Buyer's select payment info"
+      ],
+      [
+       "> id",
+       "string",
+       "Payment ID"
+      ],
+      [
+       "> realName",
+       "string",
+       "User's real name"
+      ],
+      [
+       "> paymentType",
+       "int",
+       "Payment type"
+      ],
+      [
+       "> bankName",
+       "string",
+       "Bank name"
+      ],
+      [
+       "> branchName",
+       "string",
+       "Branch name"
+      ],
+      [
+       "> accountNo",
+       "string",
+       "Account number"
+      ],
+      [
+       "> qrcode",
+       "string",
+       "QR code image URL"
+      ],
+      [
+       "makerFee",
+       "string",
+       "Maker fee"
+      ],
+      [
+       "takerFee",
+       "string",
+       "Taker fee"
+      ],
+      [
+       "extension",
+       "object",
+       "Order extension information"
+      ],
+      [
+       "> isDelayWithdraw",
+       "bool",
+       "If the withdrawal is delayed"
+      ],
+      [
+       "> delayTime",
+       "string",
+       "Delay time"
+      ],
+      [
+       "> startTime",
+       "string",
+       "Delay start time"
+      ],
+      [
+       "orderType",
+       "string",
+       "Order type <ul><li>`ORIGIN`: normal p2p order</li><li>`SMALL_COIN`: HotSwap p2p order</li><li>`WEB3`: web3 p2p order</li></ul>"
+      ],
+      [
+       "appealUserId",
+       "string",
+       "Appealing UID"
+      ],
+      [
+       "notifyTokenId",
+       "string",
+       "Buyer revice token"
+      ],
+      [
+       "notifyTokenQuantity",
+       "string",
+       "Buyer revise token quantity"
+      ],
+      [
+       "cancelReason",
+       "string",
+       "Order cancel reason"
+      ],
+      [
+       "needBuyerExamineCancel",
+       "bool",
+       "Indicates whether the buyer needs to review the seller's pending cancel request. `true` means a seller cancel application is pending and the buyer should render the cancel review UI. This field is only meaningful for active orders."
+      ],
+      [
+       "usedCoupon",
+       "bool",
+       "Whether the order uses a coupon `1`: used `2`: not used"
+      ],
+      [
+       "couponTokenId",
+       "string",
+       "Coupon tokenId"
+      ],
+      [
+       "couponQuantity",
+       "string",
+       "Coupon quantity"
+      ],
+      [
+       "targetUserType",
+       "string",
+       "Counterparty Identity Type `PERSONAL` `ORG`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/order/info HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741832094881\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n \"orderId\": \"1900004704665923584\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"id\": \"1900004704665923584\",\n        \"side\": 1,\n        \"itemId\": \"1899659847717838848\",\n        \"accountId\": \"1448940\",\n        \"userId\": \"1448939\",\n        \"nickName\": \"Saaaul\",\n        \"makerUserId\": \"290118\",\n        \"targetAccountId\": \"290120\",\n        \"targetUserId\": \"290118\",\n        \"targetNickName\": \"test\",\n        \"targetUserMaskId\": \"sb731f42293f74b278dc37d482bc5ff72\",\n        \"targetFirstName\": \"\",\n        \"targetSecondName\": \"\",\n        \"targetUserAuthStatus\": 2,\n        \"targetConnectInformation\": \"\",\n        \"payerRealName\": \"\",\n        \"sellerRealName\": \"TEST WOOD\",\n        \"buyerRealName\": \"1111 \",\n        \"tokenId\": \"USDT\",\n        \"tokenName\": \"USDT\",\n        \"currencyId\": \"EUR\",\n        \"price\": \"0.920\",\n        \"quantity\": \"50.0000\",\n        \"amount\": \"46.000\",\n        \"payCode\": \"826102\",\n        \"paymentType\": 0,\n        \"transferDate\": \"0\",\n        \"status\": 10,\n        \"createDate\": \"1741831397000\",\n        \"paymentTermList\": [\n            {\n                \"id\": \"-1\",\n                \"realName\": \"\",\n                \"paymentType\": 377,\n                \"bankName\": \"\",\n                \"branchName\": \"\",\n                \"accountNo\": \"\",\n                \"qrcode\": \"\",\n                \"visible\": 0,\n                \"payMessage\": \"\",\n                \"firstName\": \"\",\n                \"lastName\": \"\",\n                \"secondLastName\": \"\",\n                \"clabe\": \"\",\n                \"debitCardNumber\": \"\",\n                \"mobile\": \"\",\n                \"businessName\": \"\",\n                \"concept\": \"\",\n                \"online\": \"1\",\n                \"paymentExt1\": \"\",\n                \"paymentExt2\": \"\",\n                \"paymentExt3\": \"\",\n                \"paymentExt4\": \"\",\n                \"paymentExt5\": \"\",\n                \"paymentExt6\": \"\",\n                \"paymentTemplateVersion\": 1,\n                \"paymentConfigVo\": {\n                    \"paymentType\": \"377\",\n                    \"checkType\": 0,\n                    \"sort\": 0,\n                    \"paymentName\": \"Balance\",\n                    \"addTips\": \"\",\n                    \"itemTips\": \"\",\n                    \"online\": 0,\n                    \"items\": []\n                },\n                \"ruPaymentPrompt\": false\n            }\n        ],\n        \"remark\": \"test\",\n        \"transferLastSeconds\": \"201\",\n        \"recentOrderNum\": 4,\n        \"recentExecuteRate\": 0,\n        \"appealLastSeconds\": \"0\",\n        \"appealContent\": \"\",\n        \"appealType\": 0,\n        \"appealNickName\": \"\",\n        \"canAppeal\": \"Y\",\n        \"totalAppealTimes\": \"4\",\n        \"appealedTimes\": \"0\",\n        \"paymentTermResult\": {\n            \"id\": \"0\",\n            \"realName\": \"\",\n            \"paymentType\": 0,\n            \"bankName\": \"\",\n            \"branchName\": \"\",\n            \"accountNo\": \"\",\n            \"qrcode\": \"\",\n            \"visible\": 0,\n            \"payMessage\": \"\",\n            \"firstName\": \"\",\n            \"lastName\": \"\",\n            \"secondLastName\": \"\",\n            \"clabe\": \"\",\n            \"debitCardNumber\": \"\",\n            \"mobile\": \"\",\n            \"businessName\": \"\",\n            \"concept\": \"\",\n            \"online\": \"\",\n            \"paymentExt1\": \"\",\n            \"paymentExt2\": \"\",\n            \"paymentExt3\": \"\",\n            \"paymentExt4\": \"\",\n            \"paymentExt5\": \"\",\n            \"paymentExt6\": \"\",\n            \"paymentTemplateVersion\": 0,\n            \"paymentConfigVo\": {\n                \"paymentType\": \"0\",\n                \"checkType\": 0,\n                \"sort\": 0,\n                \"paymentName\": \"\",\n                \"addTips\": \"\",\n                \"itemTips\": \"\",\n                \"online\": 0,\n                \"items\": []\n            },\n            \"ruPaymentPrompt\": false\n        },\n        \"orderFinishMinute\": 600000,\n        \"confirmedPayTerm\": {\n            \"id\": \"-1\",\n            \"realName\": \"\",\n            \"paymentType\": 377,\n            \"bankName\": \"\",\n            \"branchName\": \"\",\n            \"accountNo\": \"\",\n            \"qrcode\": \"\",\n            \"visible\": 0,\n            \"payMessage\": \"\",\n            \"firstName\": \"\",\n            \"lastName\": \"\",\n            \"secondLastName\": \"\",\n            \"clabe\": \"\",\n            \"debitCardNumber\": \"\",\n            \"mobile\": \"\",\n            \"businessName\": \"\",\n            \"concept\": \"\",\n            \"online\": \"1\",\n            \"paymentExt1\": \"\",\n            \"paymentExt2\": \"\",\n            \"paymentExt3\": \"\",\n            \"paymentExt4\": \"\",\n            \"paymentExt5\": \"\",\n            \"paymentExt6\": \"\",\n            \"paymentTemplateVersion\": 1,\n            \"paymentConfigVo\": {\n                \"paymentType\": \"377\",\n                \"checkType\": 0,\n                \"sort\": 0,\n                \"paymentName\": \"Balance\",\n                \"addTips\": \"\",\n                \"itemTips\": \"\",\n                \"online\": 0,\n                \"items\": []\n            },\n            \"ruPaymentPrompt\": false\n        },\n        \"makerFee\": \"\",\n        \"takerFee\": \"\",\n        \"fee\": \"0\",\n        \"showContact\": false,\n        \"contactInfo\": [],\n        \"tokenBalance\": \"74241.511206107074308660\",\n        \"fiatBalance\": \"4657.780000000000000000\",\n        \"unreadMsgCount\": \"0\",\n        \"updateDate\": \"1741831397000\",\n        \"extension\": {\n            \"isDelayWithdraw\": false,\n            \"delayTime\": \"0\",\n            \"startTime\": \"\"\n        },\n        \"selfUnreadMsgCount\": \"0\",\n        \"judgeType\": \"\",\n        \"canReport\": true,\n        \"canReportDisagree\": false,\n        \"canReportType\": [\n            \"REPORT_SCAM\"\n        ],\n        \"canReportDisagreeType\": [],\n        \"appraiseStatus\": \"CANNOT_APPRAISE\",\n        \"appraiseInfo\": {\n            \"anonymous\": \"\",\n            \"appraiseContent\": \"\",\n            \"appraiseId\": \"\",\n            \"appraiseType\": \"\",\n            \"modifyFlag\": \"\",\n            \"updateDate\": \"\"\n        },\n        \"canReportDisagreeTypes\": [],\n        \"canReportTypes\": [\n            \"REPORT_SCAM\"\n        ],\n        \"orderType\": \"ORIGIN\",\n        \"middleToken\": \"USDT\",\n        \"beforePrice\": \"\",\n        \"beforeQuantity\": \"\",\n        \"beforeToken\": \"\",\n        \"alternative\": \"\",\n        \"appealUserId\": \"0\",\n        \"notifyTokenId\": \"USDT\",\n        \"notifyTokenQuantity\": \"50.0000\",\n        \"cancelResponsible\": \"\",\n        \"chainType\": \"\",\n        \"chainAddress\": \"\",\n        \"tradeHashCode\": \"\",\n        \"estimatedGasFee\": \"0.0000\",\n        \"gasFeeTokenId\": \"\",\n        \"tradingFeeTokenId\": \"\",\n        \"onChainInfo\": \"\",\n        \"transactionId\": \"0\",\n        \"displayRefund\": \"0\",\n        \"chainWithdrawLastSeconds\": \"201\",\n        \"chainTransferLastSeconds\": \"201\",\n        \"orderSource\": \"P2P\",\n        \"cancelReason\": \"\",\n        \"needBuyerExamineCancel\": false,\n        \"sellerCancelExamineRemainTime\": \"\",\n        \"needSellerExamineCancel\": false,\n        \"couponCurrencyAmount\": \"0\",\n        \"totalCurrencyAmount\": \"46\",\n        \"usedCoupon\": false,\n        \"couponTokenId\": \"\",\n        \"couponQuantity\": \"0\",\n        \"completedOrderAppealCount\": 0,\n        \"totalCompletedOrderAppealCount\": 10,\n        \"realOrderStatus\": 10,\n        \"appealVersion\": 0,\n        \"judgeInfo\": {\n            \"autoJudgeUnlockTime\": \"0\",\n            \"dissentResult\": \"\",\n            \"preDissent\": \"\",\n            \"postDissent\": \"\"\n        },\n        \"helpType\": \"NEVER\",\n        \"appealFlowStatus\": \"\",\n        \"appealSubStatus\": \"\",\n        \"bulkOrderFlag\": false,\n        \"targetUserType\": \"ORG\",\n        \"targetUserDisplays\": [\n            \"DISPLAY_MAKER_BULK\"\n        ],\n        \"appealProcessChangeFlag\": false,\n        \"appealNegotiationNode\": 0\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741832095.851844\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "62df3d7e40dbfbc73851eea65564899df6b9b34d2c69115194ac7fd891c132a8",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.order.order-list",
+   "title": "Get All Orders",
+   "sidebar_label": "Get All Orders",
+   "source_file": "docs/p2p/order/order-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/order/order-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/order/simplifyList"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "page",
+       "**true**",
+       "integer",
+       "Page number to query"
+      ],
+      [
+       "size",
+       "**true**",
+       "integer",
+       "Rows to query per page, max is 30"
+      ],
+      [
+       "status",
+       "false",
+       "integer",
+       "Order status <ul><li><code>5</code>: waiting for chain (only web3)</li><li><code>10</code>: waiting for buyer to pay</li><li><code>20</code>: waiting for seller to release</li><li><code>30</code>: appealing</li><li><code>40</code>: order cancelled</li><li><code>50</code>: order finished</li><li><code>60</code>: paying (only when paying online)</li><li><code>70</code>: pay fail (only when paying online)</li><li><code>80</code>: exception cancelled (the coin convert to other coin, only hotswap)</li><li><code>90</code>: waiting for buyer to select tokenId</li><li><code>100</code>: objectioning</li><li><code>110</code>: waiting for the user to raise an objection</li></ul>"
+      ],
+      [
+       "beginTime",
+       "false",
+       "string",
+       "Begin time"
+      ],
+      [
+       "endTime",
+       "false",
+       "string",
+       "End time"
+      ],
+      [
+       "tokenId",
+       "false",
+       "string",
+       "Token id"
+      ],
+      [
+       "side",
+       "false",
+       "integer",
+       "`0`: Buy, `1`: Sell"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "count",
+       "integer",
+       "Total order number"
+      ],
+      [
+       "items",
+       "Object"
+      ],
+      [
+       "> id",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> side",
+       "integer",
+       "Order trade type. `0`: Buy, `1`: Sell"
+      ],
+      [
+       "> tokenId",
+       "string",
+       "Token ID"
+      ],
+      [
+       "> orderType",
+       "string",
+       "Order type <ul><li>`ORIGIN`: normal p2p order</li><li>`SMALL_COIN`: HotSwap p2p order</li><li>`WEB3`: web3 p2p order</li></ul>"
+      ],
+      [
+       "> amount",
+       "string",
+       "Seller/buyer trade amount"
+      ],
+      [
+       "> currencyId",
+       "string",
+       "Currency ID"
+      ],
+      [
+       "> price",
+       "string",
+       "Order price"
+      ],
+      [
+       "> fee",
+       "string",
+       "Trading fee"
+      ],
+      [
+       "> targetNickName",
+       "string",
+       "Counterparty nickname"
+      ],
+      [
+       "> targetUserId",
+       "string",
+       "Counterparty UID"
+      ],
+      [
+       "> status",
+       "integer",
+       "Order status"
+      ],
+      [
+       "> createDate",
+       "string",
+       "Order create time"
+      ],
+      [
+       "> transferLastSeconds",
+       "string",
+       "The buyer's remaining transfer time"
+      ],
+      [
+       "> userId",
+       "string",
+       "The UID of the current query user"
+      ],
+      [
+       "> sellerRealName",
+       "string",
+       "Seller's real name"
+      ],
+      [
+       "> buyerRealName",
+       "string",
+       "Buyer's real name"
+      ],
+      [
+       "> Extension",
+       "Object",
+       "Order extension information"
+      ],
+      [
+       ">> isDelayWithdraw",
+       "boolean",
+       "If the withdrawal is delayed"
+      ],
+      [
+       ">> delayTime",
+       "string",
+       "Delay time"
+      ],
+      [
+       ">> startTime",
+       "string",
+       "Delay start time"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/order/simplifyList HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741774253544\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"status\": null,\n    \"beginTime\": null,\n    \"endTime\": null,\n    \"tokenId\": null,\n    \"side\": null,\n    \"page\": 1,\n    \"size\": 1\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"count\": 3,\n        \"items\": [\n            {\n                \"id\": \"1899742990873296896\",\n                \"side\": 1,\n                \"tokenId\": \"USDT\",\n                \"orderType\": \"ORIGIN\",\n                \"amount\": \"64.400\",\n                \"currencyId\": \"EUR\",\n                \"price\": \"0.920\",\n                \"notifyTokenQuantity\": \"70.0000\",\n                \"notifyTokenId\": \"USDT\",\n                \"fee\": \"0\",\n                \"targetNickName\": \"test\",\n                \"targetUserId\": \"290118\",\n                \"status\": 70,\n                \"selfUnreadMsgCount\": \"0\",\n                \"createDate\": \"1741769000000\",\n                \"transferLastSeconds\": \"0\",\n                \"appealLastSeconds\": \"0\",\n                \"userId\": \"1448939\",\n                \"sellerRealName\": \"TEST\",\n                \"buyerRealName\": \"1111 \",\n                \"judgeInfo\": {\n                    \"autoJudgeUnlockTime\": \"0\",\n                    \"dissentResult\": \"\",\n                    \"preDissent\": \"\",\n                    \"postDissent\": \"\"\n                },\n                \"unreadMsgCount\": \"0\",\n                \"extension\": {\n                    \"isDelayWithdraw\": false,\n                    \"delayTime\": \"0\",\n                    \"startTime\": \"\"\n                },\n                \"bulkOrderFlag\": false\n            }\n        ]\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741774253.840364\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Returns 90 days of orders by default. Orders are accessible up to 180 days in the past."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d7f05255bb1eab4816f7b77055dd92ff06010ad41c2975d1f96b98ff473cd6c7",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.order.order-websocket",
+   "title": "P2P Order WebSocket",
+   "sidebar_label": "Order WebSocket",
+   "source_file": "docs/p2p/order/order-websocket.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/order/order-websocket",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "p2p_order_open_api"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Environment",
+      "WebSocket URL"
+     ],
+     "rows": [
+      [
+       "Testnet",
+       "`wss://stream-testnet.bybit.com/v5/private`"
+      ],
+      [
+       "Mainnet",
+       "`wss://stream.bybit.com/v5/private`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Type",
+      "Meaning"
+     ],
+     "rows": [
+      [
+       "`topic`",
+       "string",
+       "Always `p2p_order_open_api` for this stream."
+      ],
+      [
+       "`ts`",
+       "integer",
+       "Time when the server packaged the update, in Unix milliseconds."
+      ],
+      [
+       "`data`",
+       "object",
+       "Full order detail snapshot at the time of processing. Its fields correspond to the `result` object in [Get Order Detail](./order-detail.mdx#response-parameters)."
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\"op\": \"subscribe\", \"args\": [\"p2p_order_open_api\"]}"
+    },
+    {
+     "language": "jsonc",
+     "body": "{\n    \"ts\": 1796334047174,\n    \"topic\": \"p2p_order_open_api\",\n    \"data\": {\n        \"id\": 2128604305262075904,\n        \"side\": 1,\n        \"itemId\": 2128604164670574592,\n        \"tokenId\": \"USDT\",\n        \"currencyId\": \"EUR\",\n        \"price\": \"0.925\",\n        \"quantity\": \"5.4054\",\n        \"amount\": \"5.00\",\n        \"status\": 20,\n        \"createDate\": 1796333789000,\n        \"updateDate\": 1796334047000,\n        \"transferLastSeconds\": 0,\n        \"orderType\": \"ORIGIN\",\n        // <other fields>\n        \"needBuyerExamineCancel\": false\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "`p2p_order_open_api` topic"
+   ],
+   "gaps": [],
+   "sha256": "e5938b32aea4d4445094fad0d90e3ae305b8c0adca229334e1b7316126d88f03",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.order.pending-order",
+   "title": "Get Pending Orders",
+   "sidebar_label": "Get Pending Orders",
+   "source_file": "docs/p2p/order/pending-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/order/pending-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/order/pending/simplifyList"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "status",
+       "false",
+       "integer",
+       "Order status <ul><li>`5`: waiting for chain (only web3)</li><li>`10`: waiting for buy pay</li><li>`20`: waiting for seller release</li><li>`30`: Appealing</li><li>`90`: waiting buyer select tokenId</li><li>`100`: objectioning</li><li>`110`: Waiting for the user to raise an objection</li></ul>"
+      ],
+      [
+       "beginTime",
+       "false",
+       "string",
+       "begin time"
+      ],
+      [
+       "endTime",
+       "false",
+       "string",
+       "end time"
+      ],
+      [
+       "tokenId",
+       "false",
+       "string",
+       "token id"
+      ],
+      [
+       "side",
+       "false",
+       "integer",
+       "`0`: Buy, `1`: Sell"
+      ],
+      [
+       "page",
+       "**true**",
+       "integer",
+       "Page number to query"
+      ],
+      [
+       "size",
+       "**true**",
+       "integer",
+       "Rows to query per page, max is 30"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "count",
+       "integer",
+       "Total order number"
+      ],
+      [
+       "items",
+       "array&lt;object&gt;",
+       "Order list"
+      ],
+      [
+       "> id",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> side",
+       "integer",
+       "Order trade type. 0: BUY, 1: SELL"
+      ],
+      [
+       "> tokenId",
+       "string",
+       "token ID"
+      ],
+      [
+       "> orderType",
+       "string",
+       "<ul><li>`ORIGIN`: normal p2p order</li><li>`SMALL_COIN`: HotSwap p2p order</li><li>`WEB3`: web3 p2p order</li></ul>"
+      ],
+      [
+       "> amount",
+       "string",
+       "seller/buyer trade amount"
+      ],
+      [
+       "> currencyId",
+       "string",
+       "currency ID"
+      ],
+      [
+       "> price",
+       "string",
+       "order price"
+      ],
+      [
+       "> fee",
+       "string",
+       "Tading fee"
+      ],
+      [
+       "> targetNickName",
+       "string",
+       "Counterparty nickname"
+      ],
+      [
+       "> targetUserId",
+       "string",
+       "Counterparty UID"
+      ],
+      [
+       "> targetUserMaskId",
+       "string",
+       "Counterparty user mask ID"
+      ],
+      [
+       "> status",
+       "integer",
+       "Order status <ul><li>`5`: waiting for chain (only web3)</li><li>`10`: waiting for buy pay</li><li>`20`: waiting for seller release</li><li>`30`: Appealing</li><li>`90`: waiting buyer select tokenId</li><li>`100`: objectioning</li><li>`110`: Waiting for the user to raise an objection</li></ul>"
+      ],
+      [
+       "> createDate",
+       "string",
+       "Order created time"
+      ],
+      [
+       "> transferLastSeconds",
+       "string",
+       "Buyer's remaining transfer time"
+      ],
+      [
+       "> userId",
+       "string",
+       "The UID of the current query user"
+      ],
+      [
+       "> sellerRealName",
+       "string",
+       "Seller's real name"
+      ],
+      [
+       "> buyerRealName",
+       "string",
+       "Buyer's real name"
+      ],
+      [
+       "> extension",
+       "object",
+       "Order extended information"
+      ],
+      [
+       ">> isDelayWithdraw",
+       "boolean",
+       "If the withdrawal is delayed"
+      ],
+      [
+       ">> delayTime",
+       "string",
+       "Delay time"
+      ],
+      [
+       ">> startTime",
+       "string",
+       "Delay start time"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/order/pending/simplifyList HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741831424861\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"status\": null,\n    \"beginTime\": null,\n    \"endTime\": null,\n    \"tokenId\": null,\n    \"side\": null,\n    \"page\": 1,\n    \"size\": 3\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"count\": 1,\n        \"items\": [\n            {\n                \"id\": \"1900004704665923584\",\n                \"side\": 1,\n                \"tokenId\": \"USDT\",\n                \"orderType\": \"ORIGIN\",\n                \"amount\": \"46.000\",\n                \"currencyId\": \"EUR\",\n                \"price\": \"0.920\",\n                \"notifyTokenQuantity\": \"50.0000\",\n                \"notifyTokenId\": \"USDT\",\n                \"fee\": \"0\",\n                \"targetNickName\": \"test\",\n                \"targetUserId\": \"290118\",\n                \"targetUserMaskId\": \"sb731f42293f74b278dc37d482bc5ff72\",\n                \"status\": 10,\n                \"selfUnreadMsgCount\": \"0\",\n                \"createDate\": \"1741831397000\",\n                \"transferLastSeconds\": \"871\",\n                \"appealLastSeconds\": \"0\",\n                \"userId\": \"1448939\",\n                \"sellerRealName\": \"TEST\",\n                \"buyerRealName\": \"1111 \",\n                \"judgeInfo\": {\n                    \"autoJudgeUnlockTime\": \"0\",\n                    \"dissentResult\": \"\",\n                    \"preDissent\": \"\",\n                    \"postDissent\": \"\"\n                },\n                \"unreadMsgCount\": \"0\",\n                \"extension\": {\n                    \"isDelayWithdraw\": false,\n                    \"delayTime\": \"0\",\n                    \"startTime\": \"\"\n                },\n                \"bulkOrderFlag\": false\n            }\n        ]\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741831425.655198\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Returns 90 days of orders by default. Orders are accessible up to 180 days in the past."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7537e23af0ebf39a64912c65d51ca441f4edf6720d3b24a9aba4164a472c0286",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.order.release-digital-asset",
+   "title": "Release Assets",
+   "sidebar_label": "Release Assets",
+   "source_file": "docs/p2p/order/release-digital-asset.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/order/release-digital-asset",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/order/finish"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "**true**",
+       "string",
+       "Order ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/order/finish HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675866354698\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"orderId\":\"1899736339155943424\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": null,\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741763625.212991\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "119a6e814a82f6884f5fef641ee6cf691106a0e23dab91ac45033173e1e9afc6",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.order.review-seller-cancel-order-apply",
+   "title": "Review Seller Cancel Order Apply",
+   "sidebar_label": "Review Seller Cancel Order Apply",
+   "source_file": "docs/p2p/order/review-seller-cancel-order-apply.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/order/review-seller-cancel-order-apply",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/order/buyer/examine/sellerCancelOrderApply"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "**true**",
+       "string",
+       "The ID of the order being reviewed"
+      ],
+      [
+       "examineResult",
+       "**true**",
+       "string",
+       "Review decision. `PASS`, `REJECT`"
+      ],
+      [
+       "rejectReason",
+       "false",
+       "string",
+       "Reason for rejection. Required when `examineResult` is `REJECT`. Supported values: `buyerRefuseOrderCancelReason_haveMadePayment`, `buyerRefuseOrderCancelReason_haveNotReceivedFullRefund`, `buyerRefuseOrderCancelReason_others`"
+      ],
+      [
+       "rejectProofs",
+       "false",
+       "string",
+       "Evidence/proof images for rejection, as comma-separated URLs or identifiers. Required when `examineResult` is `REJECT`"
+      ],
+      [
+       "rejectRemark",
+       "false",
+       "string",
+       "Free-text remark for rejection. Optional when `examineResult` is `REJECT`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "int",
+       "`0` for success, non-zero for error"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Response message"
+      ],
+      [
+       "retExtInfo",
+       "object",
+       "Extended response information"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/order/buyer/examine/sellerCancelOrderApply HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741832094881\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"orderId\": \"1234567890\",\n    \"examineResult\": \"REJECT\",\n    \"rejectReason\": \"ITEM_NOT_RECEIVED\",\n    \"rejectProofs\": \"https://example.com/proof1.jpg,https://example.com/proof2.jpg\",\n    \"rejectRemark\": \"I have not received the item yet.\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"SUCCESS\",\n    \"retExtInfo\": {}\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "This endpoint can only be called by the buyer of the order when a seller cancel request is pending."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0ff502d12f6b5c6c979503b322c4abb987bc3b162ec5ab0d238e9e2756679894",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.rate-limit",
+   "title": "Rate Limit",
+   "sidebar_label": "Rate Limit",
+   "source_file": "docs/p2p/rate-limit.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/rate-limit",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "IP Limit",
+    "HTTP IP limit",
+    "API Rate Limit"
+   ],
+   "gaps": [],
+   "sha256": "4322bc74bb3057ed77b8c8dd99beae69310ea29e465c066b7133083922725def",
+   "role": "reference"
+  },
+  {
+   "id": "p2p.user.acct-info",
+   "title": "Get Account Information",
+   "sidebar_label": "Get Account Information",
+   "source_file": "docs/p2p/user/acct-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/user/acct-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/user/personal/info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "nickName",
+       "string",
+       "User's nickname"
+      ],
+      [
+       "defaultNickName",
+       "boolean",
+       "Whether or not the user's nickname is a default nickname generated by the system"
+      ],
+      [
+       "isOnline",
+       "boolean",
+       "Whether or not the user is online on the bybit site"
+      ],
+      [
+       "kycLevel",
+       "string",
+       "KYC level"
+      ],
+      [
+       "email",
+       "string",
+       "Email address (masked)"
+      ],
+      [
+       "mobile",
+       "string",
+       "Mobile phone number (masked)"
+      ],
+      [
+       "lastLogoutTime",
+       "string",
+       "Last logout time"
+      ],
+      [
+       "recentRate",
+       "string",
+       "Completion rate in the past 30 days"
+      ],
+      [
+       "totalFinishCount",
+       "integer",
+       "Total number of completed orders"
+      ],
+      [
+       "totalFinishSellCount",
+       "integer",
+       "Total number of completed orders - sell token"
+      ],
+      [
+       "totalFinishBuyCount",
+       "integer",
+       "Total number of completed orders - buy token"
+      ],
+      [
+       "recentFinishCount",
+       "integer",
+       "Order quantity within 30 days"
+      ],
+      [
+       "averageReleaseTime",
+       "string",
+       "Average release token time. unit is minute"
+      ],
+      [
+       "averageTransferTime",
+       "string",
+       "Average payment currency time. unit is minute"
+      ],
+      [
+       "accountCreateDays",
+       "integer",
+       "Days since the account was created"
+      ],
+      [
+       "firstTradeDays",
+       "integer",
+       "Days from the first transaction"
+      ],
+      [
+       "realName",
+       "string",
+       "Real name"
+      ],
+      [
+       "recentTradeAmount",
+       "string",
+       "Cumulative successful transaction amount USDT in the past 30 days"
+      ],
+      [
+       "totalTradeAmount",
+       "string",
+       "The sum of all USDT transaction volumes in the past for the account"
+      ],
+      [
+       "registerTime",
+       "string",
+       "User's registration time"
+      ],
+      [
+       "authStatus",
+       "integer",
+       "VA status.`1`: VA, `2`: Not VA"
+      ],
+      [
+       "kycCountryCode",
+       "string",
+       "User's KYC country code"
+      ],
+      [
+       "blocked",
+       "string",
+       "User's banned status"
+      ],
+      [
+       "goodAppraiseRate",
+       "string",
+       "Positive rating"
+      ],
+      [
+       "goodAppraiseCount",
+       "integer",
+       "Number of positive comments"
+      ],
+      [
+       "badAppraiseCount",
+       "integer",
+       "Number of negative comments"
+      ],
+      [
+       "accountId",
+       "integer",
+       "Spot account ID"
+      ],
+      [
+       "paymentCount",
+       "integer",
+       "Number of payment methods"
+      ],
+      [
+       "contactCount",
+       "integer",
+       "Number of Contacts"
+      ],
+      [
+       "vipLevel",
+       "integer",
+       "VIP Level"
+      ],
+      [
+       "userCancelCountLimit",
+       "integer",
+       "Limit on the number of times users can cancel orders"
+      ],
+      [
+       "paymentRealNameUneditable",
+       "boolean",
+       "Whether or not the payment method real name can be modified"
+      ],
+      [
+       "userId",
+       "string",
+       "User ID"
+      ],
+      [
+       "realNameEn",
+       "string",
+       "KYC in English"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/user/personal/info HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741595134312\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"nickName\": \"Saaaul\",\n        \"defaultNickName\": false,\n        \"whiteFlag\": 1,\n        \"contactConfig\": true,\n        \"isOnline\": true,\n        \"email\": \"w********g@jn.com\",\n        \"mobile\": \"\",\n        \"kycLevel\": 1,\n        \"lastLogoutTime\": \"1741246087\",\n        \"recentRate\": 0,\n        \"totalFinishCount\": 0,\n        \"totalFinishSellCount\": 0,\n        \"totalFinishBuyCount\": 0,\n        \"recentFinishCount\": 0,\n        \"averageReleaseTime\": \"0\",\n        \"averageTransferTime\": \"0\",\n        \"accountCreateDays\": 698,\n        \"firstTradeDays\": 0,\n        \"realName\": \"TEST\",\n        \"recentTradeAmount\": \"0\",\n        \"totalTradeAmount\": \"0\",\n        \"executeNum\": 0,\n        \"orderNum\": 0,\n        \"hasUnPostAd\": 0,\n        \"registerTime\": \"1681266699\",\n        \"authStatus\": 2,\n        \"kycCountryCode\": \"MYS\",\n        \"blocked\": \"\",\n        \"goodAppraiseRate\": \"0\",\n        \"goodAppraiseCount\": 0,\n        \"badAppraiseCount\": 0,\n        \"accountId\": \"1448940\",\n        \"paymentCount\": 2,\n        \"contactCount\": 0,\n        \"realNameMask\": \"TEST ***D\",\n        \"vipLevel\": 1,\n        \"vipProfit\": [\n            \"P2P_AUTO_JUDGE\"\n        ],\n        \"userTag\": [\n            \"RU_PAYMENT_PROMPT\"\n        ],\n        \"userCancelCountLimit\": 1000,\n        \"paymentRealNameUneditable\": true,\n        \"lostRoleAffected\": false,\n        \"userCurPrivilege\": [\n            \"OPEN_API_ACCESS\",\n            \"DISPLAY_MAKER_BULK\",\n            \"POST_EDIT_AD\",\n            \"CREATE_ORDER_BULK\",\n            \"POST_AD_BULK\",\n            \"POST_VERIFICATION_ORDER_AD\",\n            \"CAN_APPLY_OPEN_API\"\n        ],\n        \"userType\": \"PERSONAL\",\n        \"userId\": \"1448939\",\n        \"realNameEn\": \"TEST WOOD\",\n        \"canSubOnline\": true,\n        \"curPrivilegeInfo\": [\n            {\n                \"name\": \"OPEN_API_ACCESS\",\n                \"data\": \"NONE\"\n            },\n            {\n                \"name\": \"DISPLAY_MAKER_BULK\",\n                \"data\": \"NONE\"\n            },\n            {\n                \"name\": \"POST_EDIT_AD\",\n                \"data\": \"1\"\n            },\n            {\n                \"name\": \"POST_AD_BULK\",\n                \"data\": \"NONE\"\n            },\n            {\n                \"name\": \"CREATE_ORDER_BULK\",\n                \"data\": \"NONE\"\n            },\n            {\n                \"name\": \"CAN_APPLY_OPEN_API\",\n                \"data\": \"NONE\"\n            },\n            {\n                \"name\": \"POST_VERIFICATION_ORDER_AD\",\n                \"data\": \"NONE\"\n            }\n        ],\n        \"openApiSwitch\": 1\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741595135.035751\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "f76514c0168b9f7b7d9fba24247e78fd567445d8abfe25b5aa976f2ffa446b89",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.user.counterparty-user-info",
+   "title": "Get Counterparty User Info",
+   "sidebar_label": "Get Counterparty User Info",
+   "source_file": "docs/p2p/user/counterparty-user-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/user/counterparty-user-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/user/order/personal/info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "originalUid",
+       "string",
+       "Counterparty User ID"
+      ],
+      [
+       "orderId",
+       "string",
+       "Order ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "nickName",
+       "string",
+       "User's nickname"
+      ],
+      [
+       "defaultNickName",
+       "boolean",
+       "Whether or not the user's nickname is a default nickname generated by the system"
+      ],
+      [
+       "isOnline",
+       "boolean",
+       "Whether or not the user is online on the bybit site"
+      ],
+      [
+       "kycLevel",
+       "string",
+       "KYC level"
+      ],
+      [
+       "email",
+       "string",
+       "Email address (masked)"
+      ],
+      [
+       "mobile",
+       "string",
+       "Mobile phone number (mask)"
+      ],
+      [
+       "lastLogoutTime",
+       "string",
+       "Last logout time"
+      ],
+      [
+       "recentRate",
+       "integer",
+       "Completion rate in the past 30 days"
+      ],
+      [
+       "totalFinishCount",
+       "integer",
+       "Total number of completed orders"
+      ],
+      [
+       "totalFinishSellCount",
+       "integer",
+       "Total number of completed orders – sell token"
+      ],
+      [
+       "totalFinishBuyCount",
+       "integer",
+       "Total number of completed orders – buy token"
+      ],
+      [
+       "recentFinishCount",
+       "integer",
+       "Order quantity within 30 days"
+      ],
+      [
+       "averageReleaseTime",
+       "string",
+       "Average release token time (unit: minutes)"
+      ],
+      [
+       "averageTransferTime",
+       "string",
+       "Average payment currency time (unit: minutes)"
+      ],
+      [
+       "accountCreateDays",
+       "integer",
+       "Days since the account was created"
+      ],
+      [
+       "firstTradeDays",
+       "integer",
+       "Days since the account's first transaction"
+      ],
+      [
+       "realName",
+       "string",
+       "Real name"
+      ],
+      [
+       "recentTradeAmount",
+       "string",
+       "Cumulative successful transaction amount USDT in the past 30 days"
+      ],
+      [
+       "totalTradeAmount",
+       "string",
+       "The sum of all USDT transaction volume in the past"
+      ],
+      [
+       "registerTime",
+       "string",
+       "User's registration time"
+      ],
+      [
+       "authStatus",
+       "integer",
+       "VA status.`1`: VA, `2`: Not VA"
+      ],
+      [
+       "kycCountryCode",
+       "string",
+       "User's KYC country code"
+      ],
+      [
+       "blocked",
+       "string",
+       "User's banned status"
+      ],
+      [
+       "goodAppraiseRate",
+       "string",
+       "Positive rating"
+      ],
+      [
+       "goodAppraiseCount",
+       "integer",
+       "Number of positive comments"
+      ],
+      [
+       "badAppraiseCount",
+       "integer",
+       "Number of negative comments"
+      ],
+      [
+       "vipLevel",
+       "integer",
+       "VIP level"
+      ],
+      [
+       "userId",
+       "string",
+       "User ID"
+      ],
+      [
+       "realNameEn",
+       "string",
+       "KYC in English"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/user/order/personal/info HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1741831548391\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n \"originalUid\": \"290118\",\n \"orderId\": \"1900004704665923584\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": {\n        \"nickName\": \"cjmtest\",\n        \"defaultNickName\": false,\n        \"whiteFlag\": 1,\n        \"contactConfig\": true,\n        \"isOnline\": false,\n        \"email\": \"j**********n@jin.com\",\n        \"mobile\": \"\",\n        \"kycLevel\": 2,\n        \"lastLogoutTime\": \"1741778675\",\n        \"recentRate\": 0,\n        \"totalFinishCount\": 0,\n        \"totalFinishSellCount\": 0,\n        \"totalFinishBuyCount\": 0,\n        \"recentFinishCount\": 0,\n        \"averageReleaseTime\": \"0\",\n        \"averageTransferTime\": \"0\",\n        \"accountCreateDays\": 1241,\n        \"firstTradeDays\": 2,\n        \"realName\": \"1**** \",\n        \"recentTradeAmount\": \"0\",\n        \"totalTradeAmount\": \"0\",\n        \"executeNum\": 0,\n        \"orderNum\": 0,\n        \"hasUnPostAd\": 0,\n        \"registerTime\": \"1634552356\",\n        \"authStatus\": 2,\n        \"kycCountryCode\": \"MYS\",\n        \"blocked\": \"N\",\n        \"goodAppraiseRate\": \"0\",\n        \"goodAppraiseCount\": 0,\n        \"badAppraiseCount\": 0,\n        \"accountId\": \"290120\",\n        \"paymentCount\": 1,\n        \"contactCount\": 0,\n        \"realNameMask\": \"\",\n        \"vipLevel\": 0,\n        \"vipProfit\": [],\n        \"userTag\": [],\n        \"userCancelCountLimit\": 1000,\n        \"paymentRealNameUneditable\": false,\n        \"lostRoleAffected\": false,\n        \"userCurPrivilege\": [\n            \"OPEN_API_ACCESS\",\n            \"DISPLAY_MAKER_BULK\",\n            \"POST_EDIT_AD\",\n            \"CREATE_ORDER_BULK\",\n            \"POST_AD_BULK\",\n            \"POST_VERIFICATION_ORDER_AD\",\n            \"CAN_APPLY_OPEN_API\"\n        ],\n        \"userType\": \"ORG\",\n        \"userId\": \"\",\n        \"realNameEn\": \"\",\n        \"canSubOnline\": true,\n        \"curPrivilegeInfo\": [],\n        \"openApiSwitch\": 1\n    },\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741831548.654030\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b7cead9ff046a7361d2ce73e8faffbdfcb3d918d3a0a9063352001a298078d0e",
+   "role": "contract"
+  },
+  {
+   "id": "p2p.user.user-payment",
+   "title": "Get User Payment",
+   "sidebar_label": "Get User Payment",
+   "source_file": "docs/p2p/user/user-payment.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/p2p/user/user-payment",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/p2p/user/payment/list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Object"
+      ],
+      [
+       "> id",
+       "string",
+       "id"
+      ],
+      [
+       "> realName",
+       "string",
+       "User's real name"
+      ],
+      [
+       "> paymentType",
+       "string",
+       "Payment type"
+      ],
+      [
+       "> bankName",
+       "string",
+       "Bank name"
+      ],
+      [
+       "> branchName",
+       "string",
+       "Branch name"
+      ],
+      [
+       "> accountNo",
+       "string",
+       "Account number"
+      ],
+      [
+       "> qrcode",
+       "string",
+       "QR code image URL"
+      ],
+      [
+       "> online",
+       "string",
+       "Non-balance coin purchase (0 Offline), balance coin purchase (1 Online)"
+      ],
+      [
+       "> visible",
+       "int",
+       "Visible"
+      ],
+      [
+       "> payMessage",
+       "string",
+       "Pay message"
+      ],
+      [
+       "> firstName",
+       "string",
+       "First name"
+      ],
+      [
+       "> lastName",
+       "string",
+       "Last name"
+      ],
+      [
+       "> secondLastName",
+       "string",
+       "Second last name"
+      ],
+      [
+       "> clabe",
+       "string",
+       "clabe"
+      ],
+      [
+       "> debitCardNumber",
+       "string",
+       "Debit card number"
+      ],
+      [
+       "> concept",
+       "string",
+       "Concept"
+      ],
+      [
+       "> countNo",
+       "string",
+       "Count number"
+      ],
+      [
+       "> paymentExt1",
+       "string",
+       "paymentExt1"
+      ],
+      [
+       "> paymentExt2",
+       "string",
+       "paymentExt2"
+      ],
+      [
+       "> paymentExt3",
+       "string",
+       "paymentExt3"
+      ],
+      [
+       "> paymentExt4",
+       "string",
+       "paymentExt4"
+      ],
+      [
+       "> paymentExt5",
+       "string",
+       "paymentExt5"
+      ],
+      [
+       "> paymentExt6",
+       "string",
+       "paymentExt6"
+      ],
+      [
+       "> paymentTemplateVersion",
+       "int",
+       "Payment template version"
+      ],
+      [
+       "> hasPaymentTemplateChanged",
+       "boolean",
+       "Whether payment template has benn changed"
+      ],
+      [
+       "> paymentConfigVo",
+       "Object",
+       "Payment config"
+      ],
+      [
+       ">> paymentType",
+       "string",
+       "Payment type"
+      ],
+      [
+       ">> checkType",
+       "int",
+       "Check type"
+      ],
+      [
+       ">> sort",
+       "int",
+       "Sort"
+      ],
+      [
+       ">> paymentName",
+       "string",
+       "Payment name"
+      ],
+      [
+       ">> addTips",
+       "string",
+       "Add tips"
+      ],
+      [
+       ">> itemTips",
+       "string",
+       "Item tips"
+      ],
+      [
+       ">> online",
+       "int",
+       "Non-balance coin purchase (0 Offline), balance coin purchase (1 Online)"
+      ],
+      [
+       ">> items",
+       "array",
+       "items"
+      ],
+      [
+       "> realNameVerified",
+       "boolean",
+       "whether or not real name is verified"
+      ],
+      [
+       "> channel",
+       "string",
+       "Channel"
+      ],
+      [
+       "> currencyBalance",
+       "array",
+       "Currency balance"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/p2p/user/payment/list HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675866354698\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"ret_code\": 0,\n    \"ret_msg\": \"SUCCESS\",\n    \"result\": [\n        {\n            \"id\": \"-1\",\n            \"realName\": \"\",\n            \"paymentType\": 377,\n            \"bankName\": \"\",\n            \"branchName\": \"\",\n            \"accountNo\": \"\",\n            \"qrcode\": \"\",\n            \"visible\": 0,\n            \"payMessage\": \"\",\n            \"firstName\": \"\",\n            \"lastName\": \"\",\n            \"secondLastName\": \"\",\n            \"clabe\": \"\",\n            \"debitCardNumber\": \"\",\n            \"mobile\": \"\",\n            \"businessName\": \"\",\n            \"concept\": \"\",\n            \"online\": \"1\",\n            \"countNo\": \"\",\n            \"paymentExt1\": \"\",\n            \"paymentExt2\": \"\",\n            \"paymentExt3\": \"\",\n            \"paymentExt4\": \"\",\n            \"paymentExt5\": \"\",\n            \"paymentExt6\": \"\",\n            \"paymentTemplateVersion\": 0,\n            \"hasPaymentTemplateChanged\": false,\n            \"paymentConfigVo\": {\n                \"paymentType\": \"377\",\n                \"checkType\": 7,\n                \"sort\": 0,\n                \"paymentName\": \"Balance\",\n                \"addTips\": \"This payment method enables transfers of assets in the Funding Account between Bybit users. Please make sure you have sufficient funds before initiating a purchase.\",\n                \"itemTips\": \"This payment method enables transfers of assets in the Funding Account between Bybit users. Please make sure you have sufficient funds before initiating a purchase.\",\n                \"online\": 1,\n                \"items\": []\n            },\n            \"realNameVerified\": false,\n            \"channel\": \"bybit\",\n            \"currencyBalance\": [\n                \"ARS\",\n                \"EUR\",\n                \"PLN\",\n                \"GBP\",\n                \"KZT\",\n                \"USD\",\n                \"BRL\",\n                \"VND\"\n            ]\n        },\n        {\n            \"id\": \"7110\",\n            \"realName\": \"1111 \",\n            \"paymentType\": 14,\n            \"bankName\": \"\",\n            \"branchName\": \"\",\n            \"accountNo\": \"11111\",\n            \"qrcode\": \"\",\n            \"visible\": 0,\n            \"payMessage\": \"\",\n            \"firstName\": \"\",\n            \"lastName\": \"\",\n            \"secondLastName\": \"\",\n            \"clabe\": \"\",\n            \"debitCardNumber\": \"\",\n            \"mobile\": \"\",\n            \"businessName\": \"\",\n            \"concept\": \"\",\n            \"online\": \"0\",\n            \"countNo\": \"\",\n            \"paymentExt1\": \"\",\n            \"paymentExt2\": \"\",\n            \"paymentExt3\": \"\",\n            \"paymentExt4\": \"\",\n            \"paymentExt5\": \"\",\n            \"paymentExt6\": \"\",\n            \"paymentTemplateVersion\": 0,\n            \"hasPaymentTemplateChanged\": false,\n            \"paymentConfigVo\": {\n                \"paymentType\": \"14\",\n                \"checkType\": 0,\n                \"sort\": 0,\n                \"paymentName\": \"Bank Transfer\",\n                \"addTips\": \"\",\n                \"itemTips\": \"\",\n                \"online\": 0,\n                \"items\": [\n                    {\n                        \"view\": true,\n                        \"name\": \"realName\",\n                        \"label\": \"Name\",\n                        \"placeholder\": \"Please Enter Name\",\n                        \"type\": \"text\",\n                        \"maxLength\": \"50\",\n                        \"required\": true\n                    },\n                    {\n                        \"view\": true,\n                        \"name\": \"accountNo\",\n                        \"label\": \"Bank Account Number\",\n                        \"placeholder\": \"Please Enter Account Number\",\n                        \"type\": \"text\",\n                        \"maxLength\": \"100\",\n                        \"required\": true\n                    },\n                    {\n                        \"view\": true,\n                        \"name\": \"branchName\",\n                        \"label\": \"Bank Branch\",\n                        \"placeholder\": \"Please Enter Bank Branch\",\n                        \"type\": \"text\",\n                        \"maxLength\": \"100\",\n                        \"required\": false\n                    },\n                    {\n                        \"view\": true,\n                        \"name\": \"bankName\",\n                        \"label\": \"Bank Name\",\n                        \"placeholder\": \"Please Enter Bank Name\",\n                        \"type\": \"text\",\n                        \"maxLength\": \"100\",\n                        \"required\": false\n                    }\n                ]\n            },\n            \"realNameVerified\": true,\n            \"channel\": \"bybit\",\n            \"currencyBalance\": []\n        }\n    ],\n    \"ext_code\": \"\",\n    \"ext_info\": {},\n    \"time_now\": \"1741762679.914540\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "48775bb452d59f457a5615648e6d39d49206d552d9e509da62a155f7569cbb08",
+   "role": "contract"
+  }
+ ]
+}

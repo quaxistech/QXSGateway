@@ -1,0 +1,695 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/referral",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.referral.referral-campaign-rewards",
+   "title": "Get Referral Campaign Rewards",
+   "sidebar_label": "Get Referral Campaign Rewards",
+   "source_file": "docs/v5/referral/referral-campaign-rewards.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/referral/referral-campaign-rewards",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/referral/campaign/rewards"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rebateRule",
+       "object",
+       "Referral rules configured for the site"
+      ],
+      [
+       "> depositAmount",
+       "integer",
+       "Deposit threshold. Currency and precision are not specified."
+      ],
+      [
+       "> tradeAmount",
+       "integer",
+       "Trading threshold. Currency and precision are not specified."
+      ],
+      [
+       "> rebateRatioRules",
+       "array",
+       "Tiered referral commission rules"
+      ],
+      [
+       ">> rebateRatio",
+       "integer",
+       "Referral commission rate, from 0 to 100"
+      ],
+      [
+       ">> referralCount",
+       "integer",
+       "Required number of qualified invitees"
+      ],
+      [
+       ">> hasTradeCondition",
+       "boolean",
+       "Whether the tier requires trading volume"
+      ],
+      [
+       ">> tradeAmountCondition",
+       "integer",
+       "Trading-volume threshold for the tier"
+      ],
+      [
+       "> rebateDurationDays",
+       "integer",
+       "Number of days that the referral commission lasts"
+      ],
+      [
+       "> tradefiDepositAmount",
+       "integer",
+       "Currently not populated; a default value of `0` does not confirm a threshold"
+      ],
+      [
+       "> tradefiTradeAmount",
+       "integer",
+       "Currently not populated; a default value of `0` does not confirm a threshold"
+      ],
+      [
+       "tasks",
+       "array",
+       "Campaign JSON strings, in base, fiat, then earn order. Parse each string to access the fields below."
+      ],
+      [
+       "> schemaVersion",
+       "integer",
+       "Campaign JSON schema version. The current value is always `2`."
+      ],
+      [
+       "> source",
+       "string",
+       "Campaign source: `base`, `fiat`, or `earn`"
+      ],
+      [
+       "> campaignId",
+       "string",
+       "Campaign configuration ID; not a user reward-record ID"
+      ],
+      [
+       "> tasks",
+       "array",
+       "Configured tasks and one-hop M1/M2 related tasks. May be empty if task details cannot be assembled."
+      ],
+      [
+       ">> id",
+       "integer",
+       "Task ID"
+      ],
+      [
+       ">> awardType",
+       "integer",
+       "Task reward type. See [awardType](../enum#awardtype). Type `100` retrieves reward-packet details; reward details are not currently assembled for types `95` and `97`. This value does not mean that a reward has been claimed."
+      ],
+      [
+       ">> ruleTitle",
+       "array \\",
+       "null",
+       "English title of each valid rule. `null` when there are no valid rules."
+      ],
+      [
+       ">> ruleDescription",
+       "array \\",
+       "null",
+       "English description of each valid rule. Corresponds to `ruleTitle` by index."
+      ],
+      [
+       ">> ruleParam",
+       "array \\",
+       "null",
+       "First parameter of each valid rule. Corresponds to `ruleTitle` by index."
+      ],
+      [
+       ">> taskAwards",
+       "array",
+       "Rewards for completing the task"
+      ],
+      [
+       ">> m1Awards",
+       "array",
+       "M1 rewards with `UserRelateType=REFERRAL`"
+      ],
+      [
+       ">>> id",
+       "integer",
+       "Regular reward ID or reward packet ID"
+      ],
+      [
+       ">>> name",
+       "string",
+       "English reward name. Reward packets use `UP TO &lt;value_usd&gt;` or `EARN &lt;value_usd&gt;`."
+      ],
+      [
+       ">>> type",
+       "string",
+       "English reward type. Always `Packet` for reward packets."
+      ],
+      [
+       ">>> productLine",
+       "string",
+       "English product type. Empty for reward packets."
+      ],
+      [
+       ">>> startTime",
+       "string",
+       "Start time in UTC RFC 3339 format. Empty when unavailable or for reward packets."
+      ],
+      [
+       ">>> endTime",
+       "string",
+       "End time in UTC RFC 3339 format. Empty when unavailable."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/referral/campaign/rewards HTTP/1.1\nHost: api.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1753286400000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"retCode\": 0,\n  \"retMsg\": \"\",\n  \"result\": {\n    \"rebateRule\": {\n      \"depositAmount\": 0,\n      \"tradeAmount\": 0,\n      \"rebateRatioRules\": [],\n      \"rebateDurationDays\": 30\n    },\n    \"tasks\": [\n      \"{\\\"schemaVersion\\\":2,\\\"source\\\":\\\"base\\\",\\\"campaignId\\\":\\\"sample\\\",\\\"tasks\\\":[{\\\"id\\\":7,\\\"awardType\\\":100,\\\"ruleTitle\\\":[\\\"Deposit\\\"],\\\"ruleDescription\\\":[\\\"Deposit $100\\\"],\\\"ruleParam\\\":[\\\"100\\\"],\\\"taskAwards\\\":[{\\\"id\\\":92,\\\"name\\\":\\\"EARN 10\\\",\\\"type\\\":\\\"Packet\\\",\\\"productLine\\\":\\\"\\\",\\\"startTime\\\":\\\"\\\",\\\"endTime\\\":\\\"\\\"}],\\\"m1Awards\\\":[]}]}\"\n    ]\n  },\n  \"retExtInfo\": {},\n  \"time\": 1753286400000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Authentication is required. The user and site are derived from the authenticated gateway context; do not provide a user ID or site selector in the request body.\n- The response envelope, `rebateRule`, and each embedded campaign JSON string use camelCase field names. Campaigns are returned in base, fiat, then earn order when active. Each `tasks` entry has `schemaVersion: 2`.\n- A reward-configuration lookup failure skips only that task. Other tasks and campaigns are retained.\n- `rebateRule` is site configuration and does not indicate the tier matched by the current user."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "20bcaed4ab6c7f7f83744c89b18481d3554f2b0ac817ce39b0b0a3f730a3e6c0",
+   "role": "contract"
+  },
+  {
+   "id": "v5.referral.referral-commission-records",
+   "title": "Get Referral Commission Records",
+   "sidebar_label": "Get Referral Commission Records",
+   "source_file": "docs/v5/referral/referral-commission-records.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/referral/referral-commission-records",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/referral/commission/records"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "userIdList",
+       "false",
+       "array",
+       "Invitee ID list. An empty list returns records without filtering by invitee ID."
+      ],
+      [
+       "> userId",
+       "false",
+       "integer",
+       "Invitee ID"
+      ],
+      [
+       "startTime",
+       "false",
+       "string",
+       "Start time in `YYYY-MM-DD HH:mm:ss` format. An invalid value is passed downstream as an empty string; its handling is unverified."
+      ],
+      [
+       "endTime",
+       "false",
+       "string",
+       "End time in `YYYY-MM-DD HH:mm:ss` format. An invalid value is passed downstream as an empty string; its handling is unverified."
+      ],
+      [
+       "page",
+       "false",
+       "integer",
+       "One-based page number. `0` is treated as `1`."
+      ],
+      [
+       "pageSize",
+       "false",
+       "integer",
+       "Number of records per page. `0` or a value greater than `200` is treated as `10`."
+      ],
+      [
+       "productLine",
+       "false",
+       "integer",
+       "Product line: `0` unknown, `1` spot, `2` contracts, `3` options, `4` USDC perpetual, `6` TradeFi, `9` Alpha."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "records",
+       "array",
+       "Referral commission records"
+      ],
+      [
+       "> userId",
+       "string",
+       "Masked invitee ID, in the format of first character + `***` + last character"
+      ],
+      [
+       "> paymentTime",
+       "integer",
+       "Commission payment time as a Unix timestamp in seconds"
+      ],
+      [
+       "> rate",
+       "string",
+       "Commission rate"
+      ],
+      [
+       "> businessUnit",
+       "integer",
+       "Product line: `0` unknown, `1` spot, `2` contracts, `3` options, `4` USDC perpetual, `6` TradeFi, `9` Alpha. Unrecognized values are returned as `0`."
+      ],
+      [
+       "> commissionOriginCoin",
+       "string",
+       "Original commission currency"
+      ],
+      [
+       "> commissionOriginAmount",
+       "string",
+       "Commission amount in the original currency"
+      ],
+      [
+       "> commissionUsdtAmount",
+       "string",
+       "Commission value in USDT"
+      ],
+      [
+       "> commissionStatus",
+       "integer",
+       "Commission status: `0` unknown, `1` awaiting credit, `2` settled. Unrecognized values are returned as `0`."
+      ],
+      [
+       "> isBoostM2",
+       "boolean",
+       "Whether the invitee associated with the commission is a Boost user. This field may not be present."
+      ],
+      [
+       "total",
+       "integer",
+       "Total number of records"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/referral/commission/records HTTP/1.1\nHost: api.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1753286400000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX\nContent-Type: application/json\n\n{\n  \"userIdList\": [201, 202],\n  \"startTime\": \"2025-03-01 10:20:30\",\n  \"endTime\": \"2025-03-08 11:22:33\",\n  \"page\": 3,\n  \"pageSize\": 200,\n  \"productLine\": 1\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"retCode\": 0,\n  \"retMsg\": \"\",\n  \"result\": {\n    \"records\": [\n      {\n        \"userId\": \"1***6\",\n        \"paymentTime\": 1740916800,\n        \"rate\": \"0.20\",\n        \"businessUnit\": 1,\n        \"commissionOriginCoin\": \"BTC\",\n        \"commissionOriginAmount\": \"1.25\",\n        \"commissionUsdtAmount\": \"250\",\n        \"commissionStatus\": 2\n      }\n    ],\n    \"total\": 29\n  },\n  \"retExtInfo\": {},\n  \"time\": 1753286400000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Authentication is required. The inviter is identified from the API key; do not provide a user ID for the inviter in the request body.\n- `userId` in the response is a masked invitee ID.\n- An empty `userIdList` does not filter by invitee ID.\n- Time filters use `YYYY-MM-DD HH:mm:ss`. When either value cannot be parsed, an empty string is passed downstream; downstream handling is not established here. The endpoint does not apply a default past-week time range.\n- Request and response property names use the proto's explicit camelCase JSON names; actual gateway serialization has not been independently verified."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "bb1c4af818f6e844febb0f167304da956cf25691d37f3b60880c4f216fc6c6fa",
+   "role": "contract"
+  },
+  {
+   "id": "v5.referral.referral-user-identity-profile",
+   "title": "Get Referral User Identity Profile",
+   "sidebar_label": "Get Referral User Identity Profile",
+   "source_file": "docs/v5/referral/referral-user-identity-profile.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-identity-profile",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/referral/user/identity-profile"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "isAffiliate",
+       "boolean",
+       "Whether the current user is an affiliate"
+      ],
+      [
+       "isM1",
+       "boolean",
+       "Whether the current user is an M1 inviter. This is checked only when the user is not an affiliate."
+      ],
+      [
+       "inviterAffiliateId",
+       "integer",
+       "Affiliate ID from the affiliate direct-customer relationship. `0` if no relationship is found."
+      ],
+      [
+       "inviterAffiliateUserId",
+       "integer",
+       "Affiliate direct-customer relationship indicator: `1` when a record exists, otherwise `0`. This is not the affiliate user's actual ID."
+      ],
+      [
+       "inviterUserId",
+       "integer",
+       "Invitation relationship indicator: `1` when a record exists for the current user as invitee, otherwise `0`. This is not the inviter's actual ID."
+      ],
+      [
+       "commissionInfo",
+       "object",
+       "Commission information for this endpoint. Returned only when a matching M1 inviter record and commission data are available."
+      ],
+      [
+       "> totalCommission",
+       "string",
+       "Total accumulated commission amount"
+      ],
+      [
+       "> yesterdayCommission",
+       "string",
+       "Commission amount earned yesterday"
+      ],
+      [
+       "> totalFriends",
+       "integer",
+       "Total number of invited friends"
+      ],
+      [
+       "> qualifiedFriends",
+       "integer",
+       "Number of invitees eligible for commission"
+      ],
+      [
+       "> walletBalance",
+       "string",
+       "Commission wallet balance"
+      ],
+      [
+       "> qualifiedFriendsQuarterTotalTradeVolume",
+       "string",
+       "Current-quarter trading volume of qualified invitees"
+      ],
+      [
+       "> curQuarterActiveFriendsCount",
+       "integer",
+       "Number of active invitees in the current quarter. Copied from the source commission result and may be `0` when the source value is `0`."
+      ],
+      [
+       "> hasOldReferral",
+       "integer",
+       "Legacy referral-commission programme indicator"
+      ],
+      [
+       "> degradeType",
+       "integer",
+       "Commission downgrade status: `0` unknown or not downgraded, `1` downgraded due to active invitee count, `2` downgraded due to invitee trading volume."
+      ],
+      [
+       "> commissionRate",
+       "string",
+       "Current commission rate"
+      ],
+      [
+       "> upgradeUnifiedAccount",
+       "integer",
+       "Unified Trading Account status: `0` unknown, `1` upgraded, `2` upgrading, `3` not upgraded."
+      ],
+      [
+       "> withdrawalSwitch",
+       "integer",
+       "Commission withdrawal switch: `1` enabled, `2` disabled. Copied from the source commission result and may be `0` when the source value is `0`."
+      ],
+      [
+       "> lastQuarterQualifiedFriendsCount",
+       "integer",
+       "Number of qualified invitees in the previous quarter. Copied from the source commission result and may be `0` when the source value is `0`."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/referral/user/identity-profile HTTP/1.1\nHost: api.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1753286400000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"retCode\": 0,\n  \"retMsg\": \"OK\",\n  \"result\": {\n    \"isAffiliate\": false,\n    \"isM1\": false,\n    \"inviterAffiliateId\": 0,\n    \"inviterAffiliateUserId\": 0,\n    \"inviterUserId\": 0\n  },\n  \"retExtInfo\": {},\n  \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Authentication is required. The user ID is derived from the API key; do not provide a user ID in the request body.\n- If the user is an affiliate, `isAffiliate` is `true` and M1 inviter status is not queried.\n- `inviterAffiliateUserId` and `inviterUserId` are relationship indicators: `1` when the respective record exists and `0` otherwise; they are not user IDs. The relationships are queried independently, and missing records are not errors.\n- `commissionInfo` is returned only when an M1 inviter record's user ID matches the authenticated user and the commission query succeeds. It uses this endpoint's dedicated commission-info payload; its fields copy the source commission result and may therefore be `0` when the source value is `0`.\n- Request and response property names use the proto's explicit camelCase JSON names. Actual gateway serialization, including int64 and enum representation, has not been independently verified."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "f7871764b3fd2cc53d8efc82913c0c3e804d0a3270d40a3ea69a1eb77aeed52d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.referral.referral-user-invitations",
+   "title": "Get Referral User Invitations",
+   "sidebar_label": "Get Referral User Invitations",
+   "source_file": "docs/v5/referral/referral-user-invitations.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/referral/referral-user-invitations",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/referral/user/invitations"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "userIdList",
+       "false",
+       "array",
+       "Invitee ID list. An empty list does not apply an invitee-ID filter."
+      ],
+      [
+       "> userId",
+       "false",
+       "integer",
+       "Invitee ID"
+      ],
+      [
+       "startTime",
+       "false",
+       "string",
+       "Query start time in `YYYY-MM-DD HH:mm:ss` format. Invalid or empty values are passed downstream as `0`."
+      ],
+      [
+       "endTime",
+       "false",
+       "string",
+       "Query end time in `YYYY-MM-DD HH:mm:ss` format. Invalid or empty values are passed downstream as `0`."
+      ],
+      [
+       "page",
+       "false",
+       "integer",
+       "Page number. `0` is treated as `1`."
+      ],
+      [
+       "pageSize",
+       "false",
+       "integer",
+       "Number of records per page. `0` or a value greater than `200` is treated as `10`."
+      ],
+      [
+       "friendStatus",
+       "false",
+       "integer",
+       "Invitee status. See [friendStatus](../enum#friendstatus)."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "records",
+       "array",
+       "Invitation records"
+      ],
+      [
+       "> userIdMask",
+       "string",
+       "Masked invitee ID"
+      ],
+      [
+       "> signTime",
+       "integer",
+       "Invitee registration timestamp"
+      ],
+      [
+       "> userStatus",
+       "integer",
+       "Invitee status. See [friendStatus](../enum#friendstatus)."
+      ],
+      [
+       "> totalCommission",
+       "string",
+       "Total commission amount, formatted to at most eight decimal places. Invalid source values cause an error."
+      ],
+      [
+       "> userId",
+       "string",
+       "The invitee's unencrypted decimal user ID. `userIdMask` is supplied separately; confirm that exposing this value is intended."
+      ],
+      [
+       "> taskProgress",
+       "string",
+       "Task completion progress"
+      ],
+      [
+       "> notShowCommission",
+       "boolean",
+       "`true` for some new EU-site invitees and non-Boost JPN-site invitees; the Boost path leaves the default `false`."
+      ],
+      [
+       "> totalBaseRewards",
+       "string",
+       "Not populated by the current endpoint; remains the default empty string. Whether it appears in gateway JSON is unverified."
+      ],
+      [
+       "total",
+       "integer",
+       "Total number of records"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/referral/user/invitations HTTP/1.1\nHost: api.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1753286400000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX\nContent-Type: application/json\n\n{\n  \"userIdList\": [],\n  \"startTime\": \"2026-01-01 00:00:00\",\n  \"endTime\": \"2026-01-31 23:59:59\",\n  \"page\": 1,\n  \"pageSize\": 10,\n  \"friendStatus\": 0\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"retCode\": 0,\n  \"retMsg\": \"\",\n  \"result\": {\n    \"records\": [],\n    \"total\": 0\n  }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Authentication is required. The caller is identified from the API key; do not provide the caller's user ID in the request body.\n- An empty `userIdList` does not filter by invitee ID.\n- Time values use `YYYY-MM-DD HH:mm:ss`. Invalid or empty values are passed downstream as `0`; do not infer the final search window from this endpoint layer alone.\n- Request and response property names use the proto's explicit camelCase JSON names. Invitation records use this endpoint's dedicated payload; final gateway serialization, HTTP error behavior, and integer/enum representation remain unverified."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "031c1ff35a5cb517f3f8099aba0db825580d56ced2fa4c6f6b5d3ef184f01a8b",
+   "role": "contract"
+  }
+ ]
+}

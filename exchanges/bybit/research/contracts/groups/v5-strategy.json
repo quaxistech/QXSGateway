@@ -1,0 +1,1252 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/strategy",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.strategy.create-strategy",
+   "title": "Create Strategy Order",
+   "sidebar_label": "Create Strategy Order",
+   "source_file": "docs/v5/strategy/create-strategy.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/strategy/create-strategy",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/strategy/create"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "true",
+       "string",
+       "Product type. UTA_USDT(USDT Perpetual), UTA_USDC(USDC Perpetual), UTA_SPOT(Spot), UTA_INVERSE(Inverse Perpetual), UTA_INVERSE_FUTURE(Inverse Futures), UTA_USDT_FUTURE(USDT Futures)"
+      ],
+      [
+       "symbol",
+       "true",
+       "string",
+       "Symbol name, e.g. BTCUSDT"
+      ],
+      [
+       "side",
+       "true",
+       "string",
+       "Buy, Sell"
+      ],
+      [
+       "size",
+       "false",
+       "string",
+       "Total order quantity (coin). Either \"size\" or \"positionValue\" is needed"
+      ],
+      [
+       "positionValue",
+       "false",
+       "string",
+       "Total order quantity (value). Either \"size\" or \"positionValue\" is needed"
+      ],
+      [
+       "strategyType",
+       "true",
+       "string",
+       "Strategy type. twap"
+      ],
+      [
+       "duration",
+       "true",
+       "integer",
+       "Total execution duration in seconds. Range: [300, 86400]. Must be divisible by interval"
+      ],
+      [
+       "reduceOnly",
+       "false",
+       "boolean",
+       "Reduce-only order, must set true when reducing the position. true, false"
+      ],
+      [
+       "positionIdx",
+       "false",
+       "integer",
+       "Position index. 0: one-way mode, 1: buy side of hedge mode, 2: sell side of hedge mode. Required for hedge mode"
+      ],
+      [
+       "leverageType",
+       "false",
+       "integer",
+       "Spot leverage type. 0: normal, 1: borrow to trade (UTA_SPOT only)"
+      ],
+      [
+       "interval",
+       "false",
+       "integer",
+       "Sub-order placement interval in seconds. 5, 10, 15, 30(default), 60, 120"
+      ],
+      [
+       "isRandom",
+       "false",
+       "boolean",
+       "Whether to randomize each sub-order quantity by ±20%"
+      ],
+      [
+       "triggerPrice",
+       "false",
+       "string",
+       "Advanced settings (Trigger price): Strategy activates when the market price reaches this value"
+      ],
+      [
+       "maxChasePrice",
+       "false",
+       "string",
+       "Advanced settings (Stop Price): Strategy terminates when the last traded price reaches this value"
+      ],
+      [
+       "chaseDistance",
+       "false",
+       "string",
+       "Advanced settings - ordertype=Limit (default: market): Price distance from best bid/ask (absolute value), e.g. \"0.5\". Mutually exclusive with chasePercentE4; chaseDistance takes priority if both are set"
+      ],
+      [
+       "chasePercentE4",
+       "false",
+       "integer",
+       "Advanced settings - ordertype=Limit (default: market): Price offset from best bid/ask in basis points (1/10000), e.g. 100 = 1%. Mutually exclusive with chaseDistance"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "true",
+       "string",
+       "Product type. UTA_USDT(USDT Perpetual), UTA_USDC(USDC Perpetual), UTA_SPOT(Spot), UTA_INVERSE(Inverse Perpetual), UTA_INVERSE_FUTURE(Inverse Futures), UTA_USDT_FUTURE(USDT Futures)"
+      ],
+      [
+       "symbol",
+       "true",
+       "string",
+       "Symbol name, e.g. BTCUSDT"
+      ],
+      [
+       "side",
+       "true",
+       "string",
+       "Buy, Sell"
+      ],
+      [
+       "size",
+       "false",
+       "string",
+       "Total order quantity (coin). Either \"size\" or \"positionValue\" is needed"
+      ],
+      [
+       "positionValue",
+       "false",
+       "string",
+       "Total order quantity (value). Either \"size\" or \"positionValue\" is needed"
+      ],
+      [
+       "strategyType",
+       "true",
+       "string",
+       "Strategy type. chaseOrder"
+      ],
+      [
+       "reduceOnly",
+       "false",
+       "boolean",
+       "Reduce-only order, must set true when reducing the position. true, false"
+      ],
+      [
+       "positionIdx",
+       "false",
+       "integer",
+       "Position index. 0: one-way mode, 1: buy side of hedge mode, 2: sell side of hedge mode. Required for hedge mode"
+      ],
+      [
+       "leverageType",
+       "false",
+       "integer",
+       "Spot leverage type. 0: normal, 1: borrow to trade (UTA_SPOT only)"
+      ],
+      [
+       "chaseDistance",
+       "false",
+       "string",
+       "Price distance from best bid/ask (absolute value), e.g. \"0.5\". Mutually exclusive with chasePercentE4; chaseDistance takes priority if both are set"
+      ],
+      [
+       "chasePercentE4",
+       "false",
+       "integer",
+       "Price offset from best bid/ask in basis points (1/10000), e.g. 100 = 1%, range: [0, 500]. Mutually exclusive with chaseDistance"
+      ],
+      [
+       "triggerPrice",
+       "false",
+       "string",
+       "Advanced setting (Trigger price): Strategy activates when the market price reaches this value"
+      ],
+      [
+       "maxChasePrice",
+       "false",
+       "string",
+       "Advanced setting (Max chase price): Stop chasing when the last traded price reaches this value"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "true",
+       "string",
+       "Product type. UTA_USDT(USDT Perpetual), UTA_USDC(USDC Perpetual), UTA_SPOT(Spot), UTA_INVERSE(Inverse Perpetual), UTA_INVERSE_FUTURE(Inverse Futures), UTA_USDT_FUTURE(USDT Futures)"
+      ],
+      [
+       "symbol",
+       "true",
+       "string",
+       "Symbol name, e.g. BTCUSDT"
+      ],
+      [
+       "side",
+       "true",
+       "string",
+       "Buy, Sell"
+      ],
+      [
+       "size",
+       "false",
+       "string",
+       "Total order quantity (coin). Either \"size\" or \"positionValue\" is needed"
+      ],
+      [
+       "positionValue",
+       "false",
+       "string",
+       "Total order quantity (value). Either \"size\" or \"positionValue\" is needed"
+      ],
+      [
+       "strategyType",
+       "true",
+       "string",
+       "Strategy type. iceberg"
+      ],
+      [
+       "reduceOnly",
+       "false",
+       "boolean",
+       "Reduce-only order, must set true when reducing the position. true, false"
+      ],
+      [
+       "positionIdx",
+       "false",
+       "integer",
+       "Position index. 0: one-way mode, 1: buy side of hedge mode, 2: sell side of hedge mode. Required for hedge mode"
+      ],
+      [
+       "leverageType",
+       "false",
+       "integer",
+       "Spot leverage type. 0: normal, 1: borrow to trade (UTA_SPOT only)"
+      ],
+      [
+       "subSize",
+       "false",
+       "string",
+       "Quantity per sub-order. Mutually exclusive with orderCount; subSize takes priority if both are set"
+      ],
+      [
+       "orderCount",
+       "false",
+       "integer",
+       "Number of sub-orders, range: [1, 200]. Mutually exclusive with subSize or subPositionValue"
+      ],
+      [
+       "subPositionValue",
+       "false",
+       "string",
+       "Order value per sub-order. Mutually exclusive with orderCount; subPositionValue takes priority if both are set"
+      ],
+      [
+       "postOnly",
+       "false",
+       "integer",
+       "Maker-only mode. 0: post-only (maker only), 1: taker allowed"
+      ],
+      [
+       "maxChasePrice",
+       "false",
+       "string",
+       "Price limit parameter. Buy orders are only placed when the price is at or below this limit and pause if the price rises above it. Sell orders are only placed when the price is at or above this limit and pause if the price falls below it"
+      ],
+      [
+       "limitPrice",
+       "false",
+       "string",
+       "Order preferences: Limit Price, limit price applied to all sub-orders"
+      ],
+      [
+       "chaseDistance",
+       "false",
+       "string",
+       "Order preferences: Chase Limit (offset), Price distance from best bid/ask (absolute value), e.g. \"0.5\". Mutually exclusive with chasePercentE4; chaseDistance takes priority if both are set. Order preferences: Chase Limit (Taker), \"-1\" means immediate fill at counterparty price"
+      ],
+      [
+       "chasePercentE4",
+       "false",
+       "integer",
+       "Order preferences: Chase Limit (offset), Price offset from best bid/ask in basis points (1/10000), e.g. 100 = 1%, range: [0, 100]. Mutually exclusive with chaseDistance"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "true",
+       "string",
+       "Product type. UTA_USDT(USDT Perpetual), UTA_USDC(USDC Perpetual), UTA_SPOT(Spot), UTA_INVERSE(Inverse Perpetual), UTA_INVERSE_FUTURE(Inverse Futures), UTA_USDT_FUTURE(USDT Futures)"
+      ],
+      [
+       "strategyType",
+       "true",
+       "string",
+       "Strategy type. pov"
+      ],
+      [
+       "symbol",
+       "true",
+       "string",
+       "Symbol name, e.g. BTCUSDT"
+      ],
+      [
+       "side",
+       "true",
+       "string",
+       "Buy, Sell"
+      ],
+      [
+       "size",
+       "false",
+       "string",
+       "Total order quantity (coin). Mutually exclusive with positionValue. Acts as a stop condition"
+      ],
+      [
+       "positionValue",
+       "false",
+       "string",
+       "Total order quantity (value, denominated in the quote currency). Mutually exclusive with size. Acts as a stop condition"
+      ],
+      [
+       "duration",
+       "false",
+       "integer",
+       "Total execution duration in seconds. Range: [900, 86400]. Acts as a stop condition"
+      ],
+      [
+       "interval",
+       "false",
+       "integer",
+       "Sub-order placement interval in seconds. \"0\": one time execution, otherwise, range: [5, 3600]"
+      ],
+      [
+       "reduceOnly",
+       "false",
+       "boolean",
+       "Reduce-only order, must set true when reducing the position. true, false"
+      ],
+      [
+       "positionIdx",
+       "false",
+       "integer",
+       "Position index. 0: one-way mode, 1: buy side of hedge mode, 2: sell side of hedge mode. Required for hedge mode"
+      ],
+      [
+       "leverageType",
+       "false",
+       "integer",
+       "Spot leverage type. 0: normal, 1: borrow to trade (UTA_SPOT only)"
+      ],
+      [
+       "povParams",
+       "true",
+       "object",
+       "Param object"
+      ],
+      [
+       "> mode",
+       "true",
+       "string",
+       "Execution modes, TradedVolume: places a market order based on historical volumeOppositeSideLiquidity: places a taker limit at BBO based on the counterparty depth, SameSideLiquidity: places a post-only order at BBO based on the order side"
+      ],
+      [
+       "> participationRate",
+       "true",
+       "string",
+       "Participation rate, range: [1, 100], support 1 decimal. e.g, \"25.1\"=25.1%"
+      ],
+      [
+       "> referenceWindow",
+       "false",
+       "string",
+       "Required when \"mode\"=TradedVolume, reference window for historical trading volume, range: [60, 14400]"
+      ],
+      [
+       "> depthReference",
+       "false",
+       "integer",
+       "Required when \"mode\"=OppositeSideLiquidity or SameSideLiquidity, reference depths, range: [1, 10]"
+      ]
+     ],
+     "html": true
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "strategyId",
+       "string",
+       "Strategy ID (UUID format)"
+      ],
+      [
+       "result",
+       "string",
+       "Execution result. `null` if creation succeeded"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Parameter",
+      "Constraint"
+     ],
+     "rows": [
+      [
+       "Total quantity (`size`)",
+       "Must be ≥ Max(MinNotional × subOrders ÷ LastPrice × 1.1, MinSize × subOrders)"
+      ],
+      [
+       "Running time (`duration`)",
+       "5 minutes – 24 hours"
+      ],
+      [
+       "Sub-order interval (`interval`)",
+       "5 – 120 seconds"
+      ],
+      [
+       "Sub-order quantity",
+       "≤ 50% of the exchange's maximum single order size (Perpetual/Futures)"
+      ],
+      [
+       "Random quantity variance",
+       "±20% if `isRandom` is enabled"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Preference",
+      "Execution behavior"
+     ],
+     "rows": [
+      [
+       "`Chase Limit (Taker)`",
+       "Buy at Ask1 / Sell at Bid1; prioritizes speed"
+      ],
+      [
+       "`Chase Limit`",
+       "Buy at Bid1 / Sell at Ask1; maker execution"
+      ],
+      [
+       "`Chase Limit (offset)`",
+       "Fixed distance from Ask1/Bid1; balances speed and cost"
+      ],
+      [
+       "`Fixed Prices`",
+       "All sub-orders placed at a single fixed price"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Mode",
+      "Order type",
+      "Volume reference"
+     ],
+     "rows": [
+      [
+       "`TradedVolume`",
+       "Market order",
+       "Historical traded volume over `referenceWindow` seconds; range: [60, 14400]"
+      ],
+      [
+       "`OppositeSideLiquidity`",
+       "Taker limit at best bid/ask",
+       "Opposite-side book depth; Top-N levels via `depthReference` [1, 10]"
+      ],
+      [
+       "`SameSideLiquidity`",
+       "Post-Only limit at best bid/ask",
+       "Same-side book depth; Top-N levels via `depthReference` [1, 10]; maker execution only"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/strategy/create HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1773711467000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"side\": \"Buy\",\n    \"symbol\": \"BTCUSDT\",\n    \"reduceOnly\": false,\n    \"category\": \"UTA_USDT\",\n    \"size\": \"0.1\",\n    \"positionIdx\": 1,\n    \"strategyType\": \"chaseOrder\",\n    \"chasePrice\": \"75967.7\",\n    \"maxChasePrice\": \"83564.5\",\n    \"triggerPrice\": \"75000.0\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"strategyId\": \"119b6211-2611-461b-be5e-5ac557099e82\",\n        \"result\": null\n    },\n    \"retExtInfo\": {},\n    \"time\": 1773711467052\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "Strategy Types",
+    "TWAP (Time-Weighted Average Price)",
+    "Chase Order (Chase Limit Order)",
+    "Iceberg Order",
+    "POV Order (Percentage of Volume)",
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a7b0e09ca86b0ce69a1dbc8b85e21c039e85eaf2acb49d9767953a49391b6cc2",
+   "role": "contract"
+  },
+  {
+   "id": "v5.strategy.order-list",
+   "title": "Get Strategy Order List",
+   "sidebar_label": "Get Strategy Order List",
+   "source_file": "docs/v5/strategy/order-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/strategy/order-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/strategy/order-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "strategyId",
+       "**true**",
+       "string",
+       "Strategy ID"
+      ],
+      [
+       "status",
+       "false",
+       "string",
+       "Order status filter. `2`: created, `3`: create failed, `4`: partially filled, `5`: fully filled, `6`: rejected, `7`: canceled"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, e.g. `BTCUSDT`"
+      ],
+      [
+       "strategyType",
+       "false",
+       "string",
+       "Strategy type. `twap`, `chaseOrder`, `iceberg`, `pov`"
+      ],
+      [
+       "beginTimeE0",
+       "false",
+       "int64",
+       "Start time in seconds (Unix timestamp). The range between `beginTimeE0` and `endTimeE0` cannot exceed one year"
+      ],
+      [
+       "endTimeE0",
+       "false",
+       "int64",
+       "End time in seconds (Unix timestamp). The range between `beginTimeE0` and `endTimeE0` cannot exceed one year"
+      ],
+      [
+       "pageSize",
+       "false",
+       "integer",
+       "Limit for data size per page. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor for pagination, returned from the previous response"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> strategyId",
+       "string",
+       "Strategy ID"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID (exchange-assigned)"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> side",
+       "string",
+       "`Buy`, `Sell`"
+      ],
+      [
+       "> size",
+       "string",
+       "Order quantity"
+      ],
+      [
+       "> price",
+       "string",
+       "Order price"
+      ],
+      [
+       "> status",
+       "string",
+       "Order status. `2`: created, `3`: create failed, `4`: partially filled, `5`: fully filled, `6`: rejected, `7`: canceled"
+      ],
+      [
+       "> executedSize",
+       "string",
+       "Executed quantity"
+      ],
+      [
+       "> dealTimeE3",
+       "int64",
+       "Deal time (ms). `0` means not yet filled"
+      ],
+      [
+       "> parentOrderId",
+       "string",
+       "Parent order ID. Used in retry scenarios to identify the original order"
+      ],
+      [
+       "> createdTimeE3",
+       "int64",
+       "Order creation time (ms)"
+      ],
+      [
+       "> updatedTimeE3",
+       "int64",
+       "Order last updated time (ms)"
+      ],
+      [
+       "> code",
+       "integer",
+       "Error code. `0` means success"
+      ],
+      [
+       "> msg",
+       "string",
+       "Error message"
+      ],
+      [
+       "> category",
+       "string",
+       "Product type"
+      ],
+      [
+       "> positionIdx",
+       "integer",
+       "Position index. `0`: one-way mode, `1`: buy side of hedge mode, `2`: sell side of hedge mode"
+      ],
+      [
+       "> orderType",
+       "integer",
+       "Order type. `1`: market order, `2`: limit order"
+      ],
+      [
+       "> leverageType",
+       "integer",
+       "Leverage type. `0`: normal, `1`: margin"
+      ],
+      [
+       "> tpPrice",
+       "string",
+       "Order take-profit price"
+      ],
+      [
+       "> slPrice",
+       "string",
+       "Order stop-loss price"
+      ],
+      [
+       "> orderPriceOffset",
+       "string",
+       "Limit order price offset percentage"
+      ],
+      [
+       "> positionValue",
+       "string",
+       "Total position value"
+      ],
+      [
+       "> filledPositionValue",
+       "string",
+       "Filled position value"
+      ],
+      [
+       "nextCursor",
+       "string",
+       "Cursor for the next page. Empty string means no more data"
+      ],
+      [
+       "prevCursor",
+       "string",
+       "Cursor for the previous page"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/strategy/order-list?strategyId=119b6211-2611-461b-be5e-5ac557099e82&pageSize=2 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1773718074685\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"strategyId\": \"119b6211-2611-461b-be5e-5ac557099e82\",\n                \"orderId\": \"d67e97b1-7a6e-4a89-b9d7-098756e8b86f\",\n                \"symbol\": \"BTCUSDT\",\n                \"side\": \"Buy\",\n                \"size\": \"0.004\",\n                \"price\": \"\",\n                \"status\": \"3\",\n                \"executedSize\": \"0\",\n                \"dealTimeE3\": \"0\",\n                \"parentOrderId\": \"276a053f-fedf-4834-bbab-d5fc3bc0dc94\",\n                \"createdTimeE3\": \"1773713015709\",\n                \"updatedTimeE3\": \"1773713020768\",\n                \"code\": 30208,\n                \"msg\": \"Failed to submit order(s). The order price is higher than the maximum buying price.\",\n                \"category\": \"UTA_USDT\",\n                \"positionIdx\": 0,\n                \"leverageType\": 0,\n                \"tpPrice\": \"\",\n                \"slPrice\": \"\",\n                \"orderType\": \"UNKNOWN\",\n                \"orderPriceOffset\": \"0\",\n                \"positionValue\": \"\",\n                \"filledPositionValue\": \"\"\n            },\n            {\n                \"strategyId\": \"119b6211-2611-461b-be5e-5ac557099e82\",\n                \"orderId\": \"276a053f-fedf-4834-bbab-d5fc3bc0dc94\",\n                \"symbol\": \"BTCUSDT\",\n                \"side\": \"Buy\",\n                \"size\": \"0.004\",\n                \"price\": \"\",\n                \"status\": \"7\",\n                \"executedSize\": \"0\",\n                \"dealTimeE3\": \"0\",\n                \"parentOrderId\": \"\",\n                \"createdTimeE3\": \"1773713015400\",\n                \"updatedTimeE3\": \"1773713015701\",\n                \"code\": 60068,\n                \"msg\": \"\",\n                \"category\": \"UTA_USDT\",\n                \"positionIdx\": 0,\n                \"leverageType\": 0,\n                \"tpPrice\": \"\",\n                \"slPrice\": \"\",\n                \"orderType\": \"UNKNOWN\",\n                \"orderPriceOffset\": \"0\",\n                \"positionValue\": \"\",\n                \"filledPositionValue\": \"\"\n            }\n        ],\n        \"nextCursor\": \"eyJPZmZzZXQiOjIwMzM3MjU5MDU4MjU4NTM0NDAsIlBhZ2VTaXplIjoyLCJycGNDdXJzb3IiOiIifQ==\",\n        \"prevCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1774590281733\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b8443d0a1210e73bc53d849638168fcab113ea84c7f6612a4a5218f2e4c9d4bb",
+   "role": "contract"
+  },
+  {
+   "id": "v5.strategy.stop-strategy",
+   "title": "Stop Strategy",
+   "sidebar_label": "Stop Strategy",
+   "source_file": "docs/v5/strategy/stop-strategy.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/strategy/stop-strategy",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/strategy/stop"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "strategyId",
+       "**true**",
+       "string",
+       "ID of the strategy to stop"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "strategyId",
+       "string",
+       "ID of the stopped strategy"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/strategy/stop HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1773711467000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"strategyId\": \"119b6211-2611-461b-be5e-5ac557099e82\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"strategyId\": \"119b6211-2611-461b-be5e-5ac557099e82\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1773711467052\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "3efdc37f4d1f0062655839601ef626dd2074a2b443525e65fc8bd838e0ec0721",
+   "role": "contract"
+  },
+  {
+   "id": "v5.strategy.strategy-list",
+   "title": "Get Strategy List",
+   "sidebar_label": "Get Strategy List",
+   "source_file": "docs/v5/strategy/strategy-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/strategy/strategy-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/strategy/list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "strategyId",
+       "false",
+       "string",
+       "Strategy ID (exact match)"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, e.g. `BTCUSDT`"
+      ],
+      [
+       "status",
+       "false",
+       "string",
+       "Strategy status. `2`: running, `3`: terminated, `4`: terminated but orders are not filled, `5`: paused, `6`: untriggered"
+      ],
+      [
+       "category",
+       "false",
+       "string",
+       "Product type. `UTA_USDT`, `UTA_USDC`, `UTA_USDC_FUTURE`, `UTA_SPOT`, `UTA_INVERSE`, `UTA_INVERSE_FUTURE`, `UTA_USDT_FUTURE`"
+      ],
+      [
+       "strategyType",
+       "false",
+       "string",
+       "Strategy type. `twap`, `chaseOrder`, `iceberg`, `pov`"
+      ],
+      [
+       "beginTimeE0",
+       "false",
+       "int64",
+       "Start time in seconds (Unix timestamp). The range between `beginTimeE0` and `endTimeE0` cannot exceed one year"
+      ],
+      [
+       "endTimeE0",
+       "false",
+       "int64",
+       "End time in seconds (Unix timestamp). The range between `beginTimeE0` and `endTimeE0` cannot exceed one year"
+      ],
+      [
+       "pageSize",
+       "false",
+       "integer",
+       "Limit for data size per page. Default: `20`, max: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor for pagination, returned from the previous response"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> strategyId",
+       "string",
+       "Strategy ID (UUID format)"
+      ],
+      [
+       "> category",
+       "string",
+       "Product type"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> side",
+       "string",
+       "`Buy`, `Sell`"
+      ],
+      [
+       "> size",
+       "string",
+       "Total order quantity"
+      ],
+      [
+       "> strategyType",
+       "string",
+       "Strategy type. `twap`, `chaseOrder`, `iceberg`, `pov`"
+      ],
+      [
+       "> status",
+       "integer",
+       "Strategy status. `2`: running, `3`: terminated, `4`: terminated but orders are not filled, `5`: paused, `6`: untriggered"
+      ],
+      [
+       "> executedSize",
+       "string",
+       "Executed quantity"
+      ],
+      [
+       "> executedAvgPrice",
+       "string",
+       "Average executed price"
+      ],
+      [
+       "> executedStartTimeE3",
+       "int64",
+       "Execution start time (ms)"
+      ],
+      [
+       "> executedEndTimeE3",
+       "int64",
+       "Execution end time (ms). `0` means not yet ended"
+      ],
+      [
+       "> createdTimeE3",
+       "int64",
+       "Strategy creation time (ms)"
+      ],
+      [
+       "> updatedTimeE3",
+       "int64",
+       "Strategy last updated time (ms)"
+      ],
+      [
+       "> reduceOnly",
+       "boolean",
+       "Whether it is a reduce-only order"
+      ],
+      [
+       "> triggerPrice",
+       "string",
+       "Trigger price"
+      ],
+      [
+       "> isTriggered",
+       "boolean",
+       "Whether the strategy has been triggered"
+      ],
+      [
+       "> leverageType",
+       "integer",
+       "Leverage type. `0`: normal, `1`: margin"
+      ],
+      [
+       "> terminateType",
+       "integer",
+       "Termination reason code. `0`: unknown, `1`: user stop, `2`: completed normally, `3`: insufficient balance, `4`: position mode changed, `5`: uid blocked, `6`: would trigger liquidation, `7`: no position for reduce-only, `8`: upgrade to UTA, `9`: OI limited, `10`: user trading banned, `11`: risk limit exceeded, `12`: symbol delivery stopped, `13`: symbol delisted, `14`: consecutive order failures, `15`: missing template param, `16`: signal latency, `17`: symbol mismatch, `18`: beyond max chase price, `19`: max sub-order count exceeded, `20`: order already cancelled, `21`: max risk limit value exceeded, `22`: risk limit max leverage exceeded, `23`: coin not collateral, `24`: reached limit price, `25`: reduce-only state with pending UTA upgrade, `26`: user in cooling-off period"
+      ],
+      [
+       "> terminateRemark",
+       "string",
+       "Termination reason description"
+      ],
+      [
+       "> triggerCount",
+       "integer",
+       "Number of trigger attempts"
+      ],
+      [
+       "> tradingCount",
+       "integer",
+       "Number of actual orders placed"
+      ],
+      [
+       "> realizedPnl",
+       "string",
+       "Realized PnL (futures only)"
+      ],
+      [
+       "> strategyName",
+       "string",
+       "Strategy custom name"
+      ],
+      [
+       "> strategyPrefer",
+       "string",
+       "Execution preference. `limit`, `priceSpeedBalance`, `fastestExecution`, `quickExecution`"
+      ],
+      [
+       "> duration",
+       "integer",
+       "Total planned execution duration in seconds. _TWAP/POV only_"
+      ],
+      [
+       "> executedDuration",
+       "integer",
+       "Actual executed duration in seconds. _TWAP/POV only_"
+      ],
+      [
+       "> isRandom",
+       "boolean",
+       "Whether sub-order quantity randomization is enabled. _TWAP only_"
+      ],
+      [
+       "> interval",
+       "integer",
+       "Sub-order placement interval in seconds. _TWAP/POV only_"
+      ],
+      [
+       "> limitPrice",
+       "string",
+       "Fixed limit price. Orders will not be placed beyond this price"
+      ],
+      [
+       "> chasePercentE4",
+       "int64",
+       "Chase price offset in basis points (1/10000). _Chase / Iceberg_"
+      ],
+      [
+       "> chaseDistance",
+       "string",
+       "Chase price distance (absolute value). _Chase / Iceberg_"
+      ],
+      [
+       "> maxChasePrice",
+       "string",
+       "Maximum chase price protection. _Chase / Iceberg_"
+      ],
+      [
+       "> chaseOrderPrice",
+       "string",
+       "Current chase order price (real-time). _Chase only_"
+      ],
+      [
+       "> chasePrice",
+       "string",
+       "Reference price side for chase orders, e.g. `Bid1`, `Ask1`. _Chase / Iceberg_"
+      ],
+      [
+       "> postOnly",
+       "integer",
+       "Maker-only mode. `0`: taker allowed, `1`: post-only. _Iceberg only_"
+      ],
+      [
+       "> isRebalance",
+       "boolean",
+       "Whether rebalance is enabled"
+      ],
+      [
+       "> orderType",
+       "integer",
+       "Order type. `1`: market order, `2`: limit order"
+      ],
+      [
+       "> orderPriceOffset",
+       "string",
+       "Limit order price offset percentage. _TWAP only_"
+      ],
+      [
+       "> strategySl",
+       "string",
+       "Strategy stop-loss price"
+      ],
+      [
+       "> strategyTp",
+       "string",
+       "Strategy take-profit price"
+      ],
+      [
+       "> arbitrageOrders",
+       "array",
+       "List of associated arbitrage orders"
+      ],
+      [
+       "> positionValue",
+       "string",
+       "Total position value"
+      ],
+      [
+       "> filledPositionValue",
+       "string",
+       "Filled position value"
+      ],
+      [
+       "> mode",
+       "string",
+       "Execution modes, `TradeVolume` `OppositeSideLiquidity` `SameSideLiquidity`, _POV only_"
+      ],
+      [
+       "> participationRate",
+       "string",
+       "Participation rate, _POV only_"
+      ],
+      [
+       "> referenceWindow",
+       "string",
+       "Reference window for historical trading volume, _POV only_"
+      ],
+      [
+       "> depthReference",
+       "string",
+       "Reference depths, _POV only_"
+      ],
+      [
+       "nextCursor",
+       "string",
+       "Cursor for the next page. Empty string means no more data"
+      ],
+      [
+       "prevCursor",
+       "string",
+       "Cursor for the previous page"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/strategy/list?strategyId=119b6211-2611-461b-be5e-5ac557099e82 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1773718018000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"strategyId\": \"119b6211-2611-461b-be5e-5ac557099e82\",\n                \"category\": \"UTA_USDT\",\n                \"symbol\": \"BTCUSDT\",\n                \"side\": \"Buy\",\n                \"size\": \"0.05\",\n                \"duration\": 1560,\n                \"status\": 3,\n                \"executedDuration\": 1608,\n                \"executedSize\": \"0.046\",\n                \"executedAvgPrice\": \"76695.48\",\n                \"executedStartTimeE3\": \"1773711467045\",\n                \"executedEndTimeE3\": \"1773713075628\",\n                \"createdTimeE3\": \"1773711467045\",\n                \"updatedTimeE3\": \"1773713075628\",\n                \"isRandom\": false,\n                \"limitPrice\": \"\",\n                \"reduceOnly\": false,\n                \"terminateType\": 2,\n                \"terminateRemark\": \"RunningStop\",\n                \"strategyName\": \"\",\n                \"triggerCount\": \"26\",\n                \"tradingCount\": \"0\",\n                \"realizedPnl\": \"0\",\n                \"strategyType\": \"twap\",\n                \"chasePrice\": \"Bid1\",\n                \"chasePercentE4\": \"0\",\n                \"chaseDistance\": \"0\",\n                \"maxChasePrice\": \"\",\n                \"chaseOrderPrice\": \"\",\n                \"arbitrageOrders\": [],\n                \"strategyPrefer\": \"quickExecution\",\n                \"isRebalance\": false,\n                \"interval\": 60,\n                \"leverageType\": 0,\n                \"postOnly\": 0,\n                \"triggerPrice\": \"0\",\n                \"isTriggered\": false,\n                \"strategyTp\": \"\",\n                \"strategySl\": \"\",\n                \"orderType\": \"UNKNOWN\",\n                \"orderPriceOffset\": \"\",\n                \"positionValue\": \"\",\n                \"filledPositionValue\": \"\"\n            }\n        ],\n        \"nextCursor\": \"\",\n        \"prevCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1774583153599\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "f5282f111bfa2b1141a2c08399f84fc5661631d1178a88bfee356022c4448aca",
+   "role": "contract"
+  }
+ ]
+}

@@ -23,6 +23,8 @@ SBE и Demo; BingX public: 7). Отдельно
 [docs/secure-execution.md](docs/secure-execution.md); актуальные
 контракты и ограничения Bitget — в [docs/bitget-contracts.md](docs/bitget-contracts.md),
 проверка предпосылок ТЗ BingX Bot Copy — в [docs/bingx-bot-copy-feasibility.md](docs/bingx-bot-copy-feasibility.md).
+Исходный корпус актуального Bybit V5, без старых версий и без runtime-активации, —
+в [docs/bybit-api-corpus.md](docs/bybit-api-corpus.md).
 
 ## Зависимость QXSLib
 

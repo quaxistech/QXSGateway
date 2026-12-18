@@ -1,0 +1,2538 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/spot-margin-uta",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.spot-margin-uta.coinstate",
+   "title": "Get Coin State",
+   "sidebar_label": "Get Coin State",
+   "source_file": "docs/v5/spot-margin-uta/coinstate.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/coinstate",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/coinstate"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "arrayList",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "Coin name, uppercase only"
+      ],
+      [
+       "> spotLeverage",
+       "string",
+       "Spot margin leverage. Returns \"\" if spot margin mode is turned off"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/coinstate HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"Success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"spotLeverage\": 3,\n                \"currency\": \"BTC\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"ETH\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"AVAX\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"EOS\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"XRP\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"USDT\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"GALA\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"DOGE\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"BIT\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"BTC3S\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"BTC3L\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"EUR\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"USDC\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"UNI\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"SOL\"\n            },\n            {\n                \"spotLeverage\": 4,\n                \"currency\": \"ADA\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756273703314\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "820b688bc0e4357fd55f0022fdfc8b46aea86129afbd5f01934a00266726b162",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.currency-data",
+   "title": "Get Currency Data",
+   "sidebar_label": "Get Currency Data",
+   "source_file": "docs/v5/spot-margin-uta/currency-data.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/currency-data",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/currency-data"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> flexibleManualBorrowable",
+       "boolean",
+       "Whether flexible manual borrow is enabled. `true`: enabled, `false`: disabled"
+      ],
+      [
+       "> minFlexibleManualBorrowQty",
+       "string",
+       "Min flexible manual borrow qty"
+      ],
+      [
+       "> flexibleManualBorrowAccuracy",
+       "string",
+       "Coin precision for flexible manual borrow"
+      ],
+      [
+       "> fixedManualBorrowable",
+       "boolean",
+       "Whether fixed manual borrow is enabled. `true`: enabled, `false`: disabled"
+      ],
+      [
+       "> minFixedManualBorrowQty",
+       "string",
+       "Min fixed manual borrow qty"
+      ],
+      [
+       "> fixedManualBorrowAccuracy",
+       "string",
+       "Coin precision for fixed manual borrow"
+      ],
+      [
+       "> fixedInterestRateAccuracy",
+       "string",
+       "Coin precision for fixed manual borrow interest rate."
+      ],
+      [
+       "> minFixedInterestRate",
+       "string",
+       "Min fixed manual borrow interest rate, e.g.: `0.01`"
+      ],
+      [
+       "> maxFixedInterestRate",
+       "string",
+       "Max fixed manual borrow interest rate, e.g.: `0.8`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/currency-data?currency=BTC HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1773220082000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"currency\": \"BTC\",\n                \"flexibleManualBorrowable\": true,\n                \"minFlexibleManualBorrowQty\": \"0.001\",\n                \"flexibleManualBorrowAccuracy\": \"8\",\n                \"fixedManualBorrowable\": false,\n                \"minFixedManualBorrowQty\": \"\",\n                \"fixedManualBorrowAccuracy\": \"\",\n                \"fixedInterestRateAccuracy\": \"\",\n                \"minFixedInterestRate\": \"\",\n                \"maxFixedInterestRate\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": \"{}\",\n    \"time\": 1773220082091\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "If the borrowable switch is disabled (`false`), the related configuration fields will return `\"\"`."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "3e9eb2d1690ed4755b67405586af538bd5e8eb6e0287d39e1683a17f2305debe",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.fixed-available-inventory",
+   "title": "Get Fixed-Rate Available Inventory",
+   "sidebar_label": "Get Fixed-Rate Available Inventory",
+   "source_file": "docs/v5/spot-margin-uta/fixed-available-inventory.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixed-available-inventory",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/fixed-available-inventory"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Coin name, uppercase only. e.g. `USDT`, `BTC`"
+      ],
+      [
+       "term",
+       "**true**",
+       "string",
+       "Loan term in days. e.g. `7`, `14`, `30`, `90`, `180`"
+      ],
+      [
+       "annualRate",
+       "**true**",
+       "string",
+       "Annual interest rate. e.g. `0.02` means 2%"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "term",
+       "string",
+       "Loan term in days"
+      ],
+      [
+       "annualRate",
+       "string",
+       "Annual interest rate"
+      ],
+      [
+       "availableInventory",
+       "string",
+       "Available inventory for borrowing. Displayed value = min(platform total lendable amount, UTA user remaining borrowing limit, `borrowLimit` of the current leverage tier from [Get Position Tiers](position-tiers))"
+      ],
+      [
+       "updateTime",
+       "string",
+       "Last update timestamp in seconds"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/fixed-available-inventory?currency=USDT&term=7&annualRate=0.02 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1699272487000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"currency\": \"USDT\",\n        \"term\": \"7\",\n        \"annualRate\": \"0.02\",\n        \"availableInventory\": \"500000\",\n        \"updateTime\": \"1699272487\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672221263862\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Unified account only\n- All three parameters (`currency`, `term`, `annualRate`) are required"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b04747d3a6d4d8a445e42b0bd65e3a7065f0c0ec728d0da8c5a3899bc2d43dca",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.fixedborrow-contract-info",
+   "title": "Get Fixed-Rate Borrow Contract Info",
+   "sidebar_label": "Get Fixed-Rate Borrow Contract Info",
+   "source_file": "docs/v5/spot-margin-uta/fixedborrow-contract-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-contract-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/fixedborrow-contract-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "false",
+       "string",
+       "Loan order ID"
+      ],
+      [
+       "orderCurrency",
+       "false",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "term",
+       "false",
+       "string",
+       "Fixed term. `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "limit",
+       "false",
+       "string",
+       "Limit for data size per page. [1, 100]. Default: `10`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> annualRate",
+       "string",
+       "Annual rate for the borrowing"
+      ],
+      [
+       "> borrowCurrency",
+       "string",
+       "Loan coin"
+      ],
+      [
+       "> borrowTime",
+       "string",
+       "Loan order timestamp"
+      ],
+      [
+       "> interestPaid",
+       "string",
+       "Paid interest"
+      ],
+      [
+       "> loanId",
+       "string",
+       "Loan contract ID"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Loan order ID"
+      ],
+      [
+       "> repaymentTime",
+       "string",
+       "Time to repay"
+      ],
+      [
+       "> residualPenaltyInterest",
+       "string",
+       "Unpaid interest"
+      ],
+      [
+       "> residualPrincipal",
+       "string",
+       "Unpaid principal"
+      ],
+      [
+       "> status",
+       "integer",
+       "Loan contract status. `1`: Unrepaid; `2`: Fully repaid; `3`: Overdue"
+      ],
+      [
+       "> term",
+       "string",
+       "Fixed term. `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "> repayType",
+       "string",
+       "`1`: Auto Repayment; `2`: Transfer to flexible loan; `0`: No Automatic Repayment (compatible with existing orders)"
+      ],
+      [
+       "> strategyType",
+       "string",
+       "`PARTIAL`: Allow partial fill; `FULL`: Full fill only"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/fixedborrow-contract-info?orderCurrency=USDT&limit=10 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"annualRate\": \"1.000000000000000000\",\n                \"borrowCurrency\": \"USDT\",\n                \"borrowTime\": \"1764162490000\",\n                \"interestPaid\": \"1.065753424657534247\",\n                \"loanId\": \"2092341042506646784\",\n                \"orderId\": \"FIXED_BORROW_a17089fc526441faa52eb99b0b9feb69185\",\n                \"repaymentTime\": \"1764288000000\",\n                \"residualPenaltyInterest\": \"0\",\n                \"residualPrincipal\": \"0.000000000000000000\",\n                \"status\": 3,\n                \"term\": \"1\",\n                \"repayType\": \"1\",\n                \"strategyType\": \"PARTIAL\"\n            },\n            {\n                \"annualRate\": \"1.000000000000000000\",\n                \"borrowCurrency\": \"USDT\",\n                \"borrowTime\": \"1764149170000\",\n                \"interestPaid\": \"0.030136986301369864\",\n                \"loanId\": \"2092229306860452864\",\n                \"orderId\": \"FIXED_BORROW_a17089fc526441faa52eb99b0b9feb69185\",\n                \"repaymentTime\": \"1764244800000\",\n                \"residualPenaltyInterest\": \"0\",\n                \"residualPrincipal\": \"0.000000000000000000\",\n                \"status\": 3,\n                \"term\": \"1\",\n                \"repayType\": \"1\",\n                \"strategyType\": \"PARTIAL\"\n            },\n            {\n                \"annualRate\": \"1.000000000000000000\",\n                \"borrowCurrency\": \"USDT\",\n                \"borrowTime\": \"1764120790000\",\n                \"interestPaid\": \"1.643835616438356165\",\n                \"loanId\": \"2091991237922142464\",\n                \"orderId\": \"FIXED_BORROW_a17089fc526441faa52eb99b0b9feb69185\",\n                \"repaymentTime\": \"1764244800000\",\n                \"residualPenaltyInterest\": \"0\",\n                \"residualPrincipal\": \"0.000000000000000000\",\n                \"status\": 3,\n                \"term\": \"1\",\n                \"repayType\": \"1\",\n                \"strategyType\": \"PARTIAL\"\n            }\n        ],\n        \"nextPageCursor\": \"0\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1775617311081\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Results are returned in descending order by `borrowTime`."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "ea2b726215dedacce05ef60dee812c029727abb5013612bcc7ebd67ec3464990",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.fixedborrow-interest-accrued",
+   "title": "Query Fixed-Rate Borrow Penalty Interest",
+   "sidebar_label": "Query Fixed-Rate Borrow Penalty Interest",
+   "source_file": "docs/v5/spot-margin-uta/fixedborrow-interest-accrued.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-interest-accrued",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/fixedborrow-interest-accrued"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "false",
+       "string",
+       "Fixed-rate borrow order ID"
+      ],
+      [
+       "orderCurrency",
+       "false",
+       "string",
+       "Borrow coin name, e.g. `USDT`"
+      ],
+      [
+       "limit",
+       "false",
+       "string",
+       "Limit for data size per page. [1, 100]. Default: `10`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> refId",
+       "string",
+       "Penalty interest detail ID"
+      ],
+      [
+       "> currency",
+       "string",
+       "Borrow coin"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Fixed-rate borrow order ID"
+      ],
+      [
+       "> loanAmt",
+       "string",
+       "Outstanding principal used to calculate this penalty period"
+      ],
+      [
+       "> interest",
+       "string",
+       "Penalty interest deducted for this record"
+      ],
+      [
+       "> interestRate",
+       "string",
+       "Annual penalty rate, equal to the contract annual rate multiplied by the penalty multiplier"
+      ],
+      [
+       "> ts",
+       "string",
+       "Penalty interest detail creation time (ms)"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/fixedborrow-interest-accrued?orderCurrency=USDT&limit=10 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1792117143000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"refId\": \"26\",\n                \"currency\": \"USDT\",\n                \"orderId\": \"FIXED_BORROW_example\",\n                \"loanAmt\": \"6.019203532535780822\",\n                \"interest\": \"0.000206137107278623\",\n                \"interestRate\": \"0.30\",\n                \"ts\": \"1792117143000\"\n            }\n        ],\n        \"nextPageCursor\": \"eyJ0aW1lIjoxNzkyMTE3MTQzLCJpZCI6MjZ9\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1792117143000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "90966b18ae7c6f8159272bdf1d95b674c60d3a90cc12c3335bcb031bc3316761",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.fixedborrow-order-cancel",
+   "title": "Cancel Fixed-Rate Borrow Order",
+   "sidebar_label": "Cancel Fixed-Rate Borrow Order",
+   "source_file": "docs/v5/spot-margin-uta/fixedborrow-order-cancel.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-order-cancel",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/spot-margin-trade/fixedborrow-order-cancel"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "**true**",
+       "string",
+       "Fixed-rate borrow order ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "object",
+       "Empty object. Check `retCode` to confirm the cancellation request was accepted"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/spot-margin-trade/fixedborrow-order-cancel HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1792117143000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"orderId\": \"FIXED_BORROW_example\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1792117143000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "347bad1bc8d1a9b91246f9db2d1705b7f8ea8b4415c57c968023fa3772f95c29",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.fixedborrow-order-info",
+   "title": "Get Fixed-Rate Borrow Order Info",
+   "sidebar_label": "Get Fixed-Rate Borrow Order Info",
+   "source_file": "docs/v5/spot-margin-uta/fixedborrow-order-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-order-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/fixedborrow-order-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "false",
+       "string",
+       "Loan order ID"
+      ],
+      [
+       "orderCurrency",
+       "false",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "state",
+       "false",
+       "string",
+       "Borrow order status. `1`: Matching; `2`: Partially filled and cancelled; `3`: Fully filled; `4`: Cancelled"
+      ],
+      [
+       "term",
+       "false",
+       "string",
+       "Fixed term. `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "limit",
+       "false",
+       "string",
+       "Limit for data size per page. [1, 100]. Default: `10`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> annualRate",
+       "string",
+       "Annual rate for the borrowing"
+      ],
+      [
+       "> orderId",
+       "long",
+       "Loan order ID"
+      ],
+      [
+       "> orderTime",
+       "string",
+       "Order created time"
+      ],
+      [
+       "> filledQty",
+       "string",
+       "Filled quantity"
+      ],
+      [
+       "> orderQty",
+       "string",
+       "Order quantity"
+      ],
+      [
+       "> orderCurrency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> state",
+       "integer",
+       "Borrow order status. `1`: Matching; `2`: Partially filled and cancelled; `3`: Fully filled; `4`: Cancelled; `5`: Failed"
+      ],
+      [
+       "> term",
+       "integer",
+       "Fixed term. `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "> repayType",
+       "string",
+       "`1`: Auto Repayment; `2`: Transfer to flexible loan"
+      ],
+      [
+       "> strategyType",
+       "string",
+       "`PARTIAL`: Allow partial fill; `FULL`: Full fill only"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/fixedborrow-order-info?orderCurrency=ETH&limit=10 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"annualRate\": \"0.070000000000000000\",\n                \"orderId\": \"FIXED_BORROW_4563567182f746ec9f73e4357264d8c7187\",\n                \"orderTime\": \"1775616125000\",\n                \"filledQty\": \"0.000000000000000000\",\n                \"orderQty\": \"1.000000000000000000\",\n                \"orderCurrency\": \"ETH\",\n                \"state\": 1,\n                \"term\": 7,\n                \"repayType\": \"1\",\n                \"strategyType\": \"FULL\"\n            },\n            {\n                \"annualRate\": \"1.000000000000000000\",\n                \"orderId\": \"FIXED_BORROW_a17089fc526441faa52eb99b0b9feb69185\",\n                \"orderTime\": \"1764120783000\",\n                \"filledQty\": \"1000.000000000000000000\",\n                \"orderQty\": \"1000.000000000000000000\",\n                \"orderCurrency\": \"USDT\",\n                \"state\": 3,\n                \"term\": 1,\n                \"repayType\": \"1\",\n                \"strategyType\": \"PARTIAL\"\n            }\n        ],\n        \"nextPageCursor\": \"30\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1775616669348\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Results are returned in descending order by `orderTime`."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7bc4fbc2e588aa4dd4fe39e182080ecdaf0c6a41a435e5c021aaebd3733c39db",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.fixedborrow-order-quote",
+   "title": "Get Fixed-Rate Borrow Order Quote",
+   "sidebar_label": "Get Fixed-Rate Borrow Order Quote",
+   "source_file": "docs/v5/spot-margin-uta/fixedborrow-order-quote.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-order-quote",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/fixedborrow-order-quote"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderCurrency",
+       "**true**",
+       "string",
+       "Coin name"
+      ],
+      [
+       "term",
+       "false",
+       "string",
+       "Fixed term. `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "orderBy",
+       "false",
+       "string",
+       "Sort field. `apy`: annual rate; `term`: term; `quantity`: quantity"
+      ],
+      [
+       "sort",
+       "false",
+       "integer",
+       "Sort direction. `0`: ascending (default); `1`: descending"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [1, 100]. Default: `10`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> orderCurrency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> term",
+       "integer",
+       "Fixed term. `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "> annualRate",
+       "string",
+       "Annual rate"
+      ],
+      [
+       "> qty",
+       "string",
+       "Quantity"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/fixedborrow-order-quote?orderCurrency=ETH&orderBy=apy&limit=10 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"orderCurrency\": \"ETH\",\n                \"term\": 30,\n                \"annualRate\": \"0.026\",\n                \"qty\": \"0.1\"\n            },\n            {\n                \"orderCurrency\": \"ETH\",\n                \"term\": 60,\n                \"annualRate\": \"0.033\",\n                \"qty\": \"0.1\"\n            },\n            {\n                \"orderCurrency\": \"ETH\",\n                \"term\": 90,\n                \"annualRate\": \"0.038\",\n                \"qty\": \"0.1\"\n            },\n            {\n                \"orderCurrency\": \"ETH\",\n                \"term\": 30,\n                \"annualRate\": \"0.1\",\n                \"qty\": \"0.6\"\n            },\n            {\n                \"orderCurrency\": \"ETH\",\n                \"term\": 60,\n                \"annualRate\": \"0.1\",\n                \"qty\": \"0.1\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1775617874744\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d15d0467bdbd7445a1e7aa7b459ec85095053563efdaa0cc84b027875f63e757",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.fixedborrow-renew",
+   "title": "Renew Fixed-Rate Borrow",
+   "sidebar_label": "Renew Fixed-Rate Borrow",
+   "source_file": "docs/v5/spot-margin-uta/fixedborrow-renew.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow-renew",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/spot-margin-trade/fixedborrow-renew"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "loanId",
+       "**true**",
+       "string",
+       "Loan ID"
+      ],
+      [
+       "qty",
+       "false",
+       "string",
+       "Renewal quantity. If not specified, the entire remaining amount will be renewed; if specified, the renewal will be based on the entered quantity"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "string",
+       "`Success` / `Failure`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/spot-margin-trade/fixedborrow-renew HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"loanId\": \"2092341042506646784\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": \"Success\",\n    \"retExtInfo\": {},\n    \"time\": 1775617874744\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "c3b2a814e8adc592dffb3a7813425afd23c34351dd73da62947f9a153459de79",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.fixedborrow",
+   "title": "Fixed-Rate Borrow",
+   "sidebar_label": "Fixed-Rate Borrow",
+   "source_file": "docs/v5/spot-margin-uta/fixedborrow.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/fixedborrow",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/spot-margin-trade/fixedborrow"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderCurrency",
+       "**true**",
+       "string",
+       "Currency to borrow"
+      ],
+      [
+       "orderAmount",
+       "**true**",
+       "string",
+       "Amount to borrow"
+      ],
+      [
+       "annualRate",
+       "**true**",
+       "string",
+       "Customizable annual interest rate, e.g., `0.02` means 2%"
+      ],
+      [
+       "term",
+       "**true**",
+       "string",
+       "Fixed term. `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "repayType",
+       "false",
+       "string",
+       "`1`: Auto Repayment (default). Enable \"Auto Repayment\" to automatically repay your loan using assets in your UTA account when it is due, avoiding overdue penalties. `2`: Transfer to flexible loan"
+      ],
+      [
+       "strategyType",
+       "false",
+       "string",
+       "Fill strategy. `PARTIAL`: Allow partial fill (default); `FULL`: Full fill only. Must be uppercase; any other value is rejected"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "string",
+       "Loan order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/spot-margin-trade/fixedborrow HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"orderCurrency\": \"BTC\",\n    \"orderAmount\": \"0.01\",\n    \"annualRate\": \"0.02\",\n    \"term\": \"30\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"orderId\": \"FIXED_BORROW_4563567182f746ec9f73e4357264d8c7187\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1775616124837\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "81cb2ab7cc5593d42c939cc83619bdb0198101052eccec9e9d33364719bd6973",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.flexible-available-inventory",
+   "title": "Get Flexible Available Inventory",
+   "sidebar_label": "Get Flexible Available Inventory",
+   "source_file": "docs/v5/spot-margin-uta/flexible-available-inventory.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/flexible-available-inventory",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/flexible-available-inventory"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Coin name, uppercase only. e.g. `BTC`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "availableInventory",
+       "string",
+       "Available inventory for the specified coin. Displayed value = min(platform total lendable amount, UTA user remaining borrowing limit, `borrowLimit` of the current leverage tier from [Get Position Tiers](position-tiers))"
+      ],
+      [
+       "updateTime",
+       "string",
+       "Last update timestamp in milliseconds"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/flexible-available-inventory?currency=BTC HTTP/1.1\nHost: api.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1756261353733\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"Success\",\n    \"result\": {\n        \"currency\": \"BTC\",\n        \"availableInventory\": \"17.54689892\",\n        \"updateTime\": \"1756261353733\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756261353733\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Unified account only"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "f78c63345d0664f6fce3e90a1a872fbdf2bdbd15978756be73b2b85bf16bd00e",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.get-auto-repay-mode",
+   "title": "Get Auto Repay Mode",
+   "sidebar_label": "Get Auto Repay Mode",
+   "source_file": "docs/v5/spot-margin-uta/get-auto-repay-mode.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/get-auto-repay-mode",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/get-auto-repay-mode"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only. If `currency` is not passed, automatic repay mode for all currencies will be returned."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "Coin name, uppercase only."
+      ],
+      [
+       "> autoRepayMode",
+       "string",
+       "<ul><li>`1`: On</li><li>`0`: Off</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/get-auto-repay-mode?currency=ETH HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672299806626\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"Success\",\n    \"result\": {\n        \"data\": [\n            {\n                \"autoRepayMode\": \"1\",\n                \"currency\": \"ETH\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1766977353904\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b965eaab3143d420d5fdec58392e36a0f606ef1952dfeac7d94296ba012ef6da",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.get-trade-auto-repay",
+   "title": "Get Trade Auto Repay",
+   "sidebar_label": "Get Trade Auto Repay",
+   "source_file": "docs/v5/spot-margin-uta/get-trade-auto-repay.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/get-trade-auto-repay",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/get-trade-auto-repay"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "autoRepay",
+       "string",
+       "Saved switch state. `1`: enabled; `0`: disabled."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/get-trade-auto-repay HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1792117143000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"autoRepay\": \"1\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1792117143000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "This saved setting applies only to Cross and Portfolio margin modes. It has no effect in Isolated mode. It is separate from the scheduled automatic repayment settings returned by [Get Auto Repay Mode](get-auto-repay-mode)."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "52152220707bc835464b64a120645affa1706008fddccb04c0b211c9dc92786b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.historical-interest",
+   "title": "Get Historical Interest Rate",
+   "sidebar_label": "Get Historical Interest Rate",
+   "source_file": "docs/v5/spot-margin-uta/historical-interest.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/historical-interest",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/interest-rate-history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Coin name, uppercase only"
+      ],
+      [
+       "[vipLevel](../enum#viplevel)",
+       "false",
+       "string",
+       "VIP level <ul><li>Please note that \"No VIP\" should be passed like \"No%20VIP\" in the query string</li><li>If not passed, it returns your account's VIP level data</li></ul>"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>Either both time parameters are passed or neither is passed.</li><li>Returns 7 days data when both are not passed</li><li>Supports up to 30 days interval when both are passed</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array&lt;object&gt;"
+      ],
+      [
+       "> timestamp",
+       "long",
+       "timestamp"
+      ],
+      [
+       "> currency",
+       "string",
+       "coin name"
+      ],
+      [
+       "> hourlyBorrowRate",
+       "string",
+       "Hourly borrowing rate"
+      ],
+      [
+       "> vipLevel",
+       "string",
+       "VIP/Pro level"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/interest-rate-history?currency=USDC&vipLevel=No%20VIP&startTime=1721458800000&endTime=1721469600000 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1721891663064\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"timestamp\": 1721469600000,\n                \"currency\": \"USDC\",\n                \"hourlyBorrowRate\": \"0.000014621596\",\n                \"vipLevel\": \"No VIP\"\n            },\n            {\n                \"timestamp\": 1721466000000,\n                \"currency\": \"USDC\",\n                \"hourlyBorrowRate\": \"0.000014621596\",\n                \"vipLevel\": \"No VIP\"\n            },\n            {\n                \"timestamp\": 1721462400000,\n                \"currency\": \"USDC\",\n                \"hourlyBorrowRate\": \"0.000014621596\",\n                \"vipLevel\": \"No VIP\"\n            },\n            {\n                \"timestamp\": 1721458800000,\n                \"currency\": \"USDC\",\n                \"hourlyBorrowRate\": \"0.000014621596\",\n                \"vipLevel\": \"No VIP\"\n            }\n        ]\n    },\n    \"retExtInfo\": \"{}\",\n    \"time\": 1721899048991\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Need authentication, the api key needs \"Spot\" permission\n* Only supports Unified account \n* It is public data, i.e., different users get the same historical interest rate for the same VIP/Pro"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "dff921a4dc6a81438bb2647f00fbf6c09ebe2a74ba879cabbaa2c4075eaabeb3",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.liability",
+   "title": "Get Liability Info",
+   "sidebar_label": "Get Liability Info",
+   "source_file": "docs/v5/spot-margin-uta/liability.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/liability",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/liability"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "string",
+       "Coin name, uppercase only"
+      ],
+      [
+       "totalBorrowAmount",
+       "string",
+       "Total liability = borrowSize"
+      ],
+      [
+       "fixedBorrowAmount",
+       "string",
+       "Fixed-rate liability"
+      ],
+      [
+       "flexibleBorrowAmount",
+       "string",
+       "Floating-rate liability = borrowSize - fixedBorrowAmount"
+      ],
+      [
+       "spotTotalBorrow",
+       "string",
+       "Spot liability + open order liability"
+      ],
+      [
+       "derivativesBorrow",
+       "string",
+       "Derivatives liability = borrowSize - spotBorrow - reservation"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/liability?currency=BTC HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"Success\",\n    \"result\": {\n        \"currency\": \"BTC\",\n        \"totalBorrowAmount\": \"0.05000000\",\n        \"fixedBorrowAmount\": \"0.02000000\",\n        \"flexibleBorrowAmount\": \"0.03000000\",\n        \"spotTotalBorrow\": \"0.04000000\",\n        \"derivativesBorrow\": \"0.01000000\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756273388821\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "57b106aedf2fb9d6a3df95cb2ecae4c3eb643acc179cd1ac47f7cfc3531405a7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.max-borrowable",
+   "title": "Get Max Borrowable Amount",
+   "sidebar_label": "Get Max Borrowable Amount",
+   "source_file": "docs/v5/spot-margin-uta/max-borrowable.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/max-borrowable",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/max-borrowable"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "string",
+       "Coin name, uppercase only"
+      ],
+      [
+       "maxLoan",
+       "string",
+       "Max borrowable amount"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/max-borrowable?currency=BTC HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"Success\",\n    \"result\": {\n        \"maxLoan\": \"17.54689892\",\n        \"currency\": \"BTC\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756261353733\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "6314db069efe7bd4a66c92364b3827957f504ceca7667a2af7bafc9814bf3842",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.position-tiers",
+   "title": "Get Position Tiers",
+   "sidebar_label": "Get Position Tiers",
+   "source_file": "docs/v5/spot-margin-uta/position-tiers.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/position-tiers",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/position-tiers"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "Coin name, uppercase only"
+      ],
+      [
+       "> positionTiersRatioList",
+       "string",
+       "Object"
+      ],
+      [
+       ">> tier",
+       "string",
+       "Tiers. Display from small to large"
+      ],
+      [
+       ">> borrowLimit",
+       "string",
+       "Tiers Accumulation Borrow limit"
+      ],
+      [
+       ">> positionMMR",
+       "string",
+       "Loan Maintenance Margin Rate. Precision 8 decimal places"
+      ],
+      [
+       ">> positionIMR",
+       "string",
+       "Loan Initial Margin Rate. Precision 8 decimal places"
+      ],
+      [
+       ">> maxLeverage",
+       "string",
+       "Max Loan Leverage"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/position-tiers?currency=BTC HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"currency\": \"BTC\",\n                \"positionTiersRatioList\": [\n                    {\n                        \"tier\": \"1\",\n                        \"borrowLimit\": \"390\",\n                        \"positionMMR\": \"0.04\",\n                        \"positionIMR\": \"0.2\",\n                        \"maxLeverage\": \"5\"\n                    },\n                    {\n                        \"tier\": \"2\",\n                        \"borrowLimit\": \"391\",\n                        \"positionMMR\": \"0.04\",\n                        \"positionIMR\": \"0.25\",\n                        \"maxLeverage\": \"4\"\n                    },\n                    {\n                        \"tier\": \"3\",\n                        \"borrowLimit\": \"392\",\n                        \"positionMMR\": \"0.04\",\n                        \"positionIMR\": \"0.33333333\",\n                        \"maxLeverage\": \"3\"\n                    },\n                    {\n                        \"tier\": \"4\",\n                        \"borrowLimit\": \"393\",\n                        \"positionMMR\": \"0.04\",\n                        \"positionIMR\": \"0.5\",\n                        \"maxLeverage\": \"2\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"retExtInfo\": \"{}\",\n    \"time\": 1756272543440\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* If `currency` is passed in the input parameter, query by currency; if `currency` is not passed in the input parameter, query all configured currencies"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "10241d54ae5692724c99c906efabaae3f5f7c536fa56411819a942dd34b08419",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.repayment-available-amount",
+   "title": "Get Available Amount to Repay",
+   "sidebar_label": "Get Available Amount to Repay",
+   "source_file": "docs/v5/spot-margin-uta/repayment-available-amount.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/repayment-available-amount",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/repayment-available-amount"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "string",
+       "Coin name, uppercase only"
+      ],
+      [
+       "lossLessRepaymentAmount",
+       "string",
+       "Repayment amount = min(spot coin available balance, coin borrow amount)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/repayment-available-amount?currency=BTC HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"Success\",\n    \"result\": {\n        \"lossLessRepaymentAmount\": \"0.02000000\",\n        \"currency\": \"BTC\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756273388821\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "55d91e5e38b459ebd5533ed8b2fa2d382d590a5b74e51a83d8ff3a142f12d5e6",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.set-auto-repay-mode",
+   "title": "Set Auto Repay Mode",
+   "sidebar_label": "Set Auto Repay Mode",
+   "source_file": "docs/v5/spot-margin-uta/set-auto-repay-mode.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/set-auto-repay-mode",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/spot-margin-trade/set-auto-repay-mode"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only. If omitted, `autoRepayMode` sets the global automatic repayment switch for all currencies. When enabled, it also applies to currencies that become borrowable in the future. If passed, only the specified currency is updated."
+      ],
+      [
+       "autoRepayMode",
+       "**true**",
+       "string",
+       "<ul><li>`1`: On</li><li>`0`: Off</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "Coin name, uppercase only."
+      ],
+      [
+       "> autoRepayMode",
+       "string",
+       "<ul><li>`1`: On</li><li>`0`: Off</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/spot-margin-trade/set-auto-repay-mode HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672299806626\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"currency\": \"ETH\",\n    \"autoRepayMode\":\"1\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"data\": [\n            {\n                \"currency\": \"ETH\",\n                \"autoRepayMode\": \"1\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1766976677678\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "1. If `currency` is not passed, `autoRepayMode` sets the global automatic repayment switch for all currencies. When it is set to `1`, automatic repayment applies to all currently borrowable currencies and to currencies that become borrowable later. For example, if BTC, ETH, and EOS are borrowable when the switch is enabled, a newly added borrowable currency such as PEPE is automatically included without another API request.\n2. If `currency` is passed, `autoRepayMode` sets automatic repayment for that currency only. This single-currency behavior is unchanged.\n3. If `autoRepayMode` of a currency is set to 1, the system will automatically make repayments without asset conversion to that currency at 0 and 30 minutes every hour.\n4. The amount of repayments without asset conversion is the minimum of available spot balance in that currency and liability of that currency.\n5. If you missed the automatic repayment batches for 0 and 30 minutes every hour, you can manually make the repayment via the API. Please refer to [Manual Repay Without Asset Conversion](../account/no-convert-repay)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "27aa07e7df1be5787f5d887e066304227389eb6844561a768f1647002cf35378",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.set-leverage",
+   "title": "Set Leverage",
+   "sidebar_label": "Set Leverage",
+   "source_file": "docs/v5/spot-margin-uta/set-leverage.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/set-leverage",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/spot-margin-trade/set-leverage"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "leverage",
+       "**true**",
+       "string",
+       "Leverage. [`2`, `10`]."
+      ],
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/spot-margin-trade/set-leverage HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672299806626\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"leverage\": \"4\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1672710944282\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "Your account needs to activate spot margin first; i.e., you must have finished the quiz on web / app. \nThe updated leverage must be less than or equal to the maximum leverage of the currency"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b1fcf7b4d4adf21134fcb9fdfa97f206940bbc47f63b8121e0b959b913d8a69d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.set-trade-auto-repay",
+   "title": "Set Trade Auto Repay",
+   "sidebar_label": "Set Trade Auto Repay",
+   "source_file": "docs/v5/spot-margin-uta/set-trade-auto-repay.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/set-trade-auto-repay",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/spot-margin-trade/set-trade-auto-repay"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "autoRepay",
+       "**true**",
+       "string",
+       "`1`: enable trade auto repayment; `0`: disable trade auto repayment."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "autoRepay",
+       "string",
+       "Saved switch state. `1`: enabled; `0`: disabled."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/spot-margin-trade/set-trade-auto-repay HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1792117143000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"autoRepay\": \"1\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"autoRepay\": \"1\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1792117143000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Trade auto repayment runs only in Cross and Portfolio margin modes. An Isolated margin account can save this setting, but no trade auto repayment runs while it remains in Isolated mode. This setting is separate from scheduled automatic repayment configured through [Set Auto Repay Mode](set-auto-repay-mode)."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "f51d3898e2b4031e9aa153e4a1aee9061880395a6866ed8c81f2bcc54c8edc0e",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.status",
+   "title": "Get Status And Leverage",
+   "sidebar_label": "Get Status And Leverage",
+   "source_file": "docs/v5/spot-margin-uta/status.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/status",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/state"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "spotLeverage",
+       "string",
+       "Spot margin leverage. Returns `\"\"` if the margin trade is turned off"
+      ],
+      [
+       "spotMarginMode",
+       "string",
+       "Spot margin status. `1`: on, `0`: off"
+      ],
+      [
+       "effectiveLeverage",
+       "string",
+       "actual leverage ratio. Precision retains 2 decimal places, truncate downwards"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/state HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1692696840996\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"spotLeverage\": \"10\",\n        \"spotMarginMode\": \"1\",\n        \"effectiveLeverage\": \"1\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1692696841231\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "20cc14eda599ca1622399eb3a753161f7bd7972a52f970214750948685bcb276",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.switch-mode",
+   "title": "Toggle Margin Trade",
+   "sidebar_label": "Toggle Margin Trade",
+   "source_file": "docs/v5/spot-margin-uta/switch-mode.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/switch-mode",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/spot-margin-trade/switch-mode"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "spotMarginMode",
+       "**true**",
+       "string",
+       "`1`: on, `0`: off"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "spotMarginMode",
+       "string",
+       "Spot margin status. `1`: on, `0`: off"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/spot-margin-trade/switch-mode HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672297794480\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"spotMarginMode\": \"0\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"spotMarginMode\": \"0\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672297795542\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "Your account needs to activate spot margin first; i.e., you must have finished the quiz on web / app."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d296716d5a428e4f481c16cf678911374ac8151be27da40d10de47c484292d18",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.tier-collateral-ratio",
+   "title": "Get Tiered Collateral Ratio",
+   "sidebar_label": "Get Tiered Collateral Ratio",
+   "source_file": "docs/v5/spot-margin-uta/tier-collateral-ratio.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/tier-collateral-ratio",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/collateral"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> collateralRatioList",
+       "array",
+       "Object"
+      ],
+      [
+       ">> maxQty",
+       "string",
+       "Upper limit(in coin) of the tiered range, `\"\"` means positive infinity"
+      ],
+      [
+       ">> minQty",
+       "string",
+       "lower limit(in coin) of the tiered range"
+      ],
+      [
+       ">> collateralRatio",
+       "string",
+       "Collateral ratio"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/collateral?currency=BTC HTTP/1.1\nHost: api-testnet.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"currency\": \"BTC\",\n                \"collateralRatioList\": [\n                    {\n                        \"minQty\": \"0\",\n                        \"maxQty\": \"1000000\",\n                        \"collateralRatio\": \"0.85\"\n                    },\n                    {\n                        \"minQty\": \"1000000\",\n                        \"maxQty\": \"\",\n                        \"collateralRatio\": \"0\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"retExtInfo\": \"{}\",\n    \"time\": 1739848984945\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Does not need authentication."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "9bf6bdf847e9c20c2c5c461f979ba63c98185cf8f7e473aff81e1f9b90bdb280",
+   "role": "contract"
+  },
+  {
+   "id": "v5.spot-margin-uta.vip-margin",
+   "title": "Get VIP Margin Data",
+   "sidebar_label": "Get VIP Margin Data",
+   "source_file": "docs/v5/spot-margin-uta/vip-margin.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/spot-margin-uta/vip-margin",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/spot-margin-trade/data"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[vipLevel](../enum#viplevel)",
+       "false",
+       "string",
+       "VIP level"
+      ],
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "vipCoinList",
+       "array",
+       "Object"
+      ],
+      [
+       "> list",
+       "array",
+       "Object"
+      ],
+      [
+       ">> borrowable",
+       "boolean",
+       "Whether it is allowed to be borrowed"
+      ],
+      [
+       ">> collateralRatio",
+       "string",
+       "Due to the new Tiered Collateral value logic, this field will no longer be accurate starting on February 19, 2025. Please refer to [Get Tiered Collateral Ratio](tier-collateral-ratio#)"
+      ],
+      [
+       ">> currency",
+       "string",
+       "Coin name"
+      ],
+      [
+       ">> hourlyBorrowRate",
+       "string",
+       "Borrow interest rate per hour"
+      ],
+      [
+       ">> liquidationOrder",
+       "string",
+       "Liquidation order"
+      ],
+      [
+       ">> marginCollateral",
+       "boolean",
+       "Whether it can be used as a margin collateral currency"
+      ],
+      [
+       ">> maxBorrowingAmount",
+       "string",
+       "Max borrow amount"
+      ],
+      [
+       "> vipLevel",
+       "string",
+       "VIP level"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/spot-margin-trade/data?vipLevel=No VIP&currency=BTC HTTP/1.1\nHost: api-testnet.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"vipCoinList\": [\n            {\n                \"list\": [\n                    {\n                        \"borrowable\": true,\n                        \"collateralRatio\": \"0.95\",\n                        \"currency\": \"BTC\",\n                        \"hourlyBorrowRate\": \"0.0000015021220000\",\n                        \"liquidationOrder\": \"11\",\n                        \"marginCollateral\": true,\n                        \"maxBorrowingAmount\": \"3\"\n                    }\n                ],\n                \"vipLevel\": \"No VIP\"\n            }\n        ]\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Does not need authentication."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "151d56e17749f8f33f2f39ef739d4da09e6c472dd275270170b1974bbe59902a",
+   "role": "contract"
+  }
+ ]
+}

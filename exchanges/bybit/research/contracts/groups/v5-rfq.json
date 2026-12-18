@@ -1,0 +1,3431 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/rfq",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.rfq.basic-workflow",
+   "title": "Basic Workflow",
+   "sidebar_label": "Basic Workflow",
+   "source_file": "docs/v5/rfq/basic-workflow.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/basic-workflow",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [],
+   "gaps": [],
+   "sha256": "73e46d24c18832936887240bd0dd7170e10fb6120b3a12e99b3e6b2fd1bc9259",
+   "role": "reference"
+  },
+  {
+   "id": "v5.rfq.trade.accept-other-quote",
+   "title": "Accept non-LP Quote",
+   "sidebar_label": "Accept non-LP Quote",
+   "source_file": "docs/v5/rfq/trade/accept-other-quote.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/accept-other-quote",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/rfq/accept-other-quote"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "**true**",
+       "string",
+       "Inquiry ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "object"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/rfq/accept-other-quote HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1744083949347\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 115\n\n{\n  \"rfqId\":\"1754364447601610516653123084412812\", \n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"rfqId\": \"1754364447601610516653123084412812\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1757405933132\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Accepts non-LP quotes."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "20960d0814679154b9cb636cc1e8b07b775e3d8a97a59353068431f971daf068",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.cancel-all-quotes",
+   "title": "Cancel All Quotes",
+   "sidebar_label": "Cancel All Quotes",
+   "source_file": "docs/v5/rfq/trade/cancel-all-quotes.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/cancel-all-quotes",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/rfq/cancel-all-quotes"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "Object"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "> quoteId",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "> quoteLinkId",
+       "string",
+       "Custom quote ID"
+      ],
+      [
+       "> code",
+       "string",
+       "Whether or not cancellation was a success, `0`: success"
+      ],
+      [
+       "> msg",
+       "string",
+       "Cancellation failure reason"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/rfq/cancel-all-quotes HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1744083949347\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 115"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": [\n        {\n            \"rfqId\": \"175740723913299909861293671607573\",\n            \"quoteLinkId\": \"\",\n            \"quoteId\": \"1757407497684679708210572531298710\",\n            \"code\": 0,\n            \"msg\": \"\"\n        }\n    ],\n    \"retExtInfo\": {},\n    \"time\": 1757407503982\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "2f2a61c5782139d34d75aea4b6350c0a7a9b7fb1ff0fa3a2864c2f39ac9c24b4",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.cancel-all-rfq",
+   "title": "Cancel All RFQs",
+   "sidebar_label": "Cancel All RFQs",
+   "source_file": "docs/v5/rfq/trade/cancel-all-rfq.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/cancel-all-rfq",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/rfq/cancel-all-rfq"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array of objects"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "> rfqLinkId",
+       "string",
+       "Custom inquiry ID"
+      ],
+      [
+       "> code",
+       "string",
+       "Whether or not the cancellations were a success, `0`: success"
+      ],
+      [
+       "> msg",
+       "string",
+       "Cancellation failure reason"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/rfq/cancel-all-rfq HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1744083949347\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 115"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": [\n        {\n            \"rfqId\": \"175766967076315412093641573648082\",\n            \"rfqLinkId\": \"\",\n            \"code\": 0,\n            \"msg\": \"\"\n        }\n    ],\n    \"retExtInfo\": {},\n    \"time\": 1757669676581\n}\n"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Inquirer cancels order: Cancel the inquiry, all its corresponding quotes becoming invalid\n- Quoter cancels the order: The inquiry is not affected, but the quote becomes invalid"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a04768fe556481eb727935cd6bedf0e03b71f9f518332fd8e697d797da22d6b4",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.cancel-quote",
+   "title": "Cancel Quote",
+   "sidebar_label": "Cancel Quote",
+   "source_file": "docs/v5/rfq/trade/cancel-quote.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/cancel-quote",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/rfq/cancel-quote"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "quoteId",
+       "*false*",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "rfqId",
+       "*false*",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "quoteLinkId",
+       "*false*",
+       "string",
+       "Custom quote ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "object"
+      ],
+      [
+       "rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "quoteId",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "quoteLinkId",
+       "string",
+       "Custom quote ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/rfq/cancel-quote HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1744083949347\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 115\n\n{\n    \"quoteId\":\"1754364447601610516653123084412812\"  \n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"rfqId\": \"175740723913299909861293671607573\",\n        \"quoteId\": \"1757407443083427576602342578477746\",\n        \"quoteLinkId\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1757407457635\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- You must pass one of the following params: quoteId, rfqId, and quoteLinkId.\n- If quoteId, rfqId, and quoteLinkId are all passed, they are read in this priority: quoteId > quoteLinkId > rfqId."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "010a67c6078ef850d2f5cbd63a91ebd3c8cbd25d9458ea4cf00622d43c297a3b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.cancel-rfq",
+   "title": "Cancel RFQ",
+   "sidebar_label": "Cancel RFQ",
+   "source_file": "docs/v5/rfq/trade/cancel-rfq.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/cancel-rfq",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/rfq/cancel-rfq"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "*false*",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "rfqLinkId",
+       "*false*",
+       "string",
+       "Custom inquiry ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "rfqLinkId",
+       "string",
+       "Custom inquiry ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/rfq/cancel-rfq HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1744083949347\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 115\n\n{\n    \"rfqId\": \"1756871488168105512459181956436945\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"rfqId\": \"1756871488168105512459181956436945\",\n        \"rfqLinkId\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756871494507\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- You must pass either rfqId or rfqLinkId.\n- If both rfqId and rfqLinkId are passed, only rfqId is considered."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a27bde8cd3272a7be739ddeaeef5fcc3bbfbef3c5ee3e3324723666b5ab66a71",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.create-quote",
+   "title": "Create Quote",
+   "sidebar_label": "Create Quote",
+   "source_file": "docs/v5/rfq/trade/create-quote.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/create-quote",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/rfq/create-quote"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "**true**",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "quoteLinkId",
+       "false",
+       "string",
+       "Custom quote ID: <ul><li>The length should be between 1-32 bits </li> <li>Combination of letters (case sensitive) and numbers</li> <li>An rfqLinkId expires after three months – after which it can be reused</li><li>Open orders must have a unique ID whereas orders that have reached a final/terminated status do not have to be unique. </li></ul>"
+      ],
+      [
+       "anonymous",
+       "false",
+       "boolean",
+       "Whether or not it is anonymous quote. The default value is `false`. When it is `true` the identity of the quoting party will not be revealed even after the transaction is concluded."
+      ],
+      [
+       "expireIn",
+       "false",
+       "integer",
+       "Duration of the quote (in secs). [`10`, `120`]. Default: `60`"
+      ],
+      [
+       "quoteBuyList",
+       "false",
+       "array of objects",
+       "Quote direction <ul><li>In the `Buy` direction, for the maker (the quoting party), the execution direction is the same as the direction of the legs</li><li>For the taker (the inquiring party) it is opposite direction</li></ul>"
+      ],
+      [
+       "> category",
+       "**true**",
+       "string",
+       "Product type: Unified account:  `spot`, `linear`,`option`"
+      ],
+      [
+       "> symbol",
+       "**true**",
+       "string",
+       "Name of the trading contract"
+      ],
+      [
+       "> price",
+       "**true**",
+       "string",
+       "Quote price"
+      ],
+      [
+       "quoteSellList",
+       "false",
+       "array of objects",
+       "Ask direction <ul><li>In the `Sell` direction, for the maker (the quoting party), the execution direction is opposite to the direction of the legs</li><li>For the taker (the inquiring party) it is the same direction</li></ul>"
+      ],
+      [
+       "> category",
+       "**true**",
+       "string",
+       "Product type: Unified account:  `spot`, `linear`,`option`"
+      ],
+      [
+       "> symbol",
+       "**true**",
+       "string",
+       "Name of the trading contract"
+      ],
+      [
+       "> price",
+       "**true**",
+       "string",
+       "Quote price"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "object"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "> quoteId",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "> quoteLinkId",
+       "string",
+       "Custom quote ID"
+      ],
+      [
+       "> expiresAt",
+       "string",
+       "The quote's expiration time (ms)"
+      ],
+      [
+       "> deskCode",
+       "string",
+       "Quoter's unique identification code"
+      ],
+      [
+       "> status",
+       "string",
+       "Status of quotation: `Active` `Canceled` `Filled` `Expired` `Failed`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/rfq/create-quote HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1744083949347\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 115\n\n{\n  \"rfqId\":\"1754364447601610516653123084412812\", \n  \"quoteBuyList\": [\n        {\n            \"category\": \"linear\",\n            \"symbol\": \"BTCUSDT\",\n            \"price\": \"106000\"\n        }\n    ],\n    \"quoteSellList\":[\n        {\n            \"category\": \"linear\",\n            \"symbol\": \"BTCUSDT\",\n            \"price\": \"126500\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"rfqId\": \"175740578143743543930777169307022\",\n        \"quoteId\": \"1757405933130044334361923221559805\",\n        \"quoteLinkId\": \"\",\n        \"expiresAt\": \"1757405993126\",\n        \"deskCode\": \"test0904\",\n        \"status\": \"Active\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1757405933132\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Only support UTA2.0 accounts\n- Cannot quote for your own inquiry\n- One request reports in two directions\n- You must pass at least one quoteBuyList and quoteSellList\n- If you would like to quote a spot quote, please ensure the corresponding collateral asset is enabled using [Set Collateral Coin](/docs/v5/account/set-collateral#) or [Batch Set Collateral Coin](/docs/v5/account/batch-set-collateral#)\n- Quoting the hedge leg is optional. To include a hedge leg quote, add it to `quoteBuyList` or `quoteSellList`. If the RFQ already carries a `price` for the hedge leg, omitting the price when quoting the hedge leg will fall back to the price specified in the RFQ"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "2b004a4d94303ff4bedbed1f3390383eba685e763acf42bd64e765212d879ba6",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.create-rfq",
+   "title": "Create RFQ",
+   "sidebar_label": "Create RFQ",
+   "source_file": "docs/v5/rfq/trade/create-rfq.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/create-rfq",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/rfq/create-rfq"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "counterparties",
+       "**true**",
+       "array",
+       "Spread combination symbol name"
+      ],
+      [
+       "rfqLinkId",
+       "false",
+       "string",
+       "Custom RFQ ID<ul><li>The length should be between 1-32 bits </li> <li>Combination of letters (case sensitive) and numbers</li> <li>An rfqLinkId expires after three months – after which it can be reused</li><li>Open orders must have a unique ID whereas orders that have reached a final/terminated status do not have to be unique. </li></ul>"
+      ],
+      [
+       "anonymous",
+       "false",
+       "boolean",
+       "Whether or not it is anonymous inquiry. The default value is `false`. When it is `true` the identity of the inquiring party will not be revealed even after the transaction is concluded. When `anonymous` is `true`, the `deskCode` field returned by [Get RFQ](/docs/v5/rfq/trade/rfq-list) will be an empty string"
+      ],
+      [
+       "strategyType",
+       "false",
+       "string",
+       "Strategy type, if it is a custom inquiry, strategyType is `custom`, if it is a product combination provided by the system, it is the combination type; the default is `custom`; non-custom combinations have rate optimization, currently 50%; the transaction rate between LPs is currently 30%"
+      ],
+      [
+       "list",
+       "**true**",
+       "array of objects",
+       "Combination transaction list <ul><li>Use <a href=\"/docs/v5/rfq/trade/rfq-config\">Get RFQ Configuration</a> to confirm the maximum length of the combination (`maxLegs`)</li><li>The base coin and settle coin of all combinations must be the same</li><li>Symbols under the same category must be unique</li></ul>"
+      ],
+      [
+       "> category",
+       "**true**",
+       "string",
+       "Product type: Unified account:  `spot`, `linear`,`option`"
+      ],
+      [
+       "> symbol",
+       "**true**",
+       "string",
+       "Name of the transaction contract. No inquiries are allowed in the last 30 minutes before contract settlement"
+      ],
+      [
+       "> side",
+       "**true**",
+       "string",
+       "Inquiry transaction direction: `Buy` , `Sell`"
+      ],
+      [
+       "> qty",
+       "**true**",
+       "string",
+       "If the number of transactions exceeds the position size, the position will then open in the reverse direction"
+      ],
+      [
+       "hedge",
+       "false",
+       "array of objects",
+       "Delta Hedge leg object (single object, not an array). The entire `hedge` object is optional; if omitted, this RFQ has no hedge leg"
+      ],
+      [
+       "> category",
+       "**true**",
+       "string",
+       "Product type. Only `linear` is supported initially (perpetual / linear delivery futures)"
+      ],
+      [
+       "> symbol",
+       "**true**",
+       "string",
+       "Hedge contract name, e.g. `BTCUSDT` (perpetual) or `BTC-27JUN25` (linear delivery futures). The underlying asset must match the main strategy legs (`list`). Cross-asset hedging is not supported"
+      ],
+      [
+       "> side",
+       "**true**",
+       "string",
+       "Inquiry transaction direction: `Buy`, `Sell`"
+      ],
+      [
+       "> qty",
+       "**true**",
+       "string",
+       "Trade quantity. If it exceeds the position size, the position will open in the reverse direction"
+      ],
+      [
+       "> price",
+       "false",
+       "string",
+       "Taker's desired Delta Hedge execution price, passed to the market maker for reference only. The maker may override this price in `create-quote`. Price validation reuses the existing derivatives limit-price logic; out-of-range values are automatically corrected"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Order ID"
+      ],
+      [
+       "list",
+       "array of objects"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "> rfqLinkId",
+       "string",
+       "Custom inquiry ID"
+      ],
+      [
+       "> status",
+       "string",
+       "Status of the RFQ: `Active` `Canceled` `Filled` `Expired` `Failed`"
+      ],
+      [
+       "> expiresAt",
+       "string",
+       "The inquiry's expiration time (ms)"
+      ],
+      [
+       "> deskCode",
+       "string",
+       "Inquiring party's unique identification code"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/rfq/create-rfq HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1744083949347\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 115\n\n{\n    \"counterparties\": [\"SPMAKERTEST\"],\n    \"rfqLinkId\": \"V2-Integration-Test-RFQ\",\n    \"anonymous\": false,\n    \"strategyType\": \"custom\",\n    \"list\": [\n        {\n            \"category\": \"option\",\n            \"symbol\": \"BTC-25JUL25-100000-C\",\n            \"side\": \"Buy\",\n            \"qty\": \"100\"\n        }\n    ],\n    \"hedge\": [\n        {\n            \"category\": \"linear\",\n            \"symbol\": \"BTCUSDT\",\n            \"side\": \"Sell\",\n            \"qty\": \"46\",\n            \"price\": \"121500.0\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"rfqId\": \"17526315514105706281\",\n        \"rfqLinkId\": \"rfq00993\",\n        \"status\": \"Active\",\n        \"expiresAt\": \"1752632151414\",\n        \"deskCode\": \"LP2\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752631551419\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Only supports UTA2.0 accounts\n- Only supports full position and combined margin mode\n- Not supported by demo users\n- Cannot choose oneself as the bidder"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a91a58eb658bd3830ba7d7c7c6a5d2d74f3b882c660a724e1704f3b0bfbaffa7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.execute-quote",
+   "title": "Execute Quote",
+   "sidebar_label": "Execute Quote",
+   "source_file": "docs/v5/rfq/trade/execute-quote.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/execute-quote",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/rfq/execute-quote"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "**true**",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "quoteId",
+       "**true**",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "quoteSide",
+       "**true**",
+       "string",
+       "The direction of the quote is `Buy` or `Sell` . When the direction of the quote is `Buy` , for the maker, the execution direction is the same as the direction in legs, and for the taker, it is opposite. Conversely, the same applies"
+      ],
+      [
+       "isHedge",
+       "false",
+       "boolean",
+       "Whether to simultaneously execute the hedge leg in the RFQ. The execution direction is determined by `quoteSide`. Default: `false`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "object"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       ">rfqLinkId",
+       "string"
+      ],
+      [
+       "> quoteId",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "> status",
+       "string",
+       "Order status: <ul><li>`PendingFill`: Order has been sent to the matching engine but not yet filled.</li><li>`Failed`: Order failed</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/rfq/execute-quote HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1744083949347\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 115\n\n {\n  \"rfqId\":\"1754364447601610516653123084412812\",\n  \"quoteId\": \"111\",\n  \"quoteSide\":\"Buy\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"rfqId\": \"175740700350925204128457980089654\",\n        \"rfqLinkId\": \"\",\n        \"quoteId\": \"1757407015586174663206671159484665\",\n        \"status\": \"PendingFill\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1757407058177\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "This endpoint is asynchronous. You must check the Get Trade History endpoint or listen to the Execution WebSocket topic to confirm if the execution was successful."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "c80065ac119cac68f1d34b61b2d46f36196e5166bc3cb3ab18040f382e017fd5",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.public-trades",
+   "title": "Get Public Trades",
+   "sidebar_label": "Get Public Trades",
+   "source_file": "docs/v5/rfq/trade/public-trades.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/public-trades",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/rfq/public-trades"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The timestamp (ms), `startTime` and `endTime` of the order transaction are 30 days"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The closing timestamp (ms), `startTime` and `endTime` of the order are 30 days"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Return the number of items. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "Object"
+      ],
+      [
+       "> cursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "> list",
+       "array",
+       "An array of RFQs"
+      ],
+      [
+       ">> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       ">> strategyType",
+       "string",
+       "Policy type"
+      ],
+      [
+       ">> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       ">> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       ">> legs",
+       "array of objects",
+       "Combination transaction"
+      ],
+      [
+       ">>> category",
+       "string",
+       "category. Valid values include: `linear`, `option` and `spot`"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>> side",
+       "string",
+       "Direction, valid values are `Buy` and `Sell`"
+      ],
+      [
+       ">>> price",
+       "string",
+       "Execution price"
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Number of executions"
+      ],
+      [
+       ">>> markPrice",
+       "string",
+       "The futures markPrice at the time of transaction, the spot is indexPrice, and the option is the markPrice of the underlying Price."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/rfq/public-trades HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1676430842094\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"cursor\": \"page_token%3D14912%26last_time%3D1756826273947000000%26\",\n        \"list\": [\n            {\n                \"rfqId\": \"1756892210565322771637442724834278\",\n                \"strategyType\": \"custom\",\n                \"legs\": [\n                    {\n                        \"category\": \"spot\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"side\": \"Sell\",\n                        \"price\": \"100000\",\n                        \"qty\": \"0.5\",\n                        \"markPrice\": \"110320\"\n                    }\n                ],\n                \"createdAt\": \"1756892210567\",\n                \"updatedAt\": \"1756892215712\"\n            },\n            {\n                \"rfqId\": \"1756891080435210075162963643082323\",\n                \"strategyType\": \"custom\",\n                \"legs\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"side\": \"Buy\",\n                        \"price\": \"143843.9\",\n                        \"qty\": \"0.01\",\n                        \"markPrice\": \"143843\"\n                    }\n                ],\n                \"createdAt\": \"1756891080437\",\n                \"updatedAt\": \"1756891081550\"\n            },\n            {\n                \"rfqId\": \"1756826272870633375460463539530377\",\n                \"strategyType\": \"custom\",\n                \"legs\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"side\": \"Buy\",\n                        \"price\": \"107600.9\",\n                        \"qty\": \"1\",\n                        \"markPrice\": \"108481.73\"\n                    }\n                ],\n                \"createdAt\": \"1756826272871\",\n                \"updatedAt\": \"1756826273947\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756892357602\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "ced9fac920f21657d5cc2f18d39f018142b79312815209e11d29fdf3c73217b9",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.quote-list",
+   "title": "Get Quotes",
+   "sidebar_label": "Get Quotes",
+   "source_file": "docs/v5/rfq/trade/quote-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/quote-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/rfq/quote-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "*false*",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "quoteId",
+       "*false*",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "quoteLinkId",
+       "*false*",
+       "string",
+       "Custom quote ID. If traderType is `request` this field is invalid"
+      ],
+      [
+       "traderType",
+       "false",
+       "string",
+       "Trader type, `quote` , `request`. Default: `quote`"
+      ],
+      [
+       "status",
+       "false",
+       "string",
+       "Status of the RFQ: `Active` `Canceled` `PendingFill` `Filled` `Expired` `Failed`"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Return the number of items. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "Object"
+      ],
+      [
+       "> cursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "> list",
+       "array",
+       "An array of quotes"
+      ],
+      [
+       ">> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       ">> rfqLinkId",
+       "string",
+       "Custom RFQ ID. Not publicly disclosed."
+      ],
+      [
+       ">> quoteId",
+       "string",
+       "Quote ID"
+      ],
+      [
+       ">> quoteLinkId",
+       "string",
+       "Custom quote ID. Not publicly disclosed."
+      ],
+      [
+       ">> expiresAt",
+       "string",
+       "The quote's expiration time (ms)"
+      ],
+      [
+       ">> deskCode",
+       "string",
+       "The unique identification code of the inquiring party, which is not visible when anonymous was set to `true` when the quote was created"
+      ],
+      [
+       ">> anonymous",
+       "boolean",
+       "Whether the RFQ is anonymous"
+      ],
+      [
+       ">> status",
+       "string",
+       "Status of the RFQ: `Active` `PendingFill` `Canceled` `Filled` `Expired` `Failed`"
+      ],
+      [
+       ">> execQuoteSide",
+       "string",
+       "Execute the quote direction, `Buy` or `Sell` . When the quote direction is `Buy` , for maker, the execution direction is the same as the direction in legs, and opposite for taker. Conversely, the same applies"
+      ],
+      [
+       ">> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       ">> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       ">> quoteBuyList",
+       "array of objects",
+       "Quote `Buy` Direction"
+      ],
+      [
+       ">>> category",
+       "string",
+       "Product type: `spot`,`linear`,`option`"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>> price",
+       "string",
+       "Order price in the quote currency of the instrument."
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Order quantity of the instrument."
+      ],
+      [
+       ">>> isHedge",
+       "boolean",
+       "Whether this leg is a hedge leg"
+      ],
+      [
+       ">> quoteSellList",
+       "array of objects",
+       "Quote `Sell` Direction"
+      ],
+      [
+       ">>> category",
+       "string",
+       "Product type: `spot`,`linear`,`option`"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>> price",
+       "string",
+       "Order price in the quote currency of the instrument."
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Order quantity of the instrument."
+      ],
+      [
+       ">>> isHedge",
+       "boolean",
+       "Whether this leg is a hedge leg"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/rfq/quote-list HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1676430842094\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"cursor\": \"\",\n        \"list\": [\n            {\n                \"rfqLinkId\": \"\",\n                \"rfqId\": \"175740578143743543930777169307022\",\n                \"quoteId\": \"1757405933130044334361923221559805\",\n                \"quoteLinkId\": \"\",\n                \"expiresAt\": \"1757405993126\",\n                \"status\": \"Expired\",\n                \"deskCode\": \"test0904\",\n                \"anonymous\": false,\n                \"execQuoteSide\": \"\",\n                \"quoteBuyList\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"price\": \"113790\",\n                        \"qty\": \"0.5\",\n                        \"isHedge\": false\n                    }\n                ],\n                \"quoteSellList\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"price\": \"110500\",\n                        \"qty\": \"0.5\",\n                        \"isHedge\": false\n                    }\n                ],\n                \"createdAt\": \"1757405933126\",\n                \"updatedAt\": \"1757405999156\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1757406548275\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Obtain historical quotes. This data is not real-time. Please see Get RFQs (real-time).\n- If both quoteId and quoteLinkId are passed, only both is considered.\n- If both rfqId and rfqLinkId are passed, only rfqId is considered.\n- Sorted in descending order by createdAt."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "101c8d3070b00126a059e93e04e58ec358394ca1658597c57651bdf0b7805525",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.quote-realtime",
+   "title": "Get Quotes (real-time)",
+   "sidebar_label": "Get Quotes (real-time)",
+   "source_file": "docs/v5/rfq/trade/quote-realtime.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/quote-realtime",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/rfq/quote-realtime"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "false",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "quoteId",
+       "false",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "quoteLinkId",
+       "false",
+       "string",
+       "Quote custom ID, traderType is `request` , this field is invalid"
+      ],
+      [
+       "traderType",
+       "false",
+       "string",
+       "Trader type, `quote` , `request`. Default: `quote`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "An array of quotes"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "> rfqLinkId",
+       "string",
+       "Custom RFQ ID. Not publicly disclosed."
+      ],
+      [
+       "> quoteId",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "> quoteLinkId",
+       "string",
+       "Custom quote ID. Not publicly disclosed."
+      ],
+      [
+       "> expiresAt",
+       "string",
+       "The quote's expiration time (ms)"
+      ],
+      [
+       "> deskCode",
+       "string",
+       "The unique identification code of the inquiring party, which is not visible when anonymous was set to `true` when the RFQ was created"
+      ],
+      [
+       "> anonymous",
+       "boolean",
+       "Whether the RFQ is anonymous"
+      ],
+      [
+       ">> status",
+       "string",
+       "Status of the RFQ: `Active` `PendingFill` `Canceled` `Filled` `Expired` `Failed`"
+      ],
+      [
+       ">> execQuoteSide",
+       "string",
+       "Execute the quote direction, `Buy` or `Sell` . When the quote direction is `Buy` , for maker, the execution direction is the same as the direction in legs, and opposite for taker. Conversely, the same applies"
+      ],
+      [
+       ">> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       ">> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       ">> quoteBuyList",
+       "array of objects",
+       "Quote `Buy` Direction"
+      ],
+      [
+       ">>> category",
+       "string",
+       "Product type: `spot`,`linear`,`option`"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>> price",
+       "string",
+       "Quote price"
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Order quantity of the instrument."
+      ],
+      [
+       ">>> isHedge",
+       "boolean",
+       "Whether this leg is a hedge leg"
+      ],
+      [
+       ">> quoteSellList",
+       "array of objects",
+       "Quote `Sell` Direction"
+      ],
+      [
+       ">>> category",
+       "string",
+       "Product type: `spot`,`linear`,`option`"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>> price",
+       "string",
+       "Quote price"
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Order quantity of the instrument."
+      ],
+      [
+       ">>> isHedge",
+       "boolean",
+       "Whether this leg is a hedge leg"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/rfq/quote-realtime HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1676430842094\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"rfqLinkId\": \"\",\n                \"rfqId\": \"175740578143743543930777169307022\",\n                \"quoteId\": \"1757405933130044334361923221559805\",\n                \"quoteLinkId\": \"\",\n                \"expiresAt\": \"1757405993126\",\n                \"status\": \"Active\",\n                \"deskCode\": \"test0904\",\n                \"anonymous\": false,\n                \"execQuoteSide\": \"\",\n                \"quoteBuyList\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"price\": \"113790\",\n                        \"qty\": \"0.5\",\n                        \"isHedge\": false\n                    }\n                ],\n                \"quoteSellList\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"price\": \"110500\",\n                        \"qty\": \"0.5\",\n                        \"isHedge\": false\n                    }\n                ],\n                \"createdAt\": \"1757405933126\",\n                \"updatedAt\": \"1757405933126\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1757405978376\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Obtain quote information sent or received by users, query from rfq-egine, without delay\n- Pass both quoteId and quoteLinkId, with quoteId as the standard and priority: quoteId > quoteLinkId > rfqId\n- Sorted in descending order by createdAt.\n- Return all non-final quotes\n- During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "5661c245d32d63826673ec3ed5a4ee34dc33581d4d41378fff8a51a48d533370",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.rfq-config",
+   "title": "Get RFQ Configuration",
+   "sidebar_label": "Get RFQ Configuration",
+   "source_file": "docs/v5/rfq/trade/rfq-config.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/rfq-config",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/rfq/config"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Order ID"
+      ],
+      [
+       "list",
+       "Object"
+      ],
+      [
+       "> deskCode",
+       "string",
+       "Your deskCode, a unique identification code"
+      ],
+      [
+       "> maxLegs",
+       "integer",
+       "Maximum number of legs"
+      ],
+      [
+       "> maxLP",
+       "integer",
+       "The maximum number of LPs (liquidity providers) selected in the inquiry"
+      ],
+      [
+       "> maxActiveRfq",
+       "integer",
+       "The maximum number of unfinished inquiry orders allowed by a user"
+      ],
+      [
+       "> rfqExpireTime",
+       "integer",
+       "Inquiry expiration time (mins)"
+      ],
+      [
+       "> minLimitQtySpotOrder",
+       "integer",
+       "Spot minimum order quantity"
+      ],
+      [
+       ">minLimitQtyContractOrder",
+       "integer",
+       "Contract minimum order quantity"
+      ],
+      [
+       "> minLimitQtyOptionOrder",
+       "integer",
+       "Option minimum order"
+      ],
+      [
+       "> strategyTypes",
+       "array",
+       "Product strategy"
+      ],
+      [
+       ">> strategyName",
+       "string",
+       "Strategy name"
+      ],
+      [
+       "> counterparties",
+       "array",
+       "Information on the quoters who can participate in the transaction"
+      ],
+      [
+       ">> traderName",
+       "string",
+       "Name of the quoter"
+      ],
+      [
+       ">> deskCode",
+       "string",
+       "The unique identification code of the quoting party"
+      ],
+      [
+       ">> type",
+       "string",
+       "Quoter type. `LP` is an automated market maker connected via API, null means a normal quoting party"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/rfq/create-rfq HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1676430842094\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"deskCode\": \"1nu9d1\",\n        \"maxLegs\": 25,\n        \"maxLP\": 50,\n        \"rfqExpireTime\": 10,\n        \"maxActiveRfq\": 10,\n        \"minLimitQtySpotOrder\": 10,\n        \"minLimitQtyContractOrder\": 10,\n        \"minLimitQtyOptionOrder\": 1,\n        \"strategyTypes\": [\n            {\n                \"strategyName\": \"custom\"\n            },\n            {\n                \"strategyName\": \"FundingRate\"\n            },\n            {\n                \"strategyName\": \"CarryTrade\"\n            },\n            ...,\n        ],\n        \"counterparties\": [\n            {\n                \"traderName\": \"1zQkH0y7Y3acALM\",\n                \"deskCode\": \"gIMhjitYqE9WG5F\",\n                \"type\": \"LP\"\n            },\n            {\n                \"traderName\": \"Bernie LP\",\n                \"deskCode\": \"Bernie\",\n                \"type\": \"LP\"\n            },\n            ...,\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756870672013\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Query for information on the quoting party that can participate in your transaction, your own deskCode and other configuration information.\n* During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "206a3d152eac680c1cdcc02a0e620fc2372d9c4aa656b8cb995f57f10e1cb39f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.rfq-detail-list",
+   "title": "Get RFQ Details",
+   "sidebar_label": "Get RFQ Details",
+   "source_file": "docs/v5/rfq/trade/rfq-detail-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/rfq-detail-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/rfq/rfq-detail-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "false",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "rfqLinkId",
+       "false",
+       "string",
+       "Custom RFQ ID. Specifying rfqLinkId only queries data from the last 3 months"
+      ],
+      [
+       "status",
+       "false",
+       "string",
+       "Status of the RFQ: `Active` `PendingFill` `Canceled` `Filled` `Expired` `Failed`"
+      ],
+      [
+       "traderType",
+       "false",
+       "string",
+       "Trader type: `quote`, `request`. Default: `request` <ul><li>`request`: Inquiring party, queries RFQs sent by yourself</li><li>`quote`: Quoting party, queries RFQs received by yourself</li></ul>"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "Start time in milliseconds"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "End time in milliseconds"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Return the number of items. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "For page turning, use the returned cursor. Use the returned original data when signing, and URLEncode when sending the request"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "object"
+      ],
+      [
+       "> cursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "> list",
+       "array",
+       "An array of RFQs"
+      ],
+      [
+       ">> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       ">> rfqLinkId",
+       "string",
+       "Custom RFQ ID. Sensitive customer information, not publicly disclosed. Returns empty string for the quoting party"
+      ],
+      [
+       ">> counterparties",
+       "array of strings",
+       "List of quoting parties"
+      ],
+      [
+       ">> expiresAt",
+       "string",
+       "The inquiry's expiration time (ms)"
+      ],
+      [
+       ">> strategyType",
+       "string",
+       "Inquiry label"
+      ],
+      [
+       ">> status",
+       "string",
+       "Status of the RFQ: `Active` `PendingFill` `Canceled` `Filled` `Expired` `Failed`"
+      ],
+      [
+       ">> acceptOtherQuoteStatus",
+       "boolean",
+       "Whether to accept non-LP quotes. The default value is `false`. `false`: Default, do not accept non-LP quotes. `true`: Accept non-LP quotes"
+      ],
+      [
+       ">> execQuoteId",
+       "string",
+       "Returned for filled RFQs. The executed quote ID"
+      ],
+      [
+       ">> execQuoteSide",
+       "string",
+       "Returned for filled RFQs. The executed quote direction: `Buy` or `Sell`"
+      ],
+      [
+       ">> deskCode",
+       "string",
+       "The unique identification code of the inquiring party, not visible when `anonymous` is set to `true`"
+      ],
+      [
+       ">> anonymous",
+       "boolean",
+       "Whether the RFQ is anonymous"
+      ],
+      [
+       ">> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       ">> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       ">> legs",
+       "array of objects",
+       "Combination transaction"
+      ],
+      [
+       ">>> category",
+       "string",
+       "Category. Valid values include: `linear`, `option` and `spot`"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>> side",
+       "string",
+       "Inquiry direction. Valid values are `Buy` and `Sell`"
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Order quantity of the instrument"
+      ],
+      [
+       ">> hedge",
+       "array of objects",
+       "Delta Hedge leg object"
+      ],
+      [
+       ">>> category",
+       "string",
+       "Product type. Only `linear` is supported initially (perpetual / linear delivery futures)"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "Hedge contract name, e.g. `BTCUSDT` (perpetual) or `BTC-27JUN25` (linear delivery futures). The underlying asset must match the main strategy legs. Cross-asset hedging is not supported"
+      ],
+      [
+       ">>> side",
+       "string",
+       "Inquiry transaction direction: `Buy`, `Sell`"
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Trade quantity. If it exceeds the position size, the position will open in the reverse direction"
+      ],
+      [
+       ">>> price",
+       "string",
+       "Taker's desired Delta Hedge execution price, passed to the market maker for reference only. The maker may override this price in `create-quote`. Price validation reuses the existing derivatives limit-price logic; out-of-range values are automatically corrected"
+      ],
+      [
+       ">> quoteList",
+       "array of objects",
+       "List of active quotes. Only returned when `traderType` is `request`"
+      ],
+      [
+       ">>> quoteId",
+       "string",
+       "Quote ID"
+      ],
+      [
+       ">>> deskCode",
+       "string",
+       "The unique identification code of the quoting party, not visible when `anonymous` is set to `true`"
+      ],
+      [
+       ">>> anonymous",
+       "boolean",
+       "Whether the quote is anonymous"
+      ],
+      [
+       ">>> status",
+       "string",
+       "Status of the quote: `Active` `PendingFill` `Canceled` `Filled` `Expired` `Failed`"
+      ],
+      [
+       ">>> createdAt",
+       "string",
+       "Time (ms) when the quote is created in epoch, such as 1650380963"
+      ],
+      [
+       ">>> updatedAt",
+       "string",
+       "Time (ms) when the quote is updated in epoch, such as 1650380964"
+      ],
+      [
+       ">>> expiresAt",
+       "string",
+       "The quote's expiration time (ms)"
+      ],
+      [
+       ">>> quoteBuyList",
+       "array of objects",
+       "Quote `Buy` direction. Only returned when `traderType` is `request`"
+      ],
+      [
+       ">>>> category",
+       "string",
+       "Product type: `spot`, `linear`, `option`"
+      ],
+      [
+       ">>>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>>> price",
+       "string",
+       "Order price in the quote currency of the instrument"
+      ],
+      [
+       ">>>> qty",
+       "string",
+       "Order quantity of the instrument"
+      ],
+      [
+       ">>>> isHedge",
+       "boolean",
+       "Whether this leg is a hedge leg"
+      ],
+      [
+       ">>> quoteSellList",
+       "array of objects",
+       "Quote `Sell` direction. Only returned when `traderType` is `request`"
+      ],
+      [
+       ">>>> category",
+       "string",
+       "Product type: `spot`, `linear`, `option`"
+      ],
+      [
+       ">>>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>>> price",
+       "string",
+       "Order price in the quote currency of the instrument"
+      ],
+      [
+       ">>>> qty",
+       "string",
+       "Order quantity of the instrument"
+      ],
+      [
+       ">>>> isHedge",
+       "boolean",
+       "Whether this leg is a hedge leg"
+      ],
+      [
+       ">> tradeLegs",
+       "array of objects",
+       "Trade execution information. Only returns your own trade legs"
+      ],
+      [
+       ">>> category",
+       "string",
+       "Category. Valid values include: `linear`, `option` and `spot`"
+      ],
+      [
+       ">>> orderId",
+       "string",
+       "Bybit order ID"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>> side",
+       "string",
+       "Direction. Valid values are `Buy` and `Sell`"
+      ],
+      [
+       ">>> price",
+       "string",
+       "Execution price"
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Execution quantity"
+      ],
+      [
+       ">>> markPrice",
+       "string",
+       "Mark price at the time of execution. For spot: index price. For options: mark price of the underlying asset"
+      ],
+      [
+       ">>> execFee",
+       "string",
+       "The fee for taker or maker in the base currency paid to the Exchange executing the Block Trade"
+      ],
+      [
+       ">>> extraFees",
+       "string",
+       "Additional fees"
+      ],
+      [
+       ">>> execId",
+       "string",
+       "The unique exec (trade) ID from the exchange"
+      ],
+      [
+       ">>> resultCode",
+       "integer",
+       "The status code of this order. `0` means success"
+      ],
+      [
+       ">>> resultMessage",
+       "string",
+       "Error message for `resultCode`. Empty if `resultCode` is `0`"
+      ],
+      [
+       ">>> rejectParty",
+       "string",
+       "Empty if status is `Filled`. `Taker` or `Maker` if status is `Rejected`. `bybit` indicates an error on the Bybit side"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/rfq/rfq-detail-list HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1676430842094\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"cursor\": \"\",\n        \"list\": [\n            {\n                \"rfqId\": \"1756885055799241492396882271696580\",\n                \"rfqLinkId\": \"V2-Integration-Test-RFQ\",\n                \"counterparties\": [\"SPMAKERTEST\"],\n                \"expiresAt\": \"1756885655801\",\n                \"strategyType\": \"custom\",\n                \"status\": \"Filled\",\n                \"acceptOtherQuoteStatus\": false,\n                \"execQuoteId\": \"1757405933130044334361923221559805\",\n                \"execQuoteSide\": \"Buy\",\n                \"deskCode\": \"1nu9d1\",\n                \"anonymous\": false,\n                \"createdAt\": \"1756885055801\",\n                \"updatedAt\": \"1756885655802\",\n                \"legs\": [\n                    {\n                        \"category\": \"option\",\n                        \"symbol\": \"BTC-25JUL25-100000-C\",\n                        \"side\": \"Buy\",\n                        \"qty\": \"100\"\n                    }\n                ],\n                \"hedge\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"side\": \"Sell\",\n                        \"qty\": \"46\",\n                        \"price\": \"121500.0\"\n                    }\n                ],\n                \"quoteList\": [\n                    {\n                        \"quoteId\": \"1757405933130044334361923221559805\",\n                        \"deskCode\": \"SPMAKERTEST\",\n                        \"anonymous\": false,\n                        \"status\": \"Filled\",\n                        \"createdAt\": \"1757405933126\",\n                        \"updatedAt\": \"1757405999156\",\n                        \"expiresAt\": \"1757405993126\",\n                        \"quoteBuyList\": [\n                            {\n                                \"category\": \"option\",\n                                \"symbol\": \"BTC-25JUL25-100000-C\",\n                                \"price\": \"1250.5\",\n                                \"qty\": \"100\",\n                                \"isHedge\": false\n                            },\n                            {\n                                \"category\": \"linear\",\n                                \"symbol\": \"BTCUSDT\",\n                                \"price\": \"121500.0\",\n                                \"qty\": \"46\",\n                                \"isHedge\": true\n                            }\n                        ],\n                        \"quoteSellList\": []\n                    }\n                ],\n                \"tradeLegs\": [\n                    {\n                        \"category\": \"option\",\n                        \"orderId\": \"1234567890123456789\",\n                        \"symbol\": \"BTC-25JUL25-100000-C\",\n                        \"side\": \"Buy\",\n                        \"price\": \"1250.5\",\n                        \"qty\": \"100\",\n                        \"markPrice\": \"1248.0\",\n                        \"execFee\": \"0.5\",\n                        \"extraFees\": \"\",\n                        \"execId\": \"abcdef1234567890abcdef\",\n                        \"resultCode\": 0,\n                        \"resultMessage\": \"\",\n                        \"rejectParty\": \"\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756885352116\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Obtain historical RFQ information queried from the database. There may be a delay.\n- If both rfqId and rfqLinkId are passed, only rfqId is considered.\n- Sorted in descending order by createdAt."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "bb04637ec53ee1c3fe545e985ed987262391fa9a7edf03ec75d3219ba7bf1c25",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.rfq-list",
+   "title": "Get RFQs",
+   "sidebar_label": "Get RFQs",
+   "source_file": "docs/v5/rfq/trade/rfq-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/rfq-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/rfq/rfq-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "false**",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "rfqLinkId",
+       "false",
+       "string",
+       "Custom ID for RFQ; specify rfqLinkId to only check the last 3 months, traderType is quote, this field is invalid"
+      ],
+      [
+       "traderType",
+       "false",
+       "string",
+       "Trader type, `quote` , `request`. Default: `quote`"
+      ],
+      [
+       "status",
+       "false",
+       "string",
+       "Status of the RFQ: `Active` `Canceled` `Filled` `Expired` `Failed`"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Return the number of items. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Object"
+      ],
+      [
+       "> cursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "> list",
+       "array",
+       "An array of RFQs"
+      ],
+      [
+       ">> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       ">> rfqLinkId",
+       "string",
+       "Custom RFQ ID. Not publicly disclosed."
+      ],
+      [
+       ">> counterparties",
+       "array of srings",
+       "List of bidders"
+      ],
+      [
+       ">> expiresAt",
+       "string",
+       "The inquiry's expiration time (ms)"
+      ],
+      [
+       ">> strategyType",
+       "string",
+       "Inquiry label"
+      ],
+      [
+       ">> status",
+       "string",
+       "Status of the RFQ: `Active` `PendingFill` `Canceled` `Filled` `Expired` `Failed`"
+      ],
+      [
+       "> acceptOtherQuoteStatus",
+       "string",
+       "Whether to accept non-LP quotes. The default value is `false`: `false`: Default value, do not accept non-LP quotes. `true`: Accept non-LP quotes"
+      ],
+      [
+       ">> deskCode",
+       "string",
+       "The unique identification code of the inquiring party, which is not visible when anonymous was set to `true` when the RFQ was created"
+      ],
+      [
+       ">> anonymous",
+       "boolean",
+       "Whether the RFQ is anonymous"
+      ],
+      [
+       ">> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       ">> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       ">> legs",
+       "array of objects",
+       "Combination transaction"
+      ],
+      [
+       ">>> category",
+       "string",
+       "category. Valid values include: `linear`, `option` and `spot`"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>> side",
+       "string",
+       "Inquiry direction: Valid values are `Buy` and `Sell`."
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Order quantity of the instrument."
+      ],
+      [
+       ">> hedge",
+       "array of objects",
+       "Delta Hedge leg object"
+      ],
+      [
+       ">>> category",
+       "string",
+       "Product type. Unified account: `spot`, `linear`, `option`"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "Name of the trading contract"
+      ],
+      [
+       ">>> side",
+       "string",
+       "Inquiry transaction direction: `Buy`, `Sell`"
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Trade quantity. If it exceeds the position size, the position will open in the reverse direction"
+      ],
+      [
+       ">>> price",
+       "string",
+       "Taker's desired Delta Hedge execution price, passed to the market maker for reference only. The maker is not obligated to quote the hedge leg. If the taker sets this price and the hedge leg is ultimately executed, it will be filled at this price"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/rfq/rfq-list HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1676430842094\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"cursor\": \"\",\n        \"list\": [\n            {\n                \"rfqLinkId\": \"\",\n                \"rfqId\": \"1756885055799241492396882271696580\",\n                \"counterparties\": [\n                    \"hashwave2\"\n                ],\n                \"strategyType\": \"custom\",\n                \"expiresAt\": \"1756885655801\",\n                \"status\": \"Active\",\n                \"acceptOtherQuoteStatus\":\"false\",\n                \"deskCode\": \"1nu9d1\",\n                \"anonymous\": false,\n                \"createdAt\": \"1756885055801\",\n                \"updatedAt\": \"1756885055801\",\n                \"legs\": [\n                    {\n                        \"category\": \"option\",\n                        \"symbol\": \"BTC-25JUL25-100000-C\",\n                        \"side\": \"Buy\",\n                        \"qty\": \"100\"\n                    }\n                ],\n                \"hedge\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"side\": \"Sell\",\n                        \"qty\": \"46\",\n                        \"price\": \"121500.0\"\n                    }\n                ]\n            },\n            {\n                \"rfqLinkId\": \"\",\n                \"rfqId\": \"1756874158983736854420161904593980\",\n                \"counterparties\": [\n                    \"hashwave2\"\n                ],\n                \"strategyType\": \"custom\",\n                \"expiresAt\": \"1756874758985\",\n                \"status\": \"Expired\",\n                \"deskCode\": \"1nu9d1\",\n                \"createdAt\": \"1756874158985\",\n                \"updatedAt\": \"1756874764046\",\n                \"legs\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"side\": \"Buy\",\n                        \"qty\": \"1\"\n                    }\n                ]\n            },\n            {\n                \"rfqLinkId\": \"\",\n                \"rfqId\": \"1756871488168105512459181956436945\",\n                \"counterparties\": [\n                    \"hashwave2\"\n                ],\n                \"strategyType\": \"custom\",\n                \"expiresAt\": \"1756872088171\",\n                \"status\": \"Canceled\",\n                \"deskCode\": \"1nu9d1\",\n                \"createdAt\": \"1756871488171\",\n                \"updatedAt\": \"1756871494505\",\n                \"legs\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"side\": \"Buy\",\n                        \"qty\": \"1\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756885352116\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Obtain historical RFQs. This data is not real-time. Please see [Get RFQs (real-time)](/docs/v5/rfq/trade/rfq-realtime).\n- If both rfqId and rfqLinkId are passed, only rfqId is considered.\n- Sort in reverse order according to the creation time of rfq and return it."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "820ac45de513d6709d85d8f0fc0dc2ba988fc903b684edb665207d3d706ec901",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.rfq-realtime",
+   "title": "Get RFQs (real-time)",
+   "sidebar_label": "Get RFQs (real-time)",
+   "source_file": "docs/v5/rfq/trade/rfq-realtime.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/rfq-realtime",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/rfq/rfq-realtime"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "*false*",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "rfqLinkId",
+       "*false*",
+       "string",
+       "Custom inquiry ID, traderType is quote, this field is invalid"
+      ],
+      [
+       "traderType",
+       "false",
+       "string",
+       "Trader type, `quote` , `request`. Default: `quote`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "An array of RFQs"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "> rfqLinkId",
+       "string",
+       "Custom RFQ ID. Not publicly disclosed."
+      ],
+      [
+       ">counterparties",
+       "array of srings",
+       "List of bidders"
+      ],
+      [
+       "> expiresAt",
+       "string",
+       "The inquiry's expiration time (ms)"
+      ],
+      [
+       "> strategyType",
+       "string",
+       "Inquiry label"
+      ],
+      [
+       "> status",
+       "string",
+       "Status of the RFQ: `Active` `PendingFill` `Canceled` `Filled` `Expired` `Failed`"
+      ],
+      [
+       "> acceptOtherQuoteStatus",
+       "string",
+       "Whether to accept non-LP quotes. The default value is `false`: `false`: Default value, do not accept non-LP quotes. `true`: Accept non-LP quotes"
+      ],
+      [
+       "> deskCode",
+       "string",
+       "The unique identification code of the inquiring party, which is not visible when anonymous was set to `true` when the RFQ was created"
+      ],
+      [
+       "> anonymous",
+       "boolean",
+       "Whether the RFQ is anonymous"
+      ],
+      [
+       "> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       "> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       "> legs",
+       "array of objects",
+       "Combination transaction"
+      ],
+      [
+       ">> category",
+       "string",
+       "category. Valid values include: \"linear\", \"option\" and \"spot\""
+      ],
+      [
+       ">> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">> side",
+       "string",
+       "Inquiry direction: Valid values are `Buy` and `Sell` ."
+      ],
+      [
+       ">> qty",
+       "string",
+       "Order quantity of the instrument."
+      ],
+      [
+       "> hedge",
+       "array of objects",
+       "Delta Hedge leg object"
+      ],
+      [
+       ">> category",
+       "string",
+       "Product type. Unified account: `spot`, `linear`, `option`"
+      ],
+      [
+       ">> symbol",
+       "string",
+       "Name of the trading contract"
+      ],
+      [
+       ">> side",
+       "string",
+       "Inquiry transaction direction: `Buy`, `Sell`"
+      ],
+      [
+       ">> qty",
+       "string",
+       "Trade quantity. If it exceeds the position size, the position will open in the reverse direction"
+      ],
+      [
+       ">> price",
+       "string",
+       "Taker's desired Delta Hedge execution price, passed to the market maker for reference only. The maker is not obligated to quote the hedge leg. If the taker sets this price and the hedge leg is ultimately executed, it will be filled at this price"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/rfq/rfq-realtime HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1676430842094\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"rfqLinkId\": \"\",\n                \"rfqId\": \"1756885055799241492396882271696580\",\n                \"counterparties\": [\n                    \"hashwave2\"\n                ],\n                \"strategyType\": \"custom\",\n                \"expiresAt\": \"1756885655801\",\n                \"status\": \"Active\",\n                \"acceptOtherQuoteStatus\":\"false\",\n                \"deskCode\": \"1nu9d1\",\n                \"anonymous\": false,\n                \"createdAt\": \"1756885055801\",\n                \"updatedAt\": \"1756885055801\",\n                \"legs\": [\n                    {\n                        \"category\": \"option\",\n                        \"symbol\": \"BTC-25JUL25-100000-C\",\n                        \"side\": \"Buy\",\n                        \"qty\": \"100\"\n                    }\n                ],\n                \"hedge\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"side\": \"Sell\",\n                        \"qty\": \"46\",\n                        \"price\": \"121500.0\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756885059062\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Obtain RFQs in real-time.\n- If both rfqId and rfqLinkId are passed, only rfqId is considered.\n- Sorted in descending order by createdAt.\n- During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d1f8178f190412b53c83abf52d67dfd8ac38a4d48be70da6220aeed39b580711",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.trade.trade-list",
+   "title": "Get Trade History",
+   "sidebar_label": "Get Trade History",
+   "source_file": "docs/v5/rfq/trade/trade-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/trade/trade-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/rfq/trade-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rfqId",
+       "false",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "rfqLinkId",
+       "false",
+       "string",
+       "Custom ID for RFQ; specify rfqLinkId to only check the last 3 months"
+      ],
+      [
+       "quoteId",
+       "false",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "quoteLinkId",
+       "false",
+       "string",
+       "quote custom ID; specifying quoteLinkId can only check the last 3 months"
+      ],
+      [
+       "traderType",
+       "false",
+       "string",
+       "Trader type, `quote` , `request` , default `quote`"
+      ],
+      [
+       "status",
+       "false",
+       "string",
+       "Status : `Filled` `Failed`"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Return the number of items. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "Object"
+      ],
+      [
+       "> cursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "> list",
+       "array",
+       "An array of RFQs"
+      ],
+      [
+       ">> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       ">> rfqLinkId",
+       "string",
+       "Custom RFQ ID. Not publicly disclosed."
+      ],
+      [
+       ">> quoteId",
+       "string",
+       "Return the completed RFQ and the executed quote id."
+      ],
+      [
+       ">> quoteLinkId",
+       "string",
+       "Custom quote ID. Not publicly disclosed."
+      ],
+      [
+       ">> quoteSide",
+       "string",
+       "Return of completed inquiry, execution of quote direction, `Buy` or `Sell`"
+      ],
+      [
+       ">> strategyType",
+       "string",
+       "Inquiry label"
+      ],
+      [
+       ">>status",
+       "string",
+       "Status : `Filled` `Failed`"
+      ],
+      [
+       ">> rfqDeskCode",
+       "string",
+       "The unique identification code of the inquiring party, which is not visible when anonymous was set to `true` when the RFQ was created"
+      ],
+      [
+       ">> quoteDeskCode",
+       "string",
+       "The unique identification code of the quoting party, which is not visible when anonymous is set to `true` during quotation"
+      ],
+      [
+       ">> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       ">> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       ">> legs",
+       "array of objects",
+       "Combination transaction"
+      ],
+      [
+       ">>> category",
+       "string",
+       "category. Valid values include: `linear`, `option` and `spot`"
+      ],
+      [
+       ">>> orderId",
+       "string",
+       "bybit order id"
+      ],
+      [
+       ">>> symbol",
+       "string",
+       "The unique instrument ID"
+      ],
+      [
+       ">>> side",
+       "string",
+       "Direction, valid values are `Buy` and `Sell`"
+      ],
+      [
+       ">>> price",
+       "string",
+       "Execution price"
+      ],
+      [
+       ">>> qty",
+       "string",
+       "Number of executions"
+      ],
+      [
+       ">>> markPrice",
+       "string",
+       "The futures markPrice at the time of transaction, the spot is indexPrice, and the option is the markPrice of the underlying Price."
+      ],
+      [
+       ">>> execFee",
+       "string",
+       "The fee for taker or maker in the base currency paid to the Exchange executing the Block Trade."
+      ],
+      [
+       ">>> execId",
+       "string",
+       "The unique exec(trade) ID from the exchange"
+      ],
+      [
+       ">>> resultCode",
+       "integer",
+       "The status code of the this order. \"0\" means success"
+      ],
+      [
+       ">>> resultMessage",
+       "string",
+       "Error message about resultCode. If resultCode is \"0\", resultMessage is \"\"."
+      ],
+      [
+       ">>> rejectParty",
+       "string",
+       "Empty if status is `Filled`. Valid values: `Taker` or `Maker` if status is `Rejected`, \"rejectParty='bybit'\" to indicate errors that occur on the Bybit side."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/rfq/trade-list HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1676430842094\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"cursor\": \"\",\n        \"list\": [\n            {\n                \"rfqId\": \"1755159541420049734454484077021786\",\n                \"quoteId\": \"175515955714692291558309160384918\",\n                \"quoteSide\": \"Buy\",\n                \"strategyType\": \"PerpBasis\",\n                \"status\": \"Failed\",\n                \"rfqDeskCode\": \"1nu9d1\",\n                \"quoteDeskCode\": \"lines100412673\",\n                \"legs\": [\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT-15AUG25\",\n                        \"side\": \"Sell\",\n                        \"price\": \"108887\",\n                        \"qty\": \"1\",\n                        \"orderId\": \"db852bcd-052e-49b7-ba10-059622e1219b\",\n                        \"markPrice\": \"\",\n                        \"execFee\": \"0\",\n                        \"execId\": \"\",\n                        \"resultCode\": 111002,\n                        \"resultMessage\": \"Rejected caused by another legs\",\n                        \"rejectParty\": \"\"\n                    },\n                    {\n                        \"category\": \"linear\",\n                        \"symbol\": \"BTCUSDT\",\n                        \"side\": \"Buy\",\n                        \"price\": \"132038\",\n                        \"qty\": \"1\",\n                        \"orderId\": \"69667acb-7048-48d7-90b9-ccbdfd423130\",\n                        \"markPrice\": \"\",\n                        \"execFee\": \"0\",\n                        \"execId\": \"\",\n                        \"resultCode\": 110007,\n                        \"resultMessage\": \"Insufficient available balance\",\n                        \"rejectParty\": \"taker\"\n                    }\n                ],\n                \"createdAt\": \"1755159541421\",\n                \"updatedAt\": \"1755159654501\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756891941267\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Field query priority: rfqId > rfqLinkId  quoteId > quoteLinkId"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "49a8e61ad4242da116ac9101bb6be0ff4517dc97898bad0155ec93473f5c3dfc",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.websocket.private.inquiry",
+   "title": "RFQ",
+   "sidebar_label": "RFQ",
+   "source_file": "docs/v5/rfq/websocket/private/inquiry.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/websocket/private/inquiry",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "rfq.open.rfqs"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "int",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array of objects",
+       "RFQ data: Return and obtain real-time inquiry information Open consistent"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "> rfqLinkId",
+       "string",
+       "The unique identification code of the inquiring party, which is not visible when anonymous was set to `true` when the RFQ was created"
+      ],
+      [
+       ">counterparties",
+       "Array of strings",
+       "List of bidders"
+      ],
+      [
+       "> expiresAt",
+       "string",
+       "The quote's expiration time (ms)"
+      ],
+      [
+       "> strategyType",
+       "string",
+       "Inquiry label"
+      ],
+      [
+       "> status",
+       "string",
+       "Status of the inquiry form: `Active`, `Canceled`, `PendingFill`, `Filled`, `Expired`, `Failed`"
+      ],
+      [
+       "> acceptOtherQuoteStatus",
+       "string",
+       "Whether to accept non-LP quotes. The default value is `false`: `false`: Default value, do not accept non-LP quotes. `true`: Accept non-LP quotes"
+      ],
+      [
+       "> deskCode",
+       "string",
+       "The unique identification code of the inquiring party, which is not visible when anonymous was set to `true` when the RFQ was created"
+      ],
+      [
+       "> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       "> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       "> legs",
+       "array of objects",
+       "Combination transaction"
+      ],
+      [
+       ">> category",
+       "string",
+       "Category. Valid values include: `linear`, `option` and `spot`"
+      ],
+      [
+       ">> symbol",
+       "string",
+       "symbol name"
+      ],
+      [
+       ">> side",
+       "string",
+       "Inquiry direction. Valid values are `buy` and `sell`"
+      ],
+      [
+       ">> qty",
+       "string",
+       "Order quantity of the instrument"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"rfq.open.rfqs\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"topic\": \"rfq.open.rfqs\",\n  \"creationTime\": 1757482013792,\n  \"data\": [\n    {\n      \"rfqLinkId\": \"\",\n      \"rfqId\": \"1757482013783362721227613524547439\",\n      \"counterparties\": [\n        \"test0904\"\n      ],\n      \"strategyType\": \"custom\",\n      \"expiresAt\": \"1757482613784\",\n      \"status\": \"Active\",\n      \"acceptOtherQuoteStatus\":\"false\",\n      \"deskCode\": \"1nu9d1\",\n      \"createdAt\": \"1757482013784\",\n      \"updatedAt\": \"1757482013784\",\n      \"legs\": [\n        {\n          \"category\": \"linear\",\n          \"symbol\": \"BTCUSDT\",\n          \"side\": \"Buy\",\n          \"qty\": \"5\"\n        }\n      ]\n    }\n  ]\n}\n"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "97c882392270e14a17651d57c4ec9391f50b634d64eff4ee436d1a7b6296c271",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.websocket.private.quote",
+   "title": "Quote",
+   "sidebar_label": "Quote",
+   "source_file": "docs/v5/rfq/websocket/private/quote.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/websocket/private/quote",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "rfq.open.quotes"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "int",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "> rfqLinkId",
+       "string",
+       "The unique identification code of the inquiring party, which is not visible when anonymous was set to `true` when the RFQ was created"
+      ],
+      [
+       "> quoteId",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "> quoteLinkId",
+       "string",
+       "The unique identification code of the inquiring party, which is not visible when anonymous was set to `true` when the quote was created"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "> deskCode",
+      "string",
+      "The unique identification code of the quote party, which is not visible when anonymous is set to `true` during quotation"
+     ],
+     "rows": [
+      [
+       "> status",
+       "string",
+       "Status of quote: `Active`, `Canceled`, `PendingFill`, `Filled`, `Expired`, `Failed`"
+      ],
+      [
+       ">execQuoteSide",
+       "string",
+       "Execute the quote direction, `buy` or `sell`. When the quote direction is 'buy', for maker, the execution direction is the same as the direction in legs, and opposite for taker. Conversely, the same applies"
+      ],
+      [
+       "> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       "> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       "> quoteBuyList",
+       "array of objects",
+       "Quote buy direction"
+      ],
+      [
+       ">> category",
+       "string",
+       "Product type: `spot`, `linear`, `option`"
+      ],
+      [
+       ">> symbol",
+       "string",
+       "symbol name"
+      ],
+      [
+       ">> price",
+       "string",
+       "Quote price"
+      ],
+      [
+       ">> qty",
+       "string",
+       "Quantity"
+      ],
+      [
+       "> quoteSellList",
+       "array of objects",
+       "Quote sell direction"
+      ],
+      [
+       ">> category",
+       "string",
+       "Product type: `spot`, `linear`, `option`"
+      ],
+      [
+       ">> symbol",
+       "string",
+       "symbol name"
+      ],
+      [
+       ">> price",
+       "string",
+       "Quote price"
+      ],
+      [
+       ">> qty",
+       "string",
+       "Quantity"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"rfq.open.quotes\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"topic\": \"rfq.open.quotes\",\n  \"creationTime\": 1757578449562,\n  \"data\": [\n    {\n      \"rfqLinkId\": \"\",\n      \"rfqId\": \"1757578410512325974246073709371267\",\n      \"quoteId\": \"1757578449553042047579782748460520\",\n      \"quoteLinkId\": \"\",\n      \"expiresAt\": \"1757578509556\",\n      \"status\": \"Active\",\n      \"deskCode\": \"test0904\",\n      \"execQuoteSide\": \"\",\n      \"quoteBuyList\": [\n        {\n          \"category\": \"linear\",\n          \"symbol\": \"BTCUSDT\",\n          \"price\": \"95800\",\n          \"qty\": \"1\"\n        }\n      ],\n      \"quoteSellList\": [\n        {\n          \"category\": \"linear\",\n          \"symbol\": \"BTCUSDT\",\n          \"price\": \"95000\",\n          \"qty\": \"1\"\n        }\n      ],\n      \"createdAt\": \"1757578449556\",\n      \"updatedAt\": \"1757578449556\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "eabd132e46f01082216b7a924b942b20abe4a1d46a7718f81e74580eecbc2ea7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.websocket.private.transaction",
+   "title": "Execution",
+   "sidebar_label": "Execution",
+   "source_file": "docs/v5/rfq/websocket/private/transaction.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/websocket/private/transaction",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "rfq.open.trades"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "int",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "data",
+       "array",
+       ""
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       "> rfqLinkId",
+       "string",
+       "Custom RFQ ID. Not publicly disclosed."
+      ],
+      [
+       "> quoteId",
+       "string",
+       "Quote ID"
+      ],
+      [
+       "> quoteLinkId",
+       "string",
+       "Custom quote ID. Not publicly disclosed."
+      ],
+      [
+       "> quoteSide",
+       "string",
+       "Return of completed inquiry, executed quote direction, `buy` or `sell`"
+      ],
+      [
+       "> strategyType",
+       "string",
+       "Inquiry label"
+      ],
+      [
+       "> status",
+       "string",
+       "Status: `Filled` , `Failed`"
+      ],
+      [
+       "> rfqDeskCode",
+       "string",
+       "The unique identification code of the inquiry party, which is not visible when anonymous is set to `true` during inquiry"
+      ],
+      [
+       "> quoteDeskCode",
+       "string",
+       "The unique identification code of the quoting party, which is not visible when anonymous is set to `true` during quotation"
+      ],
+      [
+       "> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       "> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       "> legs",
+       "array of objects",
+       "Combination transaction"
+      ],
+      [
+       ">> category",
+       "string",
+       "category. Valid values include: `linear`, `option` and `spot`"
+      ],
+      [
+       ">> orderId",
+       "string",
+       "bybit order id"
+      ],
+      [
+       ">> symbol",
+       "string",
+       "symbol name"
+      ],
+      [
+       ">> side",
+       "string",
+       "Direction, valid values are `buy` and `sell`"
+      ],
+      [
+       ">> price",
+       "string",
+       "Execution price"
+      ],
+      [
+       ">> qty",
+       "string",
+       "Number of executions"
+      ],
+      [
+       ">> markPrice",
+       "string",
+       "The markPrice (contract) at the time of transaction, and the spot price is indexPrice"
+      ],
+      [
+       ">> execFee",
+       "string",
+       "The fee for taker or maker in the base currency paid to the Exchange executing the Block Trade."
+      ],
+      [
+       ">> execId",
+       "string",
+       "The unique exec(trade) ID from the exchange"
+      ],
+      [
+       ">> resultCode",
+       "integer",
+       "The status code of the this order. \"0\" means success"
+      ],
+      [
+       ">>resultMessage",
+       "string",
+       "Error message about resultCode. If resultCode is \"0\", resultMessage is \"\"."
+      ],
+      [
+       ">> rejectParty",
+       "string",
+       "Empty if status is `Filled`. Valid values: `Taker` or `Maker` if status is `Rejected`, \"rejectParty=`bybit`\" to indicate errors that occur on the Bybit side."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"rfq.open.trades\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"topic\": \"rfq.open.trades\",\n  \"creationTime\": 1757578749474,\n  \"data\": [\n    {\n      \"rfqId\": \"1757578410512325974246073709371267\",\n      \"rfqLinkId\": \"\",\n      \"quoteId\": \"1757578719388835162295211364781592\",\n      \"quoteLinkId\": \"\",\n      \"quoteSide\": \"Buy\",\n      \"strategyType\": \"custom\",\n      \"status\": \"Filled\",\n      \"rfqDeskCode\": \"1nu9d1\",\n      \"quoteDeskCode\": \"test0904\",\n      \"legs\": [\n        {\n          \"category\": \"linear\",\n          \"symbol\": \"BTCUSDT\",\n          \"side\": \"Buy\",\n          \"price\": \"91600\",\n          \"qty\": \"1\",\n          \"orderId\": \"64fe4108-555e-4361-ae2d-3a8d0c292859\",\n          \"markPrice\": \"91741.11\",\n          \"execFee\": \"-1.374\",\n          \"execId\": \"42b8be1e-36cf-4aba-bb75-4602cc11df37\",\n          \"resultCode\": 0,\n          \"resultMessage\": \"\",\n          \"rejectParty\": \"\"\n        }\n      ],\n      \"createdAt\": \"1757578749361\",\n      \"updatedAt\": \"1757578749464\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "7dcbc7be16415e54e36a5d75e9ddf31ee6db2284c0139c979a9c7c0f180e8697",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rfq.websocket.public.public-transaction",
+   "title": "Trade",
+   "sidebar_label": "Trade",
+   "source_file": "docs/v5/rfq/websocket/public/public-transaction.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rfq/websocket/public/public-transaction",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "rfq.open.public.trades"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "int",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> rfqId",
+       "string",
+       "Inquiry ID"
+      ],
+      [
+       ">strategyType",
+       "string",
+       "Policy type"
+      ],
+      [
+       "> createdAt",
+       "string",
+       "Time (ms) when the trade is created in epoch, such as 1650380963"
+      ],
+      [
+       "> updatedAt",
+       "string",
+       "Time (ms) when the trade is updated in epoch, such as 1650380964"
+      ],
+      [
+       "> legs",
+       "array of objects",
+       "Combination transaction"
+      ],
+      [
+       ">> category",
+       "string",
+       "Product type: `spot`, `linear`, `option`"
+      ],
+      [
+       ">> symbol",
+       "string",
+       "symbol name"
+      ],
+      [
+       ">> side",
+       "string",
+       "Inquiry direction: Valid values are `buy` and `sell`"
+      ],
+      [
+       ">> price",
+       "string",
+       "Execution price"
+      ],
+      [
+       ">> qty",
+       "string",
+       "Number of executions"
+      ],
+      [
+       ">> markPrice",
+       "string",
+       "The markPrice (contract) at the time of transaction, and the spot price is indexPrice"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"rfq.open.public.trades\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"topic\": \"rfq.open.public.trades\",\n  \"creationTime\": 1757579314358,\n  \"data\": [\n    {\n      \"rfqId\": \"1757579281847749169219132657134900\",\n      \"strategyType\": \"custom\",\n      \"legs\": [\n        {\n          \"category\": \"linear\",\n          \"symbol\": \"BTCUSDT\",\n          \"side\": \"Sell\",\n          \"price\": \"91600\",\n          \"qty\": \"1\",\n          \"markPrice\": \"90216.29\"\n        }\n      ],\n      \"createdAt\": \"1757579314213\",\n      \"updatedAt\": \"1757579314347\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "8b349e36133bde333c877c81aeb364cce52f44414a56245b027cf83a9e9ba6c7",
+   "role": "contract"
+  }
+ ]
+}

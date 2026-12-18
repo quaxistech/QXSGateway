@@ -1,0 +1,1655 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/broker",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.broker.api-broker.connection",
+   "title": "Broker Connection",
+   "sidebar_label": "Broker Connection",
+   "source_file": "docs/v5/broker/api-broker/connection.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/api-broker/connection",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Version",
+      "Path"
+     ],
+     "rows": [
+      [
+       "V5",
+       "`/v5/private`"
+      ],
+      [
+       "V5",
+       "`/v5/trade`"
+      ],
+      [
+       "V5",
+       "`/v5/public/*`"
+      ],
+      [
+       "V5",
+       "`/v5/public-sbe/*`"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "text",
+     "body": "wss://{dedicated hostname}/v5/trade\nwss://{dedicated hostname}/v5/private\nwss://{dedicated hostname}/v5/public-sbe/linear"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "Benefits",
+    "Supported products and paths",
+    "Eligibility",
+    "Application process",
+    "Integration steps",
+    "Operational notes"
+   ],
+   "gaps": [],
+   "sha256": "2b0ebefee6cb97bef76ae7a2f389fc4a8ea32b880db6717154be6255e4e35310",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.api-broker.guidance",
+   "title": "OAuth Integration Guidance",
+   "sidebar_label": "OAuth Integration Guidance",
+   "source_file": "docs/v5/broker/api-broker/guidance.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/api-broker/guidance",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Parameter",
+      "Description"
+     ],
+     "rows": [
+      [
+       "`client_id`",
+       "Obtained after merchant initialization."
+      ],
+      [
+       "`response_type`",
+       "Fixed value: `code`."
+      ],
+      [
+       "`scope`",
+       "Pass `openapi`; other values require confirmation with Bybit."
+      ],
+      [
+       "`state`",
+       "Random string."
+      ],
+      [
+       "`redirect_uri`",
+       "The address to redirect to after user authorization; must be configured in the management backend."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Parameter",
+      "Description"
+     ],
+     "rows": [
+      [
+       "`code`",
+       "Core parameter; used by the merchant backend to obtain `access_token`."
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NjcwODM5NDEsIkNsaWVudElEIjoiQThmMzNFeEVTeEhjIiwiR3JhbnRNZW1iZXJJRCI6MTA2MzEwNzQxLCJBcHByb3ZlZFNjb3BlIjpbIm9wZW5hcGkiXSwiTm9uY2UiOiJPNmZ0QkdTYVdEIn0.Vq46cxPIzKmWz5fFwU4fQuF-IDqFJDOIelNLnH8r2Oo\",\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3Njk1ODk1NDEsIkNsaWVudElEIjoiQThmMzNFeEVTeEhjIiwiR3JhbnRNZW1iZXJJRCI6MTA2MzEwNzQxLCJBcHByb3ZlZFNjb3BlIjpbIm9wZW5hcGkiXSwiTm9uY2UiOiIwaVZMWVY3Z1pGIn0.ByGH8d5XtSQnkbxeyiXd56iJUTddBWjqFK8_EcAw48w\",\n    \"token_type\": \"bearer\",\n    \"expires_in\": 86400,\n    \"refresh_token_expires_in\": 2592000\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"ret_code\": 0,\n  \"ret_msg\": \"success\",\n  \"result\": {\n    \"api_key\": \"xxxxxxx\",\n    \"api_secret\": \"xxxxx\"\n  }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 4,
+   "notes": [
+    {
+     "kind": "caution",
+     "title": "Availability",
+     "text": "OAuth authorization is currently not supported for Brazil and Argentina international accounts."
+    }
+   ],
+   "section_headings": [
+    "1. Information Submission",
+    "2. Merchant Initialization",
+    "API Integration",
+    "1. Construct Authorization Page",
+    "2. Authorization Success Callback",
+    "3. Obtain Access Token",
+    "Request Example",
+    "Response Example",
+    "4. Obtain OpenAPI",
+    "Request Example",
+    "Response Example",
+    "Notes"
+   ],
+   "gaps": [],
+   "sha256": "5e395a2a7386bca3cfc558ce70c4aec2bc1a281d897447213261832b02dc0ef2",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.api-broker.ip-changelog",
+   "title": "Get Broker IP Change Log",
+   "sidebar_label": "Get IP Change Log",
+   "source_file": "docs/v5/broker/api-broker/ip-changelog.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/api-broker/ip-changelog",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/broker/ip/changelog"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "startTime",
+       "false",
+       "string",
+       "Filter start time, Unix timestamp in milliseconds"
+      ],
+      [
+       "endTime",
+       "false",
+       "string",
+       "Filter end time, Unix timestamp in milliseconds"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Records per page. Range: [1, 50]. Default: 20"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Pagination cursor. Use the `nextPageCursor` value from the previous response"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Array of IP change records"
+      ],
+      [
+       "> operationType",
+       "string",
+       "Action type: `ADD`, `REMOVE`, `ENABLE`, or `DISABLE`"
+      ],
+      [
+       "> ipAddress",
+       "string",
+       "The IP address affected by the operation"
+      ],
+      [
+       "> domainType",
+       "string",
+       "Connection protocol. `GW` for HTTP hostname, `WS` for WebSocket hostname"
+      ],
+      [
+       "> changeReason",
+       "string",
+       "The reason of change"
+      ],
+      [
+       "> createdAt",
+       "string",
+       "Operation timestamp in UTC+0, ISO 8601 format"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Opaque token for retrieving the next page of results"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/broker/ip/changelog?limit=3 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1779362662315\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"operationType\": \"DISABLE\",\n                \"ipAddress\": \"193.118.167.247\",\n                \"domainType\": \"WS\",\n                \"changeReason\": \"do not meet the requirement\",\n                \"createdAt\": \"2026-05-21T06:02:36Z\"\n            },\n            {\n                \"operationType\": \"DISABLE\",\n                \"ipAddress\": \"18.99.43.128/25\",\n                \"domainType\": \"WS\",\n                \"changeReason\": \"do not meet the requirement\",\n                \"createdAt\": \"2026-05-21T06:02:36Z\"\n            }\n        ],\n        \"nextPageCursor\": \"eyJpZCI6NDE0LCJjcmVhdGVkQXQiOiIyMDI2LTA1LTIxVDA2OjAyOjM2In0=\"\n    },\n    \"time\": 1779362027705\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "This endpoint must be queried from a whitelisted IP address."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "07c7fe770501989506ccfca2c4830c1466a40e9fbc6716bf191d81b2ff891814",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.api-broker.whitelist-ip",
+   "title": "Get Broker Whitelist IP",
+   "sidebar_label": "Get Whitelist IP",
+   "source_file": "docs/v5/broker/api-broker/whitelist-ip.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/api-broker/whitelist-ip",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/broker/whitelist/ip"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Object"
+      ],
+      [
+       "> name",
+       "string",
+       "Client name"
+      ],
+      [
+       "> endpointDomain",
+       "string",
+       "Dedicated hostname assigned exclusively to this client"
+      ],
+      [
+       "> ipList",
+       "array",
+       "Array of whitelisted IP addresses"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/broker/whitelist/ip HTTP/1.1\nHost: api.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": [\n        {\n            \"name\": \"CoinXXX\",\n            \"endpointDomain\": \"cabxxx0bnh.bybit-aws.com\",\n            \"ipList\": [\n                \"13.112.01.101\",\n                \"35.78.100.1\"\n            ]\n        },\n        {\n            \"name\": \"CoinXXX\",\n            \"endpointDomain\": \"vgjzztjbx91ajfj.bybit.com\",\n            \"ipList\": [\n                \"13.112.01.101\",\n                \"35.78.100.1\",\n                \"35.78.100.2\"\n            ]\n        }\n    ],\n    \"time\": 1779362854157\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "This endpoint must be queried from a whitelisted IP address."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "cf6cda5c8e39529450e8d3a681b6b6eead28d128e753dd9f0db783e7f976e373",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.exchange-broker.account-info",
+   "title": "Get Account Info",
+   "sidebar_label": "Get Account Info",
+   "source_file": "docs/v5/broker/exchange-broker/account-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/exchange-broker/account-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/broker/account-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "subAcctQty",
+       "string",
+       "The qty of sub account has been created"
+      ],
+      [
+       "maxSubAcctQty",
+       "string",
+       "The max limit of sub account can be created"
+      ],
+      [
+       "baseFeeRebateRate",
+       "Object",
+       "Rebate percentage of the base fee"
+      ],
+      [
+       "> spot",
+       "string",
+       "Rebate percentage of the base fee for spot, e.g., 10.00%"
+      ],
+      [
+       "> derivatives",
+       "string",
+       "Rebate percentage of the base fee for derivatives, e.g., 10.00%"
+      ],
+      [
+       "markupFeeRebateRate",
+       "Object",
+       "Rebate percentage of the mark up fee"
+      ],
+      [
+       "> spot",
+       "string",
+       "Rebate percentage of the mark up fee for spot, e.g., 10.00%"
+      ],
+      [
+       "> derivatives",
+       "string",
+       "Rebate percentage of the mark up fee for derivatives, e.g., 10.00%"
+      ],
+      [
+       "> convert",
+       "string",
+       "Rebate percentage of the mark up fee for convert, e.g., 10.00%"
+      ],
+      [
+       "ts",
+       "string",
+       "System timestamp (ms)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/broker/account-info HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1701399431920\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"subAcctQty\": \"2\",\n        \"maxSubAcctQty\": \"20\",\n        \"baseFeeRebateRate\": {\n            \"spot\": \"10.0%\",\n            \"derivatives\": \"10.0%\"\n        },\n        \"markupFeeRebateRate\": {\n            \"spot\": \"6.00%\",\n            \"derivatives\": \"9.00%\",\n            \"convert\": \"3.00%\",\n        },\n        \"ts\": \"1701395633402\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1701395633403\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Use exchange broker master account to query"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0c032af46c5217da4de3babe81cf2792390c5401cab080a97f17951cf6dd78cf",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.exchange-broker.exchange-earning",
+   "title": "Get Earning",
+   "sidebar_label": "Get Earning",
+   "source_file": "docs/v5/broker/exchange-broker/exchange-earning.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/exchange-broker/exchange-earning",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/broker/earnings-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "bizType",
+       "false",
+       "string",
+       "Business type. `SPOT`, `DERIVATIVES`, `OPTIONS`, `CONVERT`, `FIAT_CONVERT`"
+      ],
+      [
+       "begin",
+       "false",
+       "string",
+       "Begin date, in the format of YYYYMMDD, e.g, 20231201, search the data from 1st Dec 2023 00:00:00 UTC (include)"
+      ],
+      [
+       "end",
+       "false",
+       "string",
+       "End date, in the format of YYYYMMDD, e.g, 20231201, search the data before 2nd Dec 2023 00:00:00 UTC (exclude)"
+      ],
+      [
+       "uid",
+       "false",
+       "string",
+       "<ul><li>To get results for a specific subaccount: Enter the subaccount UID</li><li>To get results for all subaccounts: Leave the field empty</li></ul>"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `1000`]. Default: `1000`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "totalEarningCat",
+       "Object",
+       "Category statistics for total earning data"
+      ],
+      [
+       "> spot",
+       "array",
+       "Object. Earning for Spot trading. If do not have any rebate, keep empty array"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Rebate coin name"
+      ],
+      [
+       ">> earning",
+       "string",
+       "Rebate amount of the coin"
+      ],
+      [
+       "> derivatives",
+       "array",
+       "Object. Earning for Derivatives trading. If do not have any rebate, keep empty array"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Rebate coin name"
+      ],
+      [
+       ">> earning",
+       "string",
+       "Rebate amount of the coin"
+      ],
+      [
+       "> options",
+       "array",
+       "Object. Earning for Option trading. If do not have any rebate, keep empty array"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Rebate coin name"
+      ],
+      [
+       ">> earning",
+       "string",
+       "Rebate amount of the coin"
+      ],
+      [
+       "> convert",
+       "array",
+       "Object. Earning for Convert trading. If do not have any rebate, keep empty array"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Rebate coin name"
+      ],
+      [
+       ">> earning",
+       "string",
+       "Rebate amount of the coin"
+      ],
+      [
+       "> fiatConvert",
+       "array",
+       "Object. Earning for Fiat Convert trading. If do not have any rebate, keep empty array"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Rebate coin name"
+      ],
+      [
+       ">> earning",
+       "string",
+       "Rebate amount of the coin"
+      ],
+      [
+       "> total",
+       "array",
+       "Object. Sum earnings of all categories. If do not have any rebate, keep empty array"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Rebate coin name"
+      ],
+      [
+       ">> earning",
+       "string",
+       "Rebate amount of the coin"
+      ],
+      [
+       "details",
+       "array",
+       "Object. Detailed trading information for each sub UID and each category"
+      ],
+      [
+       "> userId",
+       "string",
+       "Sub UID"
+      ],
+      [
+       "> bizType",
+       "string",
+       "Business type. `SPOT`, `DERIVATIVES`, `OPTIONS`, `CONVERT`, `FIAT_CONVERT`"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> coin",
+       "string",
+       "Rebate coin name"
+      ],
+      [
+       "> earning",
+       "string",
+       "Rebate amount"
+      ],
+      [
+       "> markupEarning",
+       "string",
+       "Earning generated from markup fee rate"
+      ],
+      [
+       "> baseFeeEarning",
+       "string",
+       "Earning generated from base fee rate"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> execId",
+       "string",
+       "Trade ID"
+      ],
+      [
+       "> execTime",
+       "string",
+       "Order execution timestamp (ms)"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/broker/earnings-info?begin=20231129&end=20231129&uid=117894077 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1701399431920\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: 32d2aa1bc205ddfb89849b85e2a8b7e23b1f8f69fe95d6f2cb9c87562f9086a6\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"totalEarningCat\": {\n            \"spot\": [],\n            \"derivatives\": [],\n            \"options\": [],\n            \"convert\": [],\n            \"fiatConvert\": [\n                {\n                    \"coin\": \"USDT\",\n                    \"earning\": \"0.00054991\"\n                }\n            ],\n            \"total\": [\n                {\n                    \"coin\": \"USDT\",\n                    \"earning\": \"0.00054991\"\n                }\n            ]\n        },\n        \"details\": [\n            {\n                \"userId\": \"1008564218\",\n                \"bizType\": \"FIAT_CONVERT\",\n                \"symbol\": \"MNTUSDT\",\n                \"coin\": \"USDT\",\n                \"earning\": \"0.00054991\",\n                \"markupEarning\": \"0.00031423\",\n                \"baseFeeEarning\": \"0.00023568\",\n                \"orderId\": \"f26255a9-3db4-43d6-8c4a-9b31e295a16b\",\n                \"execId\": \"35c3ac53-2d71-5e0a-9098-69aa5c911a65\",\n                \"execTime\": \"1719785271731\"\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1701398193964\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Use exchange broker master account to query\n* The data can support up to past 1 months until T-1. To extract data from over a month ago, please contact your Relationship Manager\n* `begin` & `end` are either entered at the same time or not entered, and latest 7 days data are returned by default"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0943703bb5923ab85b4e22092ea4a561fc722610fa74db931a9f053877f97ed1",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.exchange-broker.rate-limit.introduction",
+   "title": "Introduction",
+   "sidebar_label": "Introduction",
+   "source_file": "docs/v5/broker/exchange-broker/rate-limit/introduction.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/exchange-broker/rate-limit/introduction",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "",
+      "Unified Account"
+     ],
+     "rows": [
+      [
+       "Level\\Product",
+       "Futures",
+       "Option",
+       "Spot"
+      ],
+      [
+       "Default",
+       "10/s",
+       "10/s",
+       "20/s"
+      ]
+     ],
+     "html": true
+    }
+   ],
+   "examples": [],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "instructions for API rate limit",
+     "text": "- All of the existing subaccounts still have their original API rate limits.\n- The default API rate limit for a new subaccount is not counted in the eb-level API rate limit. \n- If the aggregate eb-level API rate limit is exceeded, you must reduce one or several account's API rate limit(s) first. After the API rate limit is less than the aggregate eb API rate limit cap, you can increase the API rate limit of an account."
+    }
+   ],
+   "section_headings": [
+    "API Rate Limit For Exchange Broker Client",
+    "Default Rate limit"
+   ],
+   "gaps": [],
+   "sha256": "00e893449605a0827601f986a242c229bd15d08516ff9a2c30b36b6d7898d41e",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.exchange-broker.rate-limit.query-all",
+   "title": "Get All Rate Limits",
+   "sidebar_label": "Get All Rate Limits",
+   "source_file": "docs/v5/broker/exchange-broker/rate-limit/query-all.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/exchange-broker/rate-limit/query-all",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/broker/apilimit/query-all"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "limit",
+       "false",
+       "string",
+       "Limit for data size per page. [`1`, `1000`]. Default: `1000`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ],
+      [
+       "uids",
+       "false",
+       "string",
+       "Multiple UIDs across different master accounts, separated by commas. Returns all subaccounts by default"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> uids",
+       "string",
+       "Multiple UIDs separated by commas"
+      ],
+      [
+       "> [bizType](/v5/enum#biztype)",
+       "string",
+       "Business type"
+      ],
+      [
+       "> rate",
+       "integer",
+       "API Rate limit per second"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/broker/apilimit/query-all HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1728460942776\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 2"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"uids\": \"104270393,1674166,1190923,101446030\",\n                \"bizType\": \"SPOT\",\n                \"rate\": 223\n            },\n            {\n                \"uids\": \"104074050,104394193,104126066\",\n                \"bizType\": \"OPTIONS\",\n                \"rate\": 223\n            },\n            {\n                \"uids\": \"104154966,103803484,103995540,100445068\",\n                \"bizType\": \"DERIVATIVES\",\n                \"rate\": 298\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1758857701702\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Use the master account to query for all your UID-level rate limits, including all master accounts and subaccounts.\n* Only exchange broker account can call this endpoint\n* The accounts that have never had a rate limit configured via [Set Rate Limit](set#) will not appear in the response and will use the default rate limit."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a619a96fdf728e59b691097dbbb81e4df0adad52991d3a9a2bc5d2b958d9bae6",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.exchange-broker.rate-limit.query-cap",
+   "title": "Get Rate Limit Cap",
+   "sidebar_label": "Get Rate Limit Cap",
+   "source_file": "docs/v5/broker/exchange-broker/rate-limit/query-cap.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/exchange-broker/rate-limit/query-cap",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/broker/apilimit/query-cap"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> [bizType](/v5/enum#biztype)",
+       "string",
+       "Business type"
+      ],
+      [
+       "> totalRate",
+       "string",
+       "Total API rate limit usage accross all subaccounts and master account"
+      ],
+      [
+       "> ebCap",
+       "string",
+       "Entity-level API rate limit per second"
+      ],
+      [
+       "> uidCap",
+       "string",
+       "UID-level API rate limit per second"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/broker/apilimit/query-cap HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1728460942776\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 2"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"ebCap\": \"900\",\n                \"uidCap\": \"100\",\n                \"totalRate\": \"825\",\n                \"bizType\": \"SPOT\"\n            },\n            {\n                \"ebCap\": \"900\",\n                \"uidCap\": \"100\",\n                \"totalRate\": \"760\",\n                \"bizType\": \"OPTIONS\"\n            },\n            {\n                \"ebCap\": \"900\",\n                \"uidCap\": \"100\",\n                \"totalRate\": \"760\",\n                \"bizType\": \"DERIVATIVES\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1770610126806\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Get your exchange broker account entity total rate limit usage and cap, across the board\n* Only Main UIDs can query this endpoint\n* Only exchange broker account can call this endpoint\n* If you never apply for a specifical config via account manager, it gives empty response."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "80487f31252c730da7f65d2eb84181a677c41832383d4013e17dacdc23b9deb2",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.exchange-broker.rate-limit.set",
+   "title": "Set Rate Limit",
+   "sidebar_label": "Set Rate Limit",
+   "source_file": "docs/v5/broker/exchange-broker/rate-limit/set.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/exchange-broker/rate-limit/set",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/broker/apilimit/set"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "**true**",
+       "array",
+       "Object"
+      ],
+      [
+       "> uids",
+       "**true**",
+       "string",
+       "Multiple UIDs separated by commas, e.g., \"uid1,uid2,uid3\""
+      ],
+      [
+       "> [bizType](/v5/enum#biztype)",
+       "**true**",
+       "string",
+       "Business type"
+      ],
+      [
+       "> rate",
+       "**true**",
+       "integer",
+       "API rate limit per second"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Object"
+      ],
+      [
+       "> uids",
+       "string",
+       "Multiple UIDs separated by commas"
+      ],
+      [
+       "> [bizType](/v5/enum#biztype)",
+       "string",
+       "Business type"
+      ],
+      [
+       "> rate",
+       "integer",
+       "API rate limit per second"
+      ],
+      [
+       "> success",
+       "boolean",
+       "Whether or not the request was successful"
+      ],
+      [
+       "> [msg](/v5/enum#msg)",
+       "string",
+       "Result message"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/broker/apilimit/set HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1711420489915\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"list\": [\n        {\n            \"uids\": \"290118\",\n            \"bizType\": \"SPOT\",\n            \"rate\": 600\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"result\": [\n            {\n                \"uids\": \"290118\",\n                \"bizType\": \"SPOT\",\n                \"rate\": 600,\n                \"success\": true,\n                \"msg\": \"API limit updated successfully\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1754894296913\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* If the UID calling this endpoint is a master account, the UIDs specified in the uids parameter must belong to its subaccounts. The master account itself cannot set a custom rate limit and can only use the default rate limit.\n* If the UID requesting this endpoint is a subaccount, the UID can only be itself in `uids`.\n* Only exchange broker account can call this endpoint"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "3029ccc5ff0a3c3426933fbd6122c74df91d273c29ac68faf0ee6b5cf6bfc96d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.exchange-broker.sub-deposit-record",
+   "title": "Get Sub Account Deposit Records",
+   "sidebar_label": "Get Sub Account Deposit Records",
+   "source_file": "docs/v5/broker/exchange-broker/sub-deposit-record.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/exchange-broker/sub-deposit-record",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/broker/asset/query-sub-member-deposit-record"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "false",
+       "string",
+       "Internal ID: Can be used to uniquely identify and filter the deposit. When combined with other parameters, this field takes the highest priority"
+      ],
+      [
+       "txID",
+       "false",
+       "string",
+       "Transaction ID: Please note that data generated before Jan 1, 2024 cannot be queried using txID"
+      ],
+      [
+       "subMemberId",
+       "false",
+       "string",
+       "Sub UID"
+      ],
+      [
+       "coin",
+       "false",
+       "string",
+       "Coin, uppercase only"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) _Note: the query logic is actually effective based on **second** level_"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms) _Note: the query logic is actually effective based on **second** level_"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `50`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "rows",
+       "array",
+       "Object"
+      ],
+      [
+       "> id",
+       "string",
+       "Unique ID"
+      ],
+      [
+       "> subMemberId",
+       "string",
+       "Sub account user ID"
+      ],
+      [
+       "> coin",
+       "string",
+       "Coin"
+      ],
+      [
+       "> chain",
+       "string",
+       "Chain"
+      ],
+      [
+       "> amount",
+       "string",
+       "Amount"
+      ],
+      [
+       "> txID",
+       "string",
+       "Transaction ID"
+      ],
+      [
+       "> [status](../../enum#depositstatus)",
+       "integer",
+       "Deposit status"
+      ],
+      [
+       "> toAddress",
+       "string",
+       "Deposit target address"
+      ],
+      [
+       "> tag",
+       "string",
+       "Tag of deposit target address"
+      ],
+      [
+       "> depositFee",
+       "string",
+       "Deposit fee"
+      ],
+      [
+       "> successAt",
+       "string",
+       "Deposit's success time"
+      ],
+      [
+       "> confirmations",
+       "string",
+       "Number of confirmation blocks"
+      ],
+      [
+       "> txIndex",
+       "string",
+       "Transaction sequence number"
+      ],
+      [
+       "> blockHash",
+       "string",
+       "Hash number on the chain"
+      ],
+      [
+       "> batchReleaseLimit",
+       "string",
+       "The deposit limit for this coin in this chain. `\"-1\"` means no limit"
+      ],
+      [
+       "> depositType",
+       "string",
+       "The deposit type. `0`: normal deposit, `10`: the deposit reaches daily deposit limit, `20`: hit AML deposit, please go to web to submit materials, `50`: The deposit has been blocked due to an account or compliance restriction, pls go to web to withdraw the funds"
+      ],
+      [
+       "> fromAddress",
+       "string",
+       "From address of deposit, only shown when the deposit comes from on-chain and from address is unique, otherwise gives `\"\"`"
+      ],
+      [
+       "> taxDepositRecordsId",
+       "string",
+       "This field is used for tax purposes by Bybit EU (Austria) users, declare tax id"
+      ],
+      [
+       "> taxStatus",
+       "integer",
+       "This field is used for tax purposes by Bybit EU (Austria) users <ul><li>0: No reporting required</li><li>1: Reporting pending</li><li>2: Reporting completed</li></ul>"
+      ],
+      [
+       "> travelRuleStatus",
+       "integer",
+       "Travel Rule review status, non-compliance area can ignore this field<ul><li>`0`: Approved — review passed, proceed with subsequent flow</li><li>`1`: CollectInfo — counterparty info required, re-submit questionnaire</li><li>`2`: Pending — under review, poll the deposit query endpoint</li><li>`3`: Rejected — rejected or failed (including cancelled)</li></ul>"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/broker/asset/query-sub-member-deposit-record?coin=USDT&limit=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672192441294\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"rows\": [],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672192441742\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "* `endTime` - `startTime` should be less than 30 days. Queries for the last 30 days worth of records by default.\n* Sort by deposit creation time in descending order."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "46a228233ea68b23a59cc44c2d33b9470386f8d0ba3399324c8caa34ee769e51",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.reward.get-issue-voucher",
+   "title": "Get Issued Voucher",
+   "sidebar_label": "Get Issued Voucher",
+   "source_file": "docs/v5/broker/reward/get-issue-voucher.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/reward/get-issue-voucher",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/broker/award/distribution-record"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "accountId",
+       "**true**",
+       "string",
+       "User ID"
+      ],
+      [
+       "awardId",
+       "**true**",
+       "string",
+       "Voucher ID"
+      ],
+      [
+       "specCode",
+       "**true**",
+       "string",
+       "Customised unique spec code, up to 8 characters"
+      ],
+      [
+       "withUsedAmount",
+       "false",
+       "boolean",
+       "Whether or not to return the amount used by the user <ul><li>`true`</li><li>`false` (default)</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "accountId",
+       "string",
+       "User ID"
+      ],
+      [
+       "awardId",
+       "string",
+       "Voucher ID"
+      ],
+      [
+       "specCode",
+       "string",
+       "Spec code"
+      ],
+      [
+       "amount",
+       "string",
+       "Amount of voucher"
+      ],
+      [
+       "isClaimed",
+       "boolean",
+       "`true`, `false`"
+      ],
+      [
+       "startAt",
+       "string",
+       "Claim start timestamp (sec)"
+      ],
+      [
+       "endAt",
+       "string",
+       "Claim end timestamp (sec)"
+      ],
+      [
+       "effectiveAt",
+       "string",
+       "Voucher effective timestamp (sec) after claimed"
+      ],
+      [
+       "ineffectiveAt",
+       "string",
+       "Voucher inactive timestamp (sec) after claimed"
+      ],
+      [
+       "usedAmount",
+       "string",
+       "Amount used by the user"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/broker/award/distribution-record HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1726112099846\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 111\n\n{\n    \"accountId\": \"5714139\",\n    \"awardId\": \"189528\",\n    \"specCode\": \"demo000\",\n    \"withUsedAmount\": false\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"\",\n    \"result\": {\n        \"accountId\": \"5714139\",\n        \"awardId\": \"189528\",\n        \"specCode\": \"demo000\",\n        \"amount\": \"1\",\n        \"isClaimed\": true,\n        \"startAt\": \"1725926400\",\n        \"endAt\": \"1733788800\",\n        \"effectiveAt\": \"1726531200\",\n        \"ineffectiveAt\": \"1733817600\",\n        \"usedAmount\": \"\",\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "2ebe08acbc857152ecdeb2124828dfc1231131ecc257e1dff445c9d39e24d64b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.reward.issue-voucher",
+   "title": "Issue Voucher",
+   "sidebar_label": "Issue Voucher",
+   "source_file": "docs/v5/broker/reward/issue-voucher.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/reward/issue-voucher",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/broker/award/distribute-award"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "accountId",
+       "**true**",
+       "string",
+       "User ID"
+      ],
+      [
+       "awardId",
+       "**true**",
+       "string",
+       "Voucher ID"
+      ],
+      [
+       "specCode",
+       "**true**",
+       "string",
+       "Customised unique spec code, up to 8 characters"
+      ],
+      [
+       "amount",
+       "**true**",
+       "string",
+       "Issue amount <ul><li>Spot airdrop supports up to 16 decimals</li><li>Other types supports up to 4 decimals</li></ul>"
+      ],
+      [
+       "brokerId",
+       "**true**",
+       "string",
+       "Broker ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/broker/award/distribute-award HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1726110531734\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 128\n\n{\n    \"accountId\": \"2846381\",\n    \"awardId\": \"123456\",\n    \"specCode\": \"award-001\",\n    \"amount\": \"100\",\n    \"brokerId\": \"v-28478\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "eb1c4a2723f5394ef000f9b4e16de817698530db508021d9221b729e975d2e90",
+   "role": "contract"
+  },
+  {
+   "id": "v5.broker.reward.voucher",
+   "title": "Get Voucher Spec",
+   "sidebar_label": "Get Voucher Spec",
+   "source_file": "docs/v5/broker/reward/voucher.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/broker/reward/voucher",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/broker/award/info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "**true**",
+       "string",
+       "Voucher ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Voucher ID"
+      ],
+      [
+       "coin",
+       "string",
+       "Coin"
+      ],
+      [
+       "amountUnit",
+       "string",
+       "<ul><li><code>AWARD_AMOUNT_UNIT_USD</code></li><li><code>AWARD_AMOUNT_UNIT_COIN</code></li></ul>"
+      ],
+      [
+       "productLine",
+       "string",
+       "Product line"
+      ],
+      [
+       "subProductLine",
+       "string",
+       "Sub product line"
+      ],
+      [
+       "totalAmount",
+       "Object",
+       "Total amount of voucher"
+      ],
+      [
+       "usedAmount",
+       "string",
+       "Used amount of voucher"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/broker/award/info HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1726107086048\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 22\n\n{\n    \"id\": \"80209\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"\",\n    \"result\": {\n        \"id\": \"80209\",\n        \"coin\": \"USDT\",\n        \"amountUnit\": \"AWARD_AMOUNT_UNIT_USD\",\n        \"productLine\": \"PRODUCT_LINE_CONTRACT\",\n        \"subProductLine\": \"SUB_PRODUCT_LINE_CONTRACT_DEFAULT\",\n        \"totalAmount\": \"10000\",\n        \"usedAmount\": \"100\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1726107086313\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "c24258653187feb82835a78f1cdc22c81149d86238ffbf3728f19bf7be5f900f",
+   "role": "contract"
+  }
+ ]
+}

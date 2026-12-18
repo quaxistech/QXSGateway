@@ -1,0 +1,4110 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/new-crypto-loan",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.new-crypto-loan.adjust-collateral",
+   "title": "Adjust Collateral Amount",
+   "sidebar_label": "Adjust Collateral Amount",
+   "source_file": "docs/v5/new-crypto-loan/adjust-collateral.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/adjust-collateral",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-common/adjust-ltv"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ],
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Collateral coin"
+      ],
+      [
+       "amount",
+       "**true**",
+       "string",
+       "Adjustment amount"
+      ],
+      [
+       "direction",
+       "**true**",
+       "string",
+       "`0`: add collateral; `1`: reduce collateral"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "adjustId",
+       "long",
+       "Collateral adjustment transaction ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Code",
+      "Description"
+     ],
+     "rows": [
+      [
+       "148053",
+       "This collateral asset is already used in another loan position."
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-common/adjust-ltv HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752627997649\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 92\n\n{\n    \"positionId\": \"1\",\n    \"currency\": \"BTC\",\n    \"amount\": \"0.08\",\n    \"direction\": \"1\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"adjustId\": 27511\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752627997915\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* The adjusted collateral amount will be returned to or deducted from the Funding wallet."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Error Codes",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "4c89f6a3fb5fb42f2a30e0dc95193cc425c873d1446b0a7ceecb2ebf713169e2",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.collateral-coin",
+   "title": "Get Collateral Coins",
+   "sidebar_label": "Get Collateral Coins",
+   "source_file": "docs/v5/new-crypto-loan/collateral-coin.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/collateral-coin",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-common/collateral-data"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "collateralRatioConfigList",
+       "array",
+       "Object"
+      ],
+      [
+       "> collateralRatioList",
+       "array",
+       "Object"
+      ],
+      [
+       ">> collateralRatio",
+       "string",
+       "Collateral ratio"
+      ],
+      [
+       ">> maxValue",
+       "string",
+       "Max qty"
+      ],
+      [
+       ">> minValue",
+       "string",
+       "Min qty"
+      ],
+      [
+       "> currencies",
+       "string",
+       "Currenies with the same collateral ratio, e.g., `BTC,ETH,XRP`"
+      ],
+      [
+       "currencyLiquidationList",
+       "array",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> liquidationOrder",
+       "integer",
+       "Liquidation order"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-common/collateral-data?currency=BTC HTTP/1.1\nHost: api-testnet.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"collateralRatioConfigList\": [\n            {\n                \"collateralRatioList\": [\n                    {\n                        \"collateralRatio\": \"0.8\",\n                        \"maxValue\": \"10000\",\n                        \"minValue\": \"0\"\n                    },\n                    {\n                        \"collateralRatio\": \"0.7\",\n                        \"maxValue\": \"20000\",\n                        \"minValue\": \"10000\"\n                    },\n                    {\n                        \"collateralRatio\": \"0.5\",\n                        \"maxValue\": \"30000\",\n                        \"minValue\": \"20000\"\n                    },\n                    {\n                        \"collateralRatio\": \"0.4\",\n                        \"maxValue\": \"99999999999\",\n                        \"minValue\": \"30000\"\n                    }\n                ],\n                \"currencies\": \"ATOM,AAVE,BTC,BOB\"\n            }\n        ],\n        \"currencyLiquidationList\": [\n            {\n                \"currency\": \"BTC\",\n                \"liquidationOrder\": 1\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752627381571\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Does not need authentication."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "c3c7775c06d1f323c355f743103463fd7e1a230668c3c87b74c73656497e9523",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.crypto-loan-position",
+   "title": "Get Crypto Loan Position",
+   "sidebar_label": "Get Crypto Loan Position",
+   "source_file": "docs/v5/new-crypto-loan/crypto-loan-position.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/crypto-loan-position",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-common/position"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "alias",
+       "string",
+       "Saved alias for the selected position; empty when unset or cleared."
+      ],
+      [
+       "marginCallLTV",
+       "string",
+       "Margin call LTV threshold for the selected position."
+      ],
+      [
+       "delayedLiqLTV",
+       "string",
+       "Delayed liquidation LTV threshold for the selected position."
+      ],
+      [
+       "liqLTV",
+       "string",
+       "Immediate liquidation LTV threshold for the selected position."
+      ],
+      [
+       "delayedLiqTime",
+       "string",
+       "Configured delayed liquidation grace period."
+      ],
+      [
+       "eMode",
+       "string",
+       "Position mode: `0`: normal; `1`: E-Mode."
+      ],
+      [
+       "borrowList",
+       "array",
+       "Object"
+      ],
+      [
+       "> fixedTotalDebt",
+       "string",
+       "Total debt of fixed loan (coin)"
+      ],
+      [
+       "> fixedTotalDebtUSD",
+       "string",
+       "Total debt of fixed loan (USD)"
+      ],
+      [
+       "> flexibleHourlyInterestRate",
+       "string",
+       "Flebible loan hourly interest rate"
+      ],
+      [
+       "> flexibleTotalDebt",
+       "string",
+       "Total debt of flexible loan (coin)"
+      ],
+      [
+       "> flexibleTotalDebtUSD",
+       "string",
+       "Total debt of flexible loan (USD)"
+      ],
+      [
+       "> loanCurrency",
+       "string",
+       "Loan coin"
+      ],
+      [
+       "collateralList",
+       "array",
+       "Object"
+      ],
+      [
+       "> amount",
+       "string",
+       "Collateral amount in coin"
+      ],
+      [
+       "> amountUSD",
+       "string",
+       "Collateral amount in USD (after tierd collateral ratio calculation)"
+      ],
+      [
+       "> currency",
+       "string",
+       "Collateral coin"
+      ],
+      [
+       "ltv",
+       "string",
+       "LTV"
+      ],
+      [
+       "supplyList",
+       "array",
+       "Object"
+      ],
+      [
+       "> amount",
+       "string",
+       "Supply amount in coin"
+      ],
+      [
+       "> amountUSD",
+       "string",
+       "Supply amount in USD"
+      ],
+      [
+       "> currency",
+       "string",
+       "Supply coin"
+      ],
+      [
+       "totalCollateral",
+       "string",
+       "Total collateral amount (USD)"
+      ],
+      [
+       "totalDebt",
+       "string",
+       "Total debt (fixed + flexible, in USD)"
+      ],
+      [
+       "totalSupply",
+       "string",
+       "Total supply amount (USD)"
+      ],
+      [
+       "colRes",
+       "string",
+       "Platform level collateral restriction status. `-1`: Unknown. `0`: The restriction is not enabled. `1`: The restriction is not enabled. But the crypto is close to the platform's collateral limit. `2`: The restriction is enabled. Adding collateral, enabling the collateral switch, and switching margin mode will all be rejected. Refer to the [announcement](https://announcements.bybit.com/en/article/platform-collateral-limits-launching-june-2-2026-blt7794f992398fa15f/?category=maintenance_updates) for more details."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-common/position?positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752628288472\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"borrowList\": [\n            {\n                \"fixedTotalDebt\": \"0\",\n                \"fixedTotalDebtUSD\": \"0\",\n                \"flexibleHourlyInterestRate\": \"0.0000001361462\",\n                \"flexibleTotalDebt\": \"0.08800022\",\n                \"flexibleTotalDebtUSD\": \"9355.37\",\n                \"loanCurrency\": \"BTC\"\n            },\n            {\n                \"fixedTotalDebt\": \"0.1\",\n                \"fixedTotalDebtUSD\": \"282.8\",\n                \"flexibleHourlyInterestRate\": \"0.00000188498892\",\n                \"flexibleTotalDebt\": \"0\",\n                \"flexibleTotalDebtUSD\": \"0\",\n                \"loanCurrency\": \"ETH\"\n            }\n        ],\n        \"collateralList\": [\n            {\n                \"amount\": \"0.12\",\n                \"amountUSD\": \"9930.11\",\n                \"currency\": \"BTC\"\n            },\n            {\n                \"amount\": \"2\",\n                \"amountUSD\": \"4524.81\",\n                \"currency\": \"ETH\"\n            },\n            {\n                \"amount\": \"4002.12\",\n                \"amountUSD\": \"3201.69\",\n                \"currency\": \"USDT\"\n            },\n            {\n                \"amount\": \"1000\",\n                \"amountUSD\": \"724.8\",\n                \"currency\": \"USDC\"\n            }\n        ],\n        \"ltv\": \"0.524344\",\n        \"supplyList\": [\n            {\n                \"amount\": \"800.13041095890410959\",\n                \"amountUSD\": \"800.13\",\n                \"currency\": \"USDT\"\n            }\n        ],\n        \"totalCollateral\": \"18381.41\",\n        \"totalDebt\": \"9638.17\",\n        \"totalSupply\": \"800.13\",\n        \"colRes\": \"0\",\n        \"alias\": \"BTC position\",\n        \"marginCallLTV\": \"0.85\",\n        \"delayedLiqLTV\": \"0.90\",\n        \"liqLTV\": \"0.95\",\n        \"delayedLiqTime\": \"0\",\n        \"eMode\": \"0\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752627962000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "86613cd6c054f2b868dd3a78f7bf0ab4dcb172b6c0e56df58033d0502608a61b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.available-inventory",
+   "title": "Get Available Inventory",
+   "sidebar_label": "Get Available Inventory",
+   "source_file": "docs/v5/new-crypto-loan/fixed/available-inventory.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/available-inventory",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-fixed/available-inventory"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Coin name, uppercase only"
+      ],
+      [
+       "term",
+       "**true**",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "annualRate",
+       "**true**",
+       "string",
+       "Customizable annual interest rate, e.g., `0.02` means 2%"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "term",
+       "string",
+       "Loan term"
+      ],
+      [
+       "annualRate",
+       "string",
+       "Annual borrow rate"
+      ],
+      [
+       "availableInventory",
+       "string",
+       "Available inventory of the lending pool"
+      ],
+      [
+       "updateTime",
+       "string",
+       "Update timestamp"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-fixed/available-inventory?currency=USDT&term=7&annualRate=0.02 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: XXXXXX\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"currency\": \"USDT\",\n        \"term\": \"7\",\n        \"annualRate\": \"0.02\",\n        \"availableInventory\": \"50000000\",\n        \"updateTime\": \"1699272487\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1678886400000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "ea75dfd71daac11e56abb42a41a89883ee264641404f04082988bb0f0a6cc86a",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.borrow-contract",
+   "title": "Get Borrow Contract Info",
+   "sidebar_label": "Get Borrow Contract Info",
+   "source_file": "docs/v5/new-crypto-loan/fixed/borrow-contract.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/borrow-contract",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-fixed/borrow-contract-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions."
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Loan order ID"
+      ],
+      [
+       "loanId",
+       "false",
+       "string",
+       "Loan ID"
+      ],
+      [
+       "orderCurrency",
+       "false",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "term",
+       "false",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `10`"
+      ],
+      [
+       "cursor",
+       "false",
+       "long",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> positionId",
+       "string",
+       "Position ID saved on this record. Each item reports its own position when querying all positions."
+      ],
+      [
+       "> annualRate",
+       "string",
+       "Annual interest rate as a decimal string."
+      ],
+      [
+       "> autoRepay",
+       "string",
+       "Deprecated. `\"true\"` when repayType is `1`; `\"false\"` otherwise."
+      ],
+      [
+       "> borrowCurrency",
+       "string",
+       "Loan coin"
+      ],
+      [
+       "> borrowTime",
+       "string",
+       "Contract creation time in Unix milliseconds, encoded as a string."
+      ],
+      [
+       "> interestPaid",
+       "string",
+       "Interest amount recorded on the contract, in the borrowed currency."
+      ],
+      [
+       "> loanId",
+       "string",
+       "Loan contract ID"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Loan order ID"
+      ],
+      [
+       "> repaymentTime",
+       "string",
+       "Contract due time in Unix milliseconds, encoded as a string."
+      ],
+      [
+       "> residualPenaltyInterest",
+       "string",
+       "Remaining unpaid penalty interest in the borrowed currency."
+      ],
+      [
+       "> residualPrincipal",
+       "string",
+       "Remaining unpaid principal in the borrowed currency."
+      ],
+      [
+       "> status",
+       "integer",
+       "Contract status: `0`: other; `1`: borrowing; `2`: repaid or liquidated; `3`: overdue."
+      ],
+      [
+       "> term",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "> repayType",
+       "string",
+       "Repayment setting: `0`: none; `1`: automatic repayment; `2`: transfer to flexible loan."
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Cursor for the next request. Empty for an exact orderId query or an empty result."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-fixed/borrow-contract-info?orderCurrency=ETH&positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752652691909\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"annualRate\": \"0.022\",\n                \"autoRepay\": \"true\",\n                \"borrowCurrency\": \"ETH\",\n                \"borrowTime\": \"1752633756068\",\n                \"interestPaid\": \"0.002531506849315069\",\n                \"loanId\": \"571\",\n                \"orderId\": \"13007\",\n                \"repayType\": \"1\",\n                \"repaymentTime\": \"1755225756068\",\n                \"residualPenaltyInterest\": \"0\",\n                \"residualPrincipal\": \"1.4\",\n                \"status\": 1,\n                \"term\": \"30\",\n                \"positionId\": \"1\"\n            },\n            {\n                \"annualRate\": \"0.022\",\n                \"autoRepay\": \"true\",\n                \"borrowCurrency\": \"ETH\",\n                \"borrowTime\": \"1752633696068\",\n                \"interestPaid\": \"0.00018082191780822\",\n                \"loanId\": \"570\",\n                \"orderId\": \"13007\",\n                \"repayType\": \"1\",\n                \"repaymentTime\": \"1755225696068\",\n                \"residualPenaltyInterest\": \"0\",\n                \"residualPrincipal\": \"0.1\",\n                \"status\": 1,\n                \"term\": \"30\",\n                \"positionId\": \"1\"\n            }\n        ],\n        \"nextPageCursor\": \"568\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752652692603\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0857f76ba83c04a04a048f4a99e96888eacf2de48dc8655f32515d4edc288c48",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.borrow-market",
+   "title": "Get Borrowing Market",
+   "sidebar_label": "Get Borrowing Market",
+   "source_file": "docs/v5/new-crypto-loan/fixed/borrow-market.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/borrow-market",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-fixed/borrow-order-quote"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderCurrency",
+       "**true**",
+       "string",
+       "Coin name"
+      ],
+      [
+       "orderBy",
+       "**true**",
+       "string",
+       "Order by, `apy`: annual rate; `term`; `quantity`"
+      ],
+      [
+       "term",
+       "false",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "sort",
+       "false",
+       "integer",
+       "`0`: ascend, default; `1`: descend"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `10`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> orderCurrency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> term",
+       "integer",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "> annualRate",
+       "string",
+       "Annual rate"
+      ],
+      [
+       "> qty",
+       "string",
+       "Quantity"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-fixed/borrow-order-quote?orderCurrency=USDT&orderBy=apy HTTP/1.1\nHost: api-testnet.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"annualRate\": \"0.04\",\n                \"orderCurrency\": \"USDT\",\n                \"qty\": \"988.78\",\n                \"term\": 14\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752719158890\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Does not need authentication."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "1a1d8671829f5c773ccdc015810c49fbe19d1cab8c464eddc285fd5f82a9a95b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.borrow-order",
+   "title": "Get Borrow Order Info",
+   "sidebar_label": "Get Borrow Order Info",
+   "source_file": "docs/v5/new-crypto-loan/fixed/borrow-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/borrow-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-fixed/borrow-order-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions."
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Loan order ID"
+      ],
+      [
+       "orderCurrency",
+       "false",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "state",
+       "false",
+       "string",
+       "Borrow order status, `1`: matching; `2`: partially filled and cancelled; `3`: Fully filled; `4`: Cancelled"
+      ],
+      [
+       "term",
+       "false",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `10`"
+      ],
+      [
+       "cursor",
+       "false",
+       "long",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> positionId",
+       "string",
+       "Position ID saved on this record. Each item reports its own position when querying all positions."
+      ],
+      [
+       "> annualRate",
+       "string",
+       "Annual rate for the borrowing"
+      ],
+      [
+       "> orderId",
+       "long",
+       "Loan order ID"
+      ],
+      [
+       "> orderTime",
+       "string",
+       "Order created time"
+      ],
+      [
+       "> filledQty",
+       "string",
+       "Filled qty"
+      ],
+      [
+       "> orderQty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> orderCurrency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> state",
+       "integer",
+       "Borrow order status, `1`: matching; `2`: partially filled and cancelled; `3`: Fully filled; `4`: Cancelled; `5`: fail"
+      ],
+      [
+       "> term",
+       "integer",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "> repayType",
+       "string",
+       "`1`:Auto Repayment; `2`:Transfer to flexible loan; `0`: No Automatic Repayment. Compatible with existing orders;"
+      ],
+      [
+       "> strategyType",
+       "string",
+       "`PARTIAL`: Allow partial fill; `FULL`: Full fill only. Default: `\"PARTIAL\"`"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-fixed/borrow-order-info?orderId=13010&positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752655239825\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"annualRate\": \"0.01\",\n                \"filledQty\": \"0\",\n                \"orderCurrency\": \"MANA\",\n                \"orderId\": 13010,\n                \"orderQty\": \"2000\",\n                \"orderTime\": \"1752654035179\",\n                \"repayType\": \"2\",\n                \"state\": 1,\n                \"term\": 30,\n                \"positionId\": \"1\"\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752655241090\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "123d9b32adda0845a34291db1bc5f6f4161a2a69d0e9a9a89236294912207b0f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.borrow",
+   "title": "Create Borrow Order",
+   "sidebar_label": "Create Borrow Order",
+   "source_file": "docs/v5/new-crypto-loan/fixed/borrow.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/borrow",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-fixed/borrow"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ],
+      [
+       "orderCurrency",
+       "**true**",
+       "string",
+       "Currency to borrow"
+      ],
+      [
+       "orderAmount",
+       "**true**",
+       "string",
+       "Amount to borrow"
+      ],
+      [
+       "annualRate",
+       "**true**",
+       "string",
+       "Customizable annual interest rate, e.g., `0.02` means 2%"
+      ],
+      [
+       "term",
+       "**true**",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "autoRepay",
+       "false",
+       "string",
+       "Deprecated. Enable Auto-Repay to have assets in your Funding Account automatically repay your loan upon Borrowing order expiration, preventing overdue penalties. Ensure your Funding Account maintains sufficient amount for repayment to avoid automatic repayment failures.<br/>`\"true\"`: enable, default; `\"false\"`: disable"
+      ],
+      [
+       "repayType",
+       "false",
+       "string",
+       "`1`:Auto Repayment (default); Enable \"Auto Repayment\" to automatically repay your loan using assets in your funding account when it dues, avoiding overdue penalties. `2`:Transfer to flexible loan"
+      ],
+      [
+       "strategyType",
+       "false",
+       "string",
+       "`PARTIAL`: Allow partial fill (default); `FULL`: Full fill only"
+      ],
+      [
+       "collateralList",
+       "false",
+       "array&lt;object&gt;",
+       "Collateral coin list, supports putting up to 100 currency in the array"
+      ],
+      [
+       "> currency",
+       "false",
+       "string",
+       "Currency used to mortgage"
+      ],
+      [
+       "> amount",
+       "false",
+       "string",
+       "Amount to mortgage"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "string",
+       "Loan order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Code",
+      "Description"
+     ],
+     "rows": [
+      [
+       "148052",
+       "Account site does not match request site."
+      ],
+      [
+       "148053",
+       "This collateral asset is already used in another loan position."
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-fixed/borrow HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752633649752\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 231\n\n{\n    \"positionId\": \"1\",\n    \"orderCurrency\": \"ETH\",\n    \"orderAmount\": \"1.5\",\n    \"annualRate\": \"0.022\",\n    \"term\": \"30\",\n    \"autoRepay\": \"true\",\n    \"collateralList\": {\n        \"currency\": \"BTC\",\n        \"amount\": \"0.1\"\n    }\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"orderId\": \"13007\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752633650147\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* The loan funds are released to the Funding wallet.\n* The collateral funds are deducted from the Funding wallet, so make sure you have enough collateral amount in the Funding wallet."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Error Codes",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "22ee7d11bf059ea823c31ad5f4a26d141ddcc4a81637aeb477f26723030e282e",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.cancel-borrow",
+   "title": "Cancel Borrow Order",
+   "sidebar_label": "Cancel Borrow Order",
+   "source_file": "docs/v5/new-crypto-loan/fixed/cancel-borrow.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/cancel-borrow",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-fixed/borrow-order-cancel"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "**true**",
+       "string",
+       "Order ID of fixed borrow order"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-fixed/borrow-order-cancel HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752652457987\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 26\n\n{\n    \"orderId\": \"13009\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1752652458684\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "30f791cd5290b0a491fd15377c6bd87b0aed7a8b393a04b0045aaed8a98cd860",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.cancel-supply",
+   "title": "Cancel Supply Order",
+   "sidebar_label": "Cancel Supply Order",
+   "source_file": "docs/v5/new-crypto-loan/fixed/cancel-supply.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/cancel-supply",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-fixed/supply-order-cancel"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "**true**",
+       "string",
+       "Order ID of fixed supply order"
+      ],
+      [
+       "refundedAccount",
+       "false",
+       "string",
+       "Account to receive the refund. `0`: Funding Account; `1`: EasyEarn. Default: `0`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-fixed/supply-order-cancel HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752652612736\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 26\n\n{\n    \"orderId\": \"13577\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1752652613638\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "3a5218c4ecfe21e903dc298e6cac4aa613cdefa58b9482295815e30932359a07",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.renew-order",
+   "title": "Get Renew Order Info",
+   "sidebar_label": "Get Renew Order Info",
+   "source_file": "docs/v5/new-crypto-loan/fixed/renew-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/renew-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-fixed/renew-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "false",
+       "string",
+       "Loan order ID"
+      ],
+      [
+       "orderCurrency",
+       "false",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "limit",
+       "false",
+       "string",
+       "Limit for data size per page. [`1`, `100`]. Default: `10`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> borrowCurrency",
+       "string",
+       "Borrow currency"
+      ],
+      [
+       "> amount",
+       "string",
+       "loan amount"
+      ],
+      [
+       "> autoRepay",
+       "integer",
+       "`1`: Auto Repayment; `2`: Transfer to flexible loan; `0`: No Automatic Repayment. Compatible with existing orders;"
+      ],
+      [
+       "> contractNo",
+       "string",
+       "Contract number"
+      ],
+      [
+       "> dueTime",
+       "string",
+       "Due time"
+      ],
+      [
+       "> orderId",
+       "integer",
+       "Order Id"
+      ],
+      [
+       "> loanId",
+       "string",
+       "Loan Id"
+      ],
+      [
+       "> renewLoanNo",
+       "string",
+       "Renew Loan number"
+      ],
+      [
+       "> time",
+       "string",
+       "timestamps"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-fixed/renew-info HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752655239825\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"amount\": \"11\",\n                \"autoRepay\": 2,\n                \"borrowCurrency\": \"USDT\",\n                \"contractNo\": \"2092164378648656896\",\n                \"dueTime\": \"1766750400000\",\n                \"loanId\": \"2364\",\n                \"orderId\": 49,\n                \"renewLoanNo\": \"2092170365690461952\",\n                \"time\": \"1764142142913\"\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1764208336537\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "40adb111b36c95e7f80859bfe38660dc342e2ab0650583ae63726d8a73ca6955",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.renew",
+   "title": "Renew Borrow Order",
+   "sidebar_label": "Renew Borrow Order",
+   "source_file": "docs/v5/new-crypto-loan/fixed/renew.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/renew",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-fixed/renew"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "loanId",
+       "**true**",
+       "string",
+       "Loan ID"
+      ],
+      [
+       "collateralList",
+       "false",
+       "array&lt;object&gt;",
+       "Collateral coin list, supports putting up to 100 currency in the array"
+      ],
+      [
+       "> currency",
+       "false",
+       "string",
+       "Currency used to mortgage"
+      ],
+      [
+       "> amount",
+       "false",
+       "string",
+       "Amount to mortgage"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "string",
+       "Loan order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Code",
+      "Description"
+     ],
+     "rows": [
+      [
+       "148053",
+       "This collateral asset is already used in another loan position."
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-fixed/renew HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752633649752\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 208\n\n{\n    \"loanId\": \"2364\",\n    \"collateralList\": {\"currency\": \"ETH\",\"amount\": \"1\"}\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"orderId\": 49\n    },\n    \"retExtInfo\": {},\n    \"time\": 1764142142931\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* The loan funds are released to the Funding wallet.\n* The collateral funds are deducted from the Funding wallet, so make sure you have enough collateral amount in the Funding wallet.\n* This endpoint allows you to re-borrow the principal that was previously repaid. The renewal amount is the same as the amount previously repaid on this loan."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Error Codes",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "ae016d16611c0d3e850b09587e43a05593866ca73923b61a3c6f4d3a57a26f80",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.repay-collateral",
+   "title": "Collateral Repayment",
+   "sidebar_label": "Collateral Repayment",
+   "source_file": "docs/v5/new-crypto-loan/fixed/repay-collateral.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/repay-collateral",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-fixed/repay-collateral"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ],
+      [
+       "loanId",
+       "false",
+       "string",
+       "Loan contract ID. If not passed, the fixed currency offset logic will apply."
+      ],
+      [
+       "loanCurrency",
+       "**true**",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "collateralCoin",
+       "**true**",
+       "string",
+       "Collateral currencies: Use commas to separate multiple collateral currencies"
+      ],
+      [
+       "amount",
+       "**true**",
+       "string",
+       "Repay amount"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-fixed/repay-collateral HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752656296791\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 96\n\n{\n    \"positionId\": \"1\",\n  \"loanCurrency\": \"ETH\",\n  \"amount\": \"0.1\",\n  \"collateralCoin\":\"USDT\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1756973819393\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "** fixed currency offset logic**\n* 1. From Currency Perspective Orders with the closest maturity date will be sorted in descending order. If the maturity date is the same, the order with the higher interest rate will be prioritized. If the interest rates are the same, the order will be processed randomly.Orders will be processed sequentially. Within an order, interest will be repaid first, followed by principal.\n* 2. From Order Perspective  Interest will be repaid first, followed by principal."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "6ffd09c81872f0a6dde046db5f384e5a3b1cf0c56c61bc260f335b8779975bde",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.repay-history",
+   "title": "Get Repayment History",
+   "sidebar_label": "Get Repayment History",
+   "source_file": "docs/v5/new-crypto-loan/fixed/repay-history.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/repay-history",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-fixed/repayment-history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions."
+      ],
+      [
+       "repayId",
+       "false",
+       "string",
+       "Repayment order ID"
+      ],
+      [
+       "loanCurrency",
+       "false",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `10`"
+      ],
+      [
+       "cursor",
+       "false",
+       "long",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> positionId",
+       "string",
+       "Position ID saved on this record. Each item reports its own position when querying all positions."
+      ],
+      [
+       "> details",
+       "array",
+       "Contract-level repayment details for this repayment order."
+      ],
+      [
+       ">> positionId",
+       "string",
+       "Risk position ID saved on this contract repayment detail."
+      ],
+      [
+       ">> loanCurrency",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       ">> repayAmount",
+       "string",
+       "Amount repaid for this contract detail, in the repayment currency."
+      ],
+      [
+       ">> loanId",
+       "string",
+       "Loan ID. One repayment may involve multiple loan contracts."
+      ],
+      [
+       "> loanCurrency",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "> repayAmount",
+       "string",
+       "Total amount recorded on this repayment order, in the repayment currency."
+      ],
+      [
+       "> repayId",
+       "string",
+       "Repay order ID"
+      ],
+      [
+       "> repayStatus",
+       "integer",
+       "Repayment status: `0`: other; `1`: successful; `2`: processing; `3`: failed."
+      ],
+      [
+       "> repayTime",
+       "long",
+       "Repayment time in Unix milliseconds."
+      ],
+      [
+       "> repayType",
+       "integer",
+       "Repayment type: `0`: unknown; `1`: manual; `2`: liquidation; `3`: automatic; `4`: overdue; `5`: forced; `6`: delayed liquidation; `7`: currency exchange; `8`: fixed-to-flexible."
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Last returned repayment order ID for pagination. Empty for an exact repayId query or an empty result."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-fixed/repayment-history?repayId=1782&positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXXX\nX-BAPI-API-KEY: XXXXXXX\nX-BAPI-TIMESTAMP: 1752714738425\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"details\": [\n                    {\n                        \"loanCurrency\": \"ETH\",\n                        \"loanId\": \"568\",\n                        \"repayAmount\": \"0.1\",\n                        \"positionId\": \"1\"\n                    },\n                    {\n                        \"loanCurrency\": \"ETH\",\n                        \"loanId\": \"571\",\n                        \"repayAmount\": \"1.4\",\n                        \"positionId\": \"1\"\n                    }\n                ],\n                \"loanCurrency\": \"ETH\",\n                \"repayAmount\": \"1.5\",\n                \"repayId\": \"1782\",\n                \"repayStatus\": 1,\n                \"repayTime\": 1752717174353,\n                \"repayType\": 1,\n                \"positionId\": \"1\"\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752717183557\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "82287242e1dea2b233382841a43aba814c82aa57d6f89430503c5b1a3c4253ec",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.repay",
+   "title": "Repay",
+   "sidebar_label": "Repay",
+   "source_file": "docs/v5/new-crypto-loan/fixed/repay.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/repay",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-fixed/fully-repay"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ],
+      [
+       "loanId",
+       "false",
+       "string",
+       "Loan contract ID. Either `loanId` or `loanCurrency` needs to be passed"
+      ],
+      [
+       "loanCurrency",
+       "false",
+       "string",
+       "Loan coin. Either `loanId` or `loanCurrency` needs to be passed"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "repayId",
+       "string",
+       "Repayment transaction ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-fixed/fully-repay HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752656296791\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 73\n\n{\n    \"positionId\": \"1\",\n    \"loanId\": \"570\",\n    \"loanCurrency\": \"ETH\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"repayId\": \"1771\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752569614549\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0048fc86e1dd14c5c990a16c8faaf69c62a2e588bb1a61b716d9778a24f13b63",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.supply-contract copy",
+   "title": "Get Supply Contract Info",
+   "sidebar_label": "Get Supply Contract Info",
+   "source_file": "docs/v5/new-crypto-loan/fixed/supply-contract copy.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/supply-contract copy",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-fixed/supply-contract-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "false",
+       "string",
+       "Supply order ID"
+      ],
+      [
+       "supplyId",
+       "false",
+       "string",
+       "Supply contract ID"
+      ],
+      [
+       "supplyCurrency",
+       "false",
+       "string",
+       "Supply coin name"
+      ],
+      [
+       "term",
+       "false",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "limit",
+       "false",
+       "string",
+       "Limit for data size per page. [`1`, `100`]. Default: `10`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> annualRate",
+       "string",
+       "Annual rate for the supply"
+      ],
+      [
+       "> supplyCurrency",
+       "string",
+       "Supply coin"
+      ],
+      [
+       "> supplyTime",
+       "string",
+       "Supply timestamp"
+      ],
+      [
+       "> supplyAmount",
+       "string",
+       "Supply amount"
+      ],
+      [
+       "> interestPaid",
+       "string",
+       "Paid interest"
+      ],
+      [
+       "> supplyId",
+       "string",
+       "Supply contract ID"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Supply order ID"
+      ],
+      [
+       "> redemptionTime",
+       "string",
+       "Planned time to redeem"
+      ],
+      [
+       "> penaltyInterest",
+       "string",
+       "Overdue interest"
+      ],
+      [
+       "> actualRedemptionTime",
+       "string",
+       "Actual time to redeem"
+      ],
+      [
+       "> status",
+       "integer",
+       "Supply contract status `1`: Supplying; `2`: Redeemed"
+      ],
+      [
+       "> term",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-fixed/supply-contract-info?supplyCurrency=USDT HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752654376532\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"actualRedemptionTime\": \"1753087596082\",\n                \"annualRate\": \"0.01\",\n                \"interest\": \"0.13041095890410959\",\n                \"orderId\": \"13564\",\n                \"penaltyInterest\": \"0\",\n                \"redemptionTime\": \"1753087596082\",\n                \"status\": 1,\n                \"supplyAmount\": \"800\",\n                \"supplyCurrency\": \"USDT\",\n                \"supplyId\": \"567\",\n                \"supplyTime\": \"1752482796082\",\n                \"term\": \"7\"\n            }\n        ],\n        \"nextPageCursor\": \"567\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752654377461\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "08d3823fefe389751e2e57c7d3013851091c0a5d174cefb78c37e32eba90387d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.supply-market",
+   "title": "Get Lending Market",
+   "sidebar_label": "Get Lending Market",
+   "source_file": "docs/v5/new-crypto-loan/fixed/supply-market.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/supply-market",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-fixed/supply-order-quote"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderCurrency",
+       "**true**",
+       "string",
+       "Coin name"
+      ],
+      [
+       "term",
+       "false",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "orderBy",
+       "**true**",
+       "string",
+       "Order by, `apy`: annual rate; `term`; `quantity`"
+      ],
+      [
+       "sort",
+       "false",
+       "integer",
+       "`0`: ascend, default; `1`: descend"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `10`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> orderCurrency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> term",
+       "integer",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "> annualRate",
+       "string",
+       "Annual rate"
+      ],
+      [
+       "> qty",
+       "string",
+       "Quantity"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-fixed/supply-order-quote?orderCurrency=USDT&orderBy=apy HTTP/1.1\nHost: api-testnet.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"annualRate\": \"0.02\",\n                \"orderCurrency\": \"USDT\",\n                \"qty\": \"1000.1234\",\n                \"term\": 60\n            },\n            {\n                \"annualRate\": \"0.022\",\n                \"orderCurrency\": \"USDT\",\n                \"qty\": \"212.1234\",\n                \"term\": 7\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752652136224\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Does not need authentication."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7174d9cb37f286808e34d95ce669ac47f4920d4fbf62bfcc98698d11a6e2a685",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.supply-order",
+   "title": "Get Supply Order Info",
+   "sidebar_label": "Get Supply Order Info",
+   "source_file": "docs/v5/new-crypto-loan/fixed/supply-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/supply-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-fixed/supply-order-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "false",
+       "string",
+       "Supply order ID"
+      ],
+      [
+       "orderCurrency",
+       "false",
+       "string",
+       "Supply coin name"
+      ],
+      [
+       "state",
+       "false",
+       "string",
+       "Supply order status, `1`: matching; `2`: partially filled and cancelled; `3`: Fully filled; `4`: Cancelled"
+      ],
+      [
+       "term",
+       "false",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "limit",
+       "false",
+       "string",
+       "Limit for data size per page. [`1`, `100`]. Default: `10`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> annualRate",
+       "string",
+       "Annual rate for the supply"
+      ],
+      [
+       "> orderId",
+       "long",
+       "Supply order ID"
+      ],
+      [
+       "> orderTime",
+       "string",
+       "Order created time"
+      ],
+      [
+       "> filledQty",
+       "string",
+       "Filled qty"
+      ],
+      [
+       "> orderQty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> orderCurrency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> state",
+       "integer",
+       "Supply order status, `1`: matching; `2`: partially filled and cancelled; `3`: Fully filled; `4`: Cancelled; `5`: fail"
+      ],
+      [
+       "> term",
+       "integer",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-fixed/supply-order-info?orderId=13564 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752655992606\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"annualRate\": \"0.01\",\n                \"filledQty\": \"800\",\n                \"orderCurrency\": \"USDT\",\n                \"orderId\": 13564,\n                \"orderQty\": \"1020\",\n                \"orderTime\": \"1752482751043\",\n                \"state\": 2,\n                \"term\": 7\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752655993869\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "f335de01db20c7a7f3f0314876507edfe9c643ad46f22cdf8b2f016422559b35",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.fixed.supply",
+   "title": "Create Supply Order",
+   "sidebar_label": "Create Supply Order",
+   "source_file": "docs/v5/new-crypto-loan/fixed/supply.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/fixed/supply",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-fixed/supply"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderCurrency",
+       "**true**",
+       "string",
+       "Currency to supply"
+      ],
+      [
+       "orderAmount",
+       "**true**",
+       "string",
+       "Amount to supply"
+      ],
+      [
+       "annualRate",
+       "**true**",
+       "string",
+       "Customizable annual interest rate, e.g., `0.02` means 2%"
+      ],
+      [
+       "term",
+       "**true**",
+       "string",
+       "Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days"
+      ],
+      [
+       "availableSource",
+       "false",
+       "string",
+       "Source account for supply. `0`: Funding Account; `1`: Earn Flexible Account; `2`: ALL. Default: `0`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "string",
+       "Supply order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Code",
+      "Description"
+     ],
+     "rows": [
+      [
+       "148052",
+       "Account site does not match request site."
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-fixed/supply HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752652261840\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 104\n\n{\n    \"orderCurrency\": \"USDT\",\n    \"orderAmount\": \"2002.21\",\n    \"annualRate\": \"0.35\",\n    \"term\": \"7\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"orderId\": \"13007\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752633650147\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Error Codes",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "742a564f12bff4e2060eb170ed203ca38abc51dd5b7725b6ebae618d78405dbf",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.flexible.available-inventory",
+   "title": "Get Available Inventory",
+   "sidebar_label": "Get Available Inventory",
+   "source_file": "docs/v5/new-crypto-loan/flexible/available-inventory.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/flexible/available-inventory",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-flexible/available-inventory"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "availableInventory",
+       "string",
+       "Available inventory of the lending pool"
+      ],
+      [
+       "updateTime",
+       "string",
+       "Update timestamp"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-flexible/available-inventory?currency=USDT HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: XXXXXX\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"currency\": \"USDT\",\n        \"availableInventory\": \"100000000\",\n        \"updateTime\": \"1699272487\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1678886400000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "239c9f2359091bd1768d735e293bb43422f6524afc1cc29af72ec28c0628e6e7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.flexible.borrow",
+   "title": "Borrow",
+   "sidebar_label": "Borrow",
+   "source_file": "docs/v5/new-crypto-loan/flexible/borrow.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/flexible/borrow",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-flexible/borrow"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ],
+      [
+       "loanCurrency",
+       "**true**",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "loanAmount",
+       "**true**",
+       "string",
+       "Amount to borrow"
+      ],
+      [
+       "collateralList",
+       "false",
+       "array&lt;object&gt;",
+       "Collateral coin list, supports putting up to 100 currency in the array"
+      ],
+      [
+       "> currency",
+       "false",
+       "string",
+       "Currency used to mortgage"
+      ],
+      [
+       "> amount",
+       "false",
+       "string",
+       "Amount to mortgage"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "string",
+       "Loan order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Code",
+      "Description"
+     ],
+     "rows": [
+      [
+       "148052",
+       "Account site does not match request site."
+      ],
+      [
+       "148053",
+       "This collateral asset is already used in another loan position."
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-flexible/borrow HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752569210041\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 267\n\n{\n    \"positionId\": \"1\",\n    \"loanCurrency\": \"BTC\",\n    \"loanAmount\": \"0.1\",\n    \"collateralList\": [\n        {\n            \"currency\": \"USDT\",\n            \"amount\": \"1000\"\n        },\n        {\n            \"currency\": \"ETH\",\n            \"amount\": \"1\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"orderId\": \"1363\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752569209682\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* The loan funds are released to the Funding wallet.\n* The collateral funds are deducted from the Funding wallet, so make sure you have enough collateral amount in the Funding wallet."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Error Codes",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d9cbeacff4e5fde1363176fe4f1d5b0195803c1483bd92a018b1b9b96111d21e",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.flexible.loan-orders",
+   "title": "Get Borrowing History",
+   "sidebar_label": "Get Borrowing History",
+   "source_file": "docs/v5/new-crypto-loan/flexible/loan-orders.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/flexible/loan-orders",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-flexible/borrow-history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions."
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Loan order ID"
+      ],
+      [
+       "loanCurrency",
+       "false",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Page size. Default: `20`."
+      ],
+      [
+       "cursor",
+       "false",
+       "long",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> positionId",
+       "string",
+       "Position ID saved on this record. Each item reports its own position when querying all positions."
+      ],
+      [
+       "> borrowTime",
+       "long",
+       "The timestamp to borrow"
+      ],
+      [
+       "> initialLoanAmount",
+       "string",
+       "Loan amount"
+      ],
+      [
+       "> loanCurrency",
+       "string",
+       "Loan coin"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Loan order ID"
+      ],
+      [
+       "> status",
+       "integer",
+       "Loan order status `1`: success; `2`: processing; `3`: fail"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-flexible/borrow-history?limit=2&positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752570519918\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"borrowTime\": 1752569950643,\n                \"initialLoanAmount\": \"0.006\",\n                \"loanCurrency\": \"BTC\",\n                \"orderId\": \"1364\",\n                \"status\": 1,\n                \"positionId\": \"1\"\n            },\n            {\n                \"borrowTime\": 1752569209643,\n                \"initialLoanAmount\": \"0.1\",\n                \"loanCurrency\": \"BTC\",\n                \"orderId\": \"1363\",\n                \"status\": 1,\n                \"positionId\": \"1\"\n            }\n        ],\n        \"nextPageCursor\": \"1363\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752570519414\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "4729254782d4d05af7a2a1aa22ca6395490308084a245cbde13f8a0a06959dbf",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.flexible.repay-collateral",
+   "title": "Collateral Repayment",
+   "sidebar_label": "Collateral Repayment",
+   "source_file": "docs/v5/new-crypto-loan/flexible/repay-collateral.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/flexible/repay-collateral",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-flexible/repay-collateral"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ],
+      [
+       "loanCurrency",
+       "**true**",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "collateralCoin",
+       "**true**",
+       "string",
+       "Collateral currencies: Use commas to separate multiple collateral currencies"
+      ],
+      [
+       "amount",
+       "**true**",
+       "string",
+       "Repay amount"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-flexible/repay-collateral HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752569628364\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 96\n\n{\n    \"positionId\": \"1\",\n  \"loanCurrency\": \"USDT\",\n  \"amount\": \"500\",\n  \"collateralCoin\":\"BTC\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1756971550401\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Pay interest first, then repay the principal.\n* There are limits on the repayment amount in a single transaction. Please read this [announcement](https://announcements.bybit.com/article/crypto-loan-manual-repayment-update-bltde33509ddde5e8fd/) before repaying with collateral\n* When repaying with collateral, Bybit will charge a repayment fee. The applicable fee rate is the higher of the repayment fee rates for the collateral asset and the debt asset.\nYou can call this endpoint: [View fee rates by asset](https://www.bybit.com/x-api/spot/api/fixed-loan/v1/coin-config) to get \"reapyFee\" where \"pledgeEnable\" = 1 for coins' repayment fee rates"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a7337845087d5697eaec7f77ef04591c1f2f1da22f8ba211358fee344abfa9ba",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.flexible.repay-orders",
+   "title": "Get Repayment History",
+   "sidebar_label": "Get Repayment History",
+   "source_file": "docs/v5/new-crypto-loan/flexible/repay-orders.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/flexible/repay-orders",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-flexible/repayment-history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions."
+      ],
+      [
+       "repayId",
+       "false",
+       "string",
+       "Repayment tranaction ID"
+      ],
+      [
+       "loanCurrency",
+       "false",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Page size. Default: `20`."
+      ],
+      [
+       "cursor",
+       "false",
+       "long",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> positionId",
+       "string",
+       "Position ID saved on this record. Each item reports its own position when querying all positions."
+      ],
+      [
+       "> loanCurrency",
+       "string",
+       "Loan coin"
+      ],
+      [
+       "> repayAmount",
+       "string",
+       "Repayment amount"
+      ],
+      [
+       "> repayId",
+       "string",
+       "Repayment transaction ID"
+      ],
+      [
+       "> repayStatus",
+       "integer",
+       "Repayment status, `1`: success; `2`: processing; `3`: fail"
+      ],
+      [
+       "> repayTime",
+       "long",
+       "Repay timestamp"
+      ],
+      [
+       "> repayType",
+       "integer",
+       "Repayment type, `1`: repay by user; `2`: repay by liquidation; `5`: repay by delisting; `6`: repay by delay liquidation; `7`: repay by currency"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-flexible/repayment-history?loanCurrency=BTC&positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752570746227\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"loanCurrency\": \"BTC\",\n                \"repayAmount\": \"0.007\",\n                \"repayId\": \"1773\",\n                \"repayStatus\": 1,\n                \"repayTime\": 1752570731274,\n                \"repayType\": 1,\n                \"positionId\": \"1\"\n            },\n            {\n                \"loanCurrency\": \"BTC\",\n                \"repayAmount\": \"0.006\",\n                \"repayId\": \"1772\",\n                \"repayStatus\": 1,\n                \"repayTime\": 1752570726038,\n                \"repayType\": 1,\n                \"positionId\": \"1\"\n            },\n            {\n                \"loanCurrency\": \"BTC\",\n                \"repayAmount\": \"0.005\",\n                \"repayId\": \"1771\",\n                \"repayStatus\": 1,\n                \"repayTime\": 1752569614528,\n                \"repayType\": 1,\n                \"positionId\": \"1\"\n            }\n        ],\n        \"nextPageCursor\": \"1769\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752570745493\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "c12f06397d39e4a8ff53d3535acac62e4b65a3392d34cbcdd8b51e321152c6b8",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.flexible.repay",
+   "title": "Repay",
+   "sidebar_label": "Repay",
+   "source_file": "docs/v5/new-crypto-loan/flexible/repay.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/flexible/repay",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-flexible/repay"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ],
+      [
+       "loanCurrency",
+       "**true**",
+       "string",
+       "Loan coin name"
+      ],
+      [
+       "amount",
+       "**true**",
+       "string",
+       "Amount to repay"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "repayId",
+       "string",
+       "Repayment transaction ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-flexible/repay HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752569628364\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 75\n\n{\n    \"positionId\": \"1\",\n    \"loanCurrency\": \"BTC\",\n    \"amount\": \"0.005\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"repayId\": \"1771\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752569614549\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* The repaid amount will be deducted from the Funding wallet.\n* The collateral amount will not be auto returned when you don't fully repay the debt, but you can also adjust collateral amount"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "3f30b81c9aca1c1d79ec46cce7f48a06e753ebe6768390394211abadc5073e34",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.flexible.unpaid-loan-order",
+   "title": "Get Flexible Loans",
+   "sidebar_label": "Get Flexible Loans",
+   "source_file": "docs/v5/new-crypto-loan/flexible/unpaid-loan-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/flexible/unpaid-loan-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-flexible/ongoing-coin"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions."
+      ],
+      [
+       "loanCurrency",
+       "false",
+       "string",
+       "Loan coin name"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> positionId",
+       "string",
+       "Position ID saved on this record. Each item reports its own position when querying all positions."
+      ],
+      [
+       "> hourlyInterestRate",
+       "string",
+       "Latest hourly flexible interest rate"
+      ],
+      [
+       "> loanCurrency",
+       "string",
+       "Loan coin"
+      ],
+      [
+       "> totalDebt",
+       "string",
+       "Unpaid principal and interest"
+      ],
+      [
+       "> unpaidAmount",
+       "string",
+       "Unpaid principal"
+      ],
+      [
+       "> unpaidInterest",
+       "string",
+       "Unpaid interest"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-flexible/ongoing-coin?loanCurrency=BTC&positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752570124973\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"hourlyInterestRate\": \"0.0000018847396\",\n                \"loanCurrency\": \"ETH\",\n                \"totalDebt\": \"0.10000019\",\n                \"unpaidAmount\": \"0.1\",\n                \"unpaidInterest\": \"0.00000019\",\n                \"positionId\": \"1\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1760452029499\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b3cd6fd24749730db6f212a6a66267fb2c5c369ecce146248555f82e5a9c4cbf",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.loan-coin",
+   "title": "Get Borrowable Coins",
+   "sidebar_label": "Get Borrowable Coins",
+   "source_file": "docs/v5/new-crypto-loan/loan-coin.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-coin",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-common/loanable-data"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "vipLevel",
+       "false",
+       "string",
+       "VIP level <ul><li>`VIP0`, `VIP1`, `VIP2`, `VIP3`, `VIP4`, `VIP5`, `VIP99`(supreme VIP)</li><li>`PRO1`, `PRO2`, `PRO3`, `PRO4`, `PRO5`, `PRO6`</li></ul>"
+      ],
+      [
+       "currency",
+       "false",
+       "string",
+       "Coin name, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> fixedBorrowable",
+       "boolean",
+       "Whether support fixed loan"
+      ],
+      [
+       "> fixedBorrowingAccuracy",
+       "integer",
+       "Coin precision for fixed loan"
+      ],
+      [
+       "> flexibleBorrowable",
+       "boolean",
+       "Whether support flexible loan"
+      ],
+      [
+       "> flexibleBorrowingAccuracy",
+       "integer",
+       "Coin precision for flexible loan"
+      ],
+      [
+       "> maxBorrowingAmount",
+       "string",
+       "Max borrow limit"
+      ],
+      [
+       "> minFixedBorrowingAmount",
+       "string",
+       "Minimum amount for each fixed loan order"
+      ],
+      [
+       "> minFlexibleBorrowingAmount",
+       "string",
+       "Minimum amount for each flexible loan order"
+      ],
+      [
+       "> vipLevel",
+       "string",
+       "VIP level"
+      ],
+      [
+       "> flexibleAnnualizedInterestRate",
+       "integer",
+       "The annualized interest rate for flexible borrowing. If the loan currency does not support flexible borrowing, it will always be \"\"\"\""
+      ],
+      [
+       "> annualizedInterestRate7D",
+       "string",
+       "The lowest annualized interest rate for fixed borrowing for 7 days that the market can currently provide. If there is no lending in the current market, then it is empty string"
+      ],
+      [
+       "> annualizedInterestRate14D",
+       "string",
+       "The lowest annualized interest rate for fixed borrowing for 14 days that the market can currently provide. If there is no lending in the current market, then it is empty string"
+      ],
+      [
+       "> annualizedInterestRate30D",
+       "string",
+       "The lowest annualized interest rate for fixed borrowing for 30 days that the market can currently provide. If there is no lending in the current market, then it is empty string"
+      ],
+      [
+       "> annualizedInterestRate60D",
+       "string",
+       "The lowest annualized interest rate for fixed borrowing for 60 days that the market can currently provide. If there is no lending in the current market, then it is empty string"
+      ],
+      [
+       "> annualizedInterestRate90D",
+       "string",
+       "The lowest annualized interest rate for fixed borrowing for 90 days that the market can currently provide. If there is no lending in the current market, then it is empty string"
+      ],
+      [
+       "> annualizedInterestRate180D",
+       "string",
+       "The lowest annualized interest rate for fixed borrowing for 180 days that the market can currently provide. If there is no lending in the current market, then it is empty string"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-common/loanable-data?currency=ETH&vipLevel=VIP5 HTTP/1.1\nHost: api-testnet.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"currency\": \"ETH\",\n                \"fixedBorrowable\": true,\n                \"fixedBorrowingAccuracy\": 6,\n                \"flexibleBorrowable\": true,\n                \"flexibleBorrowingAccuracy\": 4,\n                \"maxBorrowingAmount\": \"1100\",\n                \"minFixedBorrowingAmount\": \"0.1\",\n                \"minFlexibleBorrowingAmount\": \"0.001\",\n                \"vipLevel\": \"VIP5\",\n                \"annualizedInterestRate14D\": \"0.08\",\n                \"annualizedInterestRate180D\": \"\",\n                \"annualizedInterestRate30D\": \"\",\n                \"annualizedInterestRate60D\": \"\",\n                \"annualizedInterestRate7D\": \"\",\n                \"annualizedInterestRate90D\": \"\",\n                \"flexibleAnnualizedInterestRate\": \"0.001429799316\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752573126653\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Does not need authentication."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "6c704bcb653c94b8e076d4634d6d52411c9af64b011253a16a78de10a8577757",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.loan-position-list",
+   "title": "Get Normal Loan Position List",
+   "sidebar_label": "Get Normal Loan Position List",
+   "source_file": "docs/v5/new-crypto-loan/loan-position-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-common/loan-position-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Optional normal position ID. Omit or pass an empty string to query all active normal positions."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Active normal positions ordered by position ID."
+      ],
+      [
+       "> positionId",
+       "string",
+       "Normal position ID."
+      ],
+      [
+       "> alias",
+       "string",
+       "Saved position alias; empty when unset or cleared."
+      ],
+      [
+       "> ltv",
+       "string",
+       "Current position LTV."
+      ],
+      [
+       "> marginCallLTV",
+       "string",
+       "Margin call LTV threshold."
+      ],
+      [
+       "> delayedLiqLTV",
+       "string",
+       "Delayed liquidation LTV threshold."
+      ],
+      [
+       "> liqLTV",
+       "string",
+       "Immediate liquidation LTV threshold."
+      ],
+      [
+       "> delayedLiqTime",
+       "string",
+       "Configured delayed liquidation grace period."
+      ],
+      [
+       "> eMode",
+       "string",
+       "Position mode; always `0` in this normal position list."
+      ],
+      [
+       "> totalCollateral",
+       "string",
+       "Collateral value in USD for this position."
+      ],
+      [
+       "> totalDebt",
+       "string",
+       "Fixed and flexible debt value in USD for this position."
+      ],
+      [
+       "> borrowList",
+       "array",
+       "Borrowed currencies in this position."
+      ],
+      [
+       ">> loanCurrency",
+       "string",
+       "Borrowed currency."
+      ],
+      [
+       ">> flexibleTotalDebt",
+       "string",
+       "Total flexible debt in the borrowed currency."
+      ],
+      [
+       ">> flexibleTotalDebtUSD",
+       "string",
+       "Total flexible debt in USD."
+      ],
+      [
+       ">> flexibleHourlyInterestRate",
+       "string",
+       "Flexible hourly interest rate."
+      ],
+      [
+       ">> fixedTotalDebt",
+       "string",
+       "Total fixed debt in the borrowed currency."
+      ],
+      [
+       ">> fixedTotalDebtUSD",
+       "string",
+       "Total fixed debt in USD."
+      ],
+      [
+       "> collateralList",
+       "array",
+       "Collateral currencies in this position."
+      ],
+      [
+       ">> currency",
+       "string",
+       "Collateral currency."
+      ],
+      [
+       ">> amount",
+       "string",
+       "Collateral amount in the currency."
+      ],
+      [
+       ">> amountUSD",
+       "string",
+       "Collateral value in USD."
+      ],
+      [
+       ">> colRes",
+       "string",
+       "Platform collateral restriction status for this currency."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-common/loan-position-list?positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1678886400000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"positionId\": \"1\",\n                \"alias\": \"BTC position\",\n                \"ltv\": \"0\",\n                \"marginCallLTV\": \"0.85\",\n                \"delayedLiqLTV\": \"0.90\",\n                \"liqLTV\": \"0.95\",\n                \"delayedLiqTime\": \"0\",\n                \"eMode\": \"0\",\n                \"totalCollateral\": \"0\",\n                \"totalDebt\": \"0\",\n                \"borrowList\": [],\n                \"collateralList\": []\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1678886400000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "13b8b092ed1fdf56dacf60b6f0cbc1cffcc5636232cafc0ecc47ce4b42c2cbfb",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.loan-position",
+   "title": "Create or Update Normal Loan Position",
+   "sidebar_label": "Create or Update Normal Loan Position",
+   "source_file": "docs/v5/new-crypto-loan/loan-position.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/loan-position",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-common/loan-position"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Omit to create a position. Provide an existing normal position ID to update its alias. An empty string is invalid."
+      ],
+      [
+       "mode",
+       "Conditional",
+       "integer",
+       "Required for creation and must be `0`. Optional for an update, but must be `0` when provided."
+      ],
+      [
+       "alias",
+       "false",
+       "string",
+       "Optional alias. An empty string clears the alias; omitting it during an update preserves the current alias."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "string",
+       "Created or updated normal position ID."
+      ],
+      [
+       "mode",
+       "integer",
+       "Saved position mode; currently `0` for normal positions."
+      ],
+      [
+       "alias",
+       "string",
+       "Saved position alias."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Code",
+      "Description"
+     ],
+     "rows": [
+      [
+       "148050",
+       "Maximum number of normal loan positions reached."
+      ],
+      [
+       "148051",
+       "Creating an additional loan position is not available for this account."
+      ],
+      [
+       "148052",
+       "Account site does not match request site."
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-common/loan-position HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1678886400000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 46\n\n{\n    \"mode\": 0,\n    \"alias\": \"BTC position\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"positionId\": \"1\",\n    \"alias\": \"Long-term position\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"positionId\": \"1\",\n        \"mode\": 0,\n        \"alias\": \"BTC position\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1678886400000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Error Codes",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0dd3237d4482478696276cbbef7cb79c1f7bbfc5b4f90e8bcae09bd54b3e5312",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.ltv-adjust-history",
+   "title": "Get Collateral Adjustment History",
+   "sidebar_label": "Get Collateral Adjustment History",
+   "source_file": "docs/v5/new-crypto-loan/ltv-adjust-history.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/ltv-adjust-history",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-common/adjustment-history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions."
+      ],
+      [
+       "adjustId",
+       "false",
+       "long",
+       "Specific adjustment ID. When provided, returns only this adjustment without pagination; otherwise returns matching adjustments with pagination."
+      ],
+      [
+       "collateralCurrency",
+       "false",
+       "string",
+       "Collateral coin name"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Records per page. Default and maximum depend on server configuration. Recommended: `20`–`50`."
+      ],
+      [
+       "cursor",
+       "false",
+       "long",
+       "Pagination cursor (adjustId). Use the previous nextPageCursor; omit or pass `0` for the first page."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> positionId",
+       "string",
+       "Position ID saved on this record. Each item reports its own position when querying all positions."
+      ],
+      [
+       "> collateralCurrency",
+       "string",
+       "Collateral coin"
+      ],
+      [
+       "> amount",
+       "string",
+       "amount"
+      ],
+      [
+       "> adjustId",
+       "long",
+       "Collateral adjustment transaction ID"
+      ],
+      [
+       "> adjustTime",
+       "long",
+       "Adjust timestamp"
+      ],
+      [
+       "> preLTV",
+       "string",
+       "LTV before the adjustment"
+      ],
+      [
+       "> afterLTV",
+       "string",
+       "LTV after the adjustment"
+      ],
+      [
+       "> direction",
+       "integer",
+       "The direction of adjustment, `0`: add collateral; `1`: reduce collateral"
+      ],
+      [
+       "> status",
+       "integer",
+       "The status of adjustment, `1`: success; `2`: processing; `3`: fail"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-common/adjustment-history?limit=2&collateralCurrency=BTC&positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752628288472\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"list\": [\n            {\n                \"adjustId\": 27511,\n                \"adjustTime\": 1752627997907,\n                \"afterLTV\": \"0.813743\",\n                \"amount\": \"0.08\",\n                \"collateralCurrency\": \"BTC\",\n                \"direction\": 1,\n                \"preLTV\": \"0.524602\",\n                \"status\": 1,\n                \"positionId\": \"1\"\n            },\n            {\n                \"adjustId\": 27491,\n                \"adjustTime\": 1752218558913,\n                \"afterLTV\": \"0.41983\",\n                \"amount\": \"0.03\",\n                \"collateralCurrency\": \"BTC\",\n                \"direction\": 1,\n                \"preLTV\": \"0.372314\",\n                \"status\": 1,\n                \"positionId\": \"1\"\n            }\n        ],\n        \"nextPageCursor\": \"27491\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752628288732\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "22ba381bc0a174350bb3fbf6026e2df3918f43eed886b3f753ab8750ff1d6c09",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.max-loan-amt",
+   "title": "Obtain Max Loan Amount",
+   "sidebar_label": "Obtain Max Loan Amount",
+   "source_file": "docs/v5/new-crypto-loan/max-loan-amt.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/max-loan-amt",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/crypto-loan-common/max-loan"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Normal position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ],
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Coin to borrow"
+      ],
+      [
+       "collateralList",
+       "false",
+       "array&lt;object&gt;"
+      ],
+      [
+       "> amount",
+       "**true**",
+       "string",
+       "Collateral amount. Only check funding account balance"
+      ],
+      [
+       "> ccy",
+       "**true**",
+       "string",
+       "Collateral coin. Both `amount` & `ccy` are required, when you pass \"collateralList\""
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "string",
+       "Coin to borrow"
+      ],
+      [
+       "maxLoan",
+       "string",
+       "Based on your current collateral, and with the option to add more collateral, you can borrow up to `maxLoan`"
+      ],
+      [
+       "notionalUsd",
+       "string",
+       "Nontional USD value"
+      ],
+      [
+       "remainingQuota",
+       "string",
+       "The **remaining** individual platform borrowing limit (shared between main and sub accounts)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/crypto-loan-common/max-loan HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1768532512103\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 231\n\n{\n    \"positionId\": \"1\",\n    \"currency\": \"BTC\",\n    \"collateralList\": [\n        {\n            \"ccy\": \"XRP\",\n            \"amount\": \"1000\"\n        },\n        {\n            \"ccy\": \"USDT\",\n            \"amount\": \"1000\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"currency\": \"BTC\",\n        \"maxLoan\": \"0.1722\",\n        \"notionalUsd\": \"16456.06\",\n        \"remainingQuota\": \"9999999.9421\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1768533990031\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "fb7a6d6de6380b86c57ef59b661de8398ce8fc36f8f4e7bd72c99d9dd9a4eb78",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.reduce-max-collateral-amt",
+   "title": "Get Max. Allowed Collateral Reduction Amount",
+   "sidebar_label": "Get Max. Allowed Collateral Reduction Amount",
+   "source_file": "docs/v5/new-crypto-loan/reduce-max-collateral-amt.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/reduce-max-collateral-amt",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-common/max-collateral-amount"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "false",
+       "string",
+       "Position ID. Omit or pass an empty string to use the default normal position (`1`)."
+      ],
+      [
+       "currency",
+       "**true**",
+       "string",
+       "Collateral coin"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "maxCollateralAmount",
+       "string",
+       "Maximum reduction amount"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-common/max-collateral-amount?currency=BTC&positionId=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1752627687351\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"ok\",\n    \"result\": {\n        \"maxCollateralAmount\": \"0.08585184\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1752627687596\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a6c8d431bf59111beef0c87388fa0a61252bbfacada1b0a9dfcaa9416e78bbd0",
+   "role": "contract"
+  },
+  {
+   "id": "v5.new-crypto-loan.supply-position",
+   "title": "Get Supply Position",
+   "sidebar_label": "Get Supply Position",
+   "source_file": "docs/v5/new-crypto-loan/supply-position.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/new-crypto-loan/supply-position",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/crypto-loan-common/supply-position"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "supplyList",
+       "array",
+       "Supplied currencies for this user."
+      ],
+      [
+       "> currency",
+       "string",
+       "Supplied currency."
+      ],
+      [
+       "> amount",
+       "string",
+       "Supplied amount in the currency."
+      ],
+      [
+       "> amountUSD",
+       "string",
+       "Supplied amount converted to USD."
+      ],
+      [
+       "totalSupply",
+       "string",
+       "Total supply value in USD."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/crypto-loan-common/supply-position HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1678886400000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"supplyList\": [],\n        \"totalSupply\": \"0\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1678886400000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "35e71fb05e686e35cb81dbaf91e83acf8806da9b61adbda8bc8a230d5a8a63d5",
+   "role": "contract"
+  }
+ ]
+}

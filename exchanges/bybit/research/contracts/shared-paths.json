@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+  "note": "Same method and path documented on more than one current page. Earn Advanced paths are product-specific pages, not interchangeable request schemas.",
+  "records": [
+    {
+      "method": "GET",
+      "path": "/v5/asset/transfer/query-account-coins-balance",
+      "pages": [
+        "p2p.all-balance",
+        "v5.asset.balance.all-balance"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v5/earn/advance/get-redeem-est-amount-list",
+      "pages": [
+        "v5.finance.advanced-earn.double-win.est-redeem",
+        "v5.finance.advanced-earn.smart-lvg.est-redeem"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v5/earn/advance/order",
+      "pages": [
+        "v5.finance.advanced-earn.discount-buy.order",
+        "v5.finance.advanced-earn.double-win.order",
+        "v5.finance.advanced-earn.dual-asset.order",
+        "v5.finance.advanced-earn.smart-lvg.order"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v5/earn/advance/position",
+      "pages": [
+        "v5.finance.advanced-earn.discount-buy.position",
+        "v5.finance.advanced-earn.double-win.position",
+        "v5.finance.advanced-earn.dual-asset.position",
+        "v5.finance.advanced-earn.smart-lvg.position"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v5/earn/advance/product",
+      "pages": [
+        "v5.finance.advanced-earn.discount-buy.product-info",
+        "v5.finance.advanced-earn.double-win.product-info",
+        "v5.finance.advanced-earn.dual-asset.product-info",
+        "v5.finance.advanced-earn.smart-lvg.product-info"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v5/earn/advance/product-extra-info",
+      "pages": [
+        "v5.finance.advanced-earn.discount-buy.product-quote",
+        "v5.finance.advanced-earn.double-win.product-quote",
+        "v5.finance.advanced-earn.dual-asset.product-quote",
+        "v5.finance.advanced-earn.smart-lvg.product-quote"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v5/earn/advance/place-order",
+      "pages": [
+        "v5.finance.advanced-earn.discount-buy.create-order",
+        "v5.finance.advanced-earn.double-win.create-order",
+        "v5.finance.advanced-earn.dual-asset.create-order",
+        "v5.finance.advanced-earn.smart-lvg.create-order"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1923 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/rate-limit",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.rate-limit.rate-limit",
+   "title": "Rate Limit Rules",
+   "sidebar_label": "Rate Limit Rules",
+   "source_file": "docs/v5/rate-limit/rate-limit.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rate-limit/rate-limit",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Method",
+      "Path",
+      "UTA2.0 Pro",
+      "upgradable"
+     ],
+     "rows": [
+      [
+       "inverse",
+       "linear",
+       "option",
+       "spot"
+      ],
+      [
+       "POST",
+       "/v5/order/create",
+       "10/s",
+       "10/s",
+       "20/s",
+       "Y"
+      ],
+      [
+       "/v5/order/amend",
+       "10/s",
+       "10/s",
+       "10/s",
+       "Y"
+      ],
+      [
+       "/v5/order/cancel",
+       "10/s",
+       "10/s",
+       "20/s",
+       "Y"
+      ],
+      [
+       "/v5/order/cancel-all",
+       "10/s",
+       "1/s",
+       "20/s",
+       "Y"
+      ],
+      [
+       "/v5/order/create-batch",
+       "10/s",
+       "10/s",
+       "20/s",
+       "Y"
+      ],
+      [
+       "/v5/order/amend-batch",
+       "10/s",
+       "10/s",
+       "20/s",
+       "Y"
+      ],
+      [
+       "/v5/order/cancel-batch",
+       "10/s",
+       "10/s",
+       "20/s",
+       "Y"
+      ],
+      [
+       "/v5/order/disconnected-cancel-all",
+       "5/s",
+       "N"
+      ],
+      [
+       "/v5/order/pre-check",
+       "10/s",
+       "10/s",
+       "20/s",
+       "Y"
+      ],
+      [
+       "GET",
+       "/v5/order/realtime",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/order/history",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/execution/list",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/order/spot-borrow-check",
+       "-",
+       "50/s",
+       "N"
+      ],
+      [
+       "POST",
+       "/v5/fcombobot/getlimit",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fcombobot/create",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fcombobot/close",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fcombobot/detail",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fgridbot/validate",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fgridbot/create",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fgridbot/close",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fgridbot/detail",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fmartingalebot/getlimit",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fmartingalebot/create",
+       "100/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fmartingalebot/close",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/fmartingalebot/detail",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/grid/validate-input",
+       "-",
+       "100/s",
+       "N"
+      ],
+      [
+       "/v5/grid/create-grid",
+       "-",
+       "3/s",
+       "N"
+      ],
+      [
+       "/v5/grid/close-grid",
+       "-",
+       "3/s",
+       "N"
+      ],
+      [
+       "/v5/grid/query-grid-detail",
+       "-",
+       "10/s",
+       "N"
+      ],
+      [
+       "/v5/dca/create-bot",
+       "-",
+       "3/s",
+       "N"
+      ],
+      [
+       "/v5/dca/close-bot",
+       "-",
+       "3/s",
+       "N"
+      ],
+      [
+       "/v5/strategy/create",
+       "100/s",
+       "-",
+       "100/s",
+       "N"
+      ],
+      [
+       "GET",
+       "/v5/strategy/list",
+       "200/s",
+       "-",
+       "200/s",
+       "N"
+      ],
+      [
+       "/v5/strategy/order-list",
+       "200/s",
+       "-",
+       "200/s",
+       "N"
+      ],
+      [
+       "POST",
+       "/v5/strategy/stop",
+       "100/s",
+       "-",
+       "100/s",
+       "N"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Method",
+      "Path",
+      "UTA2.0 Pro",
+      "upgradable"
+     ],
+     "rows": [
+      [
+       "inverse",
+       "linear",
+       "option",
+       "spot"
+      ],
+      [
+       "GET",
+       "/v5/position/list",
+       "50/s",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/position/closed-pnl",
+       "50/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/position/get-closed-positions",
+       "-",
+       "-",
+       "50/s",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/position/move-history",
+       "10/s",
+       "N"
+      ],
+      [
+       "POST",
+       "/v5/position/set-leverage",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/position/switch-mode",
+       "-",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/position/trading-stop",
+       "10/s",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/position/set-auto-add-margin",
+       "-",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/position/add-margin",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/position/confirm-pending-mmr",
+       "10/s",
+       "-",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/position/move-positions",
+       "10/s",
+       "N"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Method",
+      "Path",
+      "",
+      "Limit",
+      "upgradable"
+     ],
+     "rows": [
+      [
+       "GET",
+       "/v5/account/wallet-balance",
+       "accountType=UNIFIED",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/account/withdrawal",
+       "",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/account/borrow-history",
+       "",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/account/borrow",
+       "",
+       "1/s",
+       "N"
+      ],
+      [
+       "/v5/account/repay",
+       "",
+       "1/s",
+       "N"
+      ],
+      [
+       "/v5/account/no-convert-repay",
+       "",
+       "1/s",
+       "N"
+      ],
+      [
+       "/v5/account/collateral-info",
+       "",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/asset/coin-greeks",
+       "",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/account/transaction-log",
+       "accountType=UNIFIED",
+       "25/s",
+       "N"
+      ],
+      [
+       "/v5/account/fee-rate",
+       "",
+       "5/s",
+       "N"
+      ],
+      [
+       "/v5/account/info",
+       "",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/account/instruments-info",
+       "",
+       "10/s",
+       "N"
+      ],
+      [
+       "/v5/account/mmp-state",
+       "",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/account/option-asset-info",
+       "",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/account/pay-info",
+       "",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/account/query-dcp-info",
+       "",
+       "5/s",
+       "N"
+      ],
+      [
+       "/v5/account/smp-group",
+       "",
+       "5/s",
+       "N"
+      ],
+      [
+       "/v5/account/trade-info-for-analysis",
+       "",
+       "50/s",
+       "N"
+      ],
+      [
+       "/v5/account/user-setting-config",
+       "",
+       "50/s",
+       "N"
+      ],
+      [
+       "POST",
+       "/v5/account/mmp-modify",
+       "",
+       "5/s",
+       "N"
+      ],
+      [
+       "/v5/account/mmp-reset",
+       "",
+       "5/s",
+       "N"
+      ],
+      [
+       "/v5/account/quick-repayment",
+       "",
+       "1/s",
+       "N"
+      ],
+      [
+       "/v5/account/set-collateral-switch",
+       "",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/account/set-collateral-switch-batch",
+       "",
+       "5/s",
+       "N"
+      ],
+      [
+       "/v5/account/set-delta-mode",
+       "",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/account/set-hedging-mode",
+       "",
+       "-",
+       "N"
+      ],
+      [
+       "/v5/account/set-limit-px-action",
+       "",
+       "10/s",
+       "N"
+      ],
+      [
+       "/v5/account/set-margin-mode",
+       "",
+       "5/s",
+       "N"
+      ],
+      [
+       "/v5/account/upgrade-to-uta",
+       "",
+       "1/s",
+       "N"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Method",
+      "Path",
+      "Limit",
+      "upgradable"
+     ],
+     "rows": [
+      [
+       "GET",
+       "/v5/asset/transfer/query-asset-info",
+       "60 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/transfer/query-transfer-coin-list",
+       "60 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/transfer/query-inter-transfer-list",
+       "60 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/transfer/query-sub-member-list",
+       "60 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/transfer/query-universal-transfer-list",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/transfer/query-account-coins-balance",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/transfer/query-account-coin-balance",
+       "450 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/asset-overview",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/withdraw/withdrawable-amount",
+       "300 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/deposit/query-record",
+       "100 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/deposit/query-sub-member-record",
+       "300 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/deposit/query-address",
+       "300 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/deposit/query-sub-member-address",
+       "300 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/withdraw/query-record",
+       "300 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/coin/query-info",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/exchange/order-record",
+       "600 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/exchange/query-coin-list",
+       "30 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/covert/small-balance-history",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/covert/small-balance-list",
+       "10 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/delivery-record",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/deposit/query-internal-record",
+       "300 req/s",
+       "N"
+      ],
+      [
+       "/v5/fiat/balance-query",
+       "1000 req/s",
+       "N"
+      ],
+      [
+       "/v5/fiat/query-coin-list",
+       "1000 req/s",
+       "N"
+      ],
+      [
+       "/v5/fiat/trade-query",
+       "1000 req/s",
+       "N"
+      ],
+      [
+       "/v5/fiat/query-trade-history",
+       "1000 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/fundinghistory",
+       "30 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/portfolio-margin",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/settlement-record",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/total-members-assets",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/withdraw/vasp/list",
+       "1 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/withdraw/query-address",
+       "300 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "/v5/asset/transfer/inter-transfer",
+       "60 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/transfer/save-transfer-sub-member",
+       "20 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/transfer/universal-transfer",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/withdraw/create",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/withdraw/cancel",
+       "60 req/min",
+       "N"
+      ],
+      [
+       "/v5/asset/exchange/quote-apply",
+       "20 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/exchange/convert-execute",
+       "20 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/covert/small-balance-execute",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/covert/get-quote",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/deposit/deposit-to-account",
+       "300 req/s",
+       "N"
+      ],
+      [
+       "/v5/fiat/trade-execute",
+       "100 req/s",
+       "N"
+      ],
+      [
+       "/v5/fiat/quote-apply",
+       "1000 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "/v5/asset/exchange/convert-result-query",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "/v5/asset/exchange/query-convert-history",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "/v5/fiat/reference-price",
+       "1000 req/s",
+       "N"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Method",
+      "Path",
+      "Limit",
+      "upgradable"
+     ],
+     "rows": [
+      [
+       "POST",
+       "/v5/user/create-sub-member",
+       "1 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/create-sub-api",
+       "1 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/frozen-sub-member",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/update-api",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/update-sub-api",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/delete-api",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/delete-sub-api",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "/v5/user/query-sub-members",
+       "10 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/query-api",
+       "10 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/aff-customer-info",
+       "10 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "/v5/user/agreement",
+       "20 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "/v5/user/submembers",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/escrow_sub_members",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/sub-apikeys",
+       "10 req/s",
+       "N"
+      ],
+      [
+       "/v5/user/get-member-type",
+       "10 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "/v5/user/del-submember",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "/v5/user/invitation/referrals",
+       "10 req/s",
+       "N"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Method",
+      "Path",
+      "Limit",
+      "upgradable"
+     ],
+     "rows": [
+      [
+       "POST",
+       "/v5/referral/commission/records",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/referral/campaign/rewards",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/referral/user/identity-profile",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "/v5/referral/user/invitations",
+       "5 req/s",
+       "N"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Method",
+      "Path",
+      "Limit",
+      "Upgradable"
+     ],
+     "rows": [
+      [
+       "POST",
+       "[Toggle Margin Trade](spot-margin-uta/switch-mode)",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Set Leverage](spot-margin-uta/set-leverage)",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Status And Leverage](spot-margin-uta/status)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Max Borrowable Amount](spot-margin-uta/max-borrowable)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Coin State](spot-margin-uta/coinstate)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Available Amount to Repay](spot-margin-uta/repayment-available-amount)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Set Auto Repay Mode](spot-margin-uta/set-auto-repay-mode)",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Auto Repay Mode](spot-margin-uta/get-auto-repay-mode)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Trade Auto Repay](spot-margin-uta/get-trade-auto-repay)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Set Trade Auto Repay](spot-margin-uta/set-trade-auto-repay)",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Fixed-Rate Borrow Order Quote](spot-margin-uta/fixedborrow-order-quote)",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Fixed-Rate Borrow](spot-margin-uta/fixedborrow)",
+       "1 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Renew Fixed-Rate Borrow](spot-margin-uta/fixedborrow-renew)",
+       "1 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Fixed-Rate Borrow Order Info](spot-margin-uta/fixedborrow-order-info)",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Fixed-Rate Borrow Contract Info](spot-margin-uta/fixedborrow-contract-info)",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Liability Info](spot-margin-uta/liability)",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Query Fixed-Rate Borrow Penalty Interest](spot-margin-uta/fixedborrow-interest-accrued)",
+       "5 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Cancel Fixed-Rate Borrow Order](spot-margin-uta/fixedborrow-order-cancel)",
+       "1 req/s",
+       "N"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Method",
+      "Path",
+      "Limit",
+      "Upgradable"
+     ],
+     "rows": [
+      [
+       "POST",
+       "[Cancel All Quotes](rfq/trade/cancel-all-quotes)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Cancel Quote](rfq/trade/cancel-quote)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Accept non-LP Quote](rfq/trade/accept-other-quote)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Cancel All RFQs](rfq/trade/cancel-all-rfq)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Create Quote](rfq/trade/create-quote)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Create RFQ](rfq/trade/create-rfq)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Execute Quote](rfq/trade/execute-quote)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Cancel RFQ](rfq/trade/cancel-rfq)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Public Trades](rfq/trade/public-trades)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Quotes](rfq/trade/quote-list)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Quotes (real-time)](rfq/trade/quote-realtime)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get RFQ Configuration](rfq/trade/rfq-config)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get RFQs](rfq/trade/rfq-list)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get RFQs (real-time)](rfq/trade/rfq-realtime)",
+       "50 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Trade History](rfq/trade/trade-list)",
+       "50 req/s",
+       "N"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Method",
+      "Path",
+      "Limit",
+      "Upgradable"
+     ],
+     "rows": [
+      [
+       "GET",
+       "[Get Product Info](otc/margin-product-info)",
+       "100 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Margin Coin Info](otc/margin-coin-convert-info)",
+       "100 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Loan Orders](otc/loan-info)",
+       "20 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get Repayment Orders](otc/repay-info)",
+       "20 req/s",
+       "N"
+      ],
+      [
+       "GET",
+       "[Get LTV](otc/ltv-convert)",
+       "20 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Bind Or Unbind UID](otc/bind-uid)",
+       "1 req/s",
+       "N"
+      ],
+      [
+       "POST",
+       "[Repay](otc/repay)",
+       "1 req/s",
+       "N"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "▶Response Headers\nContent-Type: application/json; charset=utf-8\nContent-Length: 141\nX-Bapi-Limit: 10\nX-Bapi-Limit-Status: 9\nX-Bapi-Limit-Reset-Timestamp: 1672738134824"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "If you receive `\"retCode\": 10006, \"retMsg\": \"Too many visits!\"` in the JSON response, you have hit the API rate limit."
+    },
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "The batch order endpoint, which includes operations for creating, amending, and canceling, has its own rate limit and\ndoes not share it with single requests, *e.g., let's say the rate limit of single create order endpoint is 100/s, and batch create order endpoint\nis 100/s, so in this case, I can place 200 linear orders in one second if I use both endpoints to place orders*\n\n### When category = linear spot or inverse\n- API for batch create/amend/cancel order, the frequency of the API will be consistent with the current configuration,\nbut the counting consumption will be consumed according to the actual number of orders. (Number of consumption = number\nof requests * number of orders included in a single request), and the configuration of business lines is independent of each other.\n\n- The batch APIs allows 1-10 orders/request. For example, if a batch order request is made once and contains 5 orders,\nthen the request limit will consume 5.\n\n- If part of the last batch of orders requested within 1s exceeds the limit, the part that exceeds the limit will fail, and\nthe part that does not exceed the limit will succeed. For example, in the 1 second, the remaining limit is 5, but a batch request\ncontaining 8 orders is placed at this time, then the first 5 orders will be successfully placed, and the 6-8th orders\nwill report an error exceeding the limit, and these orders will fail."
+    }
+   ],
+   "section_headings": [
+    "IP Limit",
+    "HTTP IP limit",
+    "Websocket IP limit",
+    "API Rate Limit",
+    "API Rate Limit Table",
+    "Trade",
+    "Position",
+    "Account",
+    "Asset",
+    "User",
+    "Referral",
+    "Spot Margin Trade",
+    "RFQ",
+    "Institutional Loan",
+    "Instructions for batch endpoints",
+    "When category = linear spot or inverse"
+   ],
+   "gaps": [],
+   "sha256": "11eae05b855b48c4e54034f1f0a436fea41998a37f7894f82ca3092e79cda1b8",
+   "role": "reference"
+  },
+  {
+   "id": "v5.rate-limit.rules-for-pros.apilimit-query-all",
+   "title": "Get All Rate Limits",
+   "sidebar_label": "Get All Rate Limits",
+   "source_file": "docs/v5/rate-limit/rules-for-pros/apilimit-query-all.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rate-limit/rules-for-pros/apilimit-query-all",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/apilimit/query-all"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "limit",
+       "false",
+       "string",
+       "Limit for data size per page. [`1`, `1000`]. Default: `1000`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ],
+      [
+       "uids",
+       "false",
+       "string",
+       "Multiple UIDs across different master accounts, separated by commas. Returns all master accounts and subaccounts by default"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> uids",
+       "string",
+       "Multiple UIDs separated by commas"
+      ],
+      [
+       "> [bizType](/docs/v5/enum#biztype)",
+       "string",
+       "Business type"
+      ],
+      [
+       "> rate",
+       "integer",
+       "API Rate limit per second"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/apilimit/query-all HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1728460942776\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 2"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"uids\": \"104270393,1674166,1190923,101446030\",\n                \"bizType\": \"SPOT\",\n                \"rate\": 223\n            },\n            {\n                \"uids\": \"104074050,104394193,104126066\",\n                \"bizType\": \"OPTIONS\",\n                \"rate\": 223\n            },\n            {\n                \"uids\": \"104154966,103803484,103995540,100445068\",\n                \"bizType\": \"DERIVATIVES\",\n                \"rate\": 298\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1758857701702\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Query for all your UID-level rate limits, including all master accounts and subaccounts."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "ec1a65e9b5a2a7bcbfafed52858fec42d815d85c4e336c8c2c5a19604496b86f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rate-limit.rules-for-pros.apilimit-query-cap",
+   "title": "Get Rate Limit Cap",
+   "sidebar_label": "Get Rate Limit Cap",
+   "source_file": "docs/v5/rate-limit/rules-for-pros/apilimit-query-cap.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rate-limit/rules-for-pros/apilimit-query-cap",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/apilimit/query-cap"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> [bizType](/docs/v5/enum#biztype)",
+       "string",
+       "Business type"
+      ],
+      [
+       "> totalRate",
+       "integer",
+       "Total API rate limit usage accross all subaccounts and master account"
+      ],
+      [
+       "> insCap",
+       "integer",
+       "Institutional-level API rate limit per second (depends on your pro level)"
+      ],
+      [
+       "> uidCap",
+       "integer",
+       "UID-level API rate limit per second"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/apilimit/query-cap HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1728460942776\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 2"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"insCap\": \"30000\",\n                \"uidCap\": \"600\",\n                \"totalRate\": \"29882\",\n                \"bizType\": \"SPOT\"\n            },\n            {\n                \"insCap\": \"30000\",\n                \"uidCap\": \"600\",\n                \"totalRate\": \"29882\",\n                \"bizType\": \"OPTIONS\"\n            },\n            {\n                \"insCap\": \"40000\",\n                \"uidCap\": \"800\",\n                \"totalRate\": \"39932\",\n                \"bizType\": \"DERIVATIVES\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1758857589872\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Get your institutions's total rate limit usage and cap, across the board.\n* Main UIDs or sub UIDs can query this endpoint, but a main UID can only see the rate limits of subs below it, and not the subs of other main UIDs."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "ee496df466394654a2c30dc49a944d701cabdb52d5530addf83d57dc3075e142",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rate-limit.rules-for-pros.apilimit-query",
+   "title": "Get Rate Limit",
+   "sidebar_label": "Get Rate Limit",
+   "source_file": "docs/v5/rate-limit/rules-for-pros/apilimit-query.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rate-limit/rules-for-pros/apilimit-query",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/apilimit/query"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "uids",
+       "**true**",
+       "string",
+       "Multiple UIDs separated by commas"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> uids",
+       "string",
+       "Multiple UIDs separated by commas"
+      ],
+      [
+       "> [bizType](/docs/v5/enum#biztype)",
+       "string",
+       "Business type"
+      ],
+      [
+       "> rate",
+       "integer",
+       "API rate limit per second"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/apilimit/query?uids=290118 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1728460942776\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 2"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"list\": [\n            {\n                \"uids\": \"290118\",\n                \"bizType\": \"SPOT\",\n                \"rate\": 600\n            },\n            {\n                \"uids\": \"290118\",\n                \"bizType\": \"DERIVATIVES\",\n                \"rate\": 400\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1754894341984\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* A master account can query its own and its subaccounts' API rate limit.\n* A subaccount can only query its own API rate limit."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "5948085b9407dc2c6179cd2c5d1b1d5f5cc21aab4be6bde7b3a04932c4ad2e1a",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rate-limit.rules-for-pros.apilimit-set",
+   "title": "Set Rate Limit",
+   "sidebar_label": "Set Rate Limit",
+   "source_file": "docs/v5/rate-limit/rules-for-pros/apilimit-set.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rate-limit/rules-for-pros/apilimit-set",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/apilimit/set"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "**true**",
+       "array",
+       "Object"
+      ],
+      [
+       "> uids",
+       "**true**",
+       "string",
+       "Multiple UIDs separated by commas"
+      ],
+      [
+       "> [bizType](/docs/v5/enum#biztype)",
+       "**true**",
+       "string",
+       "Business type"
+      ],
+      [
+       "> rate",
+       "**true**",
+       "integer",
+       "API rate limit per second"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> uids",
+       "string",
+       "Multiple UIDs separated by commas"
+      ],
+      [
+       "> [bizType](/docs/v5/enum#biztype)",
+       "string",
+       "Business type"
+      ],
+      [
+       "> rate",
+       "integer",
+       "API rate limit per second"
+      ],
+      [
+       "> success",
+       "boolean",
+       "Whether or not the request was successful"
+      ],
+      [
+       "> [msg](/docs/v5/enum#msg)",
+       "string",
+       "Result message"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/apilimit/set HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1711420489915\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"list\": [\n        {\n            \"uids\": \"106293838\",\n            \"bizType\": \"DERIVATIVES\",\n            \"rate\": 50\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"result\": [\n            {\n                \"uids\": \"290118\",\n                \"bizType\": \"SPOT\",\n                \"rate\": 600,\n                \"success\": true,\n                \"msg\": \"API limit updated successfully\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1754894296913\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* If the UID requesting this endpoint is a master account, UIDs passed to the `uids` parameter must be subaccounts of the master account.\n* If the UID requesting this endpoint is not a master account, the UID passed to the `uids` parameter must be the UID of the subaccount requesting this endpoint.\n* Only institutional users can request this endpoint."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7d155453955043219982b6e6131d9a46d61ea724cf38fd4c21618b700f0cc623",
+   "role": "contract"
+  },
+  {
+   "id": "v5.rate-limit.rules-for-pros.introduction",
+   "title": "Introduction",
+   "sidebar_label": "Introduction",
+   "source_file": "docs/v5/rate-limit/rules-for-pros/introduction.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rate-limit/rules-for-pros/introduction",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "",
+      "Unified Account"
+     ],
+     "rows": [
+      [
+       "Level\\Product",
+       "Futures",
+       "Option",
+       "Spot"
+      ],
+      [
+       "Default",
+       "10/s",
+       "10/s",
+       "20/s"
+      ],
+      [
+       "PRO1",
+       "200/s",
+       "200/s",
+       "200/s"
+      ],
+      [
+       "PRO2",
+       "400/s",
+       "400/s",
+       "400/s"
+      ],
+      [
+       "PRO3",
+       "600/s",
+       "600/s",
+       "600/s"
+      ],
+      [
+       "PRO4",
+       "800/s",
+       "800/s",
+       "800/s"
+      ],
+      [
+       "PRO5",
+       "1000/s",
+       "1000/s",
+       "1000/s"
+      ],
+      [
+       "PRO6",
+       "1200/s",
+       "1200/s",
+       "1200/s"
+      ],
+      [
+       "MM1",
+       "600/s",
+       "600/s",
+       "600/s"
+      ],
+      [
+       "MM2",
+       "800/s",
+       "800/s",
+       "800/s"
+      ],
+      [
+       "MM3",
+       "1000/s",
+       "1000/s",
+       "1000/s"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "",
+      "Unified Account"
+     ],
+     "rows": [
+      [
+       "Level\\Product",
+       "Futures",
+       "Option",
+       "Spot"
+      ],
+      [
+       "PRO1",
+       "10000/s",
+       "10000/s",
+       "10000/s"
+      ],
+      [
+       "PRO2",
+       "20000/s",
+       "20000/s",
+       "20000/s"
+      ],
+      [
+       "PRO3",
+       "30000/s",
+       "30000/s",
+       "30000/s"
+      ],
+      [
+       "PRO4",
+       "40000/s",
+       "40000/s",
+       "40000/s"
+      ],
+      [
+       "PRO5",
+       "50000/s",
+       "50000/s",
+       "50000/s"
+      ],
+      [
+       "PRO6",
+       "60000/s",
+       "60000/s",
+       "60000/s"
+      ],
+      [
+       "MM1",
+       "30000/s",
+       "30000/s",
+       "30000/s"
+      ],
+      [
+       "MM2",
+       "40000/s",
+       "40000/s",
+       "40000/s"
+      ],
+      [
+       "MM3",
+       "50000/s",
+       "50000/s",
+       "50000/s"
+      ]
+     ],
+     "html": true
+    }
+   ],
+   "examples": [],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "Upcoming changes for pro account",
+     "text": "Starting **August 13, 2025**, Bybit will roll out a new institutional API rate limit \nframework designed to enhance performance for high-frequency trading clients. The \nnew system introduces a centralized institution-level rate cap with flexible per-UID \nconfigurations, enabling greater efficiency and scalability. Please refer to the [announcement](https://announcements.bybit.com/en/article/update-bybit-enhances-api-rate-limits-for-institutional-traders-bltbbbf60de757d074e/) for more information."
+    },
+    {
+     "kind": "tip",
+     "title": "instructions for API rate limit",
+     "text": "- All of the existing subaccounts still have their original API rate limits.\n- The default API rate limit for a new subaccount is not counted in the institutional-level API rate limit. \n- The default API rate limit for a new sub is: 10/s for futures, 10/s for options, 20/s for spot.\n- If the aggregate institutional-level API rate limit is exceeded, you must reduce one or several account's API rate limit(s) first. After the API rate limit is less than the aggregate institutional API rate limit, you can increase the API rate limit of an account."
+    }
+   ],
+   "section_headings": [
+    "API Rate Limit Rules for PROs",
+    "UID-level rate limit",
+    "Institutional-level rate limit"
+   ],
+   "gaps": [],
+   "sha256": "c229d1edd5009817845658f26c09dcfeb53433a30bc4fa8e04a0653b7cea7bc5",
+   "role": "reference"
+  },
+  {
+   "id": "v5.rate-limit.rules-for-vips",
+   "title": "API Rate Limit Rules for VIPs",
+   "sidebar_label": "API Rate Limit Rules for VIPs",
+   "source_file": "docs/v5/rate-limit/rules-for-vips.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/rate-limit/rules-for-vips",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "",
+      "Unified Account"
+     ],
+     "rows": [
+      [
+       "Level\\Product",
+       "Futures",
+       "Option",
+       "Spot"
+      ],
+      [
+       "Default",
+       "10/s",
+       "10/s",
+       "20/s"
+      ],
+      [
+       "VIP 1",
+       "20/s",
+       "20/s",
+       "25/s"
+      ],
+      [
+       "VIP 2",
+       "40/s",
+       "40/s",
+       "30/s"
+      ],
+      [
+       "VIP 3",
+       "60/s",
+       "60/s",
+       "40/s"
+      ],
+      [
+       "VIP 4",
+       "60/s",
+       "60/s",
+       "40/s"
+      ],
+      [
+       "VIP 5",
+       "60/s",
+       "60/s",
+       "40/s"
+      ],
+      [
+       "VIP Supreme",
+       "60/s",
+       "60/s",
+       "40/s"
+      ]
+     ],
+     "html": true
+    }
+   ],
+   "examples": [],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "API Rate Limit Rules for VIPs"
+   ],
+   "gaps": [],
+   "sha256": "90a68c7bfb773786d21b7b2dc0f4e1a575ecbeb8c963cdeb4a18ea9a0cfb28b4",
+   "role": "reference"
+  }
+ ]
+}

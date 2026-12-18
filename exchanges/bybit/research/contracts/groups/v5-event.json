@@ -1,0 +1,2687 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/event",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.event.introduction",
+   "title": "Introduction",
+   "sidebar_label": "Introduction",
+   "source_file": "docs/v5/event/introduction.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/introduction",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "Only **market makers** are permitted to call the Event Contract OpenAPI endpoints. To apply for market maker access, please contact your **Relation Manager**.\nPublic access may be considered in the future."
+    }
+   ],
+   "section_headings": [
+    "Overview",
+    "Access",
+    "WebSocket streams"
+   ],
+   "gaps": [],
+   "sha256": "99428a82e722dc1fd4f3a3fe501cad1285a64da042b3230f5c47f4e0081e5c5d",
+   "role": "reference"
+  },
+  {
+   "id": "v5.event.market.instrument-info",
+   "title": "Get Instrument Info",
+   "sidebar_label": "Get Instrument Info",
+   "source_file": "docs/v5/event/market/instrument-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/market/instrument-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/event/instruments-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, e.g. `ETHUSDT-28AUG26-2450-2570-OUT`"
+      ],
+      [
+       "status",
+       "false",
+       "string",
+       "`PreLaunch`, `Trading`, `Delivering`, `Closed`"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Items per page. Default: `50`, range: [`1`, `100`]"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Pagination cursor. Use `nextPageCursor` from the previous response"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "nextPageCursor",
+       "string",
+       "Cursor for next page"
+      ],
+      [
+       "list",
+       "array",
+       "Instrument list"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> symbolId",
+       "integer",
+       "Symbol ID"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> quoteCoin",
+       "string",
+       "Quote coin"
+      ],
+      [
+       "> settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "> eventContractType",
+       "string",
+       "Event Contract type: `Up_Down`, `Target`, `Range`"
+      ],
+      [
+       "> durationWindow",
+       "string",
+       "Duration window in seconds. Empty string for non-Up_Down types"
+      ],
+      [
+       "> rvThreshold",
+       "string",
+       "Volatility threshold"
+      ],
+      [
+       "> rebate",
+       "string",
+       "Rebate rate. `0` for Up_Down type"
+      ],
+      [
+       "> takerFeeRate",
+       "string",
+       "Taker fee rate"
+      ],
+      [
+       "> makerFeeRate",
+       "string",
+       "Maker fee rate"
+      ],
+      [
+       "> launchTime",
+       "string",
+       "Launch time in milliseconds"
+      ],
+      [
+       "> deliveryTime",
+       "string",
+       "Delivery time in milliseconds"
+      ],
+      [
+       "> status",
+       "string",
+       "Symbol status: `PreLaunch`, `Trading`, `Delivering`, `Closed`"
+      ],
+      [
+       "> targetPrice",
+       "string",
+       "Target price. Target type only. `\"0\"` for Up_Down and Range"
+      ],
+      [
+       "> lowerBound",
+       "string",
+       "[Range only] Lower bound of the range (exclusive). If the price is below this value, Range Out wins. `\"0\"` for Up_Down and Target"
+      ],
+      [
+       "> upperBound",
+       "string",
+       "[Range only] Upper bound of the range (exclusive). If the price is above this value, Range Out wins. `\"0\"` for Up_Down and Target"
+      ],
+      [
+       "> callOptionSymbolId",
+       "integer",
+       "Maps to the corresponding Call option symbolId. (1) Range upper bound: call option symbolId for the upper bound Strike; (2) Target ABOVE: call option symbolId for the Strike; (3) Up_Down and Target BELOW: `0`"
+      ],
+      [
+       "> putOptionSymbolId",
+       "integer",
+       "Maps to the corresponding Put option symbolId. (1) Range lower bound: put option symbolId for the lower bound Strike; (2) Target BELOW: put option symbolId for the Strike; (3) Up_Down and Target ABOVE: `0`"
+      ],
+      [
+       "> feeRateRule",
+       "array",
+       "Fee rate config"
+      ],
+      [
+       ">> minSecToDelivery",
+       "integer",
+       "Interval start — seconds from now to settlement"
+      ],
+      [
+       ">> maxSecToDelivery",
+       "integer",
+       "Interval end — seconds from now to settlement"
+      ],
+      [
+       ">> baseMarkup",
+       "string",
+       "Base markup"
+      ],
+      [
+       "> lotSizeFilter",
+       "object",
+       "Lot size config"
+      ],
+      [
+       ">> minOrderAmount",
+       "string",
+       "Minimum order amount"
+      ],
+      [
+       ">> maxOrderAmount",
+       "string",
+       "Maximum order amount"
+      ],
+      [
+       ">> orderAmountTickSize",
+       "string",
+       "Order amount tick size"
+      ],
+      [
+       ">> quoteMaxValidMs",
+       "integer",
+       "Maximum validity period for a single quote (milliseconds)"
+      ],
+      [
+       ">> quoteMinIntervalPerUserMs",
+       "integer",
+       "Minimum interval between quote requests per UID (milliseconds)"
+      ],
+      [
+       "> quotationLimit",
+       "array",
+       "Quotation limit config"
+      ],
+      [
+       ">> minSecToDelivery",
+       "integer",
+       "Interval start — seconds from now to settlement"
+      ],
+      [
+       ">> maxSecToDelivery",
+       "integer",
+       "Interval end — seconds from now to settlement"
+      ],
+      [
+       ">> quoteMaxAmountPerUser",
+       "string",
+       "Maximum cumulative quote amount per UID"
+      ],
+      [
+       ">> quoteMinAmountPerUser",
+       "string",
+       "Minimum cumulative quote amount per UID"
+      ],
+      [
+       ">> quoteMinAmount",
+       "string",
+       "Minimum amount per single quote"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/event/instruments-info?status=Trading&limit=10 HTTP/1.1\nHost: api.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"nextPageCursor\": \"0%2C10\",\n        \"list\": [\n            {\n                \"symbolId\": 500017,\n                \"symbol\": \"BTCUSDT-15MIN-DOWN\",\n                \"baseCoin\": \"BTC\",\n                \"quoteCoin\": \"USDT\",\n                \"settleCoin\": \"USDT\",\n                \"eventContractType\": \"Up_Down\",\n                \"durationWindow\": 900,\n                \"rvThreshold\": \"0.60\",\n                \"rebate\": \"0\",\n                \"takerFeeRate\": \"0.0088\",\n                \"makerFeeRate\": \"0\",\n                \"launchTime\": \"1786000980000\",\n                \"deliveryTime\": \"1798779602000\",\n                \"status\": \"Trading\",\n                \"targetPrice\": \"0\",\n                \"lowerBound\": \"0\",\n                \"upperBound\": \"0\",\n                \"callOptionSymbolId\": 0,\n                \"putOptionSymbolId\": 0,\n                \"feeRateRule\": [\n                    {\n                        \"minSecToDelivery\": 0,\n                        \"maxSecToDelivery\": 315360000,\n                        \"baseMarkup\": \"0.0600\"\n                    }\n                ],\n                \"quotationLimit\": [\n                    {\n                        \"minSecToDelivery\": 0,\n                        \"maxSecToDelivery\": 315360000,\n                        \"quoteMaxAmountPerUser\": \"20000\",\n                        \"quoteMinAmountPerUser\": \"10000\",\n                        \"quoteMinAmount\": \"50\"\n                    }\n                ],\n                \"lotSizeFilter\": {\n                    \"minOrderAmount\": \"5\",\n                    \"maxOrderAmount\": \"800\",\n                    \"orderAmountTickSize\": \"1\",\n                    \"quoteMaxValidMs\": 60000,\n                    \"quoteMinIntervalPerUserMs\": 200\n                }\n            },\n            {\n                \"symbolId\": 500241,\n                \"symbol\": \"ETHUSDT-22AUG26-1850-2000-OUT\",\n                \"baseCoin\": \"ETH\",\n                \"quoteCoin\": \"USDT\",\n                \"settleCoin\": \"USDT\",\n                \"eventContractType\": \"Range\",\n                \"durationWindow\": \"\",\n                \"rvThreshold\": \"0.62\",\n                \"rebate\": \"0.25\",\n                \"takerFeeRate\": \"0.008\",\n                \"makerFeeRate\": \"0\",\n                \"launchTime\": \"1787018820000\",\n                \"deliveryTime\": \"1787385600000\",\n                \"status\": \"Trading\",\n                \"targetPrice\": \"0\",\n                \"lowerBound\": \"1850\",\n                \"upperBound\": \"2000\",\n                \"callOptionSymbolId\": 32101659,\n                \"putOptionSymbolId\": 32101656,\n                \"feeRateRule\": [\n                    {\n                        \"minSecToDelivery\": 0,\n                        \"maxSecToDelivery\": 259200,\n                        \"baseMarkup\": \"0.0230\"\n                    },\n                    {\n                        \"minSecToDelivery\": 259200,\n                        \"maxSecToDelivery\": 315360000,\n                        \"baseMarkup\": \"0.0180\"\n                    }\n                ],\n                \"quotationLimit\": [\n                    {\n                        \"minSecToDelivery\": 0,\n                        \"maxSecToDelivery\": 259200,\n                        \"quoteMaxAmountPerUser\": \"6000000\",\n                        \"quoteMinAmountPerUser\": \"5000\",\n                        \"quoteMinAmount\": \"500\"\n                    },\n                    {\n                        \"minSecToDelivery\": 259200,\n                        \"maxSecToDelivery\": 315360000,\n                        \"quoteMaxAmountPerUser\": \"990\",\n                        \"quoteMinAmountPerUser\": \"3000\",\n                        \"quoteMinAmount\": \"500\"\n                    }\n                ],\n                \"lotSizeFilter\": {\n                    \"minOrderAmount\": \"5\",\n                    \"maxOrderAmount\": \"500\",\n                    \"orderAmountTickSize\": \"1\",\n                    \"quoteMaxValidMs\": 6000000,\n                    \"quoteMinIntervalPerUserMs\": 5000\n                }\n            },\n            {\n                \"symbolId\": 500239,\n                \"symbol\": \"ETHUSDT-22AUG26-1850-BELOW\",\n                \"baseCoin\": \"ETH\",\n                \"quoteCoin\": \"USDT\",\n                \"settleCoin\": \"USDT\",\n                \"eventContractType\": \"Target\",\n                \"durationWindow\": \"\",\n                \"rvThreshold\": \"0.62\",\n                \"rebate\": \"0.25\",\n                \"takerFeeRate\": \"0.008\",\n                \"makerFeeRate\": \"0\",\n                \"launchTime\": \"1787051280000\",\n                \"deliveryTime\": \"1787385600000\",\n                \"status\": \"Trading\",\n                \"targetPrice\": \"1850\",\n                \"lowerBound\": \"0\",\n                \"upperBound\": \"0\",\n                \"callOptionSymbolId\": 0,\n                \"putOptionSymbolId\": 32101656,\n                \"feeRateRule\": [\n                    {\n                        \"minSecToDelivery\": 0,\n                        \"maxSecToDelivery\": 259200,\n                        \"baseMarkup\": \"0.0230\"\n                    },\n                    {\n                        \"minSecToDelivery\": 259200,\n                        \"maxSecToDelivery\": 315360000,\n                        \"baseMarkup\": \"0.0180\"\n                    }\n                ],\n                \"quotationLimit\": [\n                    {\n                        \"minSecToDelivery\": 0,\n                        \"maxSecToDelivery\": 259200,\n                        \"quoteMaxAmountPerUser\": \"990000\",\n                        \"quoteMinAmountPerUser\": \"5000\",\n                        \"quoteMinAmount\": \"500\"\n                    },\n                    {\n                        \"minSecToDelivery\": 259200,\n                        \"maxSecToDelivery\": 315360000,\n                        \"quoteMaxAmountPerUser\": \"9000000\",\n                        \"quoteMinAmountPerUser\": \"3000\",\n                        \"quoteMinAmount\": \"500\"\n                    }\n                ],\n                \"lotSizeFilter\": {\n                    \"minOrderAmount\": \"5\",\n                    \"maxOrderAmount\": \"500\",\n                    \"orderAmountTickSize\": \"1\",\n                    \"quoteMaxValidMs\": 6000000,\n                    \"quoteMinIntervalPerUserMs\": 5000\n                }\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1787108703481\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "66e255a568c36daad2cbd940f0df07990211428ee0bede7742ba496302aba4fb",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.market.orderbook",
+   "title": "Get Orderbook",
+   "sidebar_label": "Get Orderbook",
+   "source_file": "docs/v5/event/market/orderbook.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/market/orderbook",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/event/orderbook"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, e.g. `ETHUSDT-28AUG26-2450-2570-OUT`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "s",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "r",
+       "array",
+       "Orderbook entries. Up to 25 levels. Each entry is `[payoutRatio, orderValue]`"
+      ],
+      [
+       "ts",
+       "integer",
+       "Matching engine timestamp in milliseconds"
+      ],
+      [
+       "u",
+       "integer",
+       "Update ID"
+      ],
+      [
+       "seq",
+       "integer",
+       "Cross sequence number"
+      ],
+      [
+       "cts",
+       "integer",
+       "Creation timestamp in milliseconds"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/event/orderbook?symbol=ETHUSDT-28AUG26-2450-2570-OUT HTTP/1.1\nHost: api.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"s\": \"BTCUSDT-5MIN-UP\",\n        \"r\": [\n            [\n                \"0.90\",\n                \"50000\"\n            ]\n        ],\n        \"ts\": 1716863719031,\n        \"u\": 230704,\n        \"seq\": 1432604333,\n        \"cts\": 1716863718905\n    },\n    \"retExtInfo\": {},\n    \"time\": 1716863719382\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "741538da9948cb5a8fac17bdccf71c4062400dca022be820437a153e8d95a28e",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.trade.cancel-all",
+   "title": "Cancel All Quotes",
+   "sidebar_label": "Cancel All Quotes",
+   "source_file": "docs/v5/event/trade/cancel-all.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/trade/cancel-all",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/event/cancel-all"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Cancelled order list"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "success",
+       "string",
+       "`1`: success; `0`: failed"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/event/cancel-all HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1707381118116\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"symbol\": \"ETHUSDT-28AUG26-2450-2570-OUT\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"orderId\": \"96fc8deb-6b65-4af6-8666-38bf7e96aaab\",\n                \"orderLinkId\": \"cjm1150\"\n            },\n            {\n                \"orderId\": \"3f5edf32-d94d-41cf-87ee-0b9a004a3de6\",\n                \"orderLinkId\": \"cjm1143\"\n            },\n            {\n                \"orderId\": \"69b32753-f232-49e5-8a08-296e644d91b2\",\n                \"orderLinkId\": \"cjm1145\"\n            }\n        ],\n        \"success\": \"1\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1793762591450\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Only **Event Contract maker accounts** are allowed to access this endpoint."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "fc8f913779df49f58db2dd27fc6dc316637d1211e38446f125604924e2c857c7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.trade.cancel-quote",
+   "title": "Cancel Quote",
+   "sidebar_label": "Cancel Quote",
+   "source_file": "docs/v5/event/trade/cancel-quote.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/trade/cancel-quote",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/event/cancel"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User-defined order ID (Quote ID)"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderLinkId",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "orderId",
+       "string",
+       "Order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/event/cancel HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1694402559000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"orderLinkId\": \"xxxxxx\",\n    \"orderId\": \"xxxxxxxxxxefffff\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderLinkId\": \"xxxxxx\",\n        \"orderId\": \"xxxxxxxxxxefffff\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672217377164\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Only **Event Contract maker accounts** are allowed to access this endpoint."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a14eea32a5fc03bb80344169ab9dff0892cbbeae802809fc2b4a9e55c3f545b3",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.trade.execution",
+   "title": "Get Event Contract Trade History",
+   "sidebar_label": "Get Event Contract Trade History",
+   "source_file": "docs/v5/event/trade/execution.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/trade/execution",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/event/trades"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, e.g. `ETHUSDT-28AUG26-2450-2570-OUT`"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID filter"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "Start time in milliseconds. Default: 7 days ago"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "End time in milliseconds. Default: now"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of items per page. Default: `50`, Range: [`1`, `100`]"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Pagination cursor"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Event Contract trade record list"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "> execId",
+       "string",
+       "Execution ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "> side",
+       "string",
+       "Side: `Buy` or `Sell`"
+      ],
+      [
+       "> [execType](../../enum#exectype)",
+       "string",
+       "Execution type: `Trade`, `Settle`"
+      ],
+      [
+       "> execPrice",
+       "string",
+       "Execution price (payout ratio)"
+      ],
+      [
+       "> execValue",
+       "string",
+       "Execution value"
+      ],
+      [
+       "> execFee",
+       "string",
+       "Execution fee"
+      ],
+      [
+       "> execFeeRate",
+       "string",
+       "Execution fee rate"
+      ],
+      [
+       "> orderPrice",
+       "string",
+       "Order price"
+      ],
+      [
+       "> feeCoin",
+       "string",
+       "Fee coin"
+      ],
+      [
+       "> transTime",
+       "string",
+       "Transaction time in milliseconds"
+      ],
+      [
+       "> [timeInForce](../../enum#timeinforce)",
+       "string",
+       "Time in force, e.g. `GTC`, `IOC`, `FOK`"
+      ],
+      [
+       "> crossSeq",
+       "string",
+       "Cross sequence number"
+      ],
+      [
+       "> ecPayout",
+       "string",
+       "Event Contract payout (settlement payout for this execution)"
+      ],
+      [
+       "> ecDurationWindow",
+       "string",
+       "Duration window in seconds"
+      ],
+      [
+       "> settleTimeMs",
+       "string",
+       "Settlement time in milliseconds"
+      ],
+      [
+       "> ecOrderValue",
+       "string",
+       "Event Contract order value"
+      ],
+      [
+       "> ecContractType",
+       "string",
+       "Event contract type: `UpDown`, `Target`, `Range`"
+      ],
+      [
+       "> ecDirection",
+       "string",
+       "Direction: `UP`/`DOWN` (UpDown type), `ABOVE`/`BELOW` (Target type), `RANGE_IN`/`RANGE_OUT` (Range type)"
+      ],
+      [
+       "> ecTargetPrice",
+       "string",
+       "Target price. Target type only."
+      ],
+      [
+       "> ecLowerBound",
+       "string",
+       "Lower bound. Range type only."
+      ],
+      [
+       "> ecUpperBound",
+       "string",
+       "Upper bound. Range type only."
+      ],
+      [
+       "> extraFees",
+       "string",
+       "Extra fees (JSON string if applicable)"
+      ],
+      [
+       "cursor",
+       "string",
+       "Cursor for next page pagination"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/event/trades?symbol=ETHUSDT-28AUG26-2450-2570-OUT&limit=50 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1694402559000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"orderId\": \"1234567890\",\n                \"orderLinkId\": \"my-order-001\",\n                \"execId\": \"exec-001\",\n                \"symbol\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n                \"baseCoin\": \"BTC\",\n                \"settleCoin\": \"USDT\",\n                \"side\": \"Buy\",\n                \"execType\": \"Trade\",\n                \"execPrice\": \"1.95\",\n                \"execValue\": \"50\",\n                \"execFee\": \"0.5\",\n                \"execFeeRate\": \"0.01\",\n                \"orderPrice\": \"1.95\",\n                \"feeCoin\": \"USDT\",\n                \"transTime\": \"1694402559843\",\n                \"timeInForce\": \"GTC\",\n                \"crossSeq\": \"31413030\",\n                \"ecPayout\": \"0\",\n                \"ecDurationWindow\": \"300\",\n                \"settleTimeMs\": \"1694515498753\",\n                \"ecOrderValue\": \"50\",\n                \"ecContractType\": \"UpDown\",\n                \"ecDirection\": \"UP\",\n                \"ecTargetPrice\": \"\",\n                \"ecLowerBound\": \"\",\n                \"ecUpperBound\": \"\",\n                \"extraFees\": \"\"\n            }\n        ],\n        \"cursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1694402560000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Only **Event Contract maker accounts** are allowed to access this endpoint.\n* Default query window: **7 days** if `startTime`/`endTime` are not specified."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d1fcec021977465672865d37c81d612f7fb793c23d71841bc521c02a92db237a",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.trade.open-order",
+   "title": "Get Event Contract Active Orders",
+   "sidebar_label": "Get Event Contract Active Orders",
+   "source_file": "docs/v5/event/trade/open-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/trade/open-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/event/order-realtime"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, e.g. `ETHUSDT-28AUG26-2450-2570-OUT`"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID. If both `orderId` and `orderLinkId` are passed, `orderId` takes priority"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of items per page. Default: `20`, Range: [`1`, `50`]"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Pagination cursor. Use `nextPageCursor` from the response to retrieve the next page"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Event Contract active order list"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> symbolId",
+       "string",
+       "Symbol ID"
+      ],
+      [
+       "> side",
+       "string",
+       "Order side: `Buy` or `Sell`"
+      ],
+      [
+       "> orderStatus",
+       "string",
+       "Order status: `New` (order created), `PartiallyFilled` (partially filled), `Untriggered` (awaiting trigger)"
+      ],
+      [
+       "> payoutRatio",
+       "string",
+       "Order payout ratio (price)"
+      ],
+      [
+       "> cumExecValue",
+       "string",
+       "Cumulative executed value"
+      ],
+      [
+       "> cumExecFee",
+       "string",
+       "Cumulative executed fee"
+      ],
+      [
+       "> leavesValue",
+       "string",
+       "Remaining order value"
+      ],
+      [
+       "> ecContractType",
+       "string",
+       "Event contract type: `UpDown`, `Target`, `Range`"
+      ],
+      [
+       "> ecDirection",
+       "string",
+       "Direction: `UP`/`DOWN` (UpDown type), `ABOVE`/`BELOW` (Target type), `RANGE_IN`/`RANGE_OUT` (Range type)"
+      ],
+      [
+       "> ecOrderValue",
+       "string",
+       "Event Contract order value"
+      ],
+      [
+       "> ecSettleTime",
+       "string",
+       "Expected settlement time in milliseconds"
+      ],
+      [
+       "> ecTargetPrice",
+       "string",
+       "Target price. Target type only."
+      ],
+      [
+       "> ecLowerBound",
+       "string",
+       "Lower bound. Range type only."
+      ],
+      [
+       "> ecUpperBound",
+       "string",
+       "Upper bound. Range type only."
+      ],
+      [
+       "> ecDurationWindow",
+       "string",
+       "Duration window in seconds"
+      ],
+      [
+       "> ecIndexPrice",
+       "string",
+       "Index price at order creation"
+      ],
+      [
+       "> orderAvgPayoutRatio",
+       "string",
+       "Average payout ratio of filled portion"
+      ],
+      [
+       "> createType",
+       "string",
+       "Order create type, e.g. `CreateByUser`"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Order creation timestamp in milliseconds"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Order update timestamp in milliseconds"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Cursor for next page pagination"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/event/order-realtime?symbol=ETHUSDT-28AUG26-2450-2570-OUT&limit=20 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1694402559000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"orderId\": \"1234567890\",\n                \"orderLinkId\": \"my-order-001\",\n                \"symbol\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n                \"symbolId\": \"100001\",\n                \"side\": \"Buy\",\n                \"orderStatus\": \"New\",\n                \"payoutRatio\": \"1.95\",\n                \"cumExecValue\": \"0\",\n                \"cumExecFee\": \"0\",\n                \"leavesValue\": \"50\",\n                \"ecContractType\": \"UpDown\",\n                \"ecDirection\": \"UP\",\n                \"ecOrderValue\": \"50\",\n                \"ecSettleTime\": \"1694515498753\",\n                \"ecTargetPrice\": \"\",\n                \"ecLowerBound\": \"\",\n                \"ecUpperBound\": \"\",\n                \"ecDurationWindow\": \"300\",\n                \"ecIndexPrice\": \"26000.5\",\n                \"orderAvgPayoutRatio\": \"0\",\n                \"createType\": \"CreateByUser\",\n                \"createdTime\": \"1694402559843\",\n                \"updatedTime\": \"1694402559843\"\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1694402560000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Only **Event Contract maker accounts** are allowed to access this endpoint."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d1ebfc5c12900858074c26f565955bd730f20665378080da1d42fd804eee4482",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.trade.order-list",
+   "title": "Get Event Contract Order History",
+   "sidebar_label": "Get Event Contract Order History",
+   "source_file": "docs/v5/event/trade/order-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/trade/order-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/event/order-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, e.g. `ETHUSDT-28AUG26-2450-2570-OUT`"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "Start time in milliseconds. Default: 7 days ago"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "End time in milliseconds. Default: now"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of items per page. Default: `50`, Range: [`1`, `100`]"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Pagination cursor"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Event Contract order history list"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "> orderStatus",
+       "string",
+       "Order status: `Filled`, `Cancelled`, `Rejected`, `PartiallyFilledCanceled`"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> symbolId",
+       "string",
+       "Symbol ID"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> quoteCoin",
+       "string",
+       "Quote coin"
+      ],
+      [
+       "> settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "> ecDirection",
+       "string",
+       "Direction: `UP`/`DOWN` (UpDown type), `ABOVE`/`BELOW` (Target type), `RANGE_IN`/`RANGE_OUT` (Range type)"
+      ],
+      [
+       "> ecDurationWindow",
+       "string",
+       "Duration window in seconds"
+      ],
+      [
+       "> ecTargetPrice",
+       "string",
+       "Target price. Target type only."
+      ],
+      [
+       "> ecContractType",
+       "string",
+       "Event contract type: `UpDown`, `Target`, `Range`"
+      ],
+      [
+       "> ecLowerBound",
+       "string",
+       "Lower bound. Range type only."
+      ],
+      [
+       "> ecUpperBound",
+       "string",
+       "Upper bound. Range type only."
+      ],
+      [
+       "> settleTimeMs",
+       "string",
+       "Settlement time in milliseconds"
+      ],
+      [
+       "> ecOrderValue",
+       "string",
+       "Event Contract order value"
+      ],
+      [
+       "> ecIndexPrice",
+       "string",
+       "Index price at order creation"
+      ],
+      [
+       "> orderAvgPayoutRatio",
+       "string",
+       "Average payout ratio of filled portion"
+      ],
+      [
+       "> cumExecValue",
+       "string",
+       "Cumulative executed value"
+      ],
+      [
+       "> payoutRatio",
+       "string",
+       "Order payout ratio (price)"
+      ],
+      [
+       "> tradeFee",
+       "string",
+       "Trade fee"
+      ],
+      [
+       "> transTime",
+       "string",
+       "Transaction time in milliseconds"
+      ],
+      [
+       "> createTime",
+       "string",
+       "Order creation time in milliseconds"
+      ],
+      [
+       "> updateTime",
+       "string",
+       "Order update time in milliseconds"
+      ],
+      [
+       "> cumPayout",
+       "string",
+       "Cumulative payout"
+      ],
+      [
+       "> cumExecFee",
+       "string",
+       "Cumulative executed fee"
+      ],
+      [
+       "> cancelType",
+       "string",
+       "Cancel type. Empty if not cancelled."
+      ],
+      [
+       "> createType",
+       "string",
+       "Order create type, e.g. `CreateByUser`"
+      ],
+      [
+       "> rejectReason",
+       "string",
+       "Reject reason. Empty if not rejected."
+      ],
+      [
+       "> extraFees",
+       "string",
+       "Extra fees (JSON string if applicable)"
+      ],
+      [
+       "cursor",
+       "string",
+       "Cursor for next page pagination"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/event/order-list?symbol=ETHUSDT-28AUG26-2450-2570-OUT&limit=50 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1694402559000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"orderId\": \"1234567890\",\n                \"orderLinkId\": \"\",\n                \"orderStatus\": \"Filled\",\n                \"symbol\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n                \"symbolId\": \"100001\",\n                \"baseCoin\": \"BTC\",\n                \"quoteCoin\": \"USDT\",\n                \"settleCoin\": \"USDT\",\n                \"ecDirection\": \"UP\",\n                \"ecDurationWindow\": \"300\",\n                \"ecTargetPrice\": \"\",\n                \"ecContractType\": \"UpDown\",\n                \"ecLowerBound\": \"\",\n                \"ecUpperBound\": \"\",\n                \"settleTimeMs\": \"1694515498753\",\n                \"ecOrderValue\": \"50\",\n                \"ecIndexPrice\": \"26000.5\",\n                \"orderAvgPayoutRatio\": \"1.85\",\n                \"cumExecValue\": \"50\",\n                \"payoutRatio\": \"1.95\",\n                \"tradeFee\": \"0.5\",\n                \"transTime\": \"1694402559843\",\n                \"createTime\": \"1694402559843\",\n                \"updateTime\": \"1694515498753\",\n                \"cumPayout\": \"92.5\",\n                \"cumExecFee\": \"0.5\",\n                \"cancelType\": \"\",\n                \"createType\": \"CreateByUser\",\n                \"rejectReason\": \"\",\n                \"extraFees\": \"\"\n            }\n        ],\n        \"cursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1694402560000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Only **Event Contract maker accounts** are allowed to access this endpoint.\n* Results are sorted by `createdTime` in descending order.\n* Default query window: **7 days** if `startTime`/`endTime` are not specified."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b0baa593ac4cbb7224555d91a265b53787476c9de5c812dbd2242bc5c05b86e0",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.trade.position",
+   "title": "Get Event Contract Position Info",
+   "sidebar_label": "Get Event Contract Position Info",
+   "source_file": "docs/v5/event/trade/position.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/trade/position",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/event/positions"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, e.g. `ETHUSDT-28AUG26-2450-2570-OUT`. If not passed, returns all Event Contract positions"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin filter, e.g. `BTC`"
+      ],
+      [
+       "settleCoin",
+       "false",
+       "string",
+       "Settle coin filter, e.g. `USDT`"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of items per page. Default: `20`, Range: [`1`, `50`]"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Pagination cursor. Use `nextPageCursor` from the response to retrieve the next page"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Event Contract position list"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "> side",
+       "string",
+       "Position side: `Buy` (long), `Sell` (short)"
+      ],
+      [
+       "> ecContractType",
+       "string",
+       "Event contract type: `UpDown`, `Target`, `Range`"
+      ],
+      [
+       "> ecDirection",
+       "string",
+       "Direction: `UP`/`DOWN` (UpDown type), `ABOVE`/`BELOW` (Target type), `RANGE_IN`/`RANGE_OUT` (Range type)"
+      ],
+      [
+       "> avgPayoutRatio",
+       "string",
+       "Average payout ratio"
+      ],
+      [
+       "> positionValue",
+       "string",
+       "Position value (cumulative executed value)"
+      ],
+      [
+       "> ecSettleTime",
+       "string",
+       "Expected settlement time in milliseconds"
+      ],
+      [
+       "> cumClosedPnl",
+       "string",
+       "Cumulative settled profit and loss"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Position creation timestamp in milliseconds"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Position update timestamp in milliseconds"
+      ],
+      [
+       "> seq",
+       "long",
+       "Cross sequence number for ordering"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Cursor for next page pagination"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/event/positions?symbol=ETHUSDT-28AUG26-2450-2570-OUT&limit=20 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1694402559000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"symbol\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n                \"baseCoin\": \"BTC\",\n                \"settleCoin\": \"USDT\",\n                \"side\": \"Buy\",\n                \"ecContractType\": \"UpDown\",\n                \"ecDirection\": \"UP\",\n                \"avgPayoutRatio\": \"1.85\",\n                \"positionValue\": \"100\",\n                \"ecSettleTime\": \"1694515498753\",\n                \"cumClosedPnl\": \"50.5\",\n                \"createdTime\": \"1694402559843\",\n                \"updatedTime\": \"1694515498753\",\n                \"seq\": 31413030\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1694402560000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Only **Event Contract maker accounts** are allowed to access this endpoint."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "cc6503cf04afe209a6e5c9e925197e9495185a9a1bba1969a69770f0c27d7995",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.trade.settlement",
+   "title": "Get Event Contract Settlement Records",
+   "sidebar_label": "Get Event Contract Settlement Records",
+   "source_file": "docs/v5/event/trade/settlement.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/trade/settlement",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/event/settlements"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, e.g. `ETHUSDT-28AUG26-2450-2570-OUT`"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID filter"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "Start time in milliseconds. Default: 7 days ago"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "End time in milliseconds. Default: now"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of items per page. Default: `50`, Range: [`1`, `100`]"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Pagination cursor"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Event Contract settlement record list"
+      ],
+      [
+       "> transId",
+       "string",
+       "Transaction ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> symbolId",
+       "string",
+       "Symbol ID"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "> side",
+       "string",
+       "Side: `Buy` or `Sell`"
+      ],
+      [
+       "> ecContractType",
+       "string",
+       "Event contract type: `UpDown`, `Target`, `Range`"
+      ],
+      [
+       "> ecDirection",
+       "string",
+       "Direction: `UP`/`DOWN` (UpDown type), `ABOVE`/`BELOW` (Target type), `RANGE_IN`/`RANGE_OUT` (Range type)"
+      ],
+      [
+       "> settlePrice",
+       "string",
+       "Settlement price"
+      ],
+      [
+       "> entryPrice",
+       "string",
+       "Entry price"
+      ],
+      [
+       "> grossPayoutRatio",
+       "string",
+       "Gross payout ratio"
+      ],
+      [
+       "> ecDurationWindow",
+       "string",
+       "Duration window in seconds"
+      ],
+      [
+       "> ecTargetPrice",
+       "string",
+       "Target price. Target type only."
+      ],
+      [
+       "> ecLowerBound",
+       "string",
+       "Lower bound. Range type only."
+      ],
+      [
+       "> ecUpperBound",
+       "string",
+       "Upper bound. Range type only."
+      ],
+      [
+       "> transTime",
+       "string",
+       "Transaction time in milliseconds"
+      ],
+      [
+       "> crossSeq",
+       "string",
+       "Cross sequence number"
+      ],
+      [
+       "> execFee",
+       "string",
+       "Execution fee"
+      ],
+      [
+       "> execFeeRate",
+       "string",
+       "Execution fee rate"
+      ],
+      [
+       "> payout",
+       "string",
+       "Settlement payout amount"
+      ],
+      [
+       "> sessionRpl",
+       "string",
+       "Session realised PnL"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Related order ID"
+      ],
+      [
+       "cursor",
+       "string",
+       "Cursor for next page pagination"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/event/settlements?symbol=ETHUSDT-28AUG26-2450-2570-OUT&limit=50 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1694402559000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"transId\": \"tx-001\",\n                \"symbol\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n                \"symbolId\": \"100001\",\n                \"baseCoin\": \"BTC\",\n                \"settleCoin\": \"USDT\",\n                \"side\": \"Buy\",\n                \"ecContractType\": \"UpDown\",\n                \"ecDirection\": \"UP\",\n                \"settlePrice\": \"26500\",\n                \"entryPrice\": \"26000.5\",\n                \"grossPayoutRatio\": \"1.85\",\n                \"ecDurationWindow\": \"300\",\n                \"ecTargetPrice\": \"\",\n                \"ecLowerBound\": \"\",\n                \"ecUpperBound\": \"\",\n                \"transTime\": \"1694515498753\",\n                \"crossSeq\": \"31413030\",\n                \"execFee\": \"0.5\",\n                \"execFeeRate\": \"0.01\",\n                \"payout\": \"92.5\",\n                \"sessionRpl\": \"42.5\",\n                \"orderId\": \"1234567890\"\n            }\n        ],\n        \"cursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1694402560000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Only **Event Contract maker accounts** are allowed to access this endpoint.\n* Default query window: **7 days** if `startTime`/`endTime` are not specified."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "5924e9835b9d5a68364e2254addfec2d5f343c5a54b167366c066fb6afdf0318",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.trade.submit-quote",
+   "title": "Submit Quote",
+   "sidebar_label": "Submit Quote",
+   "source_file": "docs/v5/event/trade/submit-quote.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/trade/submit-quote",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/event/quotes"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, e.g. `ETHUSDT-28AUG26-2450-2570-OUT`"
+      ],
+      [
+       "orderLinkId",
+       "**true**",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "grossPayoutRatio",
+       "**true**",
+       "string",
+       "Gross payout ratio reported by the institution"
+      ],
+      [
+       "amount",
+       "**true**",
+       "string",
+       "Amount for this quote (settle coin)"
+      ],
+      [
+       "cancelAfterMs",
+       "false",
+       "integer",
+       "Automatically cancel the order after this many milliseconds. `0` uses the instrument's [`quoteMaxValidMs`](../market/instrument-info) configuration. A non-zero value must not exceed `quoteMaxValidMs`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderLinkId",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "orderId",
+       "string",
+       "Order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/event/quotes HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1694402559000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"orderLinkId\": \"xxxx\",\n    \"symbol\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n    \"grossPayoutRatio\": \"0.5\",\n    \"amount\": \"100\",\n    \"cancelAfterMs\": 5000\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderLinkId\": \"xxxxxx\",\n        \"orderId\": \"xxxxxxxxxxefffff\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672217377164\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Only **Event Contract maker accounts** are allowed to access this endpoint."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "789fcadf1c10d4fd0fd06fcfd692d67fc6e768f27845a28506337a96c6666f69",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.websocket.private.execution",
+   "title": "Execution",
+   "sidebar_label": "Execution",
+   "source_file": "docs/v5/event/websocket/private/execution.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/websocket/private/execution",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "execution",
+    "execution.event"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> category",
+       "string",
+       "Product type. `event`"
+      ],
+      [
+       "> transId",
+       "string",
+       "Transaction ID"
+      ],
+      [
+       "> execId",
+       "string",
+       "Execution ID"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> symbolId",
+       "integer",
+       "Symbol ID"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> quoteCoin",
+       "string",
+       "Quote coin"
+      ],
+      [
+       "> settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "> side",
+       "string",
+       "Side: `Buy` or `Sell`"
+      ],
+      [
+       "> feeCoin",
+       "string",
+       "Fee coin"
+      ],
+      [
+       "> [execType](../../../enum#exectype)",
+       "string",
+       "Execution type: `Trade`, `Settle`"
+      ],
+      [
+       "> execPrice",
+       "string",
+       "Execution price (payout ratio)"
+      ],
+      [
+       "> execValue",
+       "string",
+       "Execution value"
+      ],
+      [
+       "> execFee",
+       "string",
+       "Execution fee"
+      ],
+      [
+       "> execFeeRate",
+       "string",
+       "Execution fee rate"
+      ],
+      [
+       "> orderPrice",
+       "string",
+       "Order price"
+      ],
+      [
+       "> ecContractType",
+       "integer",
+       "Event contract type"
+      ],
+      [
+       "> ecDirection",
+       "integer",
+       "Direction"
+      ],
+      [
+       "> ecDurationWindow",
+       "integer",
+       "Duration window in seconds"
+      ],
+      [
+       "> ecTargetPrice",
+       "string",
+       "Target price. Target type only."
+      ],
+      [
+       "> ecLowerBound",
+       "string",
+       "Lower bound. Range type only."
+      ],
+      [
+       "> ecUpperBound",
+       "string",
+       "Upper bound. Range type only."
+      ],
+      [
+       "> ecOrderValue",
+       "string",
+       "Event Contract order value"
+      ],
+      [
+       "> ecIndexPrice",
+       "string",
+       "Index price at execution"
+      ],
+      [
+       "> ecPayout",
+       "string",
+       "Event Contract payout amount for this execution"
+      ],
+      [
+       "> entryPrice",
+       "string",
+       "For an opening `Trade` execution, the average entry price. For a `Settle` execution: the entry index price for UpDown contracts; the average entry price for Target or Range contracts."
+      ],
+      [
+       "> settlePrice",
+       "string",
+       "Settlement price"
+      ],
+      [
+       "> grossPayoutRatio",
+       "string",
+       "Gross payout ratio"
+      ],
+      [
+       "> sessionRpl",
+       "string",
+       "Session realised PnL"
+      ],
+      [
+       "> transTime",
+       "string",
+       "Transaction time in milliseconds"
+      ],
+      [
+       "> settleTimeMs",
+       "string",
+       "Settlement time in milliseconds"
+      ],
+      [
+       "> crossSeq",
+       "string",
+       "Cross sequence number"
+      ],
+      [
+       "> [timeInForce](../../../enum#timeinforce)",
+       "string",
+       "Time in force, e.g. `GoodTillCancel`"
+      ],
+      [
+       "> extraFees",
+       "array",
+       "Extra fees"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"execution\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"execution\",\n    \"id\": \"1509583_ETHUSDT-5MIN-UP_1311\",\n    \"creationTime\": 1787635282379,\n    \"data\": [\n        {\n            \"category\": \"event\",\n            \"transId\": \"0176bba4-66fa-542b-af33-cea000a83dc0\",\n            \"execId\": \"0176bba4-66fa-542b-af33-cea000a83dc0\",\n            \"orderId\": \"746a6c87-a6dd-4008-8889-37e694046681\",\n            \"orderLinkId\": \"cjm1119\",\n            \"symbol\": \"ETHUSDT-5MIN-UP\",\n            \"symbolId\": 500000,\n            \"baseCoin\": \"ETH\",\n            \"quoteCoin\": \"USDT\",\n            \"settleCoin\": \"USDT\",\n            \"side\": \"Sell\",\n            \"feeCoin\": \"USDT\",\n            \"execType\": \"Trade\",\n            \"execPrice\": \"3.5\",\n            \"execValue\": \"100\",\n            \"execFee\": \"4.28571429\",\n            \"execFeeRate\": \"0.04285715\",\n            \"orderPrice\": \"3.5\",\n            \"ecContractType\": 1,\n            \"ecDirection\": 1,\n            \"ecDurationWindow\": 300,\n            \"ecTargetPrice\": \"\",\n            \"ecLowerBound\": \"\",\n            \"ecUpperBound\": \"\",\n            \"ecOrderValue\": \"5000\",\n            \"ecPayout\": \"350\",\n            \"entryPrice\": \"3.5\",\n            \"settlePrice\": \"2503.50730825\",\n            \"grossPayoutRatio\": \"3.5\",\n            \"sessionRpl\": \"0\",\n            \"transTime\": \"1787635282374\",\n            \"settleTimeMs\": \"1787635582374\",\n            \"crossSeq\": \"1311\",\n            \"timeInForce\": \"GoodTillCancel\",\n            \"extraFees\": []\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Authentication is required before subscribing to private topics.\n* Pushed when an Event Contract order is filled (fully or partially)."
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "f715f1c7fae87175400e00e2bcbc86ce78235fafdc5e591b342691acba90064f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.websocket.private.order",
+   "title": "Order",
+   "sidebar_label": "Order",
+   "source_file": "docs/v5/event/websocket/private/order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/websocket/private/order",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "order",
+    "order.event"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> category",
+       "string",
+       "Product type. `event`"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User-defined order ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> symbolId",
+       "integer",
+       "Symbol ID"
+      ],
+      [
+       "> side",
+       "string",
+       "Side: `Buy` or `Sell`"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> quoteCoin",
+       "string",
+       "Quote coin"
+      ],
+      [
+       "> settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "> orderStatus",
+       "string",
+       "Order status: `New`, `PartiallyFilled`, `Filled`, `Cancelled`, `Rejected`"
+      ],
+      [
+       "> ecContractType",
+       "string",
+       "Event contract type: `UpDown`, `Target`, `Range`"
+      ],
+      [
+       "> ecDirection",
+       "string",
+       "Direction: `UP`/`DOWN` (UpDown type), `ABOVE`/`BELOW` (Target type), `RANGE_IN`/`RANGE_OUT` (Range type)"
+      ],
+      [
+       "> ecDurationWindow",
+       "integer",
+       "Duration window in seconds"
+      ],
+      [
+       "> ecTargetPrice",
+       "string",
+       "Target price. Target type only."
+      ],
+      [
+       "> ecLowerBound",
+       "string",
+       "Lower bound. Range type only."
+      ],
+      [
+       "> ecUpperBound",
+       "string",
+       "Upper bound. Range type only."
+      ],
+      [
+       "> ecOrderValue",
+       "string",
+       "Event Contract order value"
+      ],
+      [
+       "> ecIndexPrice",
+       "string",
+       "Index price at order creation"
+      ],
+      [
+       "> ecSettleTime",
+       "string",
+       "Expected settlement time in milliseconds"
+      ],
+      [
+       "> payoutRatio",
+       "string",
+       "Order payout ratio (price)"
+      ],
+      [
+       "> orderAvgPayoutRatio",
+       "string",
+       "Average payout ratio of filled portion"
+      ],
+      [
+       "> cumExecValue",
+       "string",
+       "Cumulative executed value"
+      ],
+      [
+       "> cumExecFee",
+       "string",
+       "Cumulative executed fee"
+      ],
+      [
+       "> leavesValue",
+       "string",
+       "Remaining order value"
+      ],
+      [
+       "> cumPayout",
+       "string",
+       "Cumulative payout"
+      ],
+      [
+       "> createType",
+       "integer",
+       "Order create type"
+      ],
+      [
+       "> cancelType",
+       "string",
+       "Cancel type"
+      ],
+      [
+       "> rejectReason",
+       "string",
+       "Reject reason"
+      ],
+      [
+       "> extraFees",
+       "array",
+       "Extra fees"
+      ],
+      [
+       "> transTime",
+       "string",
+       "Transaction time in milliseconds"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Order creation time in milliseconds"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Order update time in milliseconds"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"order\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"order\",\n    \"id\": \"1509583_ETHUSDT-5MIN-UP_1311\",\n    \"creationTime\": 1787635282379,\n    \"data\": [\n        {\n            \"category\": \"event\",\n            \"orderId\": \"746a6c87-a6dd-4008-8889-37e694046681\",\n            \"orderLinkId\": \"cjm1119\",\n            \"symbol\": \"ETHUSDT-5MIN-UP\",\n            \"symbolId\": 500000,\n            \"side\": \"Sell\",\n            \"baseCoin\": \"ETH\",\n            \"quoteCoin\": \"USDT\",\n            \"settleCoin\": \"USDT\",\n            \"orderStatus\": \"PartiallyFilled\",\n            \"ecContractType\": \"UpDown\",\n            \"ecDirection\": \"UP\",\n            \"ecDurationWindow\": 300,\n            \"ecTargetPrice\": \"\",\n            \"ecLowerBound\": \"\",\n            \"ecUpperBound\": \"\",\n            \"ecOrderValue\": \"5000\",\n            \"ecIndexPrice\": \"2503.50730825\",\n            \"ecSettleTime\": \"1787635582374\",\n            \"payoutRatio\": \"3.5\",\n            \"orderAvgPayoutRatio\": \"3.5000035\",\n            \"cumExecValue\": \"200\",\n            \"cumExecFee\": \"8.57142858\",\n            \"leavesValue\": \"4800\",\n            \"cumPayout\": \"700\",\n            \"createType\": 1,\n            \"cancelType\": \"UNKNOWN\",\n            \"rejectReason\": \"EC_NoError\",\n            \"extraFees\": [],\n            \"transTime\": \"1787635282374\",\n            \"createdTime\": \"1787635103917\",\n            \"updatedTime\": \"1787635103917\"\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Authentication is required before subscribing to private topics.\n* Pushed when an Event Contract order status changes (e.g., filled, partially filled, cancelled)."
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "8f37b65a6567c2816a902d71da3878bb760643a2bac37cf050e4a14f1ac3048c",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.websocket.private.position",
+   "title": "Position",
+   "sidebar_label": "Position",
+   "source_file": "docs/v5/event/websocket/private/position.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/websocket/private/position",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "position.event"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "> side",
+       "string",
+       "Position side: `Buy` (long), `Sell` (short)"
+      ],
+      [
+       "> ecContractType",
+       "string",
+       "Event contract type: `UpDown`, `Target`, `Range`"
+      ],
+      [
+       "> ecDirection",
+       "string",
+       "Direction: `UP`/`DOWN` (UpDown type), `ABOVE`/`BELOW` (Target type), `RANGE_IN`/`RANGE_OUT` (Range type)"
+      ],
+      [
+       "> avgPayoutRatio",
+       "string",
+       "Average payout ratio"
+      ],
+      [
+       "> positionValue",
+       "string",
+       "Position value (cumulative executed value)"
+      ],
+      [
+       "> ecSettleTime",
+       "string",
+       "Expected settlement time in milliseconds"
+      ],
+      [
+       "> cumClosedPnl",
+       "string",
+       "Cumulative settled profit and loss"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Position creation timestamp in milliseconds"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Position update timestamp in milliseconds"
+      ],
+      [
+       "> seq",
+       "long",
+       "Cross sequence number for ordering"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"position.event\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"id\": \"592324d2bce751-ad38-48eb-8f42-4671d1fb4d4e\",\n    \"topic\": \"position.event\",\n    \"creationTime\": 1694515703798,\n    \"data\": [\n        {\n            \"symbol\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n            \"baseCoin\": \"BTC\",\n            \"settleCoin\": \"USDT\",\n            \"side\": \"Buy\",\n            \"ecContractType\": \"UpDown\",\n            \"ecDirection\": \"UP\",\n            \"avgPayoutRatio\": \"1.85\",\n            \"positionValue\": \"100\",\n            \"ecSettleTime\": \"1694515498753\",\n            \"cumClosedPnl\": \"50.5\",\n            \"createdTime\": \"1694402559843\",\n            \"updatedTime\": \"1694515498753\",\n            \"seq\": 31413030\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Authentication is required before subscribing to private topics.\n* Pushed when a new Event Contract position is created, position value changes (partial fill), or position is settled (`cumClosedPnl` updated)."
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "d67a0e803eb75516f73de2cc2d074778a78967921b5b7234229a4fe69b6dfb71",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.websocket.public.orderbook",
+   "title": "Orderbook",
+   "sidebar_label": "Orderbook",
+   "source_file": "docs/v5/event/websocket/public/orderbook.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/websocket/public/orderbook",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "orderbook.25.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type: `snapshot`, `delta`"
+      ],
+      [
+       "ts",
+       "number",
+       "Timestamp (ms) when the system generates the data"
+      ],
+      [
+       "data",
+       "map",
+       "Object"
+      ],
+      [
+       "> s",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> r",
+       "array",
+       "Payout ratio orderbook entries. Up to 25 levels."
+      ],
+      [
+       ">> r[0]",
+       "string",
+       "Payout ratio (price)"
+      ],
+      [
+       ">> r[1]",
+       "string",
+       "Order value (size). Size `0` means the entry should be deleted."
+      ],
+      [
+       "> u",
+       "integer",
+       "Update ID. If `u`=1, it is a snapshot caused by a service restart — overwrite your local orderbook."
+      ],
+      [
+       "> seq",
+       "integer",
+       "Cross sequence. Smaller seq means earlier data."
+      ],
+      [
+       "cts",
+       "number",
+       "Timestamp from the matching engine when this data is produced"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"orderbook.25.ETHUSDT-28AUG26-2450-2570-OUT\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"orderbook.25.ETHUSDT-28AUG26-2450-2570-OUT\",\n    \"ts\": 1787794783020,\n    \"type\": \"snapshot\",\n    \"data\": {\n        \"s\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n        \"r\": [\n            [\"3.5\", \"14900\"],\n            [\"2.28\", \"500\"],\n            [\"2.07\", \"500\"]\n        ],\n        \"u\": 702,\n        \"seq\": 49115\n    },\n    \"cts\": 1787794647814\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"orderbook.25.ETHUSDT-28AUG26-2450-2570-OUT\",\n    \"ts\": 1787798930119,\n    \"type\": \"delta\",\n    \"data\": {\n        \"s\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n        \"r\": [\n            [\"2.39\", \"0\"]\n        ],\n        \"u\": 724,\n        \"seq\": 50266\n    },\n    \"cts\": 1787798930117\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "Process snapshot/delta",
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "eec0262c9226d22bf725692a311802a813b427743a0a8dfc7eaddf1836281684",
+   "role": "contract"
+  },
+  {
+   "id": "v5.event.websocket.public.public-trade",
+   "title": "Trade",
+   "sidebar_label": "Trade",
+   "source_file": "docs/v5/event/websocket/public/public-trade.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/event/websocket/public/public-trade",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "publicTrade.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type: `snapshot`"
+      ],
+      [
+       "ts",
+       "number",
+       "Timestamp (ms) when the system generates the data"
+      ],
+      [
+       "data",
+       "array",
+       "Object. Sorted by trade time in ascending order."
+      ],
+      [
+       "> T",
+       "number",
+       "Timestamp (ms) when the order is filled"
+      ],
+      [
+       "> s",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> r",
+       "string",
+       "Payout ratio (trade price)"
+      ],
+      [
+       "> a",
+       "string",
+       "Trade amount (order value)"
+      ],
+      [
+       "> i",
+       "string",
+       "Trade ID"
+      ],
+      [
+       "> seq",
+       "integer",
+       "Cross sequence"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"publicTrade.ETHUSDT-28AUG26-2450-2570-OUT\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"publicTrade.ETHUSDT-28AUG26-2450-2570-OUT\",\n    \"ts\": 1787794797536,\n    \"type\": \"snapshot\",\n    \"data\": [\n        {\n            \"T\": 1787794797534,\n            \"s\": \"ETHUSDT-28AUG26-2450-2570-OUT\",\n            \"r\": \"3.5\",\n            \"a\": \"100\",\n            \"i\": \"ea89cadf-6471-5fd4-8248-20b470d8478b\",\n            \"seq\": 49139\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "06d6f10e2ad73b1b6d395e18382e80fbab555ee1c1103d5cd585b95705f59659",
+   "role": "contract"
+  }
+ ]
+}

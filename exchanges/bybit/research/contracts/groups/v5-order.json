@@ -1,0 +1,2799 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/order",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.order.amend-order",
+   "title": "Amend Order",
+   "sidebar_label": "Amend Order",
+   "source_file": "docs/v5/order/amend-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/amend-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/order/amend"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`, `spot`, `option`"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID. Either `orderId` or `orderLinkId` is required"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User customised order ID. Either `orderId` or `orderLinkId` is required"
+      ],
+      [
+       "orderIv",
+       "false",
+       "string",
+       "Implied volatility. `option` **only**. Pass the real value, e.g for 10%, 0.1 should be passed"
+      ],
+      [
+       "triggerPrice",
+       "false",
+       "string",
+       "<ul><li>For Perps & Futures, it is the conditional order trigger price. If you expect the price to rise to trigger your conditional order, make sure:<br/> _triggerPrice > market price_<br/>Else, _triggerPrice < market price_</li><li>For spot, it is the TP/SL and Conditional order trigger price</li></ul>"
+      ],
+      [
+       "qty",
+       "false",
+       "string",
+       "Order quantity after modification. Do not pass it if not modify the qty"
+      ],
+      [
+       "price",
+       "false",
+       "string",
+       "Order price after modification. Do not pass it if not modify the price"
+      ],
+      [
+       "tpslMode",
+       "false",
+       "string",
+       "TP/SL mode <ul><li>`Full`: entire position for TP/SL. Then, tpOrderType or slOrderType must be `Market`</li><li>`Partial`: partial position tp/sl. Limit TP/SL order are supported. Note: When create limit tp/sl, tpslMode is **required** and it must be `Partial`</li></ul>Valid for `linear` & `inverse`"
+      ],
+      [
+       "takeProfit",
+       "false",
+       "string",
+       "Take profit price after modification. If pass \"0\", it means cancel the existing take profit of the order. Do not pass it if you do not want to modify the take profit"
+      ],
+      [
+       "stopLoss",
+       "false",
+       "string",
+       "Stop loss price after modification. If pass \"0\", it means cancel the existing stop loss of the order. Do not pass it if you do not want to modify the stop loss"
+      ],
+      [
+       "[tpTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "The price type to trigger take profit. When set a take profit, this param is **required** if no initial value for the order"
+      ],
+      [
+       "[slTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "The price type to trigger stop loss. When set a take profit, this param is **required** if no initial value for the order"
+      ],
+      [
+       "[triggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "Trigger price type"
+      ],
+      [
+       "tpLimitPrice",
+       "false",
+       "string",
+       "Limit order price when take profit is triggered. Only working when original order sets partial limit tp/sl. _Option not supported_"
+      ],
+      [
+       "slLimitPrice",
+       "false",
+       "string",
+       "Limit order price when stop loss is triggered. Only working when original order sets partial limit tp/sl. _Option not supported`_"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "string",
+       "User customised order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/order/amend HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672217108106\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"category\": \"linear\",\n    \"symbol\": \"ETHPERP\",\n    \"orderLinkId\": \"linear-004\",\n    \"triggerPrice\": \"1145\",\n    \"qty\": \"0.15\",\n    \"price\": \"1050\",\n    \"takeProfit\": \"0\",\n    \"stopLoss\": \"0\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderId\": \"c6f055d9-7f21-4079-913d-e6523a9cfffa\",\n        \"orderLinkId\": \"linear-004\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672217093461\n}"
+    }
+   ],
+   "sdk_examples_omitted": 4,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "You can only modify **unfilled** or **partially filled** orders."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The acknowledgement of an amend order request indicates that the request was sucessfully accepted. This request is asynchronous so please use the websocket to confirm the order status."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "87774ce1c9ab5c36deafc34a37aee9f6f960ccc90c171848486f6446de554c91",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.batch-amend",
+   "title": "Batch Amend Order",
+   "sidebar_label": "Batch Amend Order",
+   "source_file": "docs/v5/order/batch-amend.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/batch-amend",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/order/amend-batch"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `option`, `spot`, `inverse`"
+      ],
+      [
+       "request",
+       "**true**",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "> orderId",
+       "false",
+       "string",
+       "Order ID. Either `orderId` or `orderLinkId` is required"
+      ],
+      [
+       "> orderLinkId",
+       "false",
+       "string",
+       "User customised order ID. Either `orderId` or `orderLinkId` is required"
+      ],
+      [
+       "> orderIv",
+       "false",
+       "string",
+       "Implied volatility. `option` **only**. Pass the real value, e.g for 10%, 0.1 should be passed"
+      ],
+      [
+       "> triggerPrice",
+       "false",
+       "string",
+       "<ul><li>For Perps & Futures, it is the conditional order trigger price. If you expect the price to rise to trigger your conditional order, make sure:<br/> _triggerPrice > market price_<br/>Else, _triggerPrice < market price_</li><li>For spot, it is for tpslOrder or stopOrder trigger price</li></ul>"
+      ],
+      [
+       "> qty",
+       "false",
+       "string",
+       "Order quantity after modification. Do not pass it if not modify the qty"
+      ],
+      [
+       "> price",
+       "false",
+       "string",
+       "Order price after modification. Do not pass it if not modify the price"
+      ],
+      [
+       "> tpslMode",
+       "false",
+       "string",
+       "TP/SL mode <ul><li>`Full`: entire position for TP/SL. Then, tpOrderType or slOrderType must be `Market`</li><li>`Partial`: partial position tp/sl. Limit TP/SL order are supported. Note: When create limit tp/sl, tpslMode is **required** and it must be `Partial`</li></ul>"
+      ],
+      [
+       "> takeProfit",
+       "false",
+       "string",
+       "Take profit price after modification. If pass \"0\", it means cancel the existing take profit of the order. Do not pass it if you do not want to modify the take profit"
+      ],
+      [
+       "> stopLoss",
+       "false",
+       "string",
+       "Stop loss price after modification. If pass \"0\", it means cancel the existing stop loss of the order. Do not pass it if you do not want to modify the stop loss"
+      ],
+      [
+       "> [tpTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "The price type to trigger take profit. When set a take profit, this param is **required** if no initial value for the order"
+      ],
+      [
+       "> [slTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "The price type to trigger stop loss. When set a take profit, this param is **required** if no initial value for the order"
+      ],
+      [
+       "> [triggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "Trigger price type"
+      ],
+      [
+       "> tpLimitPrice",
+       "false",
+       "string",
+       "Limit order price when take profit is triggered. Only working when original order sets partial limit tp/sl"
+      ],
+      [
+       "> slLimitPrice",
+       "false",
+       "string",
+       "Limit order price when stop loss is triggered. Only working when original order sets partial limit tp/sl"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "Object",
+       ""
+      ],
+      [
+       "> list",
+       "array",
+       "Object"
+      ],
+      [
+       ">> category",
+       "string",
+       "Product type"
+      ],
+      [
+       ">> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       ">> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       ">> orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "retExtInfo",
+       "Object",
+       ""
+      ],
+      [
+       "> list",
+       "array",
+       "Object"
+      ],
+      [
+       ">> code",
+       "number",
+       "Success/error code"
+      ],
+      [
+       ">> msg",
+       "string",
+       "Success/error message"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/order/amend-batch HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672222935987\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"category\": \"option\",\n    \"request\": [\n        {\n            \"symbol\": \"ETH-30DEC22-500-C\",\n            \"qty\": null,\n            \"price\": null,\n            \"orderIv\": \"6.8\",\n            \"orderId\": \"b551f227-7059-4fb5-a6a6-699c04dbd2f2\"\n        },\n        {\n            \"symbol\": \"ETH-30DEC22-700-C\",\n            \"qty\": null,\n            \"price\": \"650\",\n            \"orderIv\": null,\n            \"orderId\": \"fa6a595f-1a57-483f-b9d3-30e9c8235a52\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"category\": \"option\",\n                \"symbol\": \"ETH-30DEC22-500-C\",\n                \"orderId\": \"b551f227-7059-4fb5-a6a6-699c04dbd2f2\",\n                \"orderLinkId\": \"\"\n            },\n            {\n                \"category\": \"option\",\n                \"symbol\": \"ETH-30DEC22-700-C\",\n                \"orderId\": \"fa6a595f-1a57-483f-b9d3-30e9c8235a52\",\n                \"orderLinkId\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": {\n        \"list\": [\n            {\n                \"code\": 0,\n                \"msg\": \"OK\"\n            },\n            {\n                \"code\": 0,\n                \"msg\": \"OK\"\n            }\n        ]\n    },\n    \"time\": 1672222808060\n}"
+    }
+   ],
+   "sdk_examples_omitted": 4,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "This endpoint allows you to amend more than one open order in a single request.\n- You can modify **unfilled** or **partially filled** orders. Conditional orders are not supported.\n- A maximum of 5 orders (option), 20 orders (inverse), 20 orders (linear), 10 orders (spot) can be amended per request."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The acknowledgement of an amend order request indicates that the request was sucessfully accepted. This request is asynchronous so please use the websocket to confirm the order status."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7fb3c558d98cfff07d9fa140af5f0aab1207999e26c83ed37959f43091199fcc",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.batch-cancel",
+   "title": "Batch Cancel Order",
+   "sidebar_label": "Batch Cancel Order",
+   "source_file": "docs/v5/order/batch-cancel.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/batch-cancel",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/order/cancel-batch"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `option`, `spot`, `inverse`"
+      ],
+      [
+       "request",
+       "**true**",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "> orderId",
+       "false",
+       "string",
+       "Order ID. Either `orderId` or `orderLinkId` is required"
+      ],
+      [
+       "> orderLinkId",
+       "false",
+       "string",
+       "User customised order ID. Either `orderId` or `orderLinkId` is required"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "Object",
+       ""
+      ],
+      [
+       "> list",
+       "array",
+       "Object"
+      ],
+      [
+       ">> category",
+       "string",
+       "Product type"
+      ],
+      [
+       ">> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       ">> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       ">> orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "retExtInfo",
+       "Object",
+       ""
+      ],
+      [
+       "> list",
+       "array",
+       "Object"
+      ],
+      [
+       ">> code",
+       "number",
+       "Success/error code"
+      ],
+      [
+       ">> msg",
+       "string",
+       "Success/error message"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/order/cancel-batch HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672223356634\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"category\": \"spot\",\n    \"request\": [\n        {\n            \"symbol\": \"BTCUSDT\",\n            \"orderId\": \"1666800494330512128\"\n        },\n        {\n            \"symbol\": \"ATOMUSDT\",\n            \"orderLinkId\": \"1666800494330512129\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"category\": \"spot\",\n                \"symbol\": \"BTCUSDT\",\n                \"orderId\": \"1666800494330512128\",\n                \"orderLinkId\": \"spot-btc-03\"\n            },\n            {\n                \"category\": \"spot\",\n                \"symbol\": \"ATOMUSDT\",\n                \"orderId\": \"\",\n                \"orderLinkId\": \"1666800494330512129\"\n            }\n        ]\n    },\n    \"retExtInfo\": {\n        \"list\": [\n            {\n                \"code\": 0,\n                \"msg\": \"OK\"\n            },\n            {\n                \"code\": 170213,\n                \"msg\": \"Order does not exist.\"\n            }\n        ]\n    },\n    \"time\": 1713434299047\n}"
+    }
+   ],
+   "sdk_examples_omitted": 4,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "important",
+     "text": "- You must specify `orderId` or `orderLinkId`.\n- If `orderId` and `orderLinkId` is not matched, the system will process `orderId` first.\n- You can cancel **unfilled** or **partially filled** orders.\n- A maximum of 5 orders (option), 20 orders (inverse), 20 orders (linear), 10 orders (spot) can be cancelled per request."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The acknowledgement of an cancel order request indicates that the request was sucessfully accepted. This request is asynchronous so please use the websocket to confirm the order status."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b3ec017e35fe7695e57321141d83e6b17de79ca5362c8e40ae4e5bb02de75c9e",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.batch-place",
+   "title": "Batch Place Order",
+   "sidebar_label": "Batch Place Order",
+   "source_file": "docs/v5/order/batch-place.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/batch-place",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/order/create-batch"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `option`, `spot`, `inverse`"
+      ],
+      [
+       "request",
+       "**true**",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "> isLeverage",
+       "false",
+       "integer",
+       "Whether to borrow, `spot`** only. `0`(default): false then spot trading, `1`: true then margin trading"
+      ],
+      [
+       "> side",
+       "**true**",
+       "string",
+       "`Buy`, `Sell`"
+      ],
+      [
+       "> [orderType](../enum#ordertype)",
+       "**true**",
+       "string",
+       "`Market`, `Limit`"
+      ],
+      [
+       "> qty",
+       "**true**",
+       "string",
+       "Order quantity <ul><li>Spot: set `marketUnit` for market order qty unit, `quoteCoin` for market buy by default, `baseCoin` for market sell by default</li><li>Perps, Futures & Option: always use base coin as unit.</li><li>Perps & Futures: If you pass `qty`=\"0\" and specify `reduceOnly`=true&`closeOnTrigger`=true, you can close the position up to `maxMktOrderQty` or `maxOrderQty` shown on [Get Instruments Info](../market/instrument#) of current symbol</li></ul>"
+      ],
+      [
+       "> marketUnit",
+       "false",
+       "string",
+       "The unit for `qty` when create **Spot market** orders, `orderFilter`=\"tpslOrder\" and \"StopOrder\" are supported as well.<ul><li>`baseCoin`: for example, buy BTCUSDT, then \"qty\" unit is BTC</li><li>`quoteCoin`: for example, sell BTCUSDT, then \"qty\" unit is USDT</li></ul>"
+      ],
+      [
+       "> price",
+       "false",
+       "string",
+       "Order price <ul><li>Market order will ignore this field</li><li>Please check the min price and price precision from [instrument info](../market/instrument#response-parameters) endpoint</li><li>If you have position, price needs to be better than liquidation price</li></ul>"
+      ],
+      [
+       "> triggerDirection",
+       "false",
+       "integer",
+       "Conditional order param. Used to identify the expected direction of the conditional order. <ul><li>`1`: triggered when market price rises to `triggerPrice`</li><li>`2`: triggered when market price falls to `triggerPrice`</li> </ul>Valid for `linear`"
+      ],
+      [
+       "> orderFilter",
+       "false",
+       "string",
+       "If it is not passed, `Order` by default. <ul><li>`Order`</li><li>`tpslOrder`: Spot TP/SL order, the assets are occupied even before the order is triggered</li><li>`StopOrder`: Spot conditional order, the assets will not be occupied until the price of the underlying asset reaches the trigger price, and the required assets will be occupied after the Conditional order is triggered</li></ul>Valid for `spot` **only**"
+      ],
+      [
+       "> triggerPrice",
+       "false",
+       "string",
+       "<ul><li>For Perps & Futures, it is the conditional order trigger price. If you expect the price to rise to trigger your conditional order, make sure:<br/> _triggerPrice > market price_<br/>Else, _triggerPrice < market price_</li><li>For spot, it is the `orderFilter`=\"tpslOrder\", or \"StopOrder\" trigger price</li></ul>"
+      ],
+      [
+       "> [triggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "Conditional order param (Perps & Futures). Trigger price type. `LastPrice`, `IndexPrice`, `MarkPrice`"
+      ],
+      [
+       "> orderIv",
+       "false",
+       "string",
+       "Implied volatility. `option` **only**. Pass the real value, e.g for 10%, 0.1 should be passed. `orderIv` has a higher priority when `price` is passed as well"
+      ],
+      [
+       "> [timeInForce](../enum#timeinforce)",
+       "false",
+       "string",
+       "<a href=\"https://www.bybit.com/en/help-center/article/What-Are-Time-In-Force-TIF-GTC-IOC-FOK\">Time in force</a> <ul><li>Market order will use `IOC` directly</li><li>If not passed, `GTC` is used by default</li> </ul>"
+      ],
+      [
+       "> [positionIdx](../enum#positionidx)",
+       "false",
+       "integer",
+       "Used to identify positions in different position modes. Under hedge-mode, this param is **required**<ul><li>`0`: one-way mode</li><li>`1`: hedge-mode Buy side</li><li>`2`: hedge-mode Sell side</li></ul>"
+      ],
+      [
+       "> orderLinkId",
+       "false",
+       "string",
+       "User customised order ID. A max of 36 characters. Combinations of numbers, letters (upper and lower cases), dashes, and underscores are supported.<br/>_Futures, Perps & Spot: orderLinkId rules:_ <ul><li>optional param</li><li>always unique</li></ul>_Options orderLinkId rules:_ <ul><li>**required** param</li><li>always unique</li></ul>"
+      ],
+      [
+       "> takeProfit",
+       "false",
+       "string",
+       "Take profit price"
+      ],
+      [
+       "> stopLoss",
+       "false",
+       "string",
+       "Stop loss price"
+      ],
+      [
+       "> [tpTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "The price type to trigger take profit. `MarkPrice`, `IndexPrice`, default: `LastPrice`.<br/>Valid for `linear`, `inverse`"
+      ],
+      [
+       "> [slTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "The price type to trigger stop loss. `MarkPrice`, `IndexPrice`, default: `LastPrice`<br/>Valid for `linear`, `inverse`"
+      ],
+      [
+       "> reduceOnly",
+       "false",
+       "boolean",
+       "<a href=\"https://www.bybit.com/en/help-center/article/Reduce-Only-Order\">What is a reduce-only order?</a> `true` means your position can only reduce in size if this order is triggered. <ul><li>You **must** specify it as `true` when you are about to close/reduce the position</li><li>When reduceOnly is true, take profit/stop loss cannot be set</li></ul>Valid for `linear`, `inverse` & `option`"
+      ],
+      [
+       "> closeOnTrigger",
+       "false",
+       "boolean",
+       "<a href=\"https://www.bybit.com/en/help-center/article/Close-On-Trigger-Order\">What is a close on trigger order?</a> For a closing order. It can only reduce your position, not increase it. If the account has insufficient available balance when the closing order is triggered, then other active orders of similar contracts will be cancelled or reduced. It can be used to ensure your stop loss reduces your position regardless of current available margin.<br/>Valid for `linear`, `inverse`"
+      ],
+      [
+       "> [smpType](../enum#smptype)",
+       "false",
+       "string",
+       "Smp execution type. [What is SMP?](../smp)"
+      ],
+      [
+       "> mmp",
+       "false",
+       "boolean",
+       "Market maker protection. `option` **only**. `true` means set the order as a market maker protection order. [What is mmp?](../account/set-mmp)"
+      ],
+      [
+       "> tpslMode",
+       "false",
+       "string",
+       "TP/SL mode <ul><li>`Full`: entire position for TP/SL. Then, tpOrderType or slOrderType must be `Market`</li><li>`Partial`: partial position tp/sl (as there is no size option, so it will create tp/sl orders with the qty you actually fill). Limit TP/SL order are supported. Note: When create limit tp/sl, tpslMode is **required** and it must be `Partial`</li></ul>Valid for `linear`, `inverse`"
+      ],
+      [
+       "> tpLimitPrice",
+       "false",
+       "string",
+       "The limit order price when take profit price is triggered <ul><li>`linear`&`inverse`: only works when tpslMode=Partial and tpOrderType=Limit</li><li>Spot: it is required when the order has `takeProfit` and `tpOrderType=Limit`</li></ul>"
+      ],
+      [
+       "> slLimitPrice",
+       "false",
+       "string",
+       "The limit order price when stop loss price is triggered<ul><li>`linear`&`inverse`: only works when tpslMode=Partial and slOrderType=Limit</li><li>Spot: it is required when the order has `stopLoss` and `slOrderType=Limit`</li></ul>"
+      ],
+      [
+       "> tpOrderType",
+       "false",
+       "string",
+       "The order type when take profit is triggered <ul><li>`linear`&`inverse`: `Market`(default), `Limit`. For tpslMode=Full, it only supports tpOrderType=Market</li><li>Spot: <br/>`Market`: when you set \"takeProfit\", <br/>`Limit`: when you set \"takeProfit\" and \"tpLimitPrice\" </li></ul>"
+      ],
+      [
+       "> slOrderType",
+       "false",
+       "string",
+       "The order type when stop loss is triggered <ul><li>`linear`&`inverse`: `Market`(default), `Limit`. For tpslMode=Full, it only supports slOrderType=Market</li><li>Spot: <br/>`Market`: when you set \"stopLoss\", <br/>`Limit`: when you set \"stopLoss\" and \"slLimitPrice\" </li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "Object",
+       ""
+      ],
+      [
+       "> list",
+       "array",
+       "Object"
+      ],
+      [
+       ">> category",
+       "string",
+       "Product type"
+      ],
+      [
+       ">> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       ">> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       ">> orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       ">> createAt",
+       "string",
+       "Order created time (ms)"
+      ],
+      [
+       "retExtInfo",
+       "Object",
+       ""
+      ],
+      [
+       "> list",
+       "array",
+       "Object"
+      ],
+      [
+       ">> code",
+       "number",
+       "Success/error code"
+      ],
+      [
+       ">> msg",
+       "string",
+       "Success/error message"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/order/create-batch HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672222064519\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"category\": \"spot\",\n    \"request\": [\n        {\n            \"symbol\": \"BTCUSDT\",\n            \"side\": \"Buy\",\n            \"orderType\": \"Limit\",\n            \"isLeverage\": 0,\n            \"qty\": \"0.05\",\n            \"price\": \"30000\",\n            \"timeInForce\": \"GTC\",\n            \"orderLinkId\": \"spot-btc-03\"\n        },\n        {\n            \"symbol\": \"ATOMUSDT\",\n            \"side\": \"Sell\",\n            \"orderType\": \"Limit\",\n            \"isLeverage\": 0,\n            \"qty\": \"2\",\n            \"price\": \"12\",\n            \"timeInForce\": \"GTC\",\n            \"orderLinkId\": \"spot-atom-03\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"category\": \"spot\",\n                \"symbol\": \"BTCUSDT\",\n                \"orderId\": \"1666800494330512128\",\n                \"orderLinkId\": \"spot-btc-03\",\n                \"createAt\": \"1713434102752\"\n            },\n            {\n                \"category\": \"spot\",\n                \"symbol\": \"ATOMUSDT\",\n                \"orderId\": \"1666800494330512129\",\n                \"orderLinkId\": \"spot-atom-03\",\n                \"createAt\": \"1713434102752\"\n            }\n        ]\n    },\n    \"retExtInfo\": {\n        \"list\": [\n            {\n                \"code\": 0,\n                \"msg\": \"OK\"\n            },\n            {\n                \"code\": 0,\n                \"msg\": \"OK\"\n            }\n        ]\n    },\n    \"time\": 1713434102753\n}"
+    }
+   ],
+   "sdk_examples_omitted": 5,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "This endpoint allows you to place more than one order in a single request.\n- Make sure you have sufficient funds in your account when placing an order. Once an order is placed, according to the\nfunds required by the order, the funds in your account will be frozen by the corresponding amount during the life cycle\nof the order.\n- A maximum of 5 orders (option), 20 orders (inverse), 20 orders (linear), 10 orders (spot) can be placed per request. The returned data list is divided into two lists.\nThe first list indicates whether or not the order creation was successful and the second list details the created order information. The structure of the two lists are completely consistent."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- **Option rate limt** instruction: its rate limit is count based on the actual number of request sent, e.g., by default, option trading rate limit is 10 reqs per sec, so you can send up to 5 * 10 = 50 orders in one second. \n- **Perpetual, Futures, Spot rate limit instruction**, please check [here](../rate-limit#instructions-for-batch-endpoints)\n- **Risk control limit notice:**\nBybit will monitor on your API requests. When the total number of orders of a single user (aggregated the number of orders across main account and subaccounts) within a day (UTC 0 - UTC 24) exceeds a certain upper limit, the platform will reserve the right to remind, warn, and impose necessary restrictions.\nCustomers who use API default to acceptance of these terms and have the obligation to cooperate with adjustments."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The acknowledgement of an place order request indicates that the request was sucessfully accepted. This request is asynchronous so please use the websocket to confirm the order status."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "ba93ac92630b0a29357b14ecdc35849190d23cc5cdba9a93a75182a5c1dcd371",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.cancel-all",
+   "title": "Cancel All Orders",
+   "sidebar_label": "Cancel All Orders",
+   "source_file": "docs/v5/order/cancel-all.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/cancel-all",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/order/cancel-all"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type. `linear`, `inverse`, `spot`, `option`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only<br/>`linear`&`inverse`: **Required** if not passing baseCoin or settleCoin"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin, uppercase only. `linear` & `inverse`: If cancel all by baseCoin, it will cancel all of the corresponding category's orders. **Required** if not passing symbol or settleCoin"
+      ],
+      [
+       "settleCoin",
+       "false",
+       "string",
+       "Settle coin, uppercase only <ul><li>`linear` & `inverse`: **Required** if not passing symbol or baseCoin</li><li>`option`: USDT or USDC</li><li>Not support `spot`</li></ul>"
+      ],
+      [
+       "orderFilter",
+       "false",
+       "string",
+       "<ul><li>category=`spot`, you can pass `Order`, `tpslOrder`, `StopOrder`, `OcoOrder`, `BidirectionalTpslOrder`<br/>If not passed, `Order` by default</li><li>category=`linear` or `inverse`, you can pass `Order`, `StopOrder`,`OpenOrder`<br/>If not passed, all kinds of orders will be cancelled, like active order, conditional order, TP/SL order and trailing stop order</li><li>category=`option`, you can pass `Order`,`StopOrder`<br/> If not passed, all kinds of orders will be cancelled, like active order, conditional order, TP/SL order and trailing stop order</li></ul>"
+      ],
+      [
+       "[stopOrderType](../enum#stopordertype)",
+       "false",
+       "string",
+       "Stop order type `Stop` <ul><li>Only used for category=`linear` or `inverse` and orderFilter=`StopOrder`,you can cancel conditional orders except TP/SL order and Trailing stop orders with this param</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "success",
+       "string",
+       "\"1\": success, \"0\": fail. [UTA1.0](../acct-mode#uta-10) (inverse) does not return this field"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/order/cancel-all HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672219779140\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n  \"category\": \"linear\",\n  \"symbol\": null,\n  \"settleCoin\": \"USDT\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"orderId\": \"1616024329462743808\",\n                \"orderLinkId\": \"1616024329462743809\"\n            },\n            {\n                \"orderId\": \"1616024287544869632\",\n                \"orderLinkId\": \"1616024287544869633\"\n            }\n        ],\n        \"success\": \"1\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1707381118116\n}"
+    }
+   ],
+   "sdk_examples_omitted": 4,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Support cancel orders by `symbol`/`baseCoin`/`settleCoin`. If you pass multiple of these params, the system will process one of param, which priority is `symbol` > `baseCoin` > `settleCoin`.\n- **NOTE**: category=_option_, you can cancel all option open orders without passing any of those three params. However, for \"linear\" and \"inverse\", you must specify one of those three params.\n- **NOTE**: category=_spot_, you can cancel all spot open orders (normal order by default) without passing other params."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "**Spot**: no limit\n**Futures**: cancel up to 500 orders (System **picks up 500 orders randomly to cancel** when you have over 500 orders)\n**Options**: no limit"
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The acknowledgement of create/amend/cancel order requests indicates that the request was sucessfully accepted. The request is asynchronous so please use the websocket to confirm the order status."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "c82242b6d35235f23faacd4edc541b498b8c2d82aa3882406a1bd2842b7af2ad",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.cancel-order",
+   "title": "Cancel Order",
+   "sidebar_label": "Cancel Order",
+   "source_file": "docs/v5/order/cancel-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/cancel-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/order/cancel"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type. `linear`, `inverse`, `spot`, `option`"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID. Either `orderId` or `orderLinkId` is **required**"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User customised order ID. Either `orderId` or `orderLinkId` is **required**"
+      ],
+      [
+       "orderFilter",
+       "false",
+       "string",
+       "Spot trading **only**<ul><li>`Order`</li><li>`tpslOrder`</li><li>`StopOrder`</li></ul>If not passed, `Order` by default"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "string",
+       "User customised order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/order/cancel HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672217376681\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n  \"category\": \"linear\",\n  \"symbol\": \"BTCPERP\",\n  \"orderLinkId\": null,\n  \"orderId\":\"c6f055d9-7f21-4079-913d-e6523a9cfffa\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderId\": \"c6f055d9-7f21-4079-913d-e6523a9cfffa\",\n        \"orderLinkId\": \"linear-004\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672217377164\n}"
+    }
+   ],
+   "sdk_examples_omitted": 4,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "important",
+     "text": "- You must specify `orderId` or `orderLinkId` to cancel the order.\n- If `orderId` and `orderLinkId` do not match, the system will process `orderId` first.\n- You can only cancel **unfilled** or **partially filled** orders."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The acknowledgement of an cancel order request indicates that the request was sucessfully accepted. This request is asynchronous so please use the websocket to confirm the order status."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "823bfce2df5a91da0ae875e3f8ce76cd7752546a6168e465deace03f5e6c6498",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.create-order",
+   "title": "Place Order",
+   "sidebar_label": "Place Order",
+   "source_file": "docs/v5/order/create-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/create-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/order/create"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`, `spot`, `option`"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "isLeverage",
+       "false",
+       "integer",
+       "Whether to borrow. <ul><li>`0`(default): false, spot trading</li><li>`1`: true, margin trading, _make sure you turn on margin trading, and set the relevant currency as collateral_</li></ul>"
+      ],
+      [
+       "side",
+       "**true**",
+       "string",
+       "`Buy`, `Sell`"
+      ],
+      [
+       "[orderType](../enum#ordertype)",
+       "**true**",
+       "string",
+       "`Market`, `Limit`"
+      ],
+      [
+       "qty",
+       "**true**",
+       "string",
+       "Order quantity <ul><li>Spot: Market Buy order by value by default, you can set `marketUnit` field to choose order by value or qty for market orders</li><li>Perps, Futures & Option: always order by qty</li><li>Perps & Futures: if you pass `qty`=\"0\" and specify `reduceOnly`=true&`closeOnTrigger`=true, you can close the position up to `maxMktOrderQty` or `maxOrderQty` shown on [Get Instruments Info](../market/instrument#) of current symbol</li></ul>"
+      ],
+      [
+       "marketUnit",
+       "false",
+       "string",
+       "Select the unit for `qty` when create **Spot market** orders<ul><li>`baseCoin`: for example, buy BTCUSDT, then \"qty\" unit is BTC</li><li>`quoteCoin`: for example, sell BTCUSDT, then \"qty\" unit is USDT</li></ul>"
+      ],
+      [
+       "rpiTakerAccess",
+       "false",
+       "boolean",
+       "`true`: Your order will be eligible to match against RPI quotes, `false`: not eligible. Supported order combinations: (1) `orderType=Market`; (2) `orderType=Limit` with `timeInForce=IOC` or `FOK`. Please read the [RPI taker feature](https://announcements.bybit.com/en/article/rpi-liquidity-now-available-to-api-taker-orders-bltb943887bfa4c4d17/)"
+      ],
+      [
+       "slippageToleranceType",
+       "false",
+       "string",
+       "Slippage tolerance Type for **market order**, `TickSize`, `Percent`<ul><li>take profit, stoploss, conditional orders are not supported</li><li><b>TickSize</b>: <br/>the highest price of Buy order = ask1 + <code>slippageTolerance</code> x tickSize; <br/>the lowest price of Sell order = bid1 - <code>slippageTolerance</code> x tickSize</li><li><b>Percent</b>: <br/>the highest price of Buy order = ask1 x (1 + <code>slippageTolerance</code> x 0.01); <br/>the lowest price of Sell order = bid1 x (1 - `slippageTolerance` x 0.01)</li><li>Learn more about slippage tolerance in the [help centre](https://www.bybit.com/en/help-center/article/Market-Order-with-Slippage-Tolerance)</li></ul>"
+      ],
+      [
+       "slippageTolerance",
+       "false",
+       "string",
+       "Slippage tolerance value <ul><li>`TickSize`: range is [1, 10000], integer only</li><li>`Percent`: range is [0.01, 10], up to 2 decimals</li></ul>"
+      ],
+      [
+       "price",
+       "false",
+       "string",
+       "Order price <ul><li>Market order will ignore this field</li><li>Please check the min price and price precision from [instrument info](../market/instrument#response-parameters) endpoint</li><li>If you have position, price needs to be better than liquidation price</li></ul>"
+      ],
+      [
+       "triggerDirection",
+       "false",
+       "integer",
+       "Conditional order param. Used to identify the expected direction of the conditional order. <ul><li>`1`: triggered when market price rises to `triggerPrice`</li><li>`2`: triggered when market price falls to `triggerPrice`</li> </ul>Valid for `linear` & `inverse`"
+      ],
+      [
+       "orderFilter",
+       "false",
+       "string",
+       "If it is not passed, `Order` by default. <ul><li>`Order`</li><li>`tpslOrder`: Spot TP/SL order, the assets are occupied even before the order is triggered</li><li>`StopOrder`: Spot conditional order, the assets will not be occupied until the price of the underlying asset reaches the trigger price, and the required assets will be occupied after the Conditional order is triggered</li></ul>Valid for `spot` **only**"
+      ],
+      [
+       "triggerPrice",
+       "false",
+       "string",
+       "<ul><li>For Perps & Futures, it is the conditional order trigger price. If you expect the price to rise to trigger your conditional order, make sure:<br/> _triggerPrice > market price_<br/>Else, _triggerPrice < market price_</li><li>For spot, it is the TP/SL and Conditional order trigger price</li></ul>"
+      ],
+      [
+       "[triggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "Trigger price type, Conditional order param for Perps & Futures. <ul><li>`LastPrice`</li><li>`IndexPrice`</li><li>`MarkPrice`</li></ul>Valid for `linear` & `inverse`"
+      ],
+      [
+       "orderIv",
+       "false",
+       "string",
+       "Implied volatility. `option` **only**. Pass the real value, e.g for 10%, 0.1 should be passed. `orderIv` has a higher priority when `price` is passed as well"
+      ],
+      [
+       "[timeInForce](../enum#timeinforce)",
+       "false",
+       "string",
+       "<a href=\"https://www.bybit.com/en/help-center/article/What-Are-Time-In-Force-TIF-GTC-IOC-FOK\">Time in force</a> <ul><li>Market order will always use `IOC`</li><li>If not passed, `GTC` is used by default</li> </ul>"
+      ],
+      [
+       "[positionIdx](../enum#positionidx)",
+       "false",
+       "integer",
+       "Used to identify positions in different position modes. Under hedge-mode, this param is **required**<ul><li>`0`: one-way mode</li><li>`1`: hedge-mode Buy side</li><li>`2`: hedge-mode Sell side</li></ul>"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User customised order ID. A max of 36 characters. Combinations of numbers, letters (upper and lower cases), dashes, and underscores are supported.<br/>_Futures, Perps & Spot: orderLinkId rules:_ <ul><li>optional param</li><li>always unique</li></ul>_Options orderLinkId rules:_ <ul><li>**required** param</li><li>always unique</li></ul>"
+      ],
+      [
+       "takeProfit",
+       "false",
+       "string",
+       "Take profit price<ul><li>Spot Limit order supports take profit, stop loss or limit take profit, limit stop loss when creating an order</li><li>Option order supports full size market take profit</li></ul>"
+      ],
+      [
+       "stopLoss",
+       "false",
+       "string",
+       "Stop loss price <ul><li>Spot Limit order supports take profit, stop loss or limit take profit, limit stop loss when creating an order</li><li>Option order supports full size market stop loss</li></ul>"
+      ],
+      [
+       "[tpTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "The price type to trigger take profit. `MarkPrice`, `IndexPrice`, default: `LastPrice`. Valid for `linear` & `inverse`"
+      ],
+      [
+       "[slTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "The price type to trigger stop loss. `MarkPrice`, `IndexPrice`, default: `LastPrice`. Valid for `linear` & `inverse`"
+      ],
+      [
+       "reduceOnly",
+       "false",
+       "boolean",
+       "<a href=\"https://www.bybit.com/en/help-center/article/Reduce-Only-Order\">What is a reduce-only order?</a> `true` means your position can only reduce in size if this order is triggered. <ul><li>You **must** specify it as `true` when you are about to close/reduce the position</li><li>When reduceOnly is true, take profit/stop loss cannot be set</li></ul>Valid for `linear`, `inverse` & `option`"
+      ],
+      [
+       "closeOnTrigger",
+       "false",
+       "boolean",
+       "<a href=\"https://www.bybit.com/en/help-center/article/Close-On-Trigger-Order\">What is a close on trigger order?</a> For a closing order. It can only reduce your position, not increase it. If the account has insufficient available balance when the closing order is triggered, then other active orders of similar contracts will be cancelled or reduced. It can be used to ensure your stop loss reduces your position regardless of current available margin.<br/>Valid for `linear` & `inverse`"
+      ],
+      [
+       "[smpType](../enum#smptype)",
+       "false",
+       "string",
+       "Smp execution type. [What is SMP?](../smp)"
+      ],
+      [
+       "mmp",
+       "false",
+       "boolean",
+       "Market maker protection. `option` **only**. `true` means set the order as a market maker protection order. [What is mmp?](../account/set-mmp)"
+      ],
+      [
+       "tpslMode",
+       "false",
+       "string",
+       "TP/SL mode <ul><li>`Full`: entire position for TP/SL. Then, tpOrderType or slOrderType must be `Market`</li><li>`Partial`: partial position tp/sl (as there is no size option, so it will create tp/sl orders with the qty you actually fill). Limit TP/SL order are supported. Note: When create limit tp/sl, tpslMode is **required** and it must be `Partial`</li></ul>Valid for `linear` & `inverse`"
+      ],
+      [
+       "tpLimitPrice",
+       "false",
+       "string",
+       "The limit order price when take profit price is triggered <ul><li>`linear` & `inverse`: only works when tpslMode=Partial and tpOrderType=Limit</li><li>Spot: it is required when the order has `takeProfit` and \"tpOrderType\"=`Limit`</li></ul>"
+      ],
+      [
+       "slLimitPrice",
+       "false",
+       "string",
+       "The limit order price when stop loss price is triggered<ul><li>`linear` & `inverse`: only works when tpslMode=Partial and slOrderType=Limit</li><li>Spot: it is required when the order has `stopLoss` and \"slOrderType\"=`Limit`</li></ul>"
+      ],
+      [
+       "tpOrderType",
+       "false",
+       "string",
+       "The order type when take profit is triggered <ul><li>`linear` & `inverse`: `Market`(default), `Limit`. For tpslMode=Full, it only supports tpOrderType=Market</li><li>Spot: <br/>`Market`: when you set \"takeProfit\", <br/>`Limit`: when you set \"takeProfit\" and \"tpLimitPrice\" </li></ul>"
+      ],
+      [
+       "slOrderType",
+       "false",
+       "string",
+       "The order type when stop loss is triggered <ul><li>`linear` & `inverse`: `Market`(default), `Limit`. For tpslMode=Full, it only supports slOrderType=Market</li><li>Spot: <br/>`Market`: when you set \"stopLoss\", <br/>`Limit`: when you set \"stopLoss\" and \"slLimitPrice\" </li></ul>"
+      ],
+      [
+       "bboSideType",
+       "false",
+       "string",
+       "<ul><li>`Queue`: use the order price on the orderbook in the same direction as the `side` </li><li>`Counterparty`: use the order price on the orderbook in the opposite direction as the `side` </li></ul> Valid for `linear` & `inverse`"
+      ],
+      [
+       "bboLevel",
+       "false",
+       "string",
+       "`1`,`2`,`3`,`4`,`5` Valid for `linear` & `inverse`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "string",
+       "User customised order ID"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/order/create HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211928338\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n// Spot Limit order with market tp sl\n{\"category\": \"spot\",\"symbol\": \"BTCUSDT\",\"side\": \"Buy\",\"orderType\": \"Limit\",\"qty\": \"0.01\",\"price\": \"28000\",\"timeInForce\": \"PostOnly\",\"takeProfit\": \"35000\",\"stopLoss\": \"27000\",\"tpOrderType\": \"Market\",\"slOrderType\": \"Market\"}\n\n// Spot Limit order with limit tp sl\n{\"category\": \"spot\",\"symbol\": \"BTCUSDT\",\"side\": \"Buy\",\"orderType\": \"Limit\",\"qty\": \"0.01\",\"price\": \"28000\",\"timeInForce\": \"PostOnly\",\"takeProfit\": \"35000\",\"stopLoss\": \"27000\",\"tpLimitPrice\": \"36000\",\"slLimitPrice\": \"27500\",\"tpOrderType\": \"Limit\",\"slOrderType\": \"Limit\"}\n\n// Spot PostOnly normal order\n{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"0.1\",\"price\":\"15600\",\"timeInForce\":\"PostOnly\",\"orderLinkId\":\"spot-test-01\",\"isLeverage\":0,\"orderFilter\":\"Order\"}\n\n// Spot TP/SL order\n{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"0.1\",\"price\":\"15600\",\"triggerPrice\": \"15000\", \"timeInForce\":\"Limit\",\"orderLinkId\":\"spot-test-02\",\"isLeverage\":0,\"orderFilter\":\"tpslOrder\"}\n\n// Spot margin normal order (UTA)\n{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"0.1\",\"price\":\"15600\",\"timeInForce\":\"GTC\",\"orderLinkId\":\"spot-test-limit\",\"isLeverage\":1,\"orderFilter\":\"Order\"}\n\n// Spot Market Buy order, qty is quote currency\n{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Market\",\"qty\":\"200\",\"timeInForce\":\"IOC\",\"orderLinkId\":\"spot-test-04\",\"isLeverage\":0,\"orderFilter\":\"Order\"}\n\n\n// USDT Perp open long position (one-way mode)\n{\"category\":\"linear\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"1\",\"price\":\"25000\",\"timeInForce\":\"GTC\",\"positionIdx\":0,\"orderLinkId\":\"usdt-test-01\",\"reduceOnly\":false,\"takeProfit\":\"28000\",\"stopLoss\":\"20000\",\"tpslMode\":\"Partial\",\"tpOrderType\":\"Limit\",\"slOrderType\":\"Limit\",\"tpLimitPrice\":\"27500\",\"slLimitPrice\":\"20500\"}\n\n// USDT Perp close long position (one-way mode)\n{\"category\": \"linear\", \"symbol\": \"BTCUSDT\", \"side\": \"Sell\", \"orderType\": \"Limit\", \"qty\": \"1\", \"price\": \"30000\", \"timeInForce\": \"GTC\", \"positionIdx\": 0, \"orderLinkId\": \"usdt-test-02\", \"reduceOnly\": true}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderId\": \"1321003749386327552\",\n        \"orderLinkId\": \"spot-test-postonly\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 5,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- **Supported order type (`orderType`):**\nLimit order: `orderType`=_Limit_, it is necessary to specify order qty and price.\nMarket order: orderType=Market, execute at the best price in the Bybit market until the transaction is completed. When selecting a market order, the \"price\" can be empty. In the trading system, in order to protect traders against the serious slippage of the Market order, Bybit trading engine will convert the market order into an IOC limit order for matching. If there are no orderbook entries within price slippage limit, the order will not be executed. If there is insufficient liquidity, the order will be cancelled. The slippage threshold refers to the percentage that the order price deviates from the mark price. You can learn more here: Adjustments to Bybit's Derivative Trading Price Limit Mechanism\n\n- **Supported timeInForce strategy:**\n`GTC`\n`IOC`\n`FOK`\n`PostOnly`: If the order would be filled immediately when submitted, it will be **cancelled**. The purpose of this is to protect your order during the submission process. If the matching system cannot entrust the order to the order book due to price changes on the market, it will be cancelled.\n`RPI`: Retail Price Improvement order. Assigned market maker can place this kind of order, and it is a post only order, only match with the order from Web or APP.\n\n- **How to create a conditional order:**\nWhen submitting an order, if `triggerPrice` is set, the order will be automatically converted into a conditional order. In addition, the conditional order does not occupy the margin. If the margin is insufficient after the conditional order is triggered, the order will be cancelled.\n\n- **Take profit / Stop loss**: You can set TP/SL while placing orders. Besides, you could modify the position's TP/SL.\n\n- **Order quantity**: The quantity of perpetual contracts you are going to buy/sell. For the order quantity, Bybit only supports positive number at present.\n\n- **Order price**: Place a limit order, this parameter is **required**. If you have position, the price should be higher than the _liquidation price_.\nFor the minimum unit of the price change, please refer to the `priceFilter` > `tickSize` field in the [instruments-info](../market/instrument#) endpoint.\n\n- **orderLinkId**: You can customize the active order ID. We can link this ID to the order ID in the system. Once the\nactive order is successfully created, we will send the unique order ID in the system to you. Then, you can use this order\nID to cancel active orders, and if both orderId and orderLinkId are entered in the parameter input, Bybit will prioritize the orderId to process the corresponding order. Meanwhile, your customized order ID should be no longer than 36 characters and should be **unique**.\n\n- **Open orders up limit:**\n**Perps & Futures:** a) Each account can hold a maximum of _500_ **active** orders simultaneously **per symbol.** b) **conditional** orders: each account can hold a maximum of **10 active orders** simultaneously **per symbol**. \n**Spot:** 500 orders in total, including a maximum of 30 open TP/SL orders, a maximum of 30 open conditional orders for each symbol per account\n**Option:** a maximum of 50 open orders in the coin dimension by default. \n\n- **Rate limit:**\nPlease refer to [rate limit table](../rate-limit#trade). If you need to raise the rate limit, please contact your client manager or submit an application via here\n\n- **Risk control limit notice:**\nBybit will monitor on your API requests. When the total number of orders of a single user (aggregated the number of orders across main account and subaccounts) within a day (UTC 0 - UTC 24) exceeds a certain upper limit, the platform will reserve the right to remind, warn, and impose necessary restrictions.\nCustomers who use API default to acceptance of these terms and have the obligation to cooperate with adjustments.\n\n- **Reduce only orders:**\nIf reduceOnly=true and order qty > max order qty, the order will automatically be split up into multiple orders."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The acknowledgement of an place order request indicates that the request was sucessfully accepted. This request is asynchronous so please use the websocket to confirm the order status."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "6d6bbe9f450199828be21c11067e2b33e7c1e237d67d2d336905f009573b3c3d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.dcp",
+   "title": "Set Disconnect Cancel All",
+   "sidebar_label": "Set DCP",
+   "source_file": "docs/v5/order/dcp.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/dcp",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/order/disconnected-cancel-all"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "product",
+       "false",
+       "string",
+       "`OPTIONS`(default), `DERIVATIVES`, `SPOT`"
+      ],
+      [
+       "timeWindow",
+       "**true**",
+       "integer",
+       "Disconnection timing window time. [`3`, `300`], unit: second"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST v5/order/disconnected-cancel-all HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675852742375\nX-BAPI-RECV-WINDOW: 50000\nContent-Type: application/json\n\n{\n  \"timeWindow\": 40\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "## What is Disconnection Protect (DCP)?\nBased on the websocket private connection and heartbeat mechanism, Bybit provides disconnection protection function. The\ntiming starts from the first disconnection. If the Bybit server does not receive the reconnection from the client for\nmore than 10 (default) seconds and resumes the heartbeat \"ping\", then the client is in the state of \"disconnection protect\",\nall active **futures / spot / option** orders of the client will be cancelled automatically. If within 10 seconds, the client reconnects\nand resumes the heartbeat \"ping\", the timing will be reset and restarted at the next disconnection.\n\n## How to enable DCP\n* If you need to turn it on/off, you can contact your client manager for consultation and application. The default time window is 10 seconds.\n* DCP feature is only available for Ins clients. VIP clients cannot access this feature\n\n## Applicable\nEffective for **Inverse Perp / Inverse Futures / USDT Perp / USDT Futures / USDC Perp / USDC Futures / Spot / options**"
+    },
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "After the request is successfully sent, the system needs a certain time to take effect. It is recommended to query or set again after 10 seconds"
+    }
+   ],
+   "section_headings": [
+    "What is Disconnection Protect (DCP)?",
+    "How to enable DCP",
+    "Applicable",
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "aa040fdb06b073f39c9404a88004c3b209d5644afd0e224f86fc4ead55e1b70e",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.execution",
+   "title": "Get Trade History",
+   "sidebar_label": "Get Trade History (2 years)",
+   "source_file": "docs/v5/order/execution.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/execution",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/execution/list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`, `spot`, `option`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin, uppercase only. For type `option`, default value is BTC"
+      ],
+      [
+       "settleCoin",
+       "false",
+       "string",
+       "Settle coin, uppercase only. Only for `linear`, `inverse`,`option`"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>startTime and endTime are not passed, return 7 days by default</li><li>Only startTime is passed, return range between startTime and startTime+7 days</li><li>Only endTime is passed, return range between endTime-7 days and endTime<br/>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ],
+      [
+       "[execType](../enum#exectype)",
+       "false",
+       "string",
+       "Execution type"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customized order ID"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`"
+      ],
+      [
+       "> orderPrice",
+       "string",
+       "Order price"
+      ],
+      [
+       "> orderQty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> leavesQty",
+       "string",
+       "The remaining qty not executed"
+      ],
+      [
+       "> [createType](../enum#createtype)",
+       "string",
+       "Order create type <li>Spot does not have this key</li>"
+      ],
+      [
+       "> [orderType](../enum#ordertype)",
+       "string",
+       "Order type. `Market`,`Limit`"
+      ],
+      [
+       "> [stopOrderType](../enum#stopordertype)",
+       "string",
+       "Stop order type. If the order is not stop order, it either returns `UNKNOWN` or `\"\"`"
+      ],
+      [
+       "> execFee",
+       "string",
+       "Executed trading fee. You can get spot fee currency instruction [here](../enum#spot-fee-currency-instruction)"
+      ],
+      [
+       "> execFeeV2",
+       "string",
+       "Spot leg transaction fee, only works for execType=`FutureSpread`"
+      ],
+      [
+       "> execId",
+       "string",
+       "Execution ID"
+      ],
+      [
+       "> execPrice",
+       "string",
+       "Execution price"
+      ],
+      [
+       "> execQty",
+       "string",
+       "Execution qty"
+      ],
+      [
+       "> [execType](../enum#exectype)",
+       "string",
+       "Executed type"
+      ],
+      [
+       "> execValue",
+       "string",
+       "Executed order value"
+      ],
+      [
+       "> execTime",
+       "string",
+       "Executed timestamp (ms)"
+      ],
+      [
+       "> feeCurrency",
+       "string",
+       "Trading fee currency"
+      ],
+      [
+       "> isMaker",
+       "boolean",
+       "Is maker order. `true`: maker, `false`: taker"
+      ],
+      [
+       "> feeRate",
+       "string",
+       "Trading fee rate"
+      ],
+      [
+       "> tradeIv",
+       "string",
+       "Implied volatility. _Valid for `option`_"
+      ],
+      [
+       "> markIv",
+       "string",
+       "Implied volatility of mark price. _Valid for `option`_"
+      ],
+      [
+       "> markPrice",
+       "string",
+       "The mark price of the symbol when executing"
+      ],
+      [
+       "> indexPrice",
+       "string",
+       "The index price of the symbol when executing. _Valid for `option` only_"
+      ],
+      [
+       "> underlyingPrice",
+       "string",
+       "The underlying price of the symbol when executing. _Valid for `option`_"
+      ],
+      [
+       "> blockTradeId",
+       "string",
+       "Paradigm block trade ID"
+      ],
+      [
+       "> closedSize",
+       "string",
+       "Closed position size"
+      ],
+      [
+       "> seq",
+       "long",
+       "Cross sequence, used to associate each fill and each position update<ul><li>The seq will be the same when conclude multiple transactions at the same time</li><li>Different symbols may have the same seq, please use seq + symbol to check unique</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/execution/list?category=linear&limit=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672283754132\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"nextPageCursor\": \"132766%3A2%2C132766%3A2\",\n        \"category\": \"linear\",\n        \"list\": [\n            {\n                \"symbol\": \"ETHPERP\",\n                \"orderType\": \"Market\",\n                \"underlyingPrice\": \"\",\n                \"orderLinkId\": \"\",\n                \"side\": \"Buy\",\n                \"indexPrice\": \"\",\n                \"orderId\": \"8c065341-7b52-4ca9-ac2c-37e31ac55c94\",\n                \"stopOrderType\": \"UNKNOWN\",\n                \"leavesQty\": \"0\",\n                \"execTime\": \"1672282722429\",\n                \"feeCurrency\": \"\",\n                \"isMaker\": false,\n                \"execFee\": \"0.071409\",\n                \"feeRate\": \"0.0006\",\n                \"execId\": \"e0cbe81d-0f18-5866-9415-cf319b5dab3b\",\n                \"tradeIv\": \"\",\n                \"blockTradeId\": \"\",\n                \"markPrice\": \"1183.54\",\n                \"execPrice\": \"1190.15\",\n                \"markIv\": \"\",\n                \"orderQty\": \"0.1\",\n                \"orderPrice\": \"1236.9\",\n                \"execValue\": \"119.015\",\n                \"execType\": \"Trade\",\n                \"execQty\": \"0.1\",\n                \"closedSize\": \"\",\n                \"extraFees\": \"\",\n                \"seq\": 4688002127\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672283754510\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "* Response items will have sorting issues when 'execTime' is the same, it is recommended to sort according to `execId+OrderId+leavesQty`.\n  If you want to receive real-time execution information, Use the [websocket stream](../websocket/private/execution) (recommended).\n* You may have multiple executions in a single order.\n* You can query by symbol, baseCoin, orderId and orderLinkId, and if you pass multiple params, the system will process them according to this priority: orderId > orderLinkId > symbol > baseCoin. orderId and orderLinkId have a higher priority and as long as these two parameters are in the input parameters, other input parameters will be ignored."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "8928bed4139564d7f9a90e9ab2138520966c40dd306e5d373851faa6670f76bb",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.open-order",
+   "title": "Get Open & Closed Orders",
+   "sidebar_label": "Get Open & Closed Orders",
+   "source_file": "docs/v5/order/open-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/open-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/order/realtime"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`, `spot`, `option`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only. For **linear**, either `symbol`, `baseCoin`, `settleCoin` is **required**"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin, uppercase only <ul><li>Supports `linear`, `inverse` & `option`</li><li>`option`: it returns all option open orders by default</li></ul>"
+      ],
+      [
+       "settleCoin",
+       "false",
+       "string",
+       "Settle coin, uppercase only <ul><li><b>linear</b>: either `symbol`, `baseCoin` or `settleCoin` is **required**</li><li>`spot`: not supported</li><li>`option`: USDT or USDC</li></ul>"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "openOnly",
+       "false",
+       "integer",
+       "<ul><li>`0`(default): query open status orders (e.g., New, PartiallyFilled) **only**</li><li>`1`: Query a maximum of recent 500 closed status records are kept under each account each category (e.g., Cancelled, Rejected, Filled orders).<br/><i>If the Bybit service is restarted due to an update, this part of the data will be cleared and accumulated again, but the order records will still be queried in [order history](order-list#)</i></li><li>`openOnly` param will be ignored when query by _orderId_ or _orderLinkId_</li></ul>"
+      ],
+      [
+       "orderFilter",
+       "false",
+       "string",
+       "`Order`: active order, `StopOrder`: conditional order for Futures and Spot, `tpslOrder`: spot TP/SL order, `OcoOrder`: Spot oco order, `BidirectionalTpslOrder`: Spot bidirectional TPSL order<ul><li>all kinds of orders by default</li></ul>"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `50`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "string",
+       "Product type"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "> parentOrderLinkId",
+       "string",
+       "Indicates the linked parent order for attached take-profit and stop-loss orders. Supported for futures and options.<ul><li>[Amending](amend-order#) take-profit or stop-loss orders does not change the parentOrderLinkId</li><li>**Futures**: using [set trading stop](../position/trading-stop#) to update attached TP/SL from the original order does not change the parentOrderLinkId.</li><li>**Options**: using [set trading stop](../position/trading-stop#) to update attached TP/SL from the original order will change the parentOrderLinkId.</li><li>**Futures & Options**: if TP/SL is set via [set trading stop](../position/trading-stop#)for a position that originally has no attached TP/SL, the parentOrderLinkId is meaningless.</li></ul>"
+      ],
+      [
+       "> blockTradeId",
+       "string",
+       "Paradigm block trade ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> price",
+       "string",
+       "Order price"
+      ],
+      [
+       "> qty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`"
+      ],
+      [
+       "> isLeverage",
+       "string",
+       "Whether to borrow `0`: false, `1`: true"
+      ],
+      [
+       "> [positionIdx](../enum#positionidx)",
+       "integer",
+       "Position index. Used to identify positions in different position modes."
+      ],
+      [
+       "> [orderStatus](../enum#orderstatus)",
+       "string",
+       "Order status"
+      ],
+      [
+       "> [createType](../enum#createtype)",
+       "string",
+       "Order create type <ul><li>Spot does not have this key</li></ul>"
+      ],
+      [
+       "> [cancelType](../enum#canceltype)",
+       "string",
+       "Cancel type"
+      ],
+      [
+       "> [rejectReason](../enum#rejectreason)",
+       "string",
+       "Reject reason"
+      ],
+      [
+       "> avgPrice",
+       "string",
+       "Average filled price, returns `\"\"` for those orders without avg price"
+      ],
+      [
+       "> leavesQty",
+       "string",
+       "The remaining qty not executed"
+      ],
+      [
+       "> leavesValue",
+       "string",
+       "The estimated value not executed"
+      ],
+      [
+       "> cumExecQty",
+       "string",
+       "Cumulative executed order qty"
+      ],
+      [
+       "> cumExecValue",
+       "string",
+       "Cumulative executed order value"
+      ],
+      [
+       "> cumExecFee",
+       "string",
+       "<ul><li>`inverse`, `option`: Cumulative executed trading fee.</li><li>`linear`, `spot`: Deprecated. Use `cumFeeDetail` instead.</li></ul>"
+      ],
+      [
+       "> [timeInForce](../enum#timeinforce)",
+       "string",
+       "Time in force"
+      ],
+      [
+       "> [orderType](../enum#ordertype)",
+       "string",
+       "Order type. `Market`,`Limit`. For TP/SL orders, is the order type after the order was triggered"
+      ],
+      [
+       "> [stopOrderType](../enum#stopordertype)",
+       "string",
+       "Stop order type"
+      ],
+      [
+       "> orderIv",
+       "string",
+       "Implied volatility"
+      ],
+      [
+       "> marketUnit",
+       "string",
+       "The unit for `qty` when create **Spot market** orders. `baseCoin`, `quoteCoin`"
+      ],
+      [
+       "> triggerPrice",
+       "string",
+       "Trigger price. If `stopOrderType`=_TrailingStop_, it is activate price. Otherwise, it is trigger price"
+      ],
+      [
+       "> takeProfit",
+       "string",
+       "Take profit price"
+      ],
+      [
+       "> stopLoss",
+       "string",
+       "Stop loss price"
+      ],
+      [
+       "> tpslMode",
+       "string",
+       "TP/SL mode, `Full`: entire position for TP/SL. `Partial`: partial position tp/sl. Spot does not have this field, and Option returns always \"\""
+      ],
+      [
+       "> ocoTriggerBy",
+       "string",
+       "The trigger type of Spot OCO order.`OcoTriggerByUnknown`, `OcoTriggerByTp`, `OcoTriggerByBySl`"
+      ],
+      [
+       "> tpLimitPrice",
+       "string",
+       "The limit order price when take profit price is triggered"
+      ],
+      [
+       "> slLimitPrice",
+       "string",
+       "The limit order price when stop loss price is triggered"
+      ],
+      [
+       "> [tpTriggerBy](../enum#triggerby)",
+       "string",
+       "The price type to trigger take profit"
+      ],
+      [
+       "> [slTriggerBy](../enum#triggerby)",
+       "string",
+       "The price type to trigger stop loss"
+      ],
+      [
+       "> triggerDirection",
+       "integer",
+       "Trigger direction. `1`: rise, `2`: fall"
+      ],
+      [
+       "> [triggerBy](../enum#triggerby)",
+       "string",
+       "The price type of trigger price"
+      ],
+      [
+       "> lastPriceOnCreated",
+       "string",
+       "Last price when place the order, Spot is not applicable"
+      ],
+      [
+       "> basePrice",
+       "string",
+       "Last price when place the order, Spot has this field only"
+      ],
+      [
+       "> reduceOnly",
+       "boolean",
+       "Reduce only. `true` means reduce position size"
+      ],
+      [
+       "> closeOnTrigger",
+       "boolean",
+       "Close on trigger. <a href=\"https://www.bybit.com/en/help-center/article/Close-On-Trigger-Order\">What is a close on trigger order?</a>"
+      ],
+      [
+       "> placeType",
+       "string",
+       "Place type, `option` used. `iv`, `price`"
+      ],
+      [
+       "> [smpType](../enum#smptype)",
+       "string",
+       "SMP execution type"
+      ],
+      [
+       "> smpGroup",
+       "string",
+       "Smp group ID. If the UID has no group, it is `\"0\"` by default"
+      ],
+      [
+       "> smpOrderId",
+       "string",
+       "The counterparty's orderID which triggers this SMP execution"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Order created timestamp (ms)"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Order updated timestamp (ms)"
+      ],
+      [
+       "> cumFeeDetail",
+       "json",
+       "<ul><li>`linear`, `spot`: Cumulative trading fee details instead of `cumExecFee`</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/order/realtime?symbol=ETHUSDT&category=linear&openOnly=0&limit=1  HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672219525810\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"orderId\": \"fd4300ae-7847-404e-b947-b46980a4d140\",\n                \"orderLinkId\": \"test-000005\",\n                \"blockTradeId\": \"\",\n                \"symbol\": \"ETHUSDT\",\n                \"price\": \"1600.00\",\n                \"qty\": \"0.10\",\n                \"side\": \"Buy\",\n                \"isLeverage\": \"\",\n                \"positionIdx\": 1,\n                \"orderStatus\": \"New\",\n                \"cancelType\": \"UNKNOWN\",\n                \"rejectReason\": \"EC_NoError\",\n                \"avgPrice\": \"0\",\n                \"leavesQty\": \"0.10\",\n                \"leavesValue\": \"160\",\n                \"cumExecQty\": \"0.00\",\n                \"cumExecValue\": \"0\",\n                \"cumExecFee\": \"0\",\n                \"timeInForce\": \"GTC\",\n                \"orderType\": \"Limit\",\n                \"stopOrderType\": \"UNKNOWN\",\n                \"orderIv\": \"\",\n                \"triggerPrice\": \"0.00\",\n                \"takeProfit\": \"2500.00\",\n                \"stopLoss\": \"1500.00\",\n                \"tpTriggerBy\": \"LastPrice\",\n                \"slTriggerBy\": \"LastPrice\",\n                \"triggerDirection\": 0,\n                \"triggerBy\": \"UNKNOWN\",\n                \"lastPriceOnCreated\": \"\",\n                \"reduceOnly\": false,\n                \"closeOnTrigger\": false,\n                \"smpType\": \"None\",\n                \"smpGroup\": \"0\",\n                \"smpOrderId\": \"\",\n                \"tpslMode\": \"Full\",\n                \"tpLimitPrice\": \"\",\n                \"slLimitPrice\": \"\",\n                \"placeType\": \"\",\n                \"createdTime\": \"1684738540559\",\n                \"updatedTime\": \"1684738540561\",\n                \"cumFeeDetail\": {\n                    \"MNT\": \"0.00242968\"\n                }\n            }\n        ],\n        \"nextPageCursor\": \"page_args%3Dfd4300ae-7847-404e-b947-b46980a4d140%26symbol%3D6%26\",\n        \"category\": \"linear\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1684765770483\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "- You can query filled, cancelled, and rejected orders to the most recent 500 orders for spot, linear, inverse and option categories\n- You can query by symbol, baseCoin, orderId and orderLinkId, and if you pass multiple params, the system will process them according to this priority: orderId > orderLinkId > symbol > baseCoin.\n- The records are sorted by the `createdTime` from newest to oldest."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* After a server release or restart, filled, cancelled, and rejected orders of Unified account should only be queried through [order history](order-list#).\n* During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "77eee9504e632fcdf40fd8edadaefd82e70676715be2efaa10fae7e397626ab6",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.order-list",
+   "title": "Get Order History",
+   "sidebar_label": "Get Order History (2 years)",
+   "source_file": "docs/v5/order/order-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/order-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/order/history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`, `spot`, `option`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin, uppercase only"
+      ],
+      [
+       "settleCoin",
+       "false",
+       "string",
+       "Settle coin, uppercase only"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "orderFilter",
+       "false",
+       "string",
+       "`Order`: active order<br/>`StopOrder`: conditional order for Futures and Spot<br/>`tpslOrder`: spot TP/SL order<br/>`OcoOrder`: spot OCO orders<br/>`BidirectionalTpslOrder`: Spot bidirectional TPSL order <ul><li>all kinds of orders are returned by default</li></ul>"
+      ],
+      [
+       "[orderStatus](../enum#orderstatus)",
+       "false",
+       "string",
+       "Pass one status or multiple comma-separated statuses, such as `Filled,Cancelled`. If the filter includes any of `Cancelled`, `Deactivated`, or `Rejected`, the entire result set is limited to the **most recent 10,000 orders** across all requested statuses. Orders with those three statuses are available only for the **past 24 hours**."
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms)<ul><li>startTime and endTime are not passed, return 7 days by default</li><li>Only startTime is passed, return range between startTime and startTime+7 days</li><li>Only endTime is passed, return range between endTime-7 days and endTime</li><li>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `50`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "> parentOrderLinkId",
+       "string",
+       "Indicates the linked parent order for attached take-profit and stop-loss orders. Supported for futures and options.<ul><li>[Amending](amend-order#) take-profit or stop-loss orders does not change the parentOrderLinkId</li><li>**Futures**: using [set trading stop](../position/trading-stop#) to update attached TP/SL from the original order does not change the parentOrderLinkId.</li><li>**Options**: using [set trading stop](../position/trading-stop#) to update attached TP/SL from the original order will change the parentOrderLinkId.</li><li>**Futures & Options**: if TP/SL is set via [set trading stop](../position/trading-stop#) for a position that originally has no attached TP/SL, the parentOrderLinkId is meaningless.</li></ul>"
+      ],
+      [
+       "> blockTradeId",
+       "string",
+       "Block trade ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> price",
+       "string",
+       "Order price"
+      ],
+      [
+       "> qty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`"
+      ],
+      [
+       "> isLeverage",
+       "string",
+       "Whether to borrow. `0`: false, `1`: true."
+      ],
+      [
+       "> [positionIdx](../enum#positionidx)",
+       "integer",
+       "Position index. Used to identify positions in different position modes"
+      ],
+      [
+       "> [orderStatus](../enum#orderstatus)",
+       "string",
+       "Order status"
+      ],
+      [
+       "> [createType](../enum#createtype)",
+       "string",
+       "Order create type. Spot does not have this key"
+      ],
+      [
+       "> [cancelType](../enum#canceltype)",
+       "string",
+       "Cancel type"
+      ],
+      [
+       "> [rejectReason](../enum#rejectreason)",
+       "string",
+       "Reject reason"
+      ],
+      [
+       "> avgPrice",
+       "string",
+       "Average filled price, returns `\"\"` for those orders without avg price"
+      ],
+      [
+       "> leavesQty",
+       "string",
+       "The remaining qty not executed"
+      ],
+      [
+       "> leavesValue",
+       "string",
+       "The estimated value not executed"
+      ],
+      [
+       "> cumExecQty",
+       "string",
+       "Cumulative executed order qty"
+      ],
+      [
+       "> cumExecValue",
+       "string",
+       "Cumulative executed order value"
+      ],
+      [
+       "> cumExecFee",
+       "string",
+       "<ul><li>`inverse`, `option`: Cumulative executed trading fee.</li><li>`linear`, `spot`: Deprecated. Use `cumFeeDetail` instead.</li></ul>"
+      ],
+      [
+       "> [timeInForce](../enum#timeinforce)",
+       "string",
+       "Time in force"
+      ],
+      [
+       "> [orderType](../enum#ordertype)",
+       "string",
+       "Order type. `Market`,`Limit`. For TP/SL orders, is the order type after the order was triggered <ul><li>`Block trade Roll Back`, `Block trade-Limit`: Unique enum values for Unified account block trades</li></ul>"
+      ],
+      [
+       "> [stopOrderType](../enum#stopordertype)",
+       "string",
+       "Stop order type"
+      ],
+      [
+       "> orderIv",
+       "string",
+       "Implied volatility"
+      ],
+      [
+       "> marketUnit",
+       "string",
+       "The unit for `qty` when create **Spot market** orders. `baseCoin`, `quoteCoin`"
+      ],
+      [
+       "> slippageToleranceType",
+       "string",
+       "Spot and Futures market order slippage tolerance type `TickSize`, `Percent`, `UNKNOWN`(default)"
+      ],
+      [
+       "> slippageTolerance",
+       "string",
+       "Slippage tolerance value"
+      ],
+      [
+       "> triggerPrice",
+       "string",
+       "Trigger price. If `stopOrderType`=_TrailingStop_, it is activate price. Otherwise, it is trigger price"
+      ],
+      [
+       "> takeProfit",
+       "string",
+       "Take profit price"
+      ],
+      [
+       "> stopLoss",
+       "string",
+       "Stop loss price"
+      ],
+      [
+       "> tpslMode",
+       "string",
+       "TP/SL mode, `Full`: entire position for TP/SL. `Partial`: partial position tp/sl. Spot does not have this field, and Option returns always \"\""
+      ],
+      [
+       "> ocoTriggerBy",
+       "string",
+       "The trigger type of Spot OCO order.`OcoTriggerByUnknown`, `OcoTriggerByTp`, `OcoTriggerBySl`"
+      ],
+      [
+       "> tpLimitPrice",
+       "string",
+       "The limit order price when take profit price is triggered"
+      ],
+      [
+       "> slLimitPrice",
+       "string",
+       "The limit order price when stop loss price is triggered"
+      ],
+      [
+       "> [tpTriggerBy](../enum#triggerby)",
+       "string",
+       "The price type to trigger take profit"
+      ],
+      [
+       "> [slTriggerBy](../enum#triggerby)",
+       "string",
+       "The price type to trigger stop loss"
+      ],
+      [
+       "> triggerDirection",
+       "integer",
+       "Trigger direction. `1`: rise, `2`: fall"
+      ],
+      [
+       "> [triggerBy](../enum#triggerby)",
+       "string",
+       "The price type of trigger price"
+      ],
+      [
+       "> lastPriceOnCreated",
+       "string",
+       "Last price when place the order, Spot is not applicable"
+      ],
+      [
+       "> basePrice",
+       "string",
+       "Last price when place the order, Spot has this field only"
+      ],
+      [
+       "> reduceOnly",
+       "boolean",
+       "Reduce only. `true` means reduce position size"
+      ],
+      [
+       "> closeOnTrigger",
+       "boolean",
+       "Close on trigger. <a href=\"https://www.bybit.com/en/help-center/article/Close-On-Trigger-Order\">What is a close on trigger order?</a>"
+      ],
+      [
+       "> placeType",
+       "string",
+       "Place type, `option` used. `iv`, `price`"
+      ],
+      [
+       "> [smpType](../enum#smptype)",
+       "string",
+       "SMP execution type"
+      ],
+      [
+       "> smpGroup",
+       "string",
+       "Smp group ID. If the UID has no group, it is `\"0\"` by default"
+      ],
+      [
+       "> smpOrderId",
+       "string",
+       "The counterparty's orderID which triggers this SMP execution"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Order created timestamp (ms)"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Order updated timestamp (ms)"
+      ],
+      [
+       "> extraFees",
+       "string",
+       "Trading fee rate information. Currently, this data is returned only for spot orders placed on the Indonesian site or spot fiat currency orders placed on the EU site. In other cases, an empty string is returned. Enum: [feeType](../enum#extrafeesfeetype), [subFeeType](../enum#extrafeessubfeetype)"
+      ],
+      [
+       "> cumFeeDetail",
+       "json",
+       "<ul><li>`linear`, `spot`: Cumulative trading fee details instead of `cumExecFee`</li></ul>"
+      ],
+      [
+       "> rpiTakerAccess",
+       "boolean",
+       "Whether the order has matched with an RPI order as the counterparty. `true`: the counterparty is an RPI order, `false`: the counterparty is not an RPI order."
+      ],
+      [
+       "> rpiMatchedQty",
+       "string",
+       "Cumulative quantity matched against RPI orders as the counterparty."
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/order/history?category=linear&orderStatus=Cancelled&limit=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672221263407\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"orderId\": \"14bad3a1-6454-43d8-bcf2-5345896cf74d\",\n                \"orderLinkId\": \"YLxaWKMiHU\",\n                \"blockTradeId\": \"\",\n                \"symbol\": \"BTCUSDT\",\n                \"price\": \"26864.40\",\n                \"qty\": \"0.003\",\n                \"side\": \"Buy\",\n                \"isLeverage\": \"\",\n                \"positionIdx\": 1,\n                \"orderStatus\": \"Cancelled\",\n                \"cancelType\": \"UNKNOWN\",\n                \"rejectReason\": \"EC_PostOnlyWillTakeLiquidity\",\n                \"avgPrice\": \"0\",\n                \"leavesQty\": \"0.000\",\n                \"leavesValue\": \"0\",\n                \"cumExecQty\": \"0.000\",\n                \"cumExecValue\": \"0\",\n                \"cumExecFee\": \"0\",\n                \"timeInForce\": \"PostOnly\",\n                \"orderType\": \"Limit\",\n                \"stopOrderType\": \"UNKNOWN\",\n                \"orderIv\": \"\",\n                \"triggerPrice\": \"0.00\",\n                \"takeProfit\": \"0.00\",\n                \"stopLoss\": \"0.00\",\n                \"tpTriggerBy\": \"UNKNOWN\",\n                \"slTriggerBy\": \"UNKNOWN\",\n                \"triggerDirection\": 0,\n                \"triggerBy\": \"UNKNOWN\",\n                \"lastPriceOnCreated\": \"0.00\",\n                \"reduceOnly\": false,\n                \"closeOnTrigger\": false,\n                \"smpType\": \"None\",\n                \"smpGroup\": \"0\",\n                \"smpOrderId\": \"\",\n                \"tpslMode\": \"\",\n                \"tpLimitPrice\": \"\",\n                \"slLimitPrice\": \"\",\n                \"placeType\": \"\",\n                \"slippageToleranceType\": \"UNKNOWN\",\n                \"slippageTolerance\": \"\",\n                \"createdTime\": \"1684476068369\",\n                \"updatedTime\": \"1684476068372\",\n                \"extraFees\": \"\",\n                \"cumFeeDetail\": {\n                    \"MNT\": \"0.00242968\"\n                },\n                \"rpiTakerAccess\": false,\n                \"rpiMatchedQty\": \"0\"\n            }\n        ],\n        \"nextPageCursor\": \"page_token%3D39380%26\",\n        \"category\": \"linear\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1684766282976\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "rule",
+     "text": "* Starting **December 3, 2026**, omitting `orderStatus` excludes `Cancelled`, `Rejected`, and `Deactivated` orders from the results.\n* If `orderStatus` includes `Cancelled`, `Rejected`, or `Deactivated`, orders with those statuses are available only for the **past 24 hours**. The result set is limited to the **most recent 10,000 orders** across all requested statuses.\n* Including `Cancelled` in `orderStatus` excludes partially filled orders. To retrieve partially filled orders, omit `orderStatus` or query by `orderId` or `orderLinkId`.\n* The orders **beyond 7 days**: supports querying orders which have fills only, i.e., fully filled, partial filled but cancelled orders"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d825f14299c135d70455cd57e13da9d7c7606bfcdf7e8288d614764ae7a62073",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.pre-check-order",
+   "title": "Pre Check Order",
+   "sidebar_label": "Pre Check Order",
+   "source_file": "docs/v5/order/pre-check-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/pre-check-order",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/order/pre-check"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "preImrE4",
+       "string",
+       "Initial margin rate before checking, keep four decimal places. For examples, 30 means IMR = 30/1e4 = 0.30%"
+      ],
+      [
+       "preMmrE4",
+       "string",
+       "Maintenance margin rate before checking, keep four decimal places. For examples, 30 means MMR = 30/1e4 = 0.30%"
+      ],
+      [
+       "postImrE4",
+       "string",
+       "Initial margin rate calculated after checking, keep four decimal places. For examples, 30 means IMR = 30/1e4 = 0.30%"
+      ],
+      [
+       "postMmrE4",
+       "string",
+       "Maintenance margin rate calculated after checking, keep four decimal places. For examples, 30 means MMR = 30/1e4 = 0.30%"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/order/pre-check HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211928338\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n// Spot Limit order with market tp sl\n{\"category\": \"spot\",\"symbol\": \"BTCUSDT\",\"side\": \"Buy\",\"orderType\": \"Limit\",\"qty\": \"0.01\",\"price\": \"28000\",\"timeInForce\": \"PostOnly\",\"takeProfit\": \"35000\",\"stopLoss\": \"27000\",\"tpOrderType\": \"Market\",\"slOrderType\": \"Market\"}\n\n// Spot Limit order with limit tp sl\n{\"category\": \"spot\",\"symbol\": \"BTCUSDT\",\"side\": \"Buy\",\"orderType\": \"Limit\",\"qty\": \"0.01\",\"price\": \"28000\",\"timeInForce\": \"PostOnly\",\"takeProfit\": \"35000\",\"stopLoss\": \"27000\",\"tpLimitPrice\": \"36000\",\"slLimitPrice\": \"27500\",\"tpOrderType\": \"Limit\",\"slOrderType\": \"Limit\"}\n\n// Spot PostOnly normal order\n{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"0.1\",\"price\":\"15600\",\"timeInForce\":\"PostOnly\",\"orderLinkId\":\"spot-test-01\",\"isLeverage\":0,\"orderFilter\":\"Order\"}\n\n// Spot TP/SL order\n{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"0.1\",\"price\":\"15600\",\"triggerPrice\": \"15000\", \"timeInForce\":\"Limit\",\"orderLinkId\":\"spot-test-02\",\"isLeverage\":0,\"orderFilter\":\"tpslOrder\"}\n\n// Spot margin normal order (UTA)\n{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"0.1\",\"price\":\"15600\",\"timeInForce\":\"GTC\",\"orderLinkId\":\"spot-test-limit\",\"isLeverage\":1,\"orderFilter\":\"Order\"}\n\n// Spot Market Buy order, qty is quote currency\n{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Market\",\"qty\":\"200\",\"timeInForce\":\"IOC\",\"orderLinkId\":\"spot-test-04\",\"isLeverage\":0,\"orderFilter\":\"Order\"}\n\n\n// USDT Perp open long position (one-way mode)\n{\"category\":\"linear\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"1\",\"price\":\"25000\",\"timeInForce\":\"GTC\",\"positionIdx\":0,\"orderLinkId\":\"usdt-test-01\",\"reduceOnly\":false,\"takeProfit\":\"28000\",\"stopLoss\":\"20000\",\"tpslMode\":\"Partial\",\"tpOrderType\":\"Limit\",\"slOrderType\":\"Limit\",\"tpLimitPrice\":\"27500\",\"slLimitPrice\":\"20500\"}\n\n// USDT Perp close long position (one-way mode)\n{\"category\": \"linear\", \"symbol\": \"BTCUSDT\", \"side\": \"Sell\", \"orderType\": \"Limit\", \"qty\": \"1\", \"price\": \"30000\", \"timeInForce\": \"GTC\", \"positionIdx\": 0, \"orderLinkId\": \"usdt-test-02\", \"reduceOnly\": true}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderId\": \"24920bdb-4019-4e37-ad1c-876e3a855ac3\",\n        \"orderLinkId\": \"test129\",\n        \"preImrE4\": \"30\",\n        \"preMmrE4\": \"21\",\n        \"postImrE4\": \"357\",\n        \"postMmrE4\": \"294\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1749541599589\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "1. This endpoint supports orders with category = `inverse`,`linear`,`option`. \n2. Only Cross Margin mode and Portfolio Margin mode are supported, isolated margin mode is not supported.\n3. category = `inverse` is not supported in Cross Margin mode.\n4. Conditional order is not supported.\n5. If `retCode` is neither 0 nor 110007, `result` will return an empty json. `future_order_id`, `future_order_link_id` will be displayed in the `retExtInfo` json.\n6. If `retCode` is 110007, `result` will return an empty json. `future_order_id`, `future_order_link_id`, `post_imr_e4`, and `post_mmr_e4` will be displayed in the `retExtInfo` json."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "033d52408e82ed8aa085d1067ea8f1f3a34c9f4c5d5d3ad246d42affebfc1bfe",
+   "role": "contract"
+  },
+  {
+   "id": "v5.order.spot-borrow-quota",
+   "title": "Get Borrow Quota (Spot)",
+   "sidebar_label": "Get Borrow Quota (Spot)",
+   "source_file": "docs/v5/order/spot-borrow-quota.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/order/spot-borrow-quota",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/order/spot-borrow-check"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `spot`"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "side",
+       "**true**",
+       "string",
+       "Transaction side. `Buy`,`Sell`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "side",
+       "string",
+       "Side"
+      ],
+      [
+       "maxTradeQty",
+       "string",
+       "The maximum base coin qty can be traded<ul><li>If spot margin trade on and symbol is margin trading pair, it returns available balance + max.borrowable quantity = min(The maximum quantity that a single user can borrow on the platform, The maximum quantity that can be borrowed calculated by IMR MMR of UTA account, The available quantity of the platform's capital pool) </li><li>Otherwise, it returns actual available balance</li><li>up to 4 decimals</li></ul>"
+      ],
+      [
+       "maxTradeAmount",
+       "string",
+       "The maximum quote coin amount can be traded<ul><li>If spot margin trade on and symbol is margin trading pair, it returns available balance + max.borrowable amount = min(The maximum amount that a single user can borrow on the platform, The maximum amount that can be borrowed calculated by IMR MMR of UTA account, The available amount of the platform's capital pool) </li><li>Otherwise, it returns actual available balance</li><li>up to 8 decimals</li></ul>"
+      ],
+      [
+       "spotMaxTradeQty",
+       "string",
+       "No matter your Spot margin switch on or not, it always returns actual qty of base coin you can trade or you have (borrowable qty is not included), up to 4 decimals"
+      ],
+      [
+       "spotMaxTradeAmount",
+       "string",
+       "No matter your Spot margin switch on or not, it always returns actual amount of quote coin you can trade or you have (borrowable amount is not included), up to 8 decimals"
+      ],
+      [
+       "borrowCoin",
+       "string",
+       "Borrow coin"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/order/spot-borrow-check?category=spot&symbol=BTCUSDT&side=Buy HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672228522214\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"symbol\": \"BTCUSDT\",\n        \"maxTradeQty\": \"6.6065\",\n        \"side\": \"Buy\",\n        \"spotMaxTradeAmount\": \"9004.75628594\",\n        \"maxTradeAmount\": \"218014.01330797\",\n        \"borrowCoin\": \"USDT\",\n        \"spotMaxTradeQty\": \"0.2728\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1698895841534\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "cdc04a9fd6bdd268ca5f5476010aedf103cbcb01c3bf8e91401fd3be7c0a9959",
+   "role": "contract"
+  }
+ ]
+}

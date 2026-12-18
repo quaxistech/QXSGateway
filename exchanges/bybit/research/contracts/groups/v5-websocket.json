@@ -1,0 +1,3921 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/websocket",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.websocket.private.dcp",
+   "title": "Dcp",
+   "sidebar_label": "Dcp",
+   "source_file": "docs/v5/websocket/private/dcp.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/private/dcp",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "dcp.future",
+    "dcp.option",
+    "dcp.spot"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"dcp.future\"\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "Subscribe Example"
+   ],
+   "gaps": [],
+   "sha256": "3bcd8b03bc94972c11714ad807ba71ca56481dca31ab247af7aebb151270bf00",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.private.execution",
+   "title": "Execution",
+   "sidebar_label": "Execution",
+   "source_file": "docs/v5/websocket/private/execution.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/private/execution",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "execution",
+    "execution.spot",
+    "execution.option",
+    "execution.linear",
+    "execution.inverse"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> [category](../../enum#category)",
+       "string",
+       "Product type `spot`, `linear`, `inverse`, `option`"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> isLeverage",
+       "string",
+       "Whether to borrow. `0`: false, `1`: true"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customized order ID"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`"
+      ],
+      [
+       "> orderPrice",
+       "string",
+       "Order price"
+      ],
+      [
+       "> orderQty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> leavesQty",
+       "string",
+       "The remaining qty not executed"
+      ],
+      [
+       "> [createType](../../enum#createtype)",
+       "string",
+       "Order create type <ul><li>Spot, Option do not have this key</li></ul>"
+      ],
+      [
+       "> [orderType](../../enum#ordertype)",
+       "string",
+       "Order type. `Market`,`Limit`"
+      ],
+      [
+       "> [stopOrderType](../../enum#stopordertype)",
+       "string",
+       "Stop order type. If the order is not stop order, any type is not returned"
+      ],
+      [
+       "> execFee",
+       "string",
+       "Executed trading fee. You can get spot fee currency instruction [here](../../enum#spot-fee-currency-instruction)<br/>"
+      ],
+      [
+       "> execId",
+       "string",
+       "Execution ID"
+      ],
+      [
+       "> execPrice",
+       "string",
+       "Execution price"
+      ],
+      [
+       "> execQty",
+       "string",
+       "Execution qty"
+      ],
+      [
+       "> execPnl",
+       "string",
+       "Profit and Loss for each close position execution. The value keeps consistent with the field \"cashFlow\" in the [Get Transaction Log](../../account/transaction-log)"
+      ],
+      [
+       "> [execType](../../enum#exectype)",
+       "string",
+       "Executed type"
+      ],
+      [
+       "> execValue",
+       "string",
+       "Executed order value"
+      ],
+      [
+       "> execTime",
+       "string",
+       "Executed timestamp (ms)"
+      ],
+      [
+       "> isMaker",
+       "boolean",
+       "Is maker order. `true`: maker, `false`: taker"
+      ],
+      [
+       "> feeRate",
+       "string",
+       "Trading fee rate"
+      ],
+      [
+       "> tradeIv",
+       "string",
+       "Implied volatility. valid for `option`"
+      ],
+      [
+       "> markIv",
+       "string",
+       "Implied volatility of mark price. valid for `option`"
+      ],
+      [
+       "> markPrice",
+       "string",
+       "The mark price of the symbol when executing. valid for `option`"
+      ],
+      [
+       "> indexPrice",
+       "string",
+       "The index price of the symbol when executing. valid for `option`"
+      ],
+      [
+       "> underlyingPrice",
+       "string",
+       "The underlying price of the symbol when executing. valid for `option`"
+      ],
+      [
+       "> blockTradeId",
+       "string",
+       "Paradigm block trade ID"
+      ],
+      [
+       "> closedSize",
+       "string",
+       "Closed position size"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "> seq",
+      "long",
+      "Cross sequence, used to associate each fill and each position update<ul><li>The seq will be the same when conclude multiple transactions at the same time</li><li>Different symbols may have the same seq, please use seq + symbol to check unique</li></ul>"
+     ],
+     "rows": [
+      [
+       "> feeCurrency",
+       "string",
+       "Trading fee currency"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"execution\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"execution\",\n    \"id\": \"386825804_BTCUSDT_140612148849382\",\n    \"creationTime\": 1746270400355,\n    \"data\": [\n        {\n            \"category\": \"linear\",\n            \"symbol\": \"BTCUSDT\",\n            \"closedSize\": \"0.5\",\n            \"execFee\": \"26.3725275\",\n            \"execId\": \"0ab1bdf7-4219-438b-b30a-32ec863018f7\",\n            \"execPrice\": \"95900.1\",\n            \"execQty\": \"0.5\",\n            \"execType\": \"Trade\",\n            \"execValue\": \"47950.05\",\n            \"feeRate\": \"0.00055\",\n            \"tradeIv\": \"\",\n            \"markIv\": \"\",\n            \"blockTradeId\": \"\",\n            \"markPrice\": \"95901.48\",\n            \"indexPrice\": \"\",\n            \"underlyingPrice\": \"\",\n            \"leavesQty\": \"0\",\n            \"orderId\": \"9aac161b-8ed6-450d-9cab-c5cc67c21784\",\n            \"orderLinkId\": \"\",\n            \"orderPrice\": \"94942.5\",\n            \"orderQty\": \"0.5\",\n            \"orderType\": \"Market\",\n            \"stopOrderType\": \"UNKNOWN\",\n            \"side\": \"Sell\",\n            \"execTime\": \"1746270400353\",\n            \"isLeverage\": \"0\",\n            \"isMaker\": false,\n            \"seq\": 140612148849382,\n            \"marketUnit\": \"\",\n            \"execPnl\": \"0.05\",\n            \"createType\": \"CreateByUser\",\n            \"extraFees\":[{\"feeCoin\":\"USDT\",\"feeType\":\"GST\",\"subFeeType\":\"IND_GST\",\"feeRate\":\"0.0000675\",\"fee\":\"0.006403779\"}],\n            \"feeCurrency\": \"USDT\"\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "You may have multiple executions for one order in a single message."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* All-In-One topic and Categorised topic **cannot** be in the same subscription request\n* All-In-One topic: Allow you to listen to all categories (spot, linear, inverse, option) websocket updates\n* Categorised Topic: Allow you to listen only to specific category websocket updates"
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "b732b0d217f3eb5823cf5ca6280736e4dd60404c9a89cf07a6397172b3a0fa7a",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.private.fast-execution",
+   "title": "Fast Execution",
+   "sidebar_label": "Fast Execution",
+   "source_file": "docs/v5/websocket/private/fast-execution.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/private/fast-execution",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "execution.fast",
+    "execution.fast.linear",
+    "execution.fast.option"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> [category](../../enum#category)",
+       "string",
+       "Product type `linear`, `inverse`, `spot`, `option`"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> isMaker",
+       "boolean",
+       "`true`: Maker, `false`: Taker"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customized order ID <ul><li>maker trade is always `\"\"`</li><li>If a maker order in the orderbook is converted to taker (by price amend), orderLinkId is also `\"\"`</li><li>For option: maker trade is always `\"\"`, taker trade is always orderLinkId</li></ul>"
+      ],
+      [
+       "> execId",
+       "string",
+       "Execution ID"
+      ],
+      [
+       "> execPrice",
+       "string",
+       "Execution price"
+      ],
+      [
+       "> execQty",
+       "string",
+       "Execution qty"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`"
+      ],
+      [
+       "> execTime",
+       "string",
+       "Executed timestamp (ms)"
+      ],
+      [
+       "> seq",
+       "long",
+       "Cross sequence, used to associate each fill and each position update<ul><li>The seq will be the same when conclude multiple transactions at the same time</li><li>Different symbols may have the same seq, please use seq + symbol to check unique</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"execution.fast\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"execution.fast\",\n    \"creationTime\": 1716800399338,\n    \"data\": [\n        {\n            \"category\": \"linear\",\n            \"symbol\": \"ICPUSDT\",\n            \"execId\": \"3510f361-0add-5c7b-a2e7-9679810944fc\",\n            \"execPrice\": \"12.015\",\n            \"execQty\": \"3000\",\n            \"orderId\": \"443d63fa-b4c3-4297-b7b1-23bca88b04dc\",\n            \"isMaker\": false,\n            \"orderLinkId\": \"test-00001\",\n            \"side\": \"Sell\",\n            \"execTime\": \"1716800399334\",\n            \"seq\": 34771365464\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Supports all Perps, Futures, Spot and Options exceution\n* You can only receive [execType](../../enum#exectype)=Trade update"
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "b5a4fe9e7b0cf4f44ff7763217960864b2ae103ac702062b995efb48d99627fe",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.private.greek",
+   "title": "Greek",
+   "sidebar_label": "Greek",
+   "source_file": "docs/v5/websocket/private/greek.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/private/greek",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "greeks"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> totalDelta",
+       "string",
+       "Delta value"
+      ],
+      [
+       "> totalGamma",
+       "string",
+       "Gamma value"
+      ],
+      [
+       "> totalVega",
+       "string",
+       "Vega value"
+      ],
+      [
+       "> totalTheta",
+       "string",
+       "Theta value"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"greeks\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"id\": \"592324fa945a30-2603-49a5-b865-21668c29f2a6\",\n    \"topic\": \"greeks\",\n    \"creationTime\": 1672364262482,\n    \"data\": [\n        {\n            \"baseCoin\": \"ETH\",\n            \"totalDelta\": \"0.06999986\",\n            \"totalGamma\": \"-0.00000001\",\n            \"totalVega\": \"-0.00000024\",\n            \"totalTheta\": \"0.00001314\"\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "7d0d0269bafd9c61e08c98f9dbce6528746f4b370c23e5dff96c40ecc756216a",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.private.order",
+   "title": "Order",
+   "sidebar_label": "Order",
+   "source_file": "docs/v5/websocket/private/order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/private/order",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "order",
+    "order.spot",
+    "order.option",
+    "order.linear",
+    "order.inverse"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> category",
+       "string",
+       "Product type `spot`, `linear`, `inverse`, `option`"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "> parentOrderLinkId",
+       "string",
+       "Indicates the linked parent order for attached take-profit and stop-loss orders. Supported for futures and options.<ul><li>[Amending](../../order/amend-order#) take-profit or stop-loss orders does not change the parentOrderLinkId</li><li>**Futures**: using [set trading stop](../../position/trading-stop#) to update attached TP/SL from the original order does not change the parentOrderLinkId.</li><li>**Options**: using [set trading stop](../../position/trading-stop#) to update attached TP/SL from the original order will change the parentOrderLinkId.</li><li>**Futures & Options**: if TP/SL is set via [set trading stop](../../position/trading-stop#)for a position that originally has no attached TP/SL, the parentOrderLinkId is meaningless.</li></ul>"
+      ],
+      [
+       "> isLeverage",
+       "string",
+       "Whether to borrow. `0`: false, `1`: true"
+      ],
+      [
+       "> blockTradeId",
+       "string",
+       "Block trade ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> price",
+       "string",
+       "Order price"
+      ],
+      [
+       "> brokerOrderPrice",
+       "string",
+       "Dedicated field for EU liquidity provider"
+      ],
+      [
+       "> qty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`"
+      ],
+      [
+       "> [positionIdx](../../enum#positionidx)",
+       "integer",
+       "Position index. Used to identify positions in different position modes"
+      ],
+      [
+       "> [orderStatus](../../enum#orderstatus)",
+       "string",
+       "Order status"
+      ],
+      [
+       "> [createType](../../enum#createtype)",
+       "string",
+       "Order create type, Spot, Option do not have this key"
+      ],
+      [
+       "> [cancelType](../../enum#canceltype)",
+       "string",
+       "Cancel type"
+      ],
+      [
+       "> [rejectReason](../../enum#rejectreason)",
+       "string",
+       "Reject reason"
+      ],
+      [
+       "> avgPrice",
+       "string",
+       "Average filled price, returns `\"\"` for those orders without avg price"
+      ],
+      [
+       "> leavesQty",
+       "string",
+       "The remaining qty not executed"
+      ],
+      [
+       "> leavesValue",
+       "string",
+       "The remaining value not executed"
+      ],
+      [
+       "> cumExecQty",
+       "string",
+       "Cumulative executed order qty"
+      ],
+      [
+       "> cumExecValue",
+       "string",
+       "Cumulative executed order value"
+      ],
+      [
+       "> cumExecFee",
+       "string",
+       "<ul><li>`inverse`, `option`: Cumulative executed trading fee.</li><li>`linear`, `spot`: Deprecated. Use `cumFeeDetail` instead.</li><li>After upgraded to the Unified account, you can use `execFee` for each fill in [Execution](execution) topic</li></ul>"
+      ],
+      [
+       "> closedPnl",
+       "string",
+       "Closed profit and loss for each close position order. The figure is the same as \"closedPnl\" from [Get Closed PnL](../../position/close-pnl)"
+      ],
+      [
+       "> feeCurrency",
+       "string",
+       "Deprecated. Trading fee currency for Spot only. Please understand Spot trading fee currency [here](../../enum#spot-fee-currency-instruction)"
+      ],
+      [
+       "> [timeInForce](../../enum#timeinforce)",
+       "string",
+       "Time in force"
+      ],
+      [
+       "> [orderType](../../enum#ordertype)",
+       "string",
+       "Order type. `Market`,`Limit`. For TP/SL orders, is the order type after the order was triggered"
+      ],
+      [
+       "> [stopOrderType](../../enum#stopordertype)",
+       "string",
+       "Stop order type"
+      ],
+      [
+       "> ocoTriggerBy",
+       "string",
+       "The trigger type of Spot OCO order.`OcoTriggerByUnknown`, `OcoTriggerByTp`, `OcoTriggerBySl`"
+      ],
+      [
+       "> orderIv",
+       "string",
+       "Implied volatility"
+      ],
+      [
+       "> marketUnit",
+       "string",
+       "The unit for `qty` when create **Spot market** orders. `baseCoin`, `quoteCoin`"
+      ],
+      [
+       "> slippageToleranceType",
+       "string",
+       "Spot and Futures market order slippage tolerance type `TickSize`, `Percent`, `UNKNOWN`(default)"
+      ],
+      [
+       "> slippageTolerance",
+       "string",
+       "Slippage tolerance value"
+      ],
+      [
+       "> triggerPrice",
+       "string",
+       "Trigger price. If `stopOrderType`=_TrailingStop_, it is activate price. Otherwise, it is trigger price"
+      ],
+      [
+       "> takeProfit",
+       "string",
+       "Take profit price"
+      ],
+      [
+       "> stopLoss",
+       "string",
+       "Stop loss price"
+      ],
+      [
+       "> tpslMode",
+       "string",
+       "TP/SL mode, `Full`: entire position for TP/SL. `Partial`: partial position tp/sl. Spot does not have this field, and Option returns always \"\""
+      ],
+      [
+       "> tpLimitPrice",
+       "string",
+       "The limit order price when take profit price is triggered"
+      ],
+      [
+       "> slLimitPrice",
+       "string",
+       "The limit order price when stop loss price is triggered"
+      ],
+      [
+       "> [tpTriggerBy](../../enum#triggerby)",
+       "string",
+       "The price type to trigger take profit"
+      ],
+      [
+       "> [slTriggerBy](../../enum#triggerby)",
+       "string",
+       "The price type to trigger stop loss"
+      ],
+      [
+       "> triggerDirection",
+       "integer",
+       "Trigger direction. `1`: rise, `2`: fall"
+      ],
+      [
+       "> [triggerBy](../../enum#triggerby)",
+       "string",
+       "The price type of trigger price"
+      ],
+      [
+       "> lastPriceOnCreated",
+       "string",
+       "Last price when place the order"
+      ],
+      [
+       "> reduceOnly",
+       "boolean",
+       "Reduce only. `true` means reduce position size"
+      ],
+      [
+       "> closeOnTrigger",
+       "boolean",
+       "Close on trigger. <a href=\"https://www.bybit.com/en/help-center/article/Close-On-Trigger-Order\">What is a close on trigger order?</a>"
+      ],
+      [
+       "> placeType",
+       "string",
+       "Place type, `option` used. `iv`, `price`"
+      ],
+      [
+       "> [smpType](../../enum#smptype)",
+       "string",
+       "SMP execution type"
+      ],
+      [
+       "> smpGroup",
+       "string",
+       "Smp group ID. If the UID has no group, it is `\"0\"` by default"
+      ],
+      [
+       "> smpOrderId",
+       "string",
+       "The counterparty's orderID which triggers this SMP execution"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Order created timestamp (ms)"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Order updated timestamp (ms)"
+      ],
+      [
+       "> cumFeeDetail",
+       "json",
+       "<ul><li>`linear`, `spot`: Cumulative trading fee details instead of `cumExecFee`</li></ul>"
+      ],
+      [
+       "> rpiTakerAccess",
+       "boolean",
+       "Whether the order has matched with an RPI order as the counterparty. `true`: the counterparty is an RPI order, `false`: the counterparty is not an RPI order."
+      ],
+      [
+       "> rpiMatchedQty",
+       "string",
+       "Cumulative quantity matched against RPI orders as the counterparty."
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"order\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"id\": \"5923240c6880ab-c59f-420b-9adb-3639adc9dd90\",\n    \"topic\": \"order\",\n    \"creationTime\": 1672364262474,\n    \"data\": [\n        {\n            \"symbol\": \"ETH-30DEC22-1400-C\",\n            \"orderId\": \"5cf98598-39a7-459e-97bf-76ca765ee020\",\n            \"side\": \"Sell\",\n            \"orderType\": \"Market\",\n            \"cancelType\": \"UNKNOWN\",\n            \"price\": \"72.5\",\n            \"qty\": \"1\",\n            \"orderIv\": \"\",\n            \"timeInForce\": \"IOC\",\n            \"orderStatus\": \"Filled\",\n            \"orderLinkId\": \"\",\n            \"lastPriceOnCreated\": \"\",\n            \"reduceOnly\": false,\n            \"leavesQty\": \"\",\n            \"leavesValue\": \"\",\n            \"cumExecQty\": \"1\",\n            \"cumExecValue\": \"75\",\n            \"avgPrice\": \"75\",\n            \"blockTradeId\": \"\",\n            \"positionIdx\": 0,\n            \"cumExecFee\": \"0.358635\",\n            \"closedPnl\": \"0\",\n            \"createdTime\": \"1672364262444\",\n            \"updatedTime\": \"1672364262457\",\n            \"rejectReason\": \"EC_NoError\",\n            \"stopOrderType\": \"\",\n            \"tpslMode\": \"\",\n            \"triggerPrice\": \"\",\n            \"takeProfit\": \"\",\n            \"stopLoss\": \"\",\n            \"tpTriggerBy\": \"\",\n            \"slTriggerBy\": \"\",\n            \"tpLimitPrice\": \"\",\n            \"slLimitPrice\": \"\",\n            \"triggerDirection\": 0,\n            \"triggerBy\": \"\",\n            \"closeOnTrigger\": false,\n            \"category\": \"option\",\n            \"placeType\": \"price\",\n            \"smpType\": \"None\",\n            \"smpGroup\": \"0\",\n            \"smpOrderId\": \"\",\n            \"feeCurrency\": \"\",\n            \"cumFeeDetail\": {\n                \"MNT\": \"0.00242968\"\n            },\n            \"rpiTakerAccess\": false,\n            \"rpiMatchedQty\": \"0\"\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* All-In-One topic and Categorised topic **cannot** be in the same subscription request\n* All-In-One topic: Allow you to listen to all categories (spot, linear, inverse, option) websocket updates\n* Categorised Topic: Allow you to listen only to specific category websocket updates"
+    },
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "You may receive two orderStatus=`Filled` messages when the cancel request is accepted but the order is executed at the same time. Generally, one \nmessage contains \"orderStatus=Filled, rejectReason=EC_NoError\", and another message contains \"orderStatus=Filled, cancelType=CancelByUser, rejectReason=EC_OrigClOrdIDDoesNotExist\".\nThe first message tells you the order is executed, and the second message tells you the followed cancel request is rejected due to order is executed."
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "34ce7c7c2fa458339e931e00a0488bed51330305739a412098b9e1bbe72a3a6b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.private.position",
+   "title": "Position",
+   "sidebar_label": "Position",
+   "source_file": "docs/v5/websocket/private/position.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/private/position",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "position",
+    "position.linear",
+    "position.option",
+    "position.inverse"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> [category](../../enum#category)",
+       "string",
+       "Product type `linear`, `inverse`, `option`"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> side",
+       "string",
+       "Position side. `Buy`: long, `Sell`: short<br/>return an empty string `\"\"` for an empty position"
+      ],
+      [
+       "> size",
+       "string",
+       "Position size"
+      ],
+      [
+       "> [positionIdx](../../enum#positionidx)",
+       "integer",
+       "Used to identify positions in different position modes"
+      ],
+      [
+       "> positionValue",
+       "string",
+       "Position value"
+      ],
+      [
+       "> riskId",
+       "integer",
+       "Risk tier ID<br/>_for portfolio margin mode, this field returns 0, which means risk limit rules are invalid_"
+      ],
+      [
+       "> riskLimitValue",
+       "string",
+       "Risk limit value, become meaningless when auto risk-limit tier is applied<br/>_for portfolio margin mode, this field returns 0, which means risk limit rules are invalid_"
+      ],
+      [
+       "> entryPrice",
+       "string",
+       "Average entry price <ul><li>For USDC Perp & Futures, it indicates average entry price, and it will not be changed with 8-hour session settlement</li></ul>"
+      ],
+      [
+       "> markPrice",
+       "string",
+       "Mark price"
+      ],
+      [
+       "> leverage",
+       "string",
+       "Position leverage<br/>_for portfolio margin mode, this field returns \"\", which means leverage rules are invalid_"
+      ],
+      [
+       "> breakEvenPrice",
+       "string",
+       "Break even price, only for `linear`,`inverse`.  <ul><li> breakeven_price = (entry_price * qty - realized_pnl) / (qty - abs(qty) * max(taker fee rate, 0.00055))</li></ul>"
+      ],
+      [
+       "> autoAddMargin",
+       "integer",
+       "Whether to add margin automatically when using isolated margin mode <ul><li>`0`: false</li><li>`1`: true</li></ul>"
+      ],
+      [
+       "> positionIM",
+       "string",
+       "Initial margin, the same value as `positionIMByMp`, please note this change [The New Margin Calculation: Adjustments and Implications](https://www.bybit.com/en/help-center/article/Understanding-the-Adjustment-and-Impact-of-the-New-Margin-Calculation)<ul><li>Portfolio margin mode: returns \"\"</li></ul>"
+      ],
+      [
+       "> positionMM",
+       "string",
+       "Maintenance margin, the same value as `positionMMByMp`<ul><li>Portfolio margin mode: returns \"\"</li></ul>"
+      ],
+      [
+       "> liqPrice",
+       "string",
+       "Position liquidation price <ul><li>Isolated margin: <br/>it is the real price for isolated and cross positions, and keeps `\"\"` when liqPrice <= minPrice or liqPrice >= maxPrice</li><li>Cross margin:<br/>it is an <b>estimated</b> price for cross positions(because the unified mode controls the risk rate according to the account), and keeps `\"\"` when liqPrice <= minPrice or liqPrice >= maxPrice</li></ul>_this field is empty for Portfolio Margin Mode, and no liquidation price will be provided_"
+      ],
+      [
+       "> takeProfit",
+       "string",
+       "Take profit price"
+      ],
+      [
+       "> stopLoss",
+       "string",
+       "Stop loss price"
+      ],
+      [
+       "> trailingStop",
+       "string",
+       "Trailing stop"
+      ],
+      [
+       "> unrealisedPnl",
+       "string",
+       "Unrealised profit and loss"
+      ],
+      [
+       "> curRealisedPnl",
+       "string",
+       "The realised PnL for the current holding position"
+      ],
+      [
+       "> sessionAvgPrice",
+       "string",
+       "USDC contract session avg price, it is the same figure as avg entry price shown in the web UI"
+      ],
+      [
+       "> delta",
+       "string",
+       "Delta. It is only pushed when you subscribe to the option position."
+      ],
+      [
+       "> gamma",
+       "string",
+       "Gamma. It is only pushed when you subscribe to the option position."
+      ],
+      [
+       "> vega",
+       "string",
+       "Vega. It is only pushed when you subscribe to the option position."
+      ],
+      [
+       "> theta",
+       "string",
+       "Theta. It is only pushed when you subscribe to the option position."
+      ],
+      [
+       "> netDeltaRatio",
+       "string",
+       "Net delta ratio. Option delta is excluded from the calculation. Calculation: `coinAccountSize = abs(longSize + shortSize)`, `coinBaseSize = max(longSize, abs(shortSize))`, `netDeltaRatio = coinAccountSize / coinBaseSize`. Returns `\"\"` if delta neutral mode is not enabled. Call [POST /v5/account/set-delta-mode](../../account/set-delta-mode) to enable delta neutral mode."
+      ],
+      [
+       "> cumRealisedPnl",
+       "string",
+       "Cumulative realised pnl <ul><li>Futures & Perp: it is the all time cumulative realised P&L</li><li>Option: it is the realised P&L when you hold that position</li></ul>"
+      ],
+      [
+       "> [positionStatus](../../enum#positionstatus)",
+       "string",
+       "Position status. `Normal`, `Liq`, `Adl`"
+      ],
+      [
+       "> [adlRankIndicator](../../enum#adlrankindicator)",
+       "integer",
+       "Auto-deleverage rank indicator. <a href=\"https://www.bybit.com/en-US/help-center/s/article/What-is-Auto-Deleveraging-ADL\">What is Auto-Deleveraging?</a>"
+      ],
+      [
+       "> isReduceOnly",
+       "boolean",
+       "Useful when Bybit lower the risk limit <ul><li>`true`: Only allowed to reduce the position. You can consider a series of measures, e.g., lower the risk limit, decrease leverage or reduce the position, add margin, or cancel orders, after these operations, you can call [confirm new risk limit](../../position/confirm-mmr#) endpoint to check if your position can be removed the reduceOnly mark</li><li>`false`: There is no restriction, and it means your position is under the risk when the risk limit is systematically adjusted</li><li>Only meaningful for isolated margin & cross margin of USDT Perp, USDC Perp, USDC Futures, Inverse Perp and Inverse Futures, meaningless for others</li></ul>"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Timestamp of the first time a position was created on this symbol (ms)"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Position data updated timestamp (ms)"
+      ],
+      [
+       "> openTime",
+       "integer",
+       "Position open timestamp (ms), default: `0`"
+      ],
+      [
+       "> seq",
+       "long",
+       "Cross sequence, used to associate each fill and each position update<ul><li>Different symbols may have the same seq, please use seq + symbol to check unique</li><li>Returns `\"-1\"` if the symbol has never been traded</li><li>Returns the seq updated by the last transaction when there are setting like leverage, risk limit</li></ul>"
+      ],
+      [
+       "> mmrSysUpdatedTime",
+       "string",
+       "Useful when Bybit lower the risk limit <ul><li>When isReduceOnly=`true`: the timestamp (ms) when the MMR will be forcibly adjusted by the system</li>When isReduceOnly=`false`: the timestamp when the MMR had been adjusted by system<ul><li>It returns the timestamp when the system operates, and if you manually operate, there is no timestamp</li><li>Keeps `\"\"` by default, if there was a lower risk limit system adjustment previously, it shows that system operation timestamp</li><li>Only meaningful for isolated margin & cross margin of USDT Perp, USDC Perp, USDC Futures, Inverse Perp and Inverse Futures, meaningless for others</li></ul></ul>"
+      ],
+      [
+       "> leverageSysUpdatedTime",
+       "string",
+       "Useful when Bybit lower the risk limit <ul><li>When isReduceOnly=`true`: the timestamp (ms) when the leverage will be forcibly adjusted by the system</li>When isReduceOnly=`false`: the timestamp when the leverage had been adjusted by system<ul><li>It returns the timestamp when the system operates, and if you manually operate, there is no timestamp</li><li>Keeps `\"\"` by default, if there was a lower risk limit system adjustment previously, it shows that system operation timestamp</li><li>Only meaningful for isolated margin & cross margin of USDT Perp, USDC Perp, USDC Futures, Inverse Perp and Inverse Futures, meaningless for others</li></ul></ul>"
+      ],
+      [
+       "> positionIMByMp",
+       "string",
+       "Initial margin calculated by mark price, the same value as `positionIM`<ul><li>Portfolio margin mode: returns \"\"</li></ul>"
+      ],
+      [
+       "> positionMMByMp",
+       "string",
+       "Maintenance margin calculated by mark price, the same value as `positionMM`<ul><li>Portfolio margin mode: returns \"\"</li></ul>"
+      ],
+      [
+       "> tpslMode",
+       "string",
+       "**Deprecated**, always \"Full\""
+      ],
+      [
+       "> bustPrice",
+       "string",
+       "**Deprecated**, always `\"\"`"
+      ],
+      [
+       "> positionBalance",
+       "string",
+       "**Deprecated**, can refer to `positionIM` or `positionIMByMp` field"
+      ],
+      [
+       "> tradeMode",
+       "integer",
+       "**Deprecated**, always `0`, check [Get Account Info](/v5/account/account-info) to know the margin mode"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"position\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"id\": \"1003076014fb7eedb-c7e6-45d6-a8c1-270f0169171a\",\n    \"topic\": \"position\",\n    \"creationTime\": 1697682317044,\n    \"data\": [\n        {\n            \"positionIdx\": 2,\n            \"tradeMode\": 0,\n            \"riskId\": 1,\n            \"riskLimitValue\": \"2000000\",\n            \"symbol\": \"BTCUSDT\",\n            \"side\": \"\",\n            \"size\": \"0\",\n            \"entryPrice\": \"0\",\n            \"leverage\": \"10\",\n            \"breakEvenPrice\":\"93556.73034991\",\n            \"positionValue\": \"0\",\n            \"positionBalance\": \"0\",\n            \"markPrice\": \"28184.5\",\n            \"positionIM\": \"0\",\n            \"positionIMByMp\": \"0\",\n            \"positionMM\": \"0\",\n            \"positionMMByMp\": \"0\",\n            \"takeProfit\": \"0\",\n            \"stopLoss\": \"0\",\n            \"trailingStop\": \"0\",\n            \"unrealisedPnl\": \"0\",\n            \"curRealisedPnl\": \"1.26\",\n            \"cumRealisedPnl\": \"-25.06579337\",\n            \"sessionAvgPrice\": \"0\",\n            \"createdTime\": \"1694402496913\",\n            \"updatedTime\": \"1697682317038\",\n            \"tpslMode\": \"Full\",\n            \"liqPrice\": \"0\",\n            \"bustPrice\": \"\",\n            \"category\": \"linear\",\n            \"positionStatus\": \"Normal\",\n            \"adlRankIndicator\": 0,\n            \"autoAddMargin\": 0,\n            \"leverageSysUpdatedTime\": \"\",\n            \"mmrSysUpdatedTime\": \"\",\n            \"seq\": 8327597863,\n            \"isReduceOnly\": false\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* All-In-One topic and Categorised topic **cannot** be in the same subscription request\n* All-In-One topic: Allow you to listen to all categories (linear, inverse, option) websocket updates\n* Categorised Topic: Allow you to listen only to specific category websocket updates"
+    },
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "Every time when you create/amend/cancel an order, the position topic will generate a new message (regardless if there's any actual change)"
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "fa392abae69fdc440670364cfe6493b930028d419a17eae271412b83744fca9f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.private.strategy",
+   "title": "Strategy",
+   "sidebar_label": "Strategy",
+   "source_file": "docs/v5/websocket/private/strategy.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/private/strategy",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "strategy"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> strategyId",
+       "string",
+       "Strategy ID"
+      ],
+      [
+       "> strategyType",
+       "string",
+       "Strategy type. `twap`, `chaseOrder`, `iceberg`, `pov`"
+      ],
+      [
+       "> category",
+       "string",
+       "Product type. `UTA_USDT`, `UTA_USDC`, `UTA_USDC_FUTURE`, `UTA_SPOT`, `UTA_INVERSE`, `UTA_INVERSE_FUTURE`, `UTA_USDT_FUTURE`"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> size",
+       "string",
+       "Total strategy quantity"
+      ],
+      [
+       "> side",
+       "string",
+       "`Buy`, `Sell`"
+      ],
+      [
+       "> duration",
+       "integer",
+       "Execution duration in seconds. TWAP strategy only"
+      ],
+      [
+       "> status",
+       "integer",
+       "Strategy status. `2`: running, `3`: terminated, `4`: terminated but orders are not filled, `5`: paused, `6`: not yet triggered"
+      ],
+      [
+       "> terminateType",
+       "integer",
+       "Termination type. `0`: not terminated, `1`: user stopped, `2`: completed normally, `3`: insufficient balance. Refer to terminateType enum"
+      ],
+      [
+       "> terminateRemark",
+       "string",
+       "Termination reason description"
+      ],
+      [
+       "> executedDuration",
+       "integer",
+       "Elapsed execution duration"
+      ],
+      [
+       "> executedSize",
+       "string",
+       "Executed quantity"
+      ],
+      [
+       "> executedAvgPrice",
+       "string",
+       "Average execution price"
+      ],
+      [
+       "> executedStartTimeE3",
+       "integer",
+       "Execution start time (ms)"
+      ],
+      [
+       "> executedEndTimeE3",
+       "integer",
+       "Execution end time (ms). `0` means not yet ended"
+      ],
+      [
+       "> createdTimeE3",
+       "integer",
+       "Strategy creation time (ms)"
+      ],
+      [
+       "> updatedTimeE3",
+       "integer",
+       "Strategy last updated time (ms)"
+      ],
+      [
+       "> isRandom",
+       "boolean",
+       "Whether to randomize order quantity. TWAP strategy only"
+      ],
+      [
+       "> reduceOnly",
+       "boolean",
+       "Reduce-only"
+      ],
+      [
+       "> limitPrice",
+       "string",
+       "Fixed limit price"
+      ],
+      [
+       "> triggerCount",
+       "integer",
+       "Trigger count (number of times strategy executed)"
+      ],
+      [
+       "> tradingCount",
+       "integer",
+       "Trading count (number of orders placed)"
+      ],
+      [
+       "> chaseDistance",
+       "string",
+       "Chase distance (absolute value). Chase / Iceberg strategy"
+      ],
+      [
+       "> ChasePercentE4",
+       "integer",
+       "Chase percentage in basis points. e.g. `100` = 1%. Chase / Iceberg strategy"
+      ],
+      [
+       "> maxChasePrice",
+       "string",
+       "Max chase price protection. Chase / Iceberg strategy"
+      ],
+      [
+       "> chaseOrderPrice",
+       "string",
+       "Current chase order price. Chase strategy only"
+      ],
+      [
+       "> strategyPrefer",
+       "string",
+       "Strategy preference. `limit`: fixed price, `priceSpeedBalance`: balanced, `fastestExecution`: fastest execution, `quickExecution`: quick execution"
+      ],
+      [
+       "> interval",
+       "integer",
+       "Order interval in seconds. TWAP strategy only"
+      ],
+      [
+       "> leverageType",
+       "integer",
+       "Leverage type. `0`: normal, `1`: margin (spot only)"
+      ],
+      [
+       "> postOnly",
+       "integer",
+       "Post-only. `0`: non-post-only, `1`: post-only. Iceberg strategy only"
+      ],
+      [
+       "> triggerPrice",
+       "string",
+       "Trigger price. Strategy starts executing when this price is reached"
+      ],
+      [
+       "> isTriggered",
+       "boolean",
+       "Whether the strategy has been triggered"
+      ],
+      [
+       "> strategyTp",
+       "string",
+       "Strategy take-profit price"
+      ],
+      [
+       "> strategySl",
+       "string",
+       "Strategy stop-loss price"
+      ],
+      [
+       "> orderType",
+       "string",
+       "Order type. `1`: market order, `2`: limit order"
+      ],
+      [
+       "> orderPriceOffset",
+       "string",
+       "Limit order price offset percentage"
+      ],
+      [
+       "> positionValue",
+       "string",
+       "Total strategy value. Returned for value-based orders, otherwise empty string"
+      ],
+      [
+       "> filledPositionValue",
+       "string",
+       "Filled position value"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"strategy\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"id\": \"62f79ebea4794f767cad0bd937f7ad01\",\n    \"topic\": \"strategy\",\n    \"creationTime\": 1776734985598,\n    \"data\": [\n        {\n            \"strategyId\": \"cf7303ae-29c0-480a-8f3d-eaa9330054bc\",\n            \"strategyType\": \"iceberg\",\n            \"category\": \"UTA_USDT\",\n            \"symbol\": \"BTCUSDT\",\n            \"size\": \"0.36\",\n            \"side\": \"Buy\",\n            \"duration\": 0,\n            \"status\": 3,\n            \"terminateType\": 2,\n            \"terminateRemark\": \"RunningStop\",\n            \"executedDuration\": 268,\n            \"executedSize\": \"0.36\",\n            \"executedAvgPrice\": \"134301.53\",\n            \"executedStartTimeE3\": 1776734716717,\n            \"executedEndTimeE3\": 1776734985592,\n            \"createdTimeE3\": 1776734716717,\n            \"updatedTimeE3\": 1776734985592,\n            \"isRandom\": false,\n            \"reduceOnly\": false,\n            \"limitPrice\": \"\",\n            \"triggerCount\": 0,\n            \"tradingCount\": 0,\n            \"chaseDistance\": \"0\",\n            \"ChasePercentE4\": 0,\n            \"maxChasePrice\": \"198000\",\n            \"chaseOrderPrice\": \"135682.4\",\n            \"strategyPrefer\": \"quickExecution\",\n            \"interval\": 30,\n            \"leverageType\": 0,\n            \"postOnly\": 0,\n            \"triggerPrice\": \"\",\n            \"isTriggered\": false,\n            \"strategyTp\": \"\",\n            \"strategySl\": \"\",\n            \"orderType\": \"UNKNOWN\",\n            \"orderPriceOffset\": \"\",\n            \"positionValue\": \"\",\n            \"filledPositionValue\": \"\"\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "a4e55ea6ff8d4eb6ab82f35efdfea9d7d8873c713b68e939560c20d8f0da799f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.private.wallet",
+   "title": "Wallet",
+   "sidebar_label": "Wallet",
+   "source_file": "docs/v5/websocket/private/wallet.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/private/wallet",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "wallet"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message ID"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "creationTime",
+       "number",
+       "Data created timestamp (ms)"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> accountType",
+       "string",
+       "Account type `UNIFIED`"
+      ],
+      [
+       "> accountIMRate",
+       "string",
+       "Account IM rate <ul><li>You can refer to this [Glossary](https://www.bybit.com/en/help-center/article/Glossary-Unified-Trading-Account) to understand the below fields calculation and mearning</li><li>All account wide fields are <b>not</b> applicable to isolated margin</li></ul>"
+      ],
+      [
+       "> accountMMRate",
+       "string",
+       "Account MM rate"
+      ],
+      [
+       "> totalEquity",
+       "string",
+       "Account total equity (USD): ∑Asset Equity By USD value of each asset"
+      ],
+      [
+       "> totalWalletBalance",
+       "string",
+       "Account wallet balance (USD): ∑Asset Wallet Balance By USD value of each asset"
+      ],
+      [
+       "> totalMarginBalance",
+       "string",
+       "Account margin balance (USD): totalWalletBalance + totalPerpUPL"
+      ],
+      [
+       "> totalAvailableBalance",
+       "string",
+       "Account available balance (USD), <ul><li>Cross Margin: totalMarginBalance - Haircut - totalInitialMargin.</li><li> Porfolio Margin: total Equity - Haircut - totalInitialMargin </li></ul>"
+      ],
+      [
+       "> totalPerpUPL",
+       "string",
+       "Account Perps and Futures unrealised p&l (USD): ∑Each Perp and USDC Futures upl by base coin"
+      ],
+      [
+       "> totalInitialMargin",
+       "string",
+       "Account initial margin (USD): ∑Asset Total Initial Margin Base Coin"
+      ],
+      [
+       "> totalMaintenanceMargin",
+       "string",
+       "Account maintenance margin (USD): ∑ Asset Total Maintenance Margin Base Coin"
+      ],
+      [
+       "> accountIMRateByMp",
+       "string",
+       "You can **ignore** this field, and refer to `accountIMRate`, which has the same calculation"
+      ],
+      [
+       "> accountMMRateByMp",
+       "string",
+       "You can **ignore** this field, and refer to `accountMMRate`, which has the same calculation"
+      ],
+      [
+       "> totalInitialMarginByMp",
+       "string",
+       "You can **ignore** this field, and refer to `totalInitialMargin`, which has the same calculation"
+      ],
+      [
+       "> totalMaintenanceMarginByMp",
+       "string",
+       "You can **ignore** this field, and refer to `totalMaintenanceMargin`, which has the same calculation"
+      ],
+      [
+       "> accountLTV",
+       "string",
+       "**Deprecated** field"
+      ],
+      [
+       "> coin",
+       "array",
+       "Object"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Coin name, such as BTC, ETH, USDT, USDC"
+      ],
+      [
+       ">> equity",
+       "string",
+       "Equity of coin. Asset Equity = Asset Wallet Balance + Asset Perp UPL + Asset Future UPL + Asset Option Value = `walletBalance` - `spotBorrow` + `unrealisedPnl` + Asset Option Value"
+      ],
+      [
+       ">> usdValue",
+       "string",
+       "USD value of coin. If this coin cannot be collateral, then it is 0"
+      ],
+      [
+       ">> walletBalance",
+       "string",
+       "Wallet balance of coin"
+      ],
+      [
+       ">> locked",
+       "string",
+       "Locked balance due to the Spot open order"
+      ],
+      [
+       ">> spotHedgingQty",
+       "string",
+       "The spot asset qty that is used to hedge in the portfolio margin, truncate to 8 decimals and \"0\" by default"
+      ],
+      [
+       ">> borrowAmount",
+       "string",
+       "Borrow amount of coin = spot liabilities + derivatives liabilities"
+      ],
+      [
+       ">> accruedInterest",
+       "string",
+       "Accrued interest"
+      ],
+      [
+       ">> totalOrderIM",
+       "string",
+       "Pre-occupied margin for order. For portfolio margin mode, it returns \"\""
+      ],
+      [
+       ">> totalPositionIM",
+       "string",
+       "Sum of initial margin of all positions + Pre-occupied liquidation fee. For portfolio margin mode, it returns \"\""
+      ],
+      [
+       ">> totalPositionMM",
+       "string",
+       "Sum of maintenance margin for all positions. For portfolio margin mode, it returns \"\""
+      ],
+      [
+       ">> unrealisedPnl",
+       "string",
+       "Unrealised P&L"
+      ],
+      [
+       ">> cumRealisedPnl",
+       "string",
+       "Cumulative Realised P&L"
+      ],
+      [
+       ">> bonus",
+       "string",
+       "Bonus"
+      ],
+      [
+       ">> collateralSwitch",
+       "boolean",
+       "Whether it can be used as a margin collateral currency (platform) <ul><li>When marginCollateral=false, then collateralSwitch is meaningless</li></ul>"
+      ],
+      [
+       ">> marginCollateral",
+       "boolean",
+       "Whether the collateral is turned on by user (user) <ul><li>When marginCollateral=true, then collateralSwitch is meaningful</li></ul>"
+      ],
+      [
+       ">> colRes",
+       "string",
+       "Platform level collateral restriction status. `-1`: Unknown. `0`: The restriction is not enabled. `1`: The restriction is not enabled. But the crypto is close to the platform's collateral limit. `2`: The restriction is enabled. Adding collateral, enabling the collateral switch, and switching margin mode will all be rejected. Refer to the [announcement](https://announcements.bybit.com/en/article/platform-collateral-limits-launching-june-2-2026-blt7794f992398fa15f/?category=maintenance_updates) for more details."
+      ],
+      [
+       ">> spotBorrow",
+       "string",
+       "Borrow amount by spot margin trade and manual borrow amount(does not include borrow amount by spot margin active order). `spotBorrow` field corresponding to spot liabilities is detailed in the <a href=\"https://announcements.bybit.com/en/article/bybit-uta-function-optimization-manual-coin-borrowing-will-be-launched-soon-blt5d858199bd12e849/\"> announcement</a>."
+      ],
+      [
+       ">> free",
+       "string",
+       "**Deprecated** since there is no Spot wallet any more"
+      ],
+      [
+       ">> availableToBorrow",
+       "string",
+       "**Deprecated** field, always return `\"\"`. Please refer to `availableToBorrow` in the [Get Collateral Info](../../account/collateral-info#)"
+      ],
+      [
+       ">> availableToWithdraw",
+       "string",
+       "**Deprecated** for `accountType=UNIFIED` from 9 Jan, 2025 <ul><li>Transferable balance: you can use [Get Transferable Amount (Unified)](../../account/unified-trans-amnt#) or [Get All Coins Balance](../../asset/balance/all-balance#) instead</li><li>Derivatives available balance: <br/><b>isolated margin</b>: walletBalance - totalPositionIM - totalOrderIM - locked - bonus<br/><b>cross & portfolio margin</b>: look at field `totalAvailableBalance`(USD), which needs to be converted into the available balance of accordingly coin through index price</li><li>Spot (margin) available balance: refer to [Get Borrow Quota (Spot)](../../order/spot-borrow-quota#)</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"wallet\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"id\": \"592324d2bce751-ad38-48eb-8f42-4671d1fb4d4e\",\n    \"topic\": \"wallet\",\n    \"creationTime\": 1700034722104,\n    \"data\": [\n        {\n            \"accountIMRate\": \"0\",\n            \"accountIMRateByMp\": \"0\",\n            \"accountMMRate\": \"0\",\n            \"accountMMRateByMp\": \"0\",\n            \"totalEquity\": \"10262.91335023\",\n            \"totalWalletBalance\": \"9684.46297164\",\n            \"totalMarginBalance\": \"9684.46297164\",\n            \"totalAvailableBalance\": \"9556.6056555\",\n            \"totalPerpUPL\": \"0\",\n            \"totalInitialMargin\": \"0\",\n            \"totalInitialMarginByMp\": \"0\",\n            \"totalMaintenanceMargin\": \"0\",\n            \"totalMaintenanceMarginByMp\": \"0\",\n            \"coin\": [\n                {\n                    \"coin\": \"BTC\",\n                    \"equity\": \"0.00102964\",\n                    \"usdValue\": \"36.70759517\",\n                    \"walletBalance\": \"0.00102964\",\n                    \"availableToWithdraw\": \"0.00102964\",\n                    \"availableToBorrow\": \"\",\n                    \"borrowAmount\": \"0\",\n                    \"accruedInterest\": \"0\",\n                    \"totalOrderIM\": \"\",\n                    \"totalPositionIM\": \"\",\n                    \"totalPositionMM\": \"\",\n                    \"unrealisedPnl\": \"0\",\n                    \"cumRealisedPnl\": \"-0.00000973\",\n                    \"bonus\": \"0\",\n                    \"collateralSwitch\": true,\n                    \"marginCollateral\": true,\n                    \"locked\": \"0\",\n                    \"spotHedgingQty\": \"0.01592413\",\n                    \"spotBorrow\": \"0\"\n                }\n            ],\n            \"accountLTV\": \"0\",\n            \"accountType\": \"UNIFIED\"\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* There is no snapshot event given at the time when the subscription is successful\n* The unrealised PnL change does not trigger an event\n* Under the new logic of UTA manual borrow, `spotBorrow` field corresponding to spot liabilities is detailed in the  announcement.\nOld `walletBalance` = New `walletBalance` - `spotBorrow`"
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Stream Example"
+   ],
+   "gaps": [],
+   "sha256": "84f036aeadf7d6332023136cc9e6deefad5ca6b6381e21474e5ea2a431d49bff",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.adl-alert",
+   "title": "ADL Alert",
+   "sidebar_label": "ADL Alert",
+   "source_file": "docs/v5/websocket/public/adl-alert.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/adl-alert",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "adlAlert.{coin}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> c",
+       "string",
+       "Token of the insurance pool"
+      ],
+      [
+       "> s",
+       "string",
+       "Trading pair name"
+      ],
+      [
+       "> b",
+       "string",
+       "Balance of the insurance fund. Used to determine if ADL is triggered. For shared insurance pool, the \"b\" field will follow a T+1 refresh mechanism and will be updated daily at 00:00 UTC."
+      ],
+      [
+       "> mb",
+       "string",
+       "Deprecated, always return \"\". Maximum balance of the insurance pool in the last 8 hours"
+      ],
+      [
+       "> i_pr",
+       "string",
+       "PnL ratio threshold for triggering **contract PnL drawdown ADL** <ul><li>ADL is triggered when the symbol's PnL drawdown ratio in the last 8 hours exceeds this value</li></ul>"
+      ],
+      [
+       "> pr",
+       "string",
+       "Symbol's PnL drawdown ratio in the last 8 hours. Used to determine whether ADL is triggered or stopped"
+      ],
+      [
+       "> adl_tt",
+       "string",
+       "Trigger threshold for **contract PnL drawdown ADL** <ul><li>This condition is only effective when the insurance pool balance is greater than this value; if so, an 8 hours drawdown exceeding n% may trigger ADL</li></ul>"
+      ],
+      [
+       "> adl_sr",
+       "string",
+       "Stop ratio threshold for **contract PnL drawdown ADL** <ul><li>ADL stops when the symbol's 8 hours drawdown ratio falls below this value</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n  \"topic\": \"adlAlert.USDT\",\n  \"type\": \"snapshot\",\n  \"ts\": 1757736794000,\n  \"data\": [\n    {\n      \"c\": \"USDT\",\n      \"s\": \"FWOGUSDT\",\n      \"b\": -5421.29889888,\n      \"mb\": -5421.29889888,\n      \"i_pr\": -0.3,\n      \"pr\": 0,\n      \"adl_tt\": 10000,\n      \"adl_sr\": -0.25\n    },\n    {\n      \"c\": \"USDT\",\n      \"s\": \"ZORAUSDT\",\n      \"b\": 19873.46255153,\n      \"mb\": 19874.97612833,\n      \"i_pr\": -0.3,\n      \"pr\": 0.000174,\n      \"adl_tt\": 10000,\n      \"adl_sr\": -0.25\n    },\n    {\n      \"c\": \"USDT\",\n      \"s\": \"BERAUSDT\",\n      \"b\": 453.36427074,\n      \"mb\": 453.36427074,\n      \"i_pr\": -0.3,\n      \"pr\": 0.24576,\n      \"adl_tt\": 10000,\n      \"adl_sr\": -0.25\n    },\n    ...,\n  ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7bba691795abae1b28a443d5b1ca0d79d002ffee8b5c117b2011c7392e019c12",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.all-liquidation",
+   "title": "All Liquidation",
+   "sidebar_label": "All Liquidation",
+   "source_file": "docs/v5/websocket/public/all-liquidation.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/all-liquidation",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "allLiquidation.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. `snapshot`"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "Object",
+       ""
+      ],
+      [
+       "> T",
+       "number",
+       "The updated timestamp (ms)"
+      ],
+      [
+       "> s",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> S",
+       "string",
+       "Position side. `Buy`,`Sell`. When you receive a `Buy` update, this means that a long position has been liquidated"
+      ],
+      [
+       "> v",
+       "string",
+       "Executed size"
+      ],
+      [
+       "> p",
+       "string",
+       "<a href=\"https://www.bybit.com/en-US/help-center/s/article/Bankruptcy-Price-USDT-Contract\">Bankruptcy price</a>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"allLiquidation.ROSEUSDT\",\n    \"type\": \"snapshot\",\n    \"ts\": 1739502303204,\n    \"data\": [\n        {\n            \"T\": 1739502302929,\n            \"s\": \"ROSEUSDT\",\n            \"S\": \"Sell\",\n            \"v\": \"20000\",\n            \"p\": \"0.04499\"\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0a5e2c48fe3c7c04eac3c651a9966141164f02816b239d72f3c5442da311f15d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.full-ob",
+   "title": "Full Orderbook",
+   "sidebar_label": "Full Orderbook",
+   "source_file": "docs/v5/websocket/public/full-ob.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/full-ob",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "orderbook.full.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. Always `delta`"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "object",
+       "Object"
+      ],
+      [
+       "> s",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> b",
+       "array",
+       "Bid delta entries. Sorted by price in descending order"
+      ],
+      [
+       ">> b[0]",
+       "string",
+       "Bid price"
+      ],
+      [
+       ">> b[1]",
+       "string",
+       "Bid size. `0` means this price level should be deleted"
+      ],
+      [
+       "> a",
+       "array",
+       "Ask delta entries. Sorted by price in ascending order"
+      ],
+      [
+       ">> a[0]",
+       "string",
+       "Ask price"
+      ],
+      [
+       ">> a[1]",
+       "string",
+       "Ask size. `0` means this price level should be deleted"
+      ],
+      [
+       "> u",
+       "integer",
+       "Update ID<ul><li>Always incremental within a session</li><li>When `u=1`, it is a re-initialization signal — overwrite your local order book with a fresh [REST snapshot](../../market/full-ob)</li></ul>"
+      ],
+      [
+       "> seq",
+       "integer",
+       "Cross sequence. Use this to compare across different orderbook levels — a smaller `seq` means the data was generated earlier"
+      ],
+      [
+       "cts",
+       "number",
+       "The timestamp from the matching engine when this orderbook data is produced. It can be correlated with `T` from [public trade channel](trade#)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Scenario",
+      "WS payload",
+      "REST snapshot",
+      "Client action"
+     ],
+     "rows": [
+      [
+       "Service restart",
+       "`u=1`",
+       "`u` may also reset to `1`",
+       "Overwrite local book with snapshot"
+      ],
+      [
+       "Symbol delist",
+       "`u=1`, `b=[]`, `a=[]`",
+       "Returns empty",
+       "Clear local book, mark as **unavailable**"
+      ],
+      [
+       "Before pre-market auction",
+       "`u=1`, delta empty",
+       "May return empty",
+       "Keep book empty, treat as **NO_BOOK**"
+      ],
+      [
+       "Auction → continuous trading",
+       "`u=1`, delta empty",
+       "Returns valid snapshot",
+       "Pull snapshot, then continue with deltas"
+      ],
+      [
+       "Lot / tick configuration change",
+       "`u=1`, delta can be empty",
+       "Snapshot ready when applicable",
+       "Clear and re-sync local book"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"orderbook.full.MNTUSDT\",\n    \"ts\": 1784103477732,\n    \"type\": \"delta\",\n    \"data\": {\n        \"s\": \"MNTUSDT\",\n        \"b\": [\n            [\n                \"0.4758\",\n                \"2342.47\"\n            ],\n            [\n                \"0.4757\",\n                \"1735.35\"\n            ],\n            [\n                \"0.4755\",\n                \"952.38\"\n            ],\n            [\n                \"0.4753\",\n                \"522.68\"\n            ],\n            [\n                \"0.4752\",\n                \"387.21\"\n            ]\n        ],\n        \"a\": [],\n        \"u\": 278547,\n        \"seq\": 1501100579\n    },\n    \"cts\": 1784103477730\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* [Retail Price Improvement (RPI)](https://www.bybit.com/en/help-center/article/Retail-Price-Improvement-RPI-Order) orders will not be included in the messages.\n* This stream pushes **delta updates only** — there is no initial snapshot message. You must initialize your local order book via the [REST full orderbook snapshot](../../market/full-ob) before applying deltas."
+    },
+    {
+     "kind": "info",
+     "title": "Reset scenarios (`u=1`)",
+     "text": "| Scenario | WS payload | REST snapshot | Client action |\n|:---------|:-----------|:--------------|:--------------|\n| Service restart | `u=1` | `u` may also reset to `1` | Overwrite local book with snapshot |\n| Symbol delist | `u=1`, `b=[]`, `a=[]` | Returns empty | Clear local book, mark as **unavailable** |\n| Before pre-market auction | `u=1`, delta empty | May return empty | Keep book empty, treat as **NO_BOOK** |\n| Auction → continuous trading | `u=1`, delta empty | Returns valid snapshot | Pull snapshot, then continue with deltas |\n| Lot / tick configuration change | `u=1`, delta can be empty | Snapshot ready when applicable | Clear and re-sync local book |"
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The REST snapshot endpoint returns a maximum of 10,000 price levels per side. As a result, price levels outside the initial snapshot \nrange are unknown unless they subsequently appear in delta updates.\n\nTherefore, quantities for levels beyond the snapshot depth may not represent the complete state of the order book. For most trading \nand market analysis use cases, however, the available depth (typically more than 10,000 levels per side) is sufficient to provide an \naccurate view of market liquidity and trading conditions."
+    }
+   ],
+   "section_headings": [
+    "Push frequency",
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example",
+    "Full Order Book Synchronization Procedure",
+    "Order Book Update Procedure"
+   ],
+   "gaps": [],
+   "sha256": "b6ece037a3bb322dbc53ab492a404cb340a6594c2244e4e7bf02e0da157debf7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.insurance-pool",
+   "title": "Insurance Pool",
+   "sidebar_label": "Insurance Pool",
+   "source_file": "docs/v5/websocket/public/insurance-pool.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/insurance-pool",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "insurance.USDT",
+    "insurance.USDC",
+    "insurance.inverse"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. `snapshot`, `delta`"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "Object",
+       ""
+      ],
+      [
+       "> coin",
+       "string",
+       "Insurance pool coin"
+      ],
+      [
+       "> symbols",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> balance",
+       "string",
+       "Balance"
+      ],
+      [
+       "> updateTime",
+       "string",
+       "Data updated timestamp (ms)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"insurance.USDT\",\n        \"insurance.USDC\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"insurance.USDT\",\n    \"type\": \"delta\",\n    \"ts\": 1747722930000,\n    \"data\": [\n        {\n            \"coin\": \"USDT\",\n            \"symbols\": \"GRIFFAINUSDT\",\n            \"balance\": \"25614.92972633\",\n            \"updateTime\": \"1747722930000\"\n        },\n        {\n            \"coin\": \"USDT\",\n            \"symbols\": \"CGPTUSDT\",\n            \"balance\": \"100000.27064825\",\n            \"updateTime\": \"1747722930000\"\n        },\n        {\n            \"coin\": \"USDT\",\n            \"symbols\": \"GOATUSDT\",\n            \"balance\": \"20352.32665441\",\n            \"updateTime\": \"1747722930000\"\n        },\n        {\n            \"coin\": \"USDT\",\n            \"symbols\": \"XTERUSDT\",\n            \"balance\": \"19998.81533291\",\n            \"updateTime\": \"1747722930000\"\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Shared insurance pool data is **not** pushed, please refer to Rest API [Get Insurance](../../market/insurance) to understand which symbols belong to isolated or shared insurance pools.\n* No event will be published if the balances of all insurance pools remain unchanged."
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "93e2e1b14169eaf7b3e538c6721d39d6cfb694b912491b7d62386de3ccd3be07",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.kline",
+   "title": "Kline",
+   "sidebar_label": "Kline",
+   "source_file": "docs/v5/websocket/public/kline.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/kline",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "kline.{interval}.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. `snapshot`"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> start",
+       "number",
+       "The start timestamp (ms)"
+      ],
+      [
+       "> end",
+       "number",
+       "The end timestamp (ms)"
+      ],
+      [
+       "> [interval](../../enum#interval)",
+       "string",
+       "Kline interval"
+      ],
+      [
+       "> open",
+       "string",
+       "Open price"
+      ],
+      [
+       "> close",
+       "string",
+       "Close price"
+      ],
+      [
+       "> high",
+       "string",
+       "Highest price"
+      ],
+      [
+       "> low",
+       "string",
+       "Lowest price"
+      ],
+      [
+       "> volume",
+       "string",
+       "Trade volume"
+      ],
+      [
+       "> turnover",
+       "string",
+       "Turnover"
+      ],
+      [
+       "> confirm",
+       "boolean",
+       "Whether the tick is ended or not"
+      ],
+      [
+       "> timestamp",
+       "number",
+       "The timestamp (ms) of the last matched order in the candle"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"kline.5.BTCUSDT\",\n    \"data\": [\n        {\n            \"start\": 1672324800000,\n            \"end\": 1672325099999,\n            \"interval\": \"5\",\n            \"open\": \"16649.5\",\n            \"close\": \"16677\",\n            \"high\": \"16677\",\n            \"low\": \"16608\",\n            \"volume\": \"2.081\",\n            \"turnover\": \"34666.4005\",\n            \"confirm\": false,\n            \"timestamp\": 1672324988882\n        }\n    ],\n    \"ts\": 1672324988882,\n    \"type\": \"snapshot\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "If `confirm`=true, this means that the candle has closed. Otherwise, the candle is still open and updating."
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "012ff03d58e65a4cd6d24781c5808d8c0b0c9d22f536936a951b27fb04bd2128",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.order-price-limit",
+   "title": "Order Price Limit",
+   "sidebar_label": "Order Price Limit",
+   "source_file": "docs/v5/websocket/public/order-price-limit.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/order-price-limit",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "priceLimit.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "array",
+       "Object."
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> buyLmt",
+       "string",
+       "Highest Bid Price"
+      ],
+      [
+       "> sellLmt",
+       "string",
+       "Lowest Ask Price"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"priceLimit.BTCUSDT\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"priceLimit.BTCUSDT\",\n    \"data\": {\n        \"symbol\": \"BTCUSDT\",\n        \"buyLmt\": \"114450.00\",\n        \"sellLmt\": \"103550.00\"\n    },\n    \"ts\": 1750059683782\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "73452794fd487ddbbe5b9a51d2ec44179a1aae0b220653baa310bbd2423b73d5",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.orderbook-rpi",
+   "title": "RPI Orderbook",
+   "sidebar_label": "RPI Orderbook",
+   "source_file": "docs/v5/websocket/public/orderbook-rpi.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook-rpi",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "orderbook.rpi.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. `snapshot`,`delta`"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "map",
+       "Object"
+      ],
+      [
+       "> s",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> b",
+       "array",
+       "Bids. For `snapshot` stream. Sorted by price in descending order"
+      ],
+      [
+       ">> b[0]",
+       "string",
+       "Bid price"
+      ],
+      [
+       ">> b[1]",
+       "string",
+       "None RPI bid size <ul><li>The delta data has size=0, which means that all quotations for this price have been filled or cancelled</li></ul>"
+      ],
+      [
+       ">> b[2]",
+       "string",
+       "RPI bid size <ul><li>When a bid RPI order crosses with a non-RPI ask price, the quantity of the bid RPI becomes invalid and is hidden</li></ul>"
+      ],
+      [
+       "> a",
+       "array",
+       "Asks. For `snapshot` stream. Sorted by price in ascending order"
+      ],
+      [
+       ">> a[0]",
+       "string",
+       "Ask price"
+      ],
+      [
+       ">> a[1]",
+       "string",
+       "None RPI ask size <ul><li>The delta data has size=0, which means that all quotations for this price have been filled or cancelled</li></ul>"
+      ],
+      [
+       ">> a[2]",
+       "string",
+       "RPI ask size  <ul><li>When an ask RPI order crosses with a non-RPI bid price, the quantity of the ask RPI becomes invalid and is hidden</li></ul>"
+      ],
+      [
+       "> u",
+       "integer",
+       "Update ID<ul><li>Occasionally, you'll receive \"u\"=1, which is a snapshot data due to the restart of the service. So please overwrite your local orderbook</li></ul>"
+      ],
+      [
+       "> seq",
+       "integer",
+       "Cross sequence <ul><li>You can use this field to compare different levels orderbook data, and for the smaller seq, then it means the data is generated earlier. </li></ul>"
+      ],
+      [
+       "cts",
+       "number",
+       "The timestamp from the matching engine when this orderbook data is produced. It can be correlated with `T` from [public trade channel](trade#)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"orderbook.rpi.BTCUSDT\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"subscribe\",\n    \"conn_id\": \"f6b17b77-48b6-4c5c-b5ec-4a1c733f5763\",\n    \"op\": \"subscribe\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"orderbook.rpi.BTCUSDT\",\n    \"ts\": 1752472188075,\n    \"type\": \"delta\",\n    \"data\": {\n        \"s\": \"BTCUSDT\",\n        \"b\": [\n            [\n                \"121975.1\",\n                \"0.114259\",\n                \"0\"\n            ],\n            [\n                \"121969.9\",\n                \"0\",\n                \"0\"\n            ],\n            [\n                \"121960.5\",\n                \"0\",\n                \"0.163986\"\n            ]\n        ],\n        \"a\": [\n            [\n                \"121990.8\",\n                \"0.441585\",\n                \"0.78821\"\n            ],\n            [\n                \"121996.1\",\n                \"0.016393\",\n                \"0\"\n            ],\n            [\n                \"122018.5\",\n                \"0\",\n                \"0\"\n            ]\n        ],\n        \"u\": 2258980,\n        \"seq\": 79683241099\n    },\n    \"cts\": 1752472188067\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "Depths",
+    "Response Parameters",
+    "Subscribe Example",
+    "Subscribe Success Response",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d1194fd4e67441209249a6edb1aa13de5cc09721b3b459ab5db54cadfdcaf37b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.orderbook",
+   "title": "Orderbook",
+   "sidebar_label": "Orderbook",
+   "source_file": "docs/v5/websocket/public/orderbook.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "orderbook.{depth}.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. `snapshot`,`delta`"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "map",
+       "Object"
+      ],
+      [
+       "> s",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> b",
+       "array",
+       "Bids. For `snapshot` stream. Sorted by price in descending order"
+      ],
+      [
+       ">> b[0]",
+       "string",
+       "Bid price"
+      ],
+      [
+       ">> b[1]",
+       "string",
+       "Bid size <ul><li>The delta data has size=0, which means that all quotations for this price have been filled or cancelled</li></ul>"
+      ],
+      [
+       "> a",
+       "array",
+       "Asks. For `snapshot` stream. Sorted by price in ascending order"
+      ],
+      [
+       ">> a[0]",
+       "string",
+       "Ask price"
+      ],
+      [
+       ">> a[1]",
+       "string",
+       "Ask size <ul><li>The delta data has size=0, which means that all quotations for this price have been filled or cancelled</li></ul>"
+      ],
+      [
+       "> u",
+       "integer",
+       "Update ID<ul><li>Occasionally, you'll receive \"u\"=1, which is a snapshot data due to the restart of the service. So please overwrite your local orderbook</li><li>For level 1 of linear, inverse Perps and Futures, the snapshot data will be pushed again when there is no change in 3 seconds, and the \"u\" will be the same as that in the previous message</li></ul>"
+      ],
+      [
+       "> seq",
+       "integer",
+       "Cross sequence <ul><li>You can use this field to compare different levels orderbook data, and for the smaller seq, then it means the data is generated earlier. </li></ul>"
+      ],
+      [
+       "cts",
+       "number",
+       "The timestamp from the matching engine when this orderbook data is produced. It can be correlated with `T` from [public trade channel](trade#)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"orderbook.50.BTCUSDT\",\n    \"type\": \"snapshot\",\n    \"ts\": 1672304484978,\n    \"data\": {\n        \"s\": \"BTCUSDT\",\n        \"b\": [\n            ...,\n            [\n                \"16493.50\",\n                \"0.006\"\n            ],\n            [\n                \"16493.00\",\n                \"0.100\"\n            ]\n        ],\n        \"a\": [\n            [\n                \"16611.00\",\n                \"0.029\"\n            ],\n            [\n                \"16612.00\",\n                \"0.213\"\n            ],\n            ...,\n        ],\n    \"u\": 18521288,\n    \"seq\": 7961638724\n    },\n    \"cts\": 1672304484976\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"orderbook.50.BTCUSDT\",\n    \"type\": \"delta\",\n    \"ts\": 1687940967466,\n    \"data\": {\n        \"s\": \"BTCUSDT\",\n        \"b\": [\n            [\n                \"30247.20\",\n                \"30.028\"\n            ],\n            [\n                \"30245.40\",\n                \"0.224\"\n            ],\n            [\n                \"30242.10\",\n                \"1.593\"\n            ],\n            [\n                \"30240.30\",\n                \"1.305\"\n            ],\n            [\n                \"30240.00\",\n                \"0\"\n            ]\n        ],\n        \"a\": [\n            [\n                \"30248.70\",\n                \"0\"\n            ],\n            [\n                \"30249.30\",\n                \"0.892\"\n            ],\n            [\n                \"30249.50\",\n                \"1.778\"\n            ],\n            [\n                \"30249.60\",\n                \"0\"\n            ],\n            [\n                \"30251.90\",\n                \"2.947\"\n            ],\n            [\n                \"30252.20\",\n                \"0.659\"\n            ],\n            [\n                \"30252.50\",\n                \"4.591\"\n            ]\n        ],\n        \"u\": 177400507,\n        \"seq\": 66544703342\n    },\n    \"cts\": 1687940967464\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "[Retail Price Improvement (RPI)](https://www.bybit.com/en/help-center/article/Retail-Price-Improvement-RPI-Order) orders will not be included in the messages."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Linear, inverse, spot level 1 data: if 3 seconds have elapsed without a change in the orderbook, a `snapshot` message will be pushed again, and the field `u` will be the \nsame as that in the previous message.\n- **Linear, inverse, spot level 1 data has `snapshot` message only**\n- **PreLaunch contracts**: there is no feed until `ContinuousTrading` stage"
+    },
+    {
+     "kind": "note",
+     "title": "reminder",
+     "text": "* Spot (all levels) & Futures (Level 1): the \"ts\" field appears **before** the \"type\" field in the JSON message, e.g., `{\"toptic\": \"orderbook.1.BTCUSDT\", \"ts\": \"1772694601512\", \"type\": \"snapshot\", ...}`\n* Futures (all other levels): the \"ts\" field appears **after** the \"type\" field in the JSON message, e.g., `{\"toptic\": \"orderbook.50.BTCUSDT\", \"type\": \"delta\", \"ts\": \"1772694601512\", ...}`"
+    }
+   ],
+   "section_headings": [
+    "Depths",
+    "Process snapshot/delta",
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "8f1e84531837badc26e15dfec82fbf1fe16a964abcf94c7d322d25c0d8930874",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.ticker",
+   "title": "Ticker",
+   "sidebar_label": "Ticker",
+   "source_file": "docs/v5/websocket/public/ticker.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/ticker",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "tickers.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. snapshot,delta"
+      ],
+      [
+       "cs",
+       "integer",
+       "Cross sequence"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> tickDirection",
+       "string",
+       "Tick direction"
+      ],
+      [
+       "> price24hPcnt",
+       "string",
+       "Percentage change of market price in the last 24 hours"
+      ],
+      [
+       "> lastPrice",
+       "string",
+       "Last price"
+      ],
+      [
+       "> prevPrice24h",
+       "string",
+       "Market price 24 hours ago"
+      ],
+      [
+       "> highPrice24h",
+       "string",
+       "The highest price in the last 24 hours"
+      ],
+      [
+       "> lowPrice24h",
+       "string",
+       "The lowest price in the last 24 hours"
+      ],
+      [
+       "> prevPrice1h",
+       "string",
+       "Market price an hour ago"
+      ],
+      [
+       "> markPrice",
+       "string",
+       "Mark price"
+      ],
+      [
+       "> indexPrice",
+       "string",
+       "Index price"
+      ],
+      [
+       "> openInterest",
+       "string",
+       "Open interest size (both sides)"
+      ],
+      [
+       "> openInterestValue",
+       "string",
+       "Open interest value (both sides)"
+      ],
+      [
+       "> singleOpenInterest",
+       "string",
+       "Open interest size (single side)"
+      ],
+      [
+       "> singleOpenInterestValue",
+       "string",
+       "Open interest value (single side)"
+      ],
+      [
+       "> turnover24h",
+       "string",
+       "Turnover for 24h"
+      ],
+      [
+       "> volume24h",
+       "string",
+       "Volume for 24h"
+      ],
+      [
+       "> nextFundingTime",
+       "string",
+       "Next funding timestamp (ms)"
+      ],
+      [
+       "> fundingRate",
+       "string",
+       "Funding rate"
+      ],
+      [
+       "> bid1Price",
+       "string",
+       "Best bid price"
+      ],
+      [
+       "> bid1Size",
+       "string",
+       "Best bid size"
+      ],
+      [
+       "> ask1Price",
+       "string",
+       "Best ask price"
+      ],
+      [
+       "> ask1Size",
+       "string",
+       "Best ask size"
+      ],
+      [
+       "> deliveryTime",
+       "datetime",
+       "Delivery date time (UTC+0), applicable to expired futures only"
+      ],
+      [
+       "> basisRate",
+       "string",
+       "Basis rate. Unique field for inverse futures & USDT/USDC futures"
+      ],
+      [
+       "> deliveryFeeRate",
+       "string",
+       "Delivery fee rate. Unique field for inverse futures & USDT/USDC futures"
+      ],
+      [
+       "> predictedDeliveryPrice",
+       "string",
+       "Predicated delivery price. Unique field for inverse futures & USDT/USDC futures"
+      ],
+      [
+       "> preOpenPrice",
+       "string",
+       "Estimated pre-market contract open price The value is meaningless when entering continuous trading phaseUSDC Futures and Inverse Futures do not have this field"
+      ],
+      [
+       "> preQty",
+       "string",
+       "Estimated pre-market contract open qty The value is meaningless when entering continuous trading phaseUSDC Futures and Inverse Futures do not have this field"
+      ],
+      [
+       "> curPreListingPhase",
+       "string",
+       "The current pre-market contract phase USDC Futures and Inverse Futures do not have this field"
+      ],
+      [
+       "> fundingIntervalHour",
+       "string",
+       "Funding interval hourThis value currently only supports whole hoursOnly for Perpetual,For Futures,this field will not return"
+      ],
+      [
+       "> fundingCap",
+       "string",
+       "Funding rate upper and lower limitsOnly for Perpetual,For Futures,this field will not return"
+      ],
+      [
+       "> basisRateYear",
+       "string",
+       "Annual basis rateOnly for Futures,For Perpetual,this field will not return"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. snapshot"
+      ],
+      [
+       "id",
+       "string",
+       "message ID"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> bidPrice",
+       "string",
+       "Best bid price"
+      ],
+      [
+       "> bidSize",
+       "string",
+       "Best bid size"
+      ],
+      [
+       "> bidIv",
+       "string",
+       "Best bid iv"
+      ],
+      [
+       "> askPrice",
+       "string",
+       "Best ask price"
+      ],
+      [
+       "> askSize",
+       "string",
+       "Best ask size"
+      ],
+      [
+       "> askIv",
+       "string",
+       "Best ask iv"
+      ],
+      [
+       "> lastPrice",
+       "string",
+       "Last price"
+      ],
+      [
+       "> highPrice24h",
+       "string",
+       "The highest price in the last 24 hours"
+      ],
+      [
+       "> lowPrice24h",
+       "string",
+       "The lowest price in the last 24 hours"
+      ],
+      [
+       "> markPrice",
+       "string",
+       "Mark price"
+      ],
+      [
+       "> indexPrice",
+       "string",
+       "Index price"
+      ],
+      [
+       "> markPriceIv",
+       "string",
+       "Mark price iv"
+      ],
+      [
+       "> underlyingPrice",
+       "string",
+       "Underlying price"
+      ],
+      [
+       "> openInterest",
+       "string",
+       "Open interest size"
+      ],
+      [
+       "> turnover24h",
+       "string",
+       "Turnover for 24h"
+      ],
+      [
+       "> volume24h",
+       "string",
+       "Volume for 24h"
+      ],
+      [
+       "> totalVolume",
+       "string",
+       "Total volume"
+      ],
+      [
+       "> totalTurnover",
+       "string",
+       "Total turnover"
+      ],
+      [
+       "> delta",
+       "string",
+       "Delta"
+      ],
+      [
+       "> gamma",
+       "string",
+       "Gamma"
+      ],
+      [
+       "> vega",
+       "string",
+       "Vega"
+      ],
+      [
+       "> theta",
+       "string",
+       "Theta"
+      ],
+      [
+       "> predictedDeliveryPrice",
+       "string",
+       "Predicated delivery price. It has value when 30 min before delivery"
+      ],
+      [
+       "> change24h",
+       "string",
+       "The change in the last 24 hous"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. snapshot"
+      ],
+      [
+       "cs",
+       "integer",
+       "Cross sequence"
+      ],
+      [
+       "data",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> lastPrice",
+       "string",
+       "Last price"
+      ],
+      [
+       "> highPrice24h",
+       "string",
+       "The highest price in the last 24 hours"
+      ],
+      [
+       "> lowPrice24h",
+       "string",
+       "The lowest price in the last 24 hours"
+      ],
+      [
+       "> prevPrice24h",
+       "string",
+       "Percentage change of market price relative to 24h"
+      ],
+      [
+       "> volume24h",
+       "string",
+       "Volume for 24h"
+      ],
+      [
+       "> turnover24h",
+       "string",
+       "Turnover for 24h"
+      ],
+      [
+       "> price24hPcnt",
+       "string",
+       "Percentage change of market price relative to 24h"
+      ],
+      [
+       "> usdIndexPrice",
+       "string",
+       "USD index price used to calculate USD value of the assets in Unified accountnon-collateral margin coin returns \"\""
+      ]
+     ],
+     "html": true
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "LinearPerpetual\n{\n  \"topic\": \"tickers.BTCUSDT\",\n  \"type\": \"snapshot\",\n  \"data\": {\n    \"symbol\": \"BTCUSDT\",\n    \"tickDirection\": \"MinusTick\",\n    \"price24hPcnt\": \"-0.158315\",\n    \"lastPrice\": \"66666.60\",\n    \"prevPrice24h\": \"79206.20\",\n    \"highPrice24h\": \"79266.30\",\n    \"lowPrice24h\": \"65076.90\",\n    \"prevPrice1h\": \"66666.60\",\n    \"markPrice\": \"66666.60\",\n    \"indexPrice\": \"115418.19\",\n    \"openInterest\": \"492373.72\",\n    \"openInterestValue\": \"32824881841.75\",\n    \"turnover24h\": \"4936790807.6521\",\n    \"volume24h\": \"73191.3870\",\n    \"fundingIntervalHour\": \"8\",\n    \"fundingCap\": \"0.005\",\n    \"nextFundingTime\": \"1760342400000\",\n    \"fundingRate\": \"-0.005\",\n    \"bid1Price\": \"66666.60\",\n    \"bid1Size\": \"23789.165\",\n    \"ask1Price\": \"66666.70\",\n    \"ask1Size\": \"23775.469\",\n    \"preOpenPrice\": \"\",\n    \"preQty\": \"\",\n    \"curPreListingPhase\": \"\"\n  },\n  \"cs\": 9532239429,\n  \"ts\": 1760325052630\n}\nLinearFutures\n{\n  \"topic\": \"tickers.BTC-26DEC25\",\n  \"type\": \"snapshot\",\n  \"data\": {\n    \"symbol\": \"BTC-26DEC25\",\n    \"tickDirection\": \"ZeroMinusTick\",\n    \"price24hPcnt\": \"0\",\n    \"lastPrice\": \"109401.50\",\n    \"prevPrice24h\": \"109401.50\",\n    \"highPrice24h\": \"109401.50\",\n    \"lowPrice24h\": \"109401.50\",\n    \"prevPrice1h\": \"109401.50\",\n    \"markPrice\": \"121144.63\",\n    \"indexPrice\": \"114132.51\",\n    \"openInterest\": \"6.622\",\n    \"openInterestValue\": \"802219.74\",\n    \"turnover24h\": \"0.0000\",\n    \"volume24h\": \"0.0000\",\n    \"deliveryTime\": \"2025-12-26T08:00:00Z\",\n    \"basisRate\": \"0.06129209\",\n    \"deliveryFeeRate\": \"0\",\n    \"predictedDeliveryPrice\": \"0.00\",\n    \"basis\": \"-4730.84\",\n    \"basisRateYear\": \"0.30655351\",\n    \"nextFundingTime\": \"\",\n    \"fundingRate\": \"\",\n    \"bid1Price\": \"111254.50\",\n    \"bid1Size\": \"0.176\",\n    \"ask1Price\": \"131001.00\",\n    \"ask1Size\": \"0.580\"\n  },\n  \"cs\": 31337927919,\n  \"ts\": 1760409119857\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"id\": \"tickers.BTC-6JAN23-17500-C-2480334983-1672917511074\",\n    \"topic\": \"tickers.BTC-6JAN23-17500-C\",\n    \"ts\": 1672917511074,\n    \"data\": {\n        \"symbol\": \"BTC-6JAN23-17500-C\",\n        \"bidPrice\": \"0\",\n        \"bidSize\": \"0\",\n        \"bidIv\": \"0\",\n        \"askPrice\": \"10\",\n        \"askSize\": \"5.1\",\n        \"askIv\": \"0.514\",\n        \"lastPrice\": \"10\",\n        \"highPrice24h\": \"25\",\n        \"lowPrice24h\": \"5\",\n        \"markPrice\": \"7.86976724\",\n        \"indexPrice\": \"16823.73\",\n        \"markPriceIv\": \"0.4896\",\n        \"underlyingPrice\": \"16815.1\",\n        \"openInterest\": \"49.85\",\n        \"turnover24h\": \"446802.8473\",\n        \"volume24h\": \"26.55\",\n        \"totalVolume\": \"86\",\n        \"totalTurnover\": \"1437431\",\n        \"delta\": \"0.047831\",\n        \"gamma\": \"0.00021453\",\n        \"vega\": \"0.81351067\",\n        \"theta\": \"-19.9115368\",\n        \"predictedDeliveryPrice\": \"0\",\n        \"change24h\": \"-0.33333334\"\n    },\n    \"type\": \"snapshot\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"tickers.BTCUSDT\",\n    \"ts\": 1673853746003,\n    \"type\": \"snapshot\",\n    \"cs\": 2588407389,\n    \"data\": {\n        \"symbol\": \"BTCUSDT\",\n        \"lastPrice\": \"21109.77\",\n        \"highPrice24h\": \"21426.99\",\n        \"lowPrice24h\": \"20575\",\n        \"prevPrice24h\": \"20704.93\",\n        \"volume24h\": \"6780.866843\",\n        \"turnover24h\": \"141946527.22907118\",\n        \"price24hPcnt\": \"0.0196\",\n        \"usdIndexPrice\": \"21120.2400136\"\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "note",
+     "title": "",
+     "text": "* This topic utilises the snapshot field and delta field. If a response param is not found in the message, then its value has not changed.\n* Spot & Option tickers message are `snapshot` **only**"
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "20c39645030ad8b86d49d6a4e3bad9c09910ed2e74d2cb26f7ae36250603fca5",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.public.trade",
+   "title": "Trade",
+   "sidebar_label": "Trade",
+   "source_file": "docs/v5/websocket/public/trade.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/public/trade",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "publicTrade.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "id",
+       "string",
+       "Message id. _Unique field for option_"
+      ],
+      [
+       "topic",
+       "string",
+       "Topic name"
+      ],
+      [
+       "type",
+       "string",
+       "Data type. `snapshot`"
+      ],
+      [
+       "ts",
+       "number",
+       "The timestamp (ms) that the system generates the data"
+      ],
+      [
+       "data",
+       "array",
+       "Object. Sorted by the time the trade was matched in ascending order"
+      ],
+      [
+       "> T",
+       "number",
+       "The timestamp (ms) that the order is filled"
+      ],
+      [
+       "> s",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> S",
+       "string",
+       "Side of taker. `Buy`,`Sell`"
+      ],
+      [
+       "> v",
+       "string",
+       "Trade size"
+      ],
+      [
+       "> p",
+       "string",
+       "Trade price"
+      ],
+      [
+       "> [L](../../enum#tickdirection)",
+       "string",
+       "Direction of price change. _Unique field for Perps & futures_"
+      ],
+      [
+       "> i",
+       "string",
+       "Trade ID"
+      ],
+      [
+       "> BT",
+       "boolean",
+       "Whether it is a block trade order or not"
+      ],
+      [
+       "> RPI",
+       "boolean",
+       "Whether it is a RPI trade or not"
+      ],
+      [
+       "> seq",
+       "integer",
+       "cross sequence"
+      ],
+      [
+       "> mP",
+       "string",
+       "Mark price, unique field for `option`"
+      ],
+      [
+       "> iP",
+       "string",
+       "Index price, unique field for `option`"
+      ],
+      [
+       "> mIv",
+       "string",
+       "Mark iv, unique field for `option`"
+      ],
+      [
+       "> iv",
+       "string",
+       "iv, unique field for `option`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"publicTrade.BTCUSDT\",\n    \"type\": \"snapshot\",\n    \"ts\": 1672304486868,\n    \"data\": [\n        {\n            \"T\": 1672304486865,\n            \"s\": \"BTCUSDT\",\n            \"S\": \"Buy\",\n            \"v\": \"0.001\",\n            \"p\": \"16578.50\",\n            \"L\": \"PlusTick\",\n            \"i\": \"20f43950-d8dd-5b31-9112-a178eb6023af\",\n            \"BT\": false,\n            \"seq\": 1783284617\n        }\n    ]\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "note",
+     "title": "",
+     "text": "- For Futures and Spot, a single message may have up to 1024 trades. As such, multiple messages may be sent for the same `seq`.\n- **PreLaunch contracts**: there is no feed until `ContinuousTrading` stage"
+    }
+   ],
+   "section_headings": [
+    "Response Parameters",
+    "Subscribe Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "1b1bc5a51a975311808c87f1f413090e95a2b3a64407e56b5369217a0d585ee1",
+   "role": "contract"
+  },
+  {
+   "id": "v5.websocket.trade.guideline",
+   "title": "Websocket Trade Guideline",
+   "sidebar_label": "Websocket Trade Guideline",
+   "source_file": "docs/v5/websocket/trade/guideline.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "order.create",
+    "order.amend",
+    "order.cancel"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "reqId",
+       "false",
+       "string",
+       "Optional field, used to match the response <ul><li>If not passed, this field will not be returned in response</li></ul>"
+      ],
+      [
+       "op",
+       "**true**",
+       "string",
+       "Op type. `auth`"
+      ],
+      [
+       "args",
+       "**true**",
+       "string",
+       "[\"api key\", expiry timestamp, \"signature\"]. Please click [here](/v5/ws/connect#authentication) to generate signature"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "reqId",
+       "false",
+       "string",
+       "Used to identify the uniqueness of the request, the response will return it when passed. The length cannot exceed 36 characters. <ul><li>If passed, it can't be duplicated, otherwise you will get \"20006\"</li></ul>"
+      ],
+      [
+       "header",
+       "**true**",
+       "object",
+       "Request headers"
+      ],
+      [
+       "> X-BAPI-TIMESTAMP",
+       "**true**",
+       "string",
+       "Current timestamp"
+      ],
+      [
+       "> X-BAPI-RECV-WINDOW",
+       "false",
+       "string",
+       "5000(ms) by default. Request will be rejected when not satisfy this rule: <i>Bybit_server_time - X-BAPI-RECV-WINDOW <= X-BAPI-TIMESTAMP < Bybit_server_time + 1000</i>"
+      ],
+      [
+       "> Referer",
+       "false",
+       "string",
+       "The referer identifier for API broker user"
+      ],
+      [
+       "op",
+       "**true**",
+       "string",
+       "Op type <ul><li>`order.create`: create an order</li> <li>`order.amend`: amend an order</li> <li>`order.cancel`: cancel an order</li></ul>"
+      ],
+      [
+       "args",
+       "**true**",
+       "array&ltobject&gt",
+       "Args array, support one item only for now <ul><li>`order.create`: refer to [create order request](../../order/create-order#request-parameters)</li><li>`order.amend`: refer to [amend order request](../../order/amend-order#request-parameters)</li><li>`order.cancel`: refer to [cancel order request](../../order/cancel-order#request-parameters)</li></ul>"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "reqId",
+       "false",
+       "string",
+       "Used to identify the uniqueness of the request, the response will return it when passed. The length cannot exceed 36 characters. <ul><li>If passed, it can't be duplicated, otherwise you will get \"20006\"</li></ul>"
+      ],
+      [
+       "header",
+       "**true**",
+       "object",
+       "Request headers"
+      ],
+      [
+       "> X-BAPI-TIMESTAMP",
+       "**true**",
+       "string",
+       "Current timestamp"
+      ],
+      [
+       "> X-BAPI-RECV-WINDOW",
+       "false",
+       "string",
+       "5000(ms) by default. Request will be rejected when not satisfy this rule: <i>Bybit_server_time - X-BAPI-RECV-WINDOW <= X-BAPI-TIMESTAMP < Bybit_server_time + 1000</i>"
+      ],
+      [
+       "> Referer",
+       "false",
+       "string",
+       "The referer identifier for API broker user"
+      ],
+      [
+       "op",
+       "**true**",
+       "string",
+       "Op type <ul><li>`order.create-batch`: batch create orders</li> <li>`order.amend-batch`: batch amend orders</li> <li>`order.cancel-batch`: batch cancel orders</li></ul>"
+      ],
+      [
+       "args",
+       "**true**",
+       "array&ltobject&gt",
+       "Args array <ul><li>`order.create-batch`: refer to [Batch Place Order request](../../order/batch-place#request-parameters)</li><li>`order.amend-batch`: refer to [Batch Amend Order request](../../order/batch-amend#request-parameters)</li><li>`order.cancel-batch`: refer to [Batch Cancel Order request](../../order/batch-cancel#request-parameters)</li></ul>"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "op",
+       "**true**",
+       "string",
+       "Op type. `ping`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "reqId",
+       "string",
+       "<ul><li>If it is passed on the request, then it is returned in the response</li><li>If it is not passed, then it is not returned in the response</li></ul>"
+      ],
+      [
+       "retCode",
+       "integer",
+       "<ul><li>`0`: auth success</li><li>`20001`: repeat auth</li><li>`10004`: invalid sign</li><li>`10001`: param error</li></ul>"
+      ],
+      [
+       "retMsg",
+       "string",
+       "<ul><li>`OK`</li><li>Error message</li></ul>"
+      ],
+      [
+       "op",
+       "string",
+       "Op type"
+      ],
+      [
+       "connId",
+       "string",
+       "Connection id, the unique id for the connection"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "reqId",
+       "string",
+       "<ul><li>If it is passed on the request, then it is returned in the response</li><li>If it is not passed, then it is not returned in the response</li></ul>"
+      ],
+      [
+       "retCode",
+       "integer",
+       "<ul><li>`0`: success</li><li>`10403`: exceed IP rate limit. 3000 requests per second per IP</li><li>`10404`: 1. op type is not found; 2. `category` is not correct/supported</li><li>`10429`: System level frequency protection</li><li>`20006`: reqId is duplicated</li><li>`10016`: 1. internal server error; 2. Service is restarting</li><li>`10019`: ws trade service is restarting, do not accept new request, but the request in the process is not affected. You can build new connection to be routed to normal service</li></ul>"
+      ],
+      [
+       "retMsg",
+       "string",
+       "<ul><li>`OK`</li><li>`\"\"`</li><li>Error message</li></ul>"
+      ],
+      [
+       "op",
+       "string",
+       "Op type"
+      ],
+      [
+       "data",
+       "object",
+       "Business data, keep the same as `result` on rest api response <ul><li>`order.create`: refer to [create order response](../../order/create-order#response-parameters)</li><li>`order.amend`: refer to [amend order response](../../order/amend-order#response-parameters)</li><li>`order.cancel`: refer to [cancel order response](../../order/cancel-order#response-parameters)</li></ul>"
+      ],
+      [
+       "retExtInfo",
+       "object",
+       "Always empty object"
+      ],
+      [
+       "header",
+       "object",
+       "Header info"
+      ],
+      [
+       "> TraceId",
+       "string",
+       "Trace ID, used to track the trip of request"
+      ],
+      [
+       "> Timenow",
+       "string",
+       "Current timestamp"
+      ],
+      [
+       "> X-Bapi-Limit",
+       "string",
+       "The total rate limit of the current account for this op type"
+      ],
+      [
+       "> X-Bapi-Limit-Status",
+       "string",
+       "The remaining rate limit of the current account for this op type"
+      ],
+      [
+       "> X-Bapi-Limit-Reset-Timestamp",
+       "string",
+       "The timestamp indicates when your request limit resets if you have exceeded your rate limit. Otherwise, this is just the current timestamp (it may not exactly match `timeNow`)"
+      ],
+      [
+       "connId",
+       "string",
+       "Connection id, the unique id for the connection"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "reqId",
+       "string",
+       "<ul><li>If it is passed on the request, then it is returned in the response</li><li>If it is not passed, then it is not returned in the response</li></ul>"
+      ],
+      [
+       "retCode",
+       "integer",
+       "<ul><li>`0`: success</li><li>`10403`: exceed IP rate limit. 3000 requests per second per IP</li><li>`10404`: 1. op type is not found; 2. `category` is not correct/supported</li><li>`10429`: System level frequency protection</li><li>`20006`: reqId is duplicated</li><li>`10016`: 1. internal server error; 2. Service is restarting</li><li>`10019`: ws trade service is restarting, do not accept new request, but the request in the process is not affected. You can build new connection to be routed to normal service</li></ul>"
+      ],
+      [
+       "retMsg",
+       "string",
+       "<ul><li>`OK`</li><li>`\"\"`</li><li>Error message</li></ul>"
+      ],
+      [
+       "op",
+       "string",
+       "Op type"
+      ],
+      [
+       "data",
+       "object",
+       "Business data, keep the same as `result` on rest api response <ul><li>`order.create-batch`: refer to [Batch Place Order response](../../order/batch-place#response-parameters)</li><li>`order.amend-batch`: refer to [Batch Amend Order response](../../order/batch-amend#response-parameters)</li><li>`order.cancel-batch`: refer to [Batch Cancel Order response](../../order/batch-cancel#response-parameters)</li></ul>"
+      ],
+      [
+       "retExtInfo",
+       "object"
+      ],
+      [
+       "> list",
+       "array&ltobject&gt"
+      ],
+      [
+       ">> code",
+       "number",
+       "Success/error code"
+      ],
+      [
+       ">> msg",
+       "string",
+       "Success/error message"
+      ],
+      [
+       "header",
+       "object",
+       "Header info"
+      ],
+      [
+       "> TraceId",
+       "string",
+       "Trace ID, used to track the trip of request"
+      ],
+      [
+       "> Timenow",
+       "string",
+       "Current timestamp"
+      ],
+      [
+       "> X-Bapi-Limit",
+       "string",
+       "The total rate limit of the current account for this op type"
+      ],
+      [
+       "> X-Bapi-Limit-Status",
+       "string",
+       "The remaining rate limit of the current account for this op type"
+      ],
+      [
+       "> X-Bapi-Limit-Reset-Timestamp",
+       "string",
+       "The timestamp indicates when your request limit resets if you have exceeded your rate limit. Otherwise, this is just the current timestamp (it may not exactly match `timeNow`)"
+      ],
+      [
+       "connId",
+       "string",
+       "Connection id, the unique id for the connection"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Result code"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Result message"
+      ],
+      [
+       "op",
+       "string",
+       "Op type `pong`"
+      ],
+      [
+       "data",
+       "array",
+       "One item in the array, current timestamp (string)"
+      ],
+      [
+       "connId",
+       "string",
+       "Connection id, the unique id for the connection"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"auth\",\n    \"args\": [\n        \"XXXXXX\",\n        1711010121452,\n        \"ec71040eff72b163a36153d770b69d6637bcb29348fbfbb16c269a76595ececf\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"op\": \"auth\",\n    \"connId\": \"cnt5leec0hvan15eukcg-2t\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"reqId\": \"test-005\",\n    \"header\": {\n        \"X-BAPI-TIMESTAMP\": \"1711001595207\",\n        \"X-BAPI-RECV-WINDOW\": \"8000\",\n        \"Referer\": \"bot-001\" // for api broker\n    },\n    \"op\": \"order.create\",\n    \"args\": [\n        {\n            \"symbol\": \"ETHUSDT\",\n            \"side\": \"Buy\",\n            \"orderType\": \"Limit\",\n            \"qty\": \"0.2\",\n            \"price\": \"2800\",\n            \"category\": \"linear\",\n            \"timeInForce\": \"PostOnly\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"reqId\": \"test-005\",\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"op\": \"order.create\",\n    \"data\": {\n        \"orderId\": \"a4c1718e-fe53-4659-a118-1f6ecce04ad9\",\n        \"orderLinkId\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"header\": {\n        \"X-Bapi-Limit\": \"10\",\n        \"X-Bapi-Limit-Status\": \"9\",\n        \"X-Bapi-Limit-Reset-Timestamp\": \"1711001595208\",\n        \"Traceid\": \"38b7977b430f9bd228f4b19724794dfd\",\n        \"Timenow\": \"1711001595209\"\n    },\n    \"connId\": \"cnt5leec0hvan15eukcg-2v\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "\n{\n    \"op\": \"order.create-batch\",\n    \"header\": {\n        \"X-BAPI-TIMESTAMP\": \"1740453381256\",\n        \"X-BAPI-RECV-WINDOW\": \"1000\"\n    },\n    \"args\": [\n        {\n            \"category\": \"linear\",\n            \"request\": [\n                {\n                    \"symbol\": \"SOLUSDT\",\n                    \"qty\": \"10\",\n                    \"price\": \"500\",\n                    \"orderType\": \"Limit\",\n                    \"timeInForce\": \"GTC\",\n                    \"orderLinkId\": \"-batch-000\",\n                    \"side\": \"Buy\"\n                },\n                {\n                    \"symbol\": \"SOLUSDT\",\n                    \"qty\": \"20\",\n                    \"price\": \"1000\",\n                    \"orderType\": \"Limit\",\n                    \"timeInForce\": \"GTC\",\n                    \"orderLinkId\": \"batch-001\",\n                    \"side\": \"Buy\"\n                },\n                {\n                    \"symbol\": \"SOLUSDT\",\n                    \"qty\": \"30\",\n                    \"price\": \"1500\",\n                    \"orderType\": \"Limit\",\n                    \"timeInForce\": \"GTC\",\n                    \"orderLinkId\": \"batch-002\",\n                    \"side\": \"Buy\"\n                }\n            ]\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"op\": \"order.create-batch\",\n    \"data\": {\n        \"list\": [\n            {\n                \"category\": \"linear\",\n                \"symbol\": \"SOLUSDT\",\n                \"orderId\": \"\",\n                \"orderLinkId\": \"batch-000\",\n                \"createAt\": \"\"\n            },\n            {\n                \"category\": \"linear\",\n                \"symbol\": \"SOLUSDT\",\n                \"orderId\": \"\",\n                \"orderLinkId\": \"batch-001\",\n                \"createAt\": \"\"\n            },\n            {\n                \"category\": \"linear\",\n                \"symbol\": \"SOLUSDT\",\n                \"orderId\": \"\",\n                \"orderLinkId\": \"batch-002\",\n                \"createAt\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": {\n        \"list\": [\n            {\n                \"code\": 10001,\n                \"msg\": \"position idx not match position mode\"\n            },\n            {\n                \"code\": 10001,\n                \"msg\": \"position idx not match position mode\"\n            },\n            {\n                \"code\": 10001,\n                \"msg\": \"position idx not match position mode\"\n            }\n        ]\n    },\n    \"header\": {\n        \"Timenow\": \"1740453408556\",\n        \"X-Bapi-Limit\": \"150\",\n        \"X-Bapi-Limit-Status\": \"147\",\n        \"X-Bapi-Limit-Reset-Timestamp\": \"1740453408555\",\n        \"Traceid\": \"0e32b551b3e17aae77651aadf6a5be80\"\n    },\n    \"connId\": \"cupviqn88smf24t2kpb0-536o\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"ping\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"op\": \"pong\",\n    \"data\": [\n        \"1711002002529\"\n    ],\n    \"connId\": \"cnt5leec0hvan15eukcg-2v\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Turkey users registered from \"www.bybit.tr\", please use `wss://stream.bybit.tr/v5/trade`\n* Kazakhstan users registered from \"www.bybit.kz\", please use `wss://stream.bybit.kz/v5/trade`"
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "The ack of create/amend/cancel order request indicates that the request is successfully accepted. Please use websocket order stream to confirm the order status"
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* A maximum of 20 orders (option), 20 orders (inverse), 20 orders (linear), 10 orders (spot) can be placed per request. The returned data list is divided into two lists. The first list indicates whether or not the order creation was successful and the second list details the created order information. The structure of the two lists are completely consistent.\n- **Option rate limt** instruction: its rate limit is count based on the actual number of request sent, e.g., by default, option trading rate limit is 10 reqs per sec, so you can send up to 20 * 10 = 200 orders in one second. \n- **Perpetual, Futures, Spot rate limit instruction**, please check [here](../../rate-limit#api-rate-limit-rules-for-vips)\n* The account rate limit is shared between websocket and http batch orders\n* The acknowledgement of batch create/amend/cancel order requests indicates that the request was sucessfully accepted. The request is asynchronous so please use the websocket to confirm the order status."
+    }
+   ],
+   "section_headings": [
+    "URL",
+    "Scope",
+    "Authentication",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example",
+    "Create/Amend/Cancel Order",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example",
+    "Batch Create/Amend/Cancel Order",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example",
+    "Ping",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "84e3803a7d7ebe11f060796790a4565f2e12b656bb5f9a322a85e4b14e399bc6",
+   "role": "reference"
+  },
+  {
+   "id": "v5.websocket.wss-authentication",
+   "title": "Connect",
+   "sidebar_label": "Connect",
+   "source_file": "docs/v5/websocket/wss-authentication.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/websocket/wss-authentication",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Market",
+      "WebSocket URL"
+     ],
+     "rows": [
+      [
+       "Spot",
+       "<code>wss://stream.bybit.com/v5/public/spot</code>"
+      ],
+      [
+       "USDT/USDC perpetual & USDT Futures",
+       "<code>wss://stream.bybit.com/v5/public/linear</code>"
+      ],
+      [
+       "Inverse contract",
+       "<code>wss://stream.bybit.com/v5/public/inverse</code>"
+      ],
+      [
+       "RFQ",
+       "<code>wss://stream.bybit.com/v5/public/rfq</code>"
+      ],
+      [
+       "USDT/USDC Options",
+       "<code>wss://stream.bybit.com/v5/public/option</code>"
+      ],
+      [
+       "Event Trading",
+       "<code>wss://stream.bybit.com/v5/public/event</code>"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Connection",
+      "WebSocket URL"
+     ],
+     "rows": [
+      [
+       "[Private stream](../websocket/private/order#)",
+       "<code>wss://stream.bybit.com/v5/private</code>"
+      ],
+      [
+       "[Order Entry](../websocket/trade/guideline#)",
+       "<code>wss://stream.bybit.com/v5/trade</code>"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Market",
+      "WebSocket URL"
+     ],
+     "rows": [
+      [
+       "Spot",
+       "<code>wss://stream-testnet.bybit.com/v5/public/spot</code>"
+      ],
+      [
+       "USDT/USDC perpetual & USDT Futures",
+       "<code>wss://stream-testnet.bybit.com/v5/public/linear</code>"
+      ],
+      [
+       "Inverse contract",
+       "<code>wss://stream-testnet.bybit.com/v5/public/inverse</code>"
+      ],
+      [
+       "RFQ",
+       "<code>wss://stream-testnet.bybit.com/v5/public/rfq</code>"
+      ],
+      [
+       "USDT/USDC Options",
+       "<code>wss://stream-testnet.bybit.com/v5/public/option</code>"
+      ],
+      [
+       "Event Trading",
+       "<code>wss://stream-testnet.bybit.com/v5/public/event</code>"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Connection",
+      "WebSocket URL"
+     ],
+     "rows": [
+      [
+       "[Private stream](../websocket/private/order#)",
+       "<code>wss://stream-testnet.bybit.com/v5/private</code>"
+      ],
+      [
+       "[Order Entry](../websocket/trade/guideline#)",
+       "<code>wss://stream-testnet.bybit.com/v5/trade</code>"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Registration site",
+      "Mainnet hostname"
+     ],
+     "rows": [
+      [
+       "www.bybit.tr",
+       "<code>stream.bybit.tr</code>"
+      ],
+      [
+       "www.bybit.id",
+       "<code>stream.bybit.id</code>"
+      ],
+      [
+       "www.bybit.kz",
+       "<code>stream.bybit.kz</code>"
+      ],
+      [
+       "www.bybitgeorgia.ge",
+       "<code>stream.bybitgeorgia.ge</code>"
+      ],
+      [
+       "www.manepa.jp",
+       "<code>stream.manepa.jp</code>"
+      ],
+      [
+       "www.spark-fintech.com",
+       "<code>stream.spark-fintech.com</code>"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"req_id\": \"10001\", // optional\n    \"op\": \"auth\",\n    \"args\": [\n        \"api_key\",\n        1662350400000, // expires; is greater than your current timestamp\n        \"signature\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"\",\n    \"op\": \"auth\",\n    \"conn_id\": \"cejreaspqfh3sjdnldmg-p\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"pong\",\n    \"conn_id\": \"0970e817-426e-429a-a679-ff7f55e0b16a\",\n    \"op\": \"ping\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"pong\",\n    \"conn_id\": \"465772b1-7630-4fdc-a492-e003e6f0f260\",\n    \"req_id\": \"\",\n    \"op\": \"ping\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"args\": [\n        \"1672916271846\"\n    ],\n    \"op\": \"pong\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"req_id\": \"test\",\n    \"op\": \"pong\",\n    \"args\": [\n        \"1675418560633\"\n    ],\n    \"conn_id\": \"cfcb4ocsvfriu23r3er0-1b\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "// Subscribing level 1 orderbook\n{\n    \"req_id\": \"test\", // optional\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"orderbook.1.BTCUSDT\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"req_id\": \"test\", // optional\n    \"op\": \"subscribe\",\n    \"args\": [\n        \"orderbook.1.BTCUSDT\",\n        \"publicTrade.BTCUSDT\",\n        \"orderbook.1.ETHUSDT\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"unsubscribe\",\n    \"args\": [\n        \"publicTrade.ETHUSD\"\n    ],\n    \"req_id\": \"customised_id\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"\",\n    \"op\": \"subscribe\",\n    \"conn_id\": \"cejreassvfrsfvb9v1a0-2m\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"subscribe\",\n    \"conn_id\": \"2324d924-aa4d-45b0-a858-7b8be29ab52b\",\n    \"req_id\": \"10001\",\n    \"op\": \"subscribe\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"\",\n    \"conn_id\": \"3cd84cb1-4d06-4a05-930a-2efe5fc70f0f\",\n    \"req_id\": \"\",\n    \"op\": \"subscribe\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"conn_id\": \"aa01fbfffe80af37-00000001-000b37b9-7147f432704fd28c-00e1c172\",\n    \"data\": {\n    \"failTopics\": [],\n    \"successTopics\": [\n        \"orderbook.100.BTC-6JAN23-18000-C\"\n    ]\n},\n    \"type\": \"COMMAND_RESP\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "Customise Private Connection Alive Time",
+     "text": "For private stream and order entry, you can customise alive duration by adding a param `max_active_time`, the lowest value is `30s` (30 seconds), the highest value is `600s` (10 minutes). You can also pass `1m`, `2m` etc when you try to configure by minute level. e.g., wss://stream-testnet.bybit.com/v5/private?max_active_time=1m.\n\nIn general, if there is no \"ping-pong\" and no stream data sent from server end, the connection will be cut off after 10 minutes. When you have a particular need, you can configure connection alive time by `max_active_time`.\n\nSince ticker scans every 30s, so it is not fully exact, i.e., if you configure 45s, and your last update or ping-pong is occurred on `2023-08-15 17:27:23`, your disconnection time maybe happened on `2023-08-15 17:28:15`"
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Public topics do not require authentication. The following section applies to private topics only."
+    },
+    {
+     "kind": "note",
+     "title": "",
+     "text": "Example signature algorithms can be found here."
+    },
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "Due to network complexity, your may get disconnected at any time. Please follow the instructions below to ensure that you receive WebSocket messages on time:\n1. Keep connection alive by [sending the heartbeat packet](connect#how-to-send-the-heartbeat-packet)\n2. Reconnect as soon as possible if disconnected"
+    },
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "To avoid network or program issues, we recommend that you send the ping heartbeat packet every 20 seconds to maintain the WebSocket connection."
+    }
+   ],
+   "section_headings": [
+    "WebSocket endpoints",
+    "Authentication",
+    "IP Limits",
+    "Public channel",
+    "Args limits",
+    "How to Send the Heartbeat Packet",
+    "How to Subscribe to Topics",
+    "Understanding WebSocket Filters",
+    "Understanding WebSocket Filters: Unsubscription",
+    "Understanding the Subscription Response"
+   ],
+   "gaps": [],
+   "sha256": "c809a65ad796b03959c63396b6ed61dd276a55562600266dec4b5cc002ed75a3",
+   "role": "reference"
+  }
+ ]
+}

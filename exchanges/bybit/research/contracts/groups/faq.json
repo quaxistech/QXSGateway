@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "faq",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "faq",
+   "title": "Frequently Asked Questions",
+   "sidebar_label": "",
+   "source_file": "docs/faq.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/faq",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "/v5/asset/transfer/query-account-coins-balance?accountType=FUND\n{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"memberId\": \"247200692\",\n        \"accountType\": \"FUND\",\n        \"balance\": [\n            {\n                \"coin\": \"BTC\",\n                \"transferBalance\": \"0.06\",\n                \"walletBalance\": \"0.06\",\n                \"bonus\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1735189176388\n}"
+    },
+    {
+     "language": "json",
+     "body": "//Example 1: Query the withdrawal balance or transferable balance of a specific coin in a specific wallet of the current account.\nGET /v5/asset/transfer/query-account-coin-balance?accountType=XXX&coin=XXX&withTransferSafeAmount=1\nsee field `transferSafeAmount`\n\n//Example 2: Query the transferable balance of a specific coin to subaccounts or other wallets within the account.\nGET /v5/asset/transfer/query-account-coin-balance?accountType=XXX&coin=XXX&withTransferSafeAmount=1\nsee field `transferBalance`\n\n//Example 3: Use the master account to query the transferable balance of a specific coin in a specific wallet of a subaccount.\nGET /v5/asset/transfer/query-account-coin-balance?memberId=XXX&accountType=XXX&coin=XXX&withTransferSafeAmount=1\n-> transfer to other subaccounts or other wallets within the accounts: see field `transferBalance`\n-> transfer to master account: see field `transferSafeAmount`\n\n//Example 4: When transferring out of an institutional loan risk unit, the transferable balance under the LTV safety line (transfers within the account to funding wallets).\nGET /v5/asset/transfer/query-account-coin-balance?withLtvTransferSafeAmount=1&accountType=UNIFIED&toAccountType=FUND&coin=XXX\nsee field `ltvTransferSafeAmount`\n\n//Example 5: When transferring out of an institutional loan risk unit, the transferable balance under the LTV safety line (transfers to non-institutional loan accounts).\nGET /v5/asset/transfer/query-account-coin-balance?withLtvTransferSafeAmount=1&toMemberId=XXX&accountType=UNIFIED&toAccountType=FUND&coin=XXX&\nsee field `ltvTransferSafeAmount`"
+    },
+    {
+     "language": "json",
+     "body": "//Example 1: Query the balance of all coins in the funding wallet of the current account (after January 9, 2025, querying all coins will no longer be supported, and the coin parameter must be provided).\nGET /v5/asset/transfer/query-account-coins-balance?accountType=FUND\n\n//Example 2: Query the balance of specific coins in the unified wallet of the current account (after January 9, 2025, up to 10 coins can be queried).\nGET /v5/asset/transfer/query-account-coins-balance?accountType=UNIFIED&coin=USDT,ETH,BTC,USDC\n\n//Example 3: Query the balance of specific coins in the unified wallet of a specified subaccount.\nGET /v5/asset/transfer/query-account-coins-balance?memberId=XXX&accountType=UNIFIED&coin=USDT,ETH,BTC,USDC"
+    },
+    {
+     "language": "json",
+     "body": "GET /v5/asset/withdraw/withdrawable-amount?coin=XXX\n-> If it equals 0, it indicates that all deposit risks have been released.\n-> If it is not 0, it indicates that some assets, equivalent to the displayed USD value, still have unresolved risks."
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [],
+   "section_headings": [
+    "Where are Bybit's servers located?",
+    "What should I be using – WebSocket or REST API?",
+    "`reduceOnly` and `closeOnTrigger` – what's the difference?",
+    "Why I get 10003 API key is invalid?",
+    "Why aren't all my orders showing on the website?",
+    "Can I exchange assets with the API?",
+    "Can I crypto loan with the API?",
+    "How do I get funds for testnet?",
+    "Why are my Closed PNL prices inaccurate?",
+    "How can I ensure I am using up-to-date data?",
+    "What is the difference between turnover and volume?",
+    "Why is the price returned in the place market order response wrong?",
+    "How can I process WebSocket `snapshot` and `delta` messages?",
+    "Why is my balance sufficient but withdrawal or transfer requests report insufficient balance?",
+    "Why can I not buy tokens/open positions/close positions/etc. on Testnet? Why do I encounter `buy/sell: [1900000000000,44543000000] invalid` (or similar) errors? Why are my market orders failing?",
+    "How can extend my API key without having to create a new one?"
+   ],
+   "gaps": [],
+   "sha256": "36d9d09eda05f325dc47fd2baef425b9a9f1a44143b39bbe0f19eab30f283db3",
+   "role": "reference"
+  }
+ ]
+}

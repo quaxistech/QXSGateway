@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/dmm-listing",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.dmm-listing.dmm-listing-spot",
+   "title": "dmm-listing-spot",
+   "sidebar_label": "",
+   "source_file": "docs/v5/dmm-listing/dmm-listing-spot.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/dmm-listing/dmm-listing-spot",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [],
+   "gaps": [],
+   "sha256": "5d7400aabd9c6201f37db8f001338abab9d333af9d2393a1bdda7c4a0ef1a090",
+   "role": "contract"
+  }
+ ]
+}

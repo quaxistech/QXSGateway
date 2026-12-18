@@ -1,0 +1,1882 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "fix-api",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "fix-api.amend-order",
+   "title": "Amend Order",
+   "sidebar_label": "Amend Order",
+   "source_file": "docs/fix-api/amend-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/fix-api/amend-order",
+   "kind": "fix",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [
+    {
+     "name": "AtomicReplaceRequest",
+     "msg_type": "XAR"
+    }
+   ],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Required",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30010",
+       "Category",
+       "**Y**",
+       "String",
+       "Product type. Currently `spot` only"
+      ],
+      [
+       "55",
+       "Symbol",
+       "**Y**",
+       "String",
+       "Symbol name, e.g. `BTCUSDT` (uppercase)"
+      ],
+      [
+       "37",
+       "OrderID",
+       "N",
+       "String",
+       "Server-assigned order ID. At least one of `OrderID` or `ClOrdID` required"
+      ],
+      [
+       "11",
+       "ClOrdID",
+       "N",
+       "String",
+       "Client order ID. At least one of `OrderID` or `ClOrdID` required"
+      ],
+      [
+       "38",
+       "OrderQty",
+       "N",
+       "Qty",
+       "New order quantity"
+      ],
+      [
+       "44",
+       "Price",
+       "N",
+       "Price",
+       "New order price"
+      ],
+      [
+       "99",
+       "StopPx",
+       "N",
+       "Price",
+       "New trigger price for conditional orders"
+      ],
+      [
+       "30026",
+       "TakeProfitPrice",
+       "N",
+       "Price",
+       "New take profit trigger price. Pass `0` to clear an existing take profit."
+      ],
+      [
+       "30027",
+       "StopLossPrice",
+       "N",
+       "Price",
+       "New stop loss trigger price. Pass `0` to clear an existing stop loss."
+      ],
+      [
+       "30030",
+       "TpLimitPrice",
+       "N",
+       "Price",
+       "New TP limit price"
+      ],
+      [
+       "30031",
+       "SlLimitPrice",
+       "N",
+       "Price",
+       "New SL limit price"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Required",
+      "Description"
+     ],
+     "rows": [
+      [
+       "37",
+       "OrderID",
+       "N",
+       "Server-assigned order ID. **Absent when the amend is rejected**"
+      ],
+      [
+       "11",
+       "ClOrdID",
+       "N",
+       "Original order's ClOrdID (`orderLinkId`). **Absent when the amend is rejected** — correlate rejects to requests by send order"
+      ],
+      [
+       "150",
+       "ExecType",
+       "N",
+       "On acceptance: `E` (PendingReplace). **Absent on rejection** — an XAA lacking `150/39` but carrying `103/58` indicates a reject"
+      ],
+      [
+       "39",
+       "OrdStatus",
+       "N",
+       "On acceptance: `E` (PendingReplace). **Absent on rejection**"
+      ],
+      [
+       "103",
+       "OrdRejReason",
+       "N",
+       "Bybit internal error code (e.g. `10001`). Present only when the amend is rejected"
+      ],
+      [
+       "58",
+       "Text",
+       "N",
+       "Human-readable reject reason. Present only when the amend is rejected"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=239|35=XAR|34=3|49=FIX_CLIENT|52=20260824-10:37:21.002|56=BYBIT_FIX_SERVER|\n30002=1787567841002|30001=5000|\n30010=spot|55=BTCUSDT|30006=50fe3e28-f97c-487d-8f5d-8651acde7bc1|\n37=2288679064669883136|11=e05649fe-e1a5-482a-821e-68cc25ed8254|38=0.002|10=140|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=264|35=XAA|34=2|49=BYBIT_FIX_SERVER|52=20260824-10:37:21.258|56=FIX_CLIENT|\n30005=6bf19e217c37870d49032dbf7cda90dc|30006=50fe3e28-f97c-487d-8f5d-8651acde7bc1|30007=10|30008=9|30009=1787567841257|\n11=e05649fe-e1a5-482a-821e-68cc25ed8254|37=2288679064669883136|150=E|39=E|10=140|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=360|35=8|34=3|49=BYBIT_FIX_SERVER|52=20260824-10:37:21.263|56=FIX_CLIENT|\n11=e05649fe-e1a5-482a-821e-68cc25ed8254|37=2288679064669883136|150=5|39=0|\n30010=spot|55=BTCUSDT|54=1|40=2|38=0.002000|44=50000.0|59=1|30013=UNKNOWN|30014=N|\n151=0.002|30041=100.0000000|14=0|30038=0.0000000|\n60=20260824-10:37:21.258|30039=20260824-10:36:45.309|\n30018=None|30019=N|30046=77307.8|10=213|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=239|35=XAA|34=2|49=BYBIT_FIX_SERVER|52=20260820-03:47:07.284|56=FIX_CLIENT|\n30005=43a6c52966d9c0f137d9fedf7e8c12a0|30007=10|30008=9|30009=1787197627283|\n58=The order remains unchanged as the parameters entered match the existing ones.|103=10001|10=085|"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "important",
+     "text": "- Bybit uses `AtomicReplaceRequest (XAR)` for order amendment. The standard FIX `OrderCancelReplaceRequest (G)` is **not** supported.\n- Provide either `OrderID (37)` or `ClOrdID (11)` to identify the order. If both are provided and they conflict, `OrderID` takes precedence.\n- Only include fields that need to change. Omitted fields retain their current values.\n- Only **unfilled** or **partially filled** orders can be amended.\n- **Queue priority:** Amending the price to one closer to the best bid/offer improves queue position. Increasing `OrderQty` causes the order to lose its current queue position. Decreasing `OrderQty` does not affect queue position."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "`OrderAmendAck` is an **acceptance confirmation** (`ExecType=E` PendingReplace) carrying only minimal state fields — the server does not return full order details (qty, price, etc.) in this ack. The terminal amended state is delivered via a subsequent `ExecutionReport (35=8)` push (in `ResponseMode=1`), or can be queried via REST."
+    }
+   ],
+   "section_headings": [
+    "Message Type",
+    "Request Fields",
+    "Response",
+    "Request Example",
+    "PendingReplace Ack (ExecType=E)",
+    "Amended Order State Push (ExecType=5)",
+    "Response Example (Rejected)"
+   ],
+   "gaps": [],
+   "sha256": "b9bbcb19fd233fcd33e392e0f0eb7166132b255d520d4d71313fdfae6231acf6",
+   "role": "contract"
+  },
+  {
+   "id": "fix-api.cancel-order",
+   "title": "Cancel Order",
+   "sidebar_label": "Cancel Order",
+   "source_file": "docs/fix-api/cancel-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/fix-api/cancel-order",
+   "kind": "fix",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [
+    {
+     "name": "OrderCancelRequest",
+     "msg_type": "F"
+    }
+   ],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Required",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30010",
+       "Category",
+       "**Y**",
+       "String",
+       "Product type. Currently `spot` only"
+      ],
+      [
+       "55",
+       "Symbol",
+       "**Y**",
+       "String",
+       "Symbol name, e.g. `BTCUSDT` (uppercase)"
+      ],
+      [
+       "37",
+       "OrderID",
+       "N",
+       "String",
+       "Server-assigned order ID. At least one of `OrderID` or `ClOrdID` required"
+      ],
+      [
+       "11",
+       "ClOrdID",
+       "N",
+       "String",
+       "Client order ID. At least one of `OrderID` or `ClOrdID` required"
+      ],
+      [
+       "30024",
+       "OrderFilter",
+       "N",
+       "String",
+       "Spot only. `Order` (default); `tpslOrder`; `StopOrder`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Required",
+      "Description"
+     ],
+     "rows": [
+      [
+       "37",
+       "OrderID",
+       "N",
+       "Server-assigned order ID. **Absent when the cancel is rejected**"
+      ],
+      [
+       "11",
+       "ClOrdID",
+       "N",
+       "Echoes the request's `ClOrdID` if provided; otherwise echoes the **original order's** `orderLinkId`. **Absent when the cancel is rejected** — correlate rejects to requests by send order"
+      ],
+      [
+       "150",
+       "ExecType",
+       "N",
+       "On acceptance: `6` (PendingCancel). **Absent on rejection** — an XCA lacking `150/39` but carrying `103/58` indicates a reject"
+      ],
+      [
+       "39",
+       "OrdStatus",
+       "N",
+       "On acceptance: `6` (PendingCancel). **Absent on rejection**"
+      ],
+      [
+       "103",
+       "OrdRejReason",
+       "N",
+       "Bybit internal error code (e.g. `170213`). Present only when the cancel is rejected"
+      ],
+      [
+       "58",
+       "Text",
+       "N",
+       "Human-readable reject reason. Present only when the cancel is rejected"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=105|35=F|49=FIX_CLIENT|56=BYBIT_FIX_SERVER|34=4|52=20240101-08:02:00.000|\n30002=1704096120000|30001=5000|\n30010=spot|55=BTCUSDT|37=1234567890123456|10=xxx|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=265|35=XCA|34=2|49=BYBIT_FIX_SERVER|52=20260824-10:13:20.321|56=FIX_CLIENT|\n30005=56fc3d7313c3739e7ca1f36ddda54c65|30006=f15d0d96-a643-4b13-9186-1a9f3138752a|30007=20|30008=19|30009=1787566400320|\n11=b52e9783-1a34-4264-aae3-bd5e6ca3f522|37=2288666911934089984|150=6|39=6|10=108|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=184|35=XCA|34=2|49=BYBIT_FIX_SERVER|52=20260820-06:28:36.328|56=FIX_CLIENT|\n30005=2119c192fd5916fa6d5f065567a73293|30007=20|30008=19|30009=1787207316327|\n58=Order does not exist.|103=170213|10=121|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=402|35=8|34=3|49=BYBIT_FIX_SERVER|52=20260824-10:13:20.325|56=FIX_CLIENT|\n11=b52e9783-1a34-4264-aae3-bd5e6ca3f522|37=2288666911934089984|150=4|39=4|\n30010=spot|55=BTCUSDT|54=1|40=2|38=0.001000|44=50000.0|59=1|30013=UNKNOWN|30014=N|\n151=0.001|30041=50.0000000|14=0|30038=0.0000000|\n60=20260824-10:13:20.320|30039=20260824-10:12:36.590|\n103=EC_PerCancelRequest|30040=CancelByUser|\n30018=None|30019=N|30046=77297.5|10=146|"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "important",
+     "text": "- Provide either `OrderID (37)` or `ClOrdID (11)` to identify the order. If both are provided and they conflict, `OrderID` takes precedence.\n- Only **unfilled** or **partially filled** orders can be cancelled.\n- For Spot, use `OrderFilter (30024)` to distinguish between normal orders, TP/SL orders, and conditional orders.\n- The final `OrdStatus` reflects the fill state at the time of cancellation: `4` (Canceled) if the order had no fills; `F` (PartiallyFilledCanceled) if it had partial fills."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "`OrderCancelAck` is an **acceptance confirmation** (`ExecType=6` PendingCancel) carrying only minimal state fields. The terminal cancel state (`ExecType=4` Canceled or `F` PartiallyFilledCanceled) is delivered via a subsequent `ExecutionReport (35=8)` push with full order fields and `30040 CancelType`. That push is only emitted in `ResponseMode=1` (Everything)."
+    }
+   ],
+   "section_headings": [
+    "Message Type",
+    "Request Fields",
+    "Response",
+    "Request Example",
+    "PendingCancel Ack (ExecType=6)",
+    "Failed Response Example ACK (Rejected)",
+    "Canceled Terminal Push Example (ExecType=4)"
+   ],
+   "gaps": [],
+   "sha256": "974f62c506bb9404ac5c1e0cc26b719d16f356e2e809a98cb52186354723aaf4",
+   "role": "contract"
+  },
+  {
+   "id": "fix-api.create-order",
+   "title": "Place Order",
+   "sidebar_label": "Place Order",
+   "source_file": "docs/fix-api/create-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/fix-api/create-order",
+   "kind": "fix",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [
+    {
+     "name": "NewOrderSingle",
+     "msg_type": "D"
+    }
+   ],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Required",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30010",
+       "Category",
+       "**Y**",
+       "String",
+       "Product type. Currently `spot` only"
+      ],
+      [
+       "55",
+       "Symbol",
+       "**Y**",
+       "String",
+       "Symbol name, e.g. `BTCUSDT` (uppercase)"
+      ],
+      [
+       "54",
+       "Side",
+       "**Y**",
+       "Char",
+       "`1` = Buy; `2` = Sell"
+      ],
+      [
+       "40",
+       "OrdType",
+       "**Y**",
+       "Char",
+       "`1` = Market; `2` = Limit"
+      ],
+      [
+       "38",
+       "OrderQty",
+       "**Y**",
+       "Qty",
+       "Order quantity. For market orders, the unit is specified by `MarketUnit`."
+      ],
+      [
+       "44",
+       "Price",
+       "N",
+       "Price",
+       "Order price. Required for Limit orders"
+      ],
+      [
+       "11",
+       "ClOrdID",
+       "N",
+       "String",
+       "Client order ID (`orderLinkId`). Max 36 characters. Scoped to account (UID), not session — a ClOrdID held by an active order cannot be reused. ClOrdIDs of terminated orders are eligible for reuse after 360 days."
+      ],
+      [
+       "59",
+       "TimeInForce",
+       "N",
+       "Char",
+       "`1`=GTC; `3`=IOC; `4`=FOK; `P`=PostOnly; `R`=RPI. Defaults to GTC for limit orders. Market orders are always IOC regardless of this field."
+      ],
+      [
+       "30013",
+       "MarketUnit",
+       "N",
+       "String",
+       "Unit for `OrderQty` in market orders: `baseCoin` (default for sell) or `quoteCoin` (default for buy)"
+      ],
+      [
+       "30014",
+       "IsLeverage",
+       "N",
+       "Boolean",
+       "`Y` = margin trading; `N` = spot (default)"
+      ],
+      [
+       "30018",
+       "SmpType",
+       "N",
+       "String",
+       "Self-Match Prevention: `None`, `CancelTaker`, `CancelMaker`, `CancelBoth`"
+      ],
+      [
+       "30019",
+       "RpiTakerAccess",
+       "N",
+       "Boolean",
+       "Whether this order may match against RPI quotes. If `Y`, `OrdType` must be `1` (Market)."
+      ],
+      [
+       "30022",
+       "SlippageToleranceType",
+       "N",
+       "String",
+       "Slippage unit for market orders: `TickSize` or `Percent`"
+      ],
+      [
+       "30034",
+       "SlippageTolerance",
+       "N",
+       "String",
+       "Max slippage value, used with `SlippageToleranceType`"
+      ],
+      [
+       "30024",
+       "OrderFilter",
+       "N",
+       "String",
+       "`Order` (default); `tpslOrder`; `StopOrder`"
+      ],
+      [
+       "99",
+       "StopPx",
+       "N",
+       "Price",
+       "Trigger price for conditional orders. The trigger direction (above or below the current price) is determined automatically by the system based on the order side and `StopPx` relative to the market."
+      ],
+      [
+       "30026",
+       "TakeProfitPrice",
+       "N",
+       "Price",
+       "Take profit trigger price"
+      ],
+      [
+       "30027",
+       "StopLossPrice",
+       "N",
+       "Price",
+       "Stop loss trigger price"
+      ],
+      [
+       "30028",
+       "TpOrderType",
+       "N",
+       "String",
+       "TP order type when triggered: `Market` or `Limit`"
+      ],
+      [
+       "30029",
+       "SlOrderType",
+       "N",
+       "String",
+       "SL order type when triggered: `Market` or `Limit`"
+      ],
+      [
+       "30030",
+       "TpLimitPrice",
+       "N",
+       "Price",
+       "TP limit price (required when `TpOrderType=Limit`)"
+      ],
+      [
+       "30031",
+       "SlLimitPrice",
+       "N",
+       "Price",
+       "SL limit price (required when `SlOrderType=Limit`)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "ExecType",
+      "OrdStatus",
+      "Meaning"
+     ],
+     "rows": [
+      [
+       "`A` (PendingNew)",
+       "`A` (PendingNew)",
+       "Order acceptance transitional state, returned immediately after `NewOrderSingle`; followed by `0` (New) or `8` (Rejected) as the terminal state"
+      ],
+      [
+       "`0` (New)",
+       "`0` (New)",
+       "Order accepted and resting on the book"
+      ],
+      [
+       "`F` (Trade)",
+       "`1` / `2`",
+       "Order immediately filled (partial or full)"
+      ],
+      [
+       "`8` (Rejected)",
+       "`8` (Rejected)",
+       "Order rejected; see `OrdRejReason (103)` and `Text (58)`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Description"
+     ],
+     "rows": [
+      [
+       "37",
+       "OrderID",
+       "Server-assigned order ID. Absent when rejected"
+      ],
+      [
+       "11",
+       "ClOrdID",
+       "Echo of your `ClOrdID`. **Absent on rejection**"
+      ],
+      [
+       "150",
+       "ExecType",
+       "Execution event type"
+      ],
+      [
+       "39",
+       "OrdStatus",
+       "Current order status"
+      ],
+      [
+       "103",
+       "OrdRejReason",
+       "Rejection reason code (when `ExecType=8`)"
+      ],
+      [
+       "58",
+       "Text",
+       "Status text. Typically `OK` on acceptance; error description on rejection"
+      ],
+      [
+       "151",
+       "LeavesQty",
+       "Remaining unfilled quantity"
+      ],
+      [
+       "14",
+       "CumQty",
+       "Total filled quantity"
+      ],
+      [
+       "6",
+       "AvgPx",
+       "Average fill price"
+      ],
+      [
+       "60",
+       "TransactTime",
+       "Last update time"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=238|35=D|34=3|49=FIX_CLIENT|52=20260824-09:27:06.073|56=BYBIT_FIX_SERVER|\n30002=1787563626073|30001=5000|\n30010=spot|55=BTCUSDT|54=1|40=2|59=1|38=0.001|44=50000|\n11=13eafa49-4688-4727-9136-021da28c9d0b|30006=5e14153d-363d-4937-b4ec-f4c64e526979|10=037|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=269|35=8|34=2|49=BYBIT_FIX_SERVER|52=20260824-09:27:06.329|56=FIX_CLIENT|\n30005=3cc714d627c389ed2911d77bc9cc1580|30006=5e14153d-363d-4937-b4ec-f4c64e526979|30007=20|30008=19|30009=1787563626328|\n11=13eafa49-4688-4727-9136-021da28c9d0b|37=2288644008836434688|\n150=A|39=A|58=OK|10=163|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=359|35=8|34=3|49=BYBIT_FIX_SERVER|52=20260824-09:27:06.333|56=FIX_CLIENT|\n11=13eafa49-4688-4727-9136-021da28c9d0b|37=2288644008836434688|150=0|39=0|\n30010=spot|55=BTCUSDT|54=1|40=2|38=0.001000|44=50000.0|59=1|30013=UNKNOWN|30014=N|\n151=0.001|30041=50.0000000|14=0|30038=0.0000000|\n60=20260824-09:27:06.328|30039=20260824-09:27:06.328|\n30018=None|30019=N|30046=77286.8|10=085|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=248|35=8|34=2|49=BYBIT_FIX_SERVER|52=20260824-09:52:16.540|56=FIX_CLIENT|\n30005=748c8e5b5094fd0e22cdac8441066c87|30006=6dac881c-8f85-4272-8e31-2917612d788e|30007=20|30008=19|30009=1787565136538|\n150=8|39=8|103=170140|58=Order value exceeded lower limit.|10=239|"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "important",
+     "text": "- `Category (30010)` is required and must be `spot`.\n- For **market orders**, use `MarketUnit (30013)` to specify whether `OrderQty` is denominated in base coin or quote coin.\n- For **limit orders**, `Price (44)` is required.\n- When the order is **rejected** (`ExecType=8`), the `ExecutionReport` omits both `OrderID (37)` and `ClOrdID (11)` — correlate rejects to requests via `ReqId (30006)` or by send order."
+    }
+   ],
+   "section_headings": [
+    "Message Type",
+    "Request Fields",
+    "Response",
+    "Request Example",
+    "PendingNew Ack (ExecType=A)",
+    "Response Example (Accepted) (ExecType=0)",
+    "Response Example (Rejected) (ExecType=8)"
+   ],
+   "gaps": [],
+   "sha256": "63d8f4c45dc9928ee322885664c77c42bccf19146b0c0909efdf0eef7e923cd2",
+   "role": "contract"
+  },
+  {
+   "id": "fix-api.execution-report",
+   "title": "Execution Report",
+   "sidebar_label": "Execution Report",
+   "source_file": "docs/fix-api/execution-report.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/fix-api/execution-report",
+   "kind": "fix",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [
+    {
+     "name": "ExecutionReport",
+     "msg_type": "8"
+    }
+   ],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Role",
+      "Trigger",
+      "`ExecType`"
+     ],
+     "rows": [
+      [
+       "**Order ACK**",
+       "Direct response to `NewOrderSingle (D)`",
+       "`0` (New) or `8` (Rejected)"
+      ],
+      [
+       "**Fill notification**",
+       "Order matched (partially or fully)",
+       "`F` (Trade)"
+      ],
+      [
+       "**Order status push**",
+       "Passive order state change",
+       "`4`, `5`, etc."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Description"
+     ],
+     "rows": [
+      [
+       "150",
+       "ExecType",
+       "Execution event type (see [ExecType Values](#exectype-values))"
+      ],
+      [
+       "39",
+       "OrdStatus",
+       "Current order status (see [OrdStatus Values](#ordstatus-values))"
+      ],
+      [
+       "37",
+       "OrderID",
+       "Server-assigned order ID. Absent when order creation is rejected"
+      ],
+      [
+       "11",
+       "ClOrdID",
+       "Client order ID (`orderLinkId`)"
+      ],
+      [
+       "103",
+       "OrdRejReason",
+       "Rejection reason code (when `ExecType=8`)"
+      ],
+      [
+       "58",
+       "Text",
+       "Error message or notes"
+      ],
+      [
+       "30010",
+       "Category",
+       "Product type (`spot`)"
+      ],
+      [
+       "55",
+       "Symbol",
+       "Symbol name"
+      ],
+      [
+       "54",
+       "Side",
+       "`1` = Buy; `2` = Sell"
+      ],
+      [
+       "40",
+       "OrdType",
+       "`1` = Market; `2` = Limit"
+      ],
+      [
+       "38",
+       "OrderQty",
+       "Original order quantity"
+      ],
+      [
+       "44",
+       "Price",
+       "Order price"
+      ],
+      [
+       "59",
+       "TimeInForce",
+       "Time-in-force"
+      ],
+      [
+       "151",
+       "LeavesQty",
+       "Remaining unfilled quantity"
+      ],
+      [
+       "30041",
+       "LeavesValue",
+       "Remaining unfilled value"
+      ],
+      [
+       "14",
+       "CumQty",
+       "Cumulative filled quantity"
+      ],
+      [
+       "6",
+       "AvgPx",
+       "Average fill price"
+      ],
+      [
+       "30038",
+       "CumValue",
+       "Cumulative filled value"
+      ],
+      [
+       "60",
+       "TransactTime",
+       "Last update timestamp"
+      ],
+      [
+       "30039",
+       "CreateTime",
+       "Order creation timestamp"
+      ],
+      [
+       "30040",
+       "[CancelType](../v5/enum#canceltype)",
+       "Cancellation reason (e.g. `CancelByUser`, `CancelBySmp`)"
+      ],
+      [
+       "30013",
+       "MarketUnit",
+       "Market order qty unit (`baseCoin` / `quoteCoin`). Returns `UNKNOWN` for limit orders."
+      ],
+      [
+       "30014",
+       "IsLeverage",
+       "Whether order uses margin (`Y`/`N`)"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30042",
+       "StopOrderType",
+       "`Stop`, `TakeProfit`, `StopLoss`, `OcoOrder`"
+      ],
+      [
+       "99",
+       "StopPx",
+       "Trigger price"
+      ],
+      [
+       "30026",
+       "TakeProfitPrice",
+       "Take profit trigger price"
+      ],
+      [
+       "30027",
+       "StopLossPrice",
+       "Stop loss trigger price"
+      ],
+      [
+       "30030",
+       "TpLimitPrice",
+       "TP limit price"
+      ],
+      [
+       "30031",
+       "SlLimitPrice",
+       "SL limit price"
+      ],
+      [
+       "30043",
+       "OcoTriggerBy",
+       "OCO trigger condition (Spot OCO)"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30018",
+       "SmpType",
+       "Self-Match Prevention type"
+      ],
+      [
+       "30044",
+       "SmpGroup",
+       "SMP group ID"
+      ],
+      [
+       "30045",
+       "SmpOrderId",
+       "Counterparty order ID that triggered SMP"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30046",
+       "LastPriceOnCreated",
+       "Market price at order submission"
+      ],
+      [
+       "30019",
+       "RpiTakerAccess",
+       "Whether order matched RPI quotes"
+      ],
+      [
+       "30048",
+       "RpiMatchedQty",
+       "Cumulative quantity matched via RPI"
+      ],
+      [
+       "30047",
+       "BlockTradeId",
+       "Block trade identifier"
+      ],
+      [
+       "30022",
+       "SlippageToleranceType",
+       "Slippage unit"
+      ],
+      [
+       "30034",
+       "SlippageTolerance",
+       "Slippage value"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30051",
+       "FillExecID",
+       "Execution ID (`execId`) — **delimiter tag; each entry starts with this field**"
+      ],
+      [
+       "30052",
+       "FillQty",
+       "Filled quantity in this execution"
+      ],
+      [
+       "30053",
+       "FillPx",
+       "Fill price"
+      ],
+      [
+       "30054",
+       "FillTime",
+       "Fill timestamp"
+      ],
+      [
+       "30055",
+       "FillCommission",
+       "Fee amount"
+      ],
+      [
+       "30056",
+       "FillCommCurr",
+       "Fee currency"
+      ],
+      [
+       "30059",
+       "FillCommRate",
+       "Fee rate"
+      ],
+      [
+       "30057",
+       "FillValue",
+       "Fill value"
+      ],
+      [
+       "30058",
+       "FillIsMaker",
+       "`Y` if this fill was the maker side"
+      ],
+      [
+       "30063",
+       "FillExecType",
+       "`Trade` or `BlockTrade`"
+      ],
+      [
+       "30064",
+       "FillLeavesQty",
+       "Remaining qty after this fill"
+      ],
+      [
+       "30065",
+       "FillSeq",
+       "Cross-sequence number for ordering across messages"
+      ],
+      [
+       "30066",
+       "FillBlockTradeId",
+       "Block trade ID if applicable"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30061",
+       "FeeCoin",
+       "Fee currency — **delimiter tag; each entry starts with this field**"
+      ],
+      [
+       "30062",
+       "Fee",
+       "Total fee amount in this currency"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Value",
+      "Name",
+      "Description"
+     ],
+     "rows": [
+      [
+       "`0`",
+       "New",
+       "Order accepted and resting"
+      ],
+      [
+       "`4`",
+       "Canceled",
+       "Order canceled"
+      ],
+      [
+       "`5`",
+       "Replaced",
+       "Replace event. After an amend is accepted, an `ExecutionReport` with this ExecType carries the amended order state; the accompanying `OrdStatus` is `0` (New) — UTA's OrdStatus does not include a `Replaced` value"
+      ],
+      [
+       "`6`",
+       "PendingCancel",
+       "Cancel in progress. Not delivered in `ExecutionReport` — cancel requests are acknowledged via `OrderCancelAck (XCA)`, which serves as confirmation of receipt."
+      ],
+      [
+       "`8`",
+       "Rejected",
+       "Order or request rejected"
+      ],
+      [
+       "`A`",
+       "PendingNew",
+       "Transitional state for new orders. In `OnlyAcks` mode, a `NewOrderSingle` always returns a `PendingNew` report before the final `New` or `Rejected`. In `Everything` mode, both `PendingNew` and `New` reports are delivered but may arrive out of order."
+      ],
+      [
+       "`D`",
+       "Deactivated",
+       "Conditional order deactivated"
+      ],
+      [
+       "`E`",
+       "PendingReplace",
+       "Amend in progress. Not delivered in `ExecutionReport` — amend requests are acknowledged via `OrderAmendAck (XAA)`. The amended order state is subsequently delivered via an `ExecutionReport` with `ExecType=5` (Replaced); its `OrdStatus` remains `0` (New) since UTA's OrdStatus has no `Replaced` value."
+      ],
+      [
+       "`F`",
+       "Trade",
+       "Order filled (partial or full)"
+      ],
+      [
+       "`T`",
+       "Triggered",
+       "Conditional order triggered"
+      ],
+      [
+       "`U`",
+       "Untriggered",
+       "Conditional order awaiting trigger"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Value",
+      "Name",
+      "Description"
+     ],
+     "rows": [
+      [
+       "`0`",
+       "New",
+       "Active, unfilled"
+      ],
+      [
+       "`1`",
+       "PartiallyFilled",
+       "Partially filled, still active"
+      ],
+      [
+       "`2`",
+       "Filled",
+       "Fully filled"
+      ],
+      [
+       "`4`",
+       "Canceled",
+       "Canceled"
+      ],
+      [
+       "`6`",
+       "PendingCancel",
+       "Cancel request pending"
+      ],
+      [
+       "`8`",
+       "Rejected",
+       "Rejected"
+      ],
+      [
+       "`A`",
+       "PendingNew",
+       "Submission pending"
+      ],
+      [
+       "`D`",
+       "Deactivated",
+       "Conditional order deactivated"
+      ],
+      [
+       "`E`",
+       "PendingReplace",
+       "Amend request pending"
+      ],
+      [
+       "`F`",
+       "PartiallyFilledCanceled",
+       "Partially filled then canceled"
+      ],
+      [
+       "`T`",
+       "Triggered",
+       "Conditional order triggered"
+      ],
+      [
+       "`U`",
+       "Untriggered",
+       "Conditional order awaiting trigger"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "text",
+     "body": "...30050=2|\n30051=fill_A|30052=0.001|30053=50000|30054=20260101-00:00:00.000|...|\n30051=fill_B|30052=0.002|30053=50001|30054=20260101-00:00:00.001|..."
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=359|35=8|34=3|49=BYBIT_FIX_SERVER|52=20260819-06:14:25.300|56=FIX_CLIENT|\n11=6f008a79-7f4e-490f-a84f-b8953c45ab2d|37=2284923149198134016|150=0|39=0|\n30010=spot|55=BTCUSDT|54=1|40=2|38=0.001000|44=30000.0|59=1|30013=UNKNOWN|30014=N|\n151=0.001|30041=30.0000000|14=0|30038=0.0000000|\n60=20260819-06:14:25.296|30039=20260819-06:14:25.295|\n30018=None|30019=N|30046=64590.8|10=213|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=595|35=8|34=3|49=BYBIT_FIX_SERVER|52=20260819-04:53:16.267|56=FIX_CLIENT|\n37=2284882304788957952|11=5042aecf-8a2a-44f5-9e96-4ba02fb4395a|150=F|39=2|\n30010=spot|55=BTCUSDT|54=1|40=2|38=0.001000|44=67553.3|59=1|30013=UNKNOWN|30014=N|\n151=0|30041=0.0000000|14=0.001|6=64627.5|30038=64.6275000|\n60=20260819-04:53:16.262|30039=20260819-04:53:16.262|\n30018=None|30019=N|30046=64627.4|\n30050=1|30051=2100000000187175357|30052=0.001|30053=64627.5|30054=20260819-04:53:16.262|30055=0.000000427|30056=BTC|30059=0.000427|30057=64.6275|30058=N|30063=Trade|30064=0|30065=2178173800|\n30060=1|30061=BTC|30062=0.000000427|\n10=223|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=130|35=8|49=BYBIT_FIX_SERVER|56=FIX_CLIENT|34=2|52=20240101-08:00:01.010|\n30005=trace-abc125|30007=120|30008=119|30009=1704096060000|\n11=my-order-002|150=8|39=8|103=99|58=Insufficient balance|10=xxx|"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "caution",
+     "title": "Repeating group parsing rules",
+     "text": "- **Delimiter tag: `30051 FillExecID`** — every entry in the NoFills group **must start with this tag**. Encountering a new `30051` marks the beginning of the next entry.\n- **Field order**: fields within an entry **must appear in the order declared below**. Optional fields may be omitted, but their relative position is fixed. FIX engines (QuickFIX, Onix, etc.) are order-sensitive — out-of-order tags will trigger a parse error."
+    }
+   ],
+   "section_headings": [
+    "Order-Level Fields",
+    "Fill Details Group (NoFills)",
+    "Cumulative Fee Details Group (NoFeeDetails)",
+    "ExecType Values",
+    "OrdStatus Values",
+    "Examples",
+    "Order Accepted (ExecType=0)",
+    "Fully Filled (ExecType=F, single fill)",
+    "Order Rejected (ExecType=8)"
+   ],
+   "gaps": [],
+   "sha256": "976cb7ed20a7e685fae9b5216bdf0d65c215ff7e549ee574e5efef026c782f9c",
+   "role": "contract"
+  },
+  {
+   "id": "fix-api.guide",
+   "title": "FIX API Integration Guide",
+   "sidebar_label": "Integration Guide",
+   "source_file": "docs/fix-api/guide.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/fix-api/guide",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "",
+      "REST V5",
+      "FIX API"
+     ],
+     "rows": [
+      [
+       "Connection",
+       "Stateless HTTP",
+       "Persistent TLS session"
+      ],
+      [
+       "Encoding",
+       "JSON",
+       "Tag=Value (SOH-delimited)"
+      ],
+      [
+       "Sequence",
+       "None",
+       "Strict monotonic `MsgSeqNum` per session"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Environment",
+      "Host",
+      "Port"
+     ],
+     "rows": [
+      [
+       "Mainnet (1 Sep)",
+       "`fix-oe.bybit.com`",
+       "`9000`"
+      ],
+      [
+       "Testnet ✅",
+       "`fix-oe-testnet.bybit.com`",
+       "`9000`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Value"
+     ],
+     "rows": [
+      [
+       "`Username (553)`",
+       "Your API Key"
+      ],
+      [
+       "`RawData (96)`",
+       "Base64-encoded signature from Step 2"
+      ],
+      [
+       "`RawDataLength (95)`",
+       "Byte length of the `RawData` string"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Direction",
+      "Required",
+      "Description"
+     ],
+     "rows": [
+      [
+       "8",
+       "BeginString",
+       "STRING",
+       "Both",
+       "Y",
+       "Always `FIX.4.4`"
+      ],
+      [
+       "9",
+       "BodyLength",
+       "LENGTH",
+       "Both",
+       "Y",
+       "Message body length in bytes"
+      ],
+      [
+       "10",
+       "CheckSum",
+       "STRING",
+       "Both",
+       "Y",
+       "Message checksum — sum of all bytes modulo 256, as a 3-digit zero-padded string"
+      ],
+      [
+       "35",
+       "MsgType",
+       "STRING",
+       "Both",
+       "Y",
+       "Message type (see [Message Types](#message-types-reference))"
+      ],
+      [
+       "49",
+       "SenderCompID",
+       "STRING",
+       "Both",
+       "Y",
+       "Client-defined connection identifier. Format: `^[a-zA-Z0-9\\-_]{1,16}$` (letters, digits, `-`, `_`; length 1–16)."
+      ],
+      [
+       "56",
+       "TargetCompID",
+       "STRING",
+       "Both",
+       "Y",
+       "Client sets to `BYBIT_FIX_SERVER`"
+      ],
+      [
+       "34",
+       "MsgSeqNum",
+       "SEQNUM",
+       "Both",
+       "Y",
+       "Monotonically increasing sequence number starting from `1`, **reset on every new session** (see [Sequence Numbers & Gap Handling](#sequence-numbers--gap-handling))"
+      ],
+      [
+       "52",
+       "SendingTime",
+       "UTCTIMESTAMP",
+       "Both",
+       "Y",
+       "Send time"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Required",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30006",
+       "ReqId",
+       "STRING",
+       "N",
+       "Client-defined request ID. If provided, it is **echoed back on the synchronous ack** (ExecutionReport `A`, XCA, XAA, etc.) for request/response correlation; it is **not** carried on asynchronous state pushes (`ExecType=0/4/F` ExecutionReports)"
+      ],
+      [
+       "30002",
+       "BapiTimestamp",
+       "INT (int64)",
+       "N",
+       "Unix timestamp in milliseconds"
+      ],
+      [
+       "30001",
+       "BapiRecvWindow",
+       "INT",
+       "N",
+       "Validity window in ms (default: `5000`, max: `60000`)"
+      ],
+      [
+       "30004",
+       "Referer",
+       "STRING",
+       "N",
+       "Broker identifier, equivalent to `X-Referer` in REST V5"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30005",
+       "TraceId",
+       "STRING",
+       "Server-side trace identifier for support and debugging"
+      ],
+      [
+       "30007",
+       "BapiLimit",
+       "INT",
+       "Total rate limit weight for the current window"
+      ],
+      [
+       "30008",
+       "BapiLimitStatus",
+       "INT",
+       "Remaining weight in the current window"
+      ],
+      [
+       "30009",
+       "BapiLimitResetTimestamp",
+       "INT (int64)",
+       "Unix timestamp (ms) when the current rate limit window resets"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Required",
+      "Description"
+     ],
+     "rows": [
+      [
+       "98",
+       "EncryptMethod",
+       "INT",
+       "**Y**",
+       "Must be `0` (None)"
+      ],
+      [
+       "108",
+       "HeartBtInt",
+       "INT",
+       "**Y**",
+       "Idle timeout in seconds. **Fixed to `10` server-side — any client-supplied value is overridden.** If the server receives no message from the client within this window, it sends a `TestRequest (1)` to probe liveness. Any message (not just `Heartbeat`) resets the timer."
+      ],
+      [
+       "553",
+       "Username",
+       "STRING",
+       "**Y**",
+       "Your API key"
+      ],
+      [
+       "95",
+       "RawDataLength",
+       "LENGTH",
+       "**Y**",
+       "Byte length of `RawData`"
+      ],
+      [
+       "96",
+       "RawData",
+       "DATA",
+       "**Y**",
+       "Signature (see [Signature](#signature))"
+      ],
+      [
+       "141",
+       "ResetSeqNumFlag",
+       "BOOLEAN",
+       "N",
+       "`Y` to reset sequence numbers on this logon"
+      ],
+      [
+       "25036",
+       "ResponseMode",
+       "INT",
+       "N",
+       "`1` = Everything (default); `2` = OnlyAcks"
+      ],
+      [
+       "30023",
+       "Expires",
+       "INT",
+       "N",
+       "Signature token expiry timestamp (ms). Must match the `expires` value used in plaintext construction (i.e. `current_unix_ms + 5000`)."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "49",
+       "SenderCompID",
+       "STRING",
+       "Client-defined connection identifier — useful for troubleshooting"
+      ],
+      [
+       "98",
+       "EncryptMethod",
+       "INT",
+       "Encryption method, fixed to `0` (None)"
+      ],
+      [
+       "108",
+       "HeartBtInt",
+       "INT",
+       "Heartbeat interval (seconds) actually applied by the server, fixed to `10`"
+      ],
+      [
+       "141",
+       "ResetSeqNumFlag",
+       "BOOLEAN",
+       "Sequence number reset flag, typically `Y`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Required",
+      "Description"
+     ],
+     "rows": [
+      [
+       "112",
+       "TestReqID",
+       "STRING",
+       "N",
+       "Echo of the `TestReqID` from an incoming `TestRequest`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Required",
+      "Description"
+     ],
+     "rows": [
+      [
+       "112",
+       "TestReqID",
+       "STRING",
+       "Y",
+       "Arbitrary string echoed back in the response `Heartbeat`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Required",
+      "Description"
+     ],
+     "rows": [
+      [
+       "45",
+       "RefSeqNum",
+       "SEQNUM",
+       "N",
+       "`MsgSeqNum` of the rejected message"
+      ],
+      [
+       "371",
+       "RefTagID",
+       "INT",
+       "N",
+       "Tag number that caused the rejection"
+      ],
+      [
+       "372",
+       "RefMsgType",
+       "STRING",
+       "N",
+       "`MsgType` of the rejected message"
+      ],
+      [
+       "373",
+       "SessionRejectReason",
+       "INT",
+       "N",
+       "Numeric reason code"
+      ],
+      [
+       "58",
+       "Text",
+       "STRING",
+       "N",
+       "Human-readable rejection description"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Required",
+      "Description"
+     ],
+     "rows": [
+      [
+       "58",
+       "Text",
+       "STRING",
+       "N",
+       "Optional reason for logout"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Tag",
+      "Field",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "30007",
+       "BapiLimit",
+       "INT",
+       "Total weight limit for the current window"
+      ],
+      [
+       "30008",
+       "BapiLimitStatus",
+       "INT",
+       "Remaining weight"
+      ],
+      [
+       "30009",
+       "BapiLimitResetTimestamp",
+       "INT (int64)",
+       "Window reset time in Unix milliseconds"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Value",
+      "Description"
+     ],
+     "rows": [
+      [
+       "`1` (Everything)",
+       "All messages: order ACKs, fill reports, and passive order status push updates. **Default.**"
+      ],
+      [
+       "`2` (OnlyAcks)",
+       "Only direct responses to your requests. Passive push updates (e.g. order fills from another session) are suppressed."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "MsgType",
+      "Name",
+      "Direction",
+      "Description"
+     ],
+     "rows": [
+      [
+       "`0`",
+       "Heartbeat",
+       "Both",
+       "Session keepalive"
+      ],
+      [
+       "`1`",
+       "TestRequest",
+       "Both",
+       "Liveness probe"
+      ],
+      [
+       "`3`",
+       "Reject",
+       "Server → Client",
+       "Session-level message rejection"
+      ],
+      [
+       "`5`",
+       "Logout",
+       "Both",
+       "Session termination"
+      ],
+      [
+       "`A`",
+       "Logon",
+       "Both",
+       "Session initiation and authentication"
+      ],
+      [
+       "`D`",
+       "[NewOrderSingle](create-order)",
+       "Client → Server",
+       "Place a new order"
+      ],
+      [
+       "`F`",
+       "[OrderCancelRequest](cancel-order)",
+       "Client → Server",
+       "Cancel an existing order"
+      ],
+      [
+       "`8`",
+       "[ExecutionReport](execution-report)",
+       "Server → Client",
+       "Order ACK, fill reports, and passive status updates"
+      ],
+      [
+       "`XAR`",
+       "[AtomicReplaceRequest](amend-order)",
+       "Client → Server",
+       "Amend an existing order"
+      ],
+      [
+       "`XCA`",
+       "OrderCancelAck",
+       "Server → Client",
+       "Cancel acknowledgement"
+      ],
+      [
+       "`XAA`",
+       "OrderAmendAck",
+       "Server → Client",
+       "Amend acknowledgement"
+      ],
+      [
+       "`j`",
+       "BusinessMessageReject",
+       "Server → Client",
+       "Application-level rejection (e.g. unsupported message type or missing required field)"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=65|35=0|49=FIX_CLIENT|56=BYBIT_FIX_SERVER|34=5|52=20240101-08:00:30.000|10=123|"
+    },
+    {
+     "language": "text",
+     "body": "Client                              Server\n  |                                   |\n  |--- TLS connect -------------->|\n  |--- Logon (A) -------------------->|  API key + signature\n  |<-- Logon (A) --------------------|  ConnId assigned\n  |                                   |\n  |--- NewOrderSingle (D) ----------->|\n  |<-- ExecutionReport (8) ----------|  async ACK\n  |                                   |\n  |--- [Heartbeat (0) every N sec] -->|\n  |<-- [Heartbeat (0)] --------------|\n  |                                   |\n  |--- Logout (5) ------------------->|\n  |<-- Logout (5) -------------------|\n  |--- TLS disconnect --------------->|"
+    },
+    {
+     "language": "text",
+     "body": "expires   = current_unix_ms + 5000\nplaintext = \"GET/realtime\" + expires"
+    },
+    {
+     "language": "text",
+     "body": "expires   = 1704096005000\nplaintext = \"GET/realtime1704096005000\""
+    },
+    {
+     "language": "text",
+     "body": "signature = base64( RSA_SHA256_sign(privateKey, plaintext) )"
+    },
+    {
+     "language": "text",
+     "body": "server_time - recv_window <= BapiTimestamp < server_time + 1000"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=130|35=A|49=FIX_CLIENT|56=BYBIT_FIX_SERVER|34=1|52=20240101-08:00:00.000|\n98=0|108=10|553=YOUR_API_KEY|95=64|96=<SIGNATURE>|141=Y|25036=1|30023=1704096005000|10=xxx|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=87|35=A|34=1|49=BYBIT_FIX_SERVER|52=20260820-02:21:43.001|56=FIX_CLIENT|\n98=0|108=10|141=Y|10=028|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=96|35=5|34=3|49=FIX_CLIENT|52=20260819-11:07:06.815|56=BYBIT_FIX_SERVER|58=client requested logout|10=xxx|"
+    },
+    {
+     "language": "text",
+     "body": "8=FIX.4.4|9=69|35=5|34=3|49=BYBIT_FIX_SERVER|52=20260819-11:07:08.236|56=FIX_CLIENT|10=xxx|"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "FIX API currently supports **Spot** trading only."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "FIX API supports only **self-generated (RSA) keys**. When creating an API key, select \"Self-generated API Key\", upload your RSA public key (2048 or 4096 bits), and enable \"FIX API\"."
+    },
+    {
+     "kind": "caution",
+     "title": "SenderCompID uniqueness & session lifecycle",
+     "text": "- Only **one active connection per `SenderCompID`** is allowed at a time.\n- On graceful disconnect the client must send a `Logout (5)` message. Failing to do so blocks the `SenderCompID` from establishing a new session for **`3 × HeartBtInt` (30 seconds)**."
+    },
+    {
+     "kind": "caution",
+     "title": "Connection quota & rate limits",
+     "text": "- A single UID may use **multiple distinct `SenderCompID`s** to open concurrent connections. **Per-UID Per-machine concurrent-connection cap: 20.**\n- **Per-IP connect rate limit: 30 attempts per second** — excess attempts are rejected."
+    },
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "`BapiTimestamp (30002)` is your current timestamp. The server validates:\n\n```\nserver_time - recv_window <= BapiTimestamp < server_time + 1000\n```\n\nUse your local NTP-synced clock. Default `BapiRecvWindow (30001)` is `5000` ms, maximum is `60000` ms."
+    },
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "`BapiTimestamp (30002)` and `BapiLimitResetTimestamp (30009)` are 64-bit integers. Some FIX libraries default to 32-bit INT parsing — ensure your parser uses `int64` for these fields."
+    },
+    {
+     "kind": "info",
+     "title": "Push behavior with multiple connections",
+     "text": "When a single UID holds multiple concurrent FIX connections, **passive pushes (e.g. fills from a REST-placed order, or order-state changes from another session) are broadcast to every connection in `ResponseMode=1`** — not only to the most recently logged-in session. Clients must handle event deduplication themselves."
+    }
+   ],
+   "section_headings": [
+    "Overview",
+    "Connectivity",
+    "Endpoints",
+    "Message Format",
+    "Session Lifecycle",
+    "Authentication",
+    "API Key",
+    "Signature",
+    "Message Header",
+    "Standard Header Fields",
+    "Bybit Extension Header Fields",
+    "Session Messages",
+    "Sequence Numbers & Gap Handling",
+    "Logon (MsgType = A)",
+    "Heartbeat (MsgType = 0)",
+    "TestRequest (MsgType = 1)",
+    "Reject (MsgType = 3)",
+    "Logout (MsgType = 5)",
+    "Rate Limiting",
+    "ResponseMode",
+    "Message Types Reference",
+    "[FIX SCHEMA](order.xml)"
+   ],
+   "gaps": [],
+   "sha256": "7e55535ffd5396081a410bf13cd5fa2a6ce536ec5641a79333dbc9b3c1f6642a",
+   "role": "reference"
+  }
+ ]
+}

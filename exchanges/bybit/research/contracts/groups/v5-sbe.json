@@ -1,0 +1,2509 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/sbe",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.sbe.market.bbo",
+   "title": "SBE BBO Integration",
+   "sidebar_label": "BBO",
+   "source_file": "docs/v5/sbe/market/bbo.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/sbe/market/bbo",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "ob.rpi.1.sbe.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "blockLength",
+       "uint16",
+       "2",
+       "Message body length"
+      ],
+      [
+       "templateId",
+       "uint16",
+       "2",
+       "Fixed = 20000"
+      ],
+      [
+       "schemaId",
+       "uint16",
+       "2",
+       "Fixed = 1"
+      ],
+      [
+       "version",
+       "uint16",
+       "2",
+       "Fixed = 0"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "ts",
+       "int64",
+       "Snapshot timestamp (µs)"
+      ],
+      [
+       "2",
+       "seq",
+       "int64",
+       "Unique message sequence number"
+      ],
+      [
+       "3",
+       "cts",
+       "int64",
+       "Trade timestamp (µs)"
+      ],
+      [
+       "4",
+       "u",
+       "int64",
+       "Update ID"
+      ],
+      [
+       "5",
+       "askNormalPrice",
+       "int64",
+       "Best ask price mantissa"
+      ],
+      [
+       "6",
+       "askNormalSize",
+       "int64",
+       "Best ask size (normal) mantissa"
+      ],
+      [
+       "7",
+       "askRpiPrice",
+       "int64",
+       "Best RPI ask price mantissa"
+      ],
+      [
+       "8",
+       "askRpiSize",
+       "int64",
+       "Best RPI ask size mantissa"
+      ],
+      [
+       "9",
+       "bidNormalPrice",
+       "int64",
+       "Best bid price mantissa"
+      ],
+      [
+       "10",
+       "bidNormalSize",
+       "int64",
+       "Best bid size (normal) mantissa"
+      ],
+      [
+       "11",
+       "bidRpiPrice",
+       "int64",
+       "Best bid price (RPI) mantissa"
+      ],
+      [
+       "12",
+       "bidRpiSize",
+       "int64",
+       "Best bid size (RPI) mantissa"
+      ],
+      [
+       "13",
+       "priceExponent",
+       "int8",
+       "Price exponent"
+      ],
+      [
+       "14",
+       "sizeExponent",
+       "int8",
+       "Size exponent"
+      ],
+      [
+       "55",
+       "symbol",
+       "varStr",
+       "Trading pair (e.g., `BTCUSDT`)"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Definition"
+     ],
+     "rows": [
+      [
+       "askNormalPrice",
+       "No RPI order best ask price"
+      ],
+      [
+       "askNormalSize",
+       "No RPI order best ask size"
+      ],
+      [
+       "askRpiPrice",
+       "RPI order best ask price"
+      ],
+      [
+       "askRpiSize",
+       "RPI order best ask size"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Price",
+      "normalQty",
+      "rpiQty"
+     ],
+     "rows": [
+      [
+       "1000",
+       "0",
+       "100"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Definition",
+      "Example"
+     ],
+     "rows": [
+      [
+       "askNormalPrice",
+       "No RPI order best ask price",
+       "1000"
+      ],
+      [
+       "askNormalSize",
+       "No RPI order best ask size",
+       "200"
+      ],
+      [
+       "askRpiPrice",
+       "RPI order best ask price",
+       "1000"
+      ],
+      [
+       "askRpiSize",
+       "RPI order best ask size",
+       "300"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Definition",
+      "Example",
+      "Note"
+     ],
+     "rows": [
+      [
+       "askNormalPrice",
+       "No RPI order best ask price",
+       "1000",
+       ""
+      ],
+      [
+       "askNormalSize",
+       "No RPI order best ask size",
+       "200",
+       ""
+      ],
+      [
+       "askRpiPrice",
+       "RPI order best ask price",
+       "1000",
+       "This itself has no meaning. The price field is assigned a non-RPI sell price."
+      ],
+      [
+       "askRpiSize",
+       "RPI order best ask size",
+       "0",
+       ""
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Definition",
+      "Example"
+     ],
+     "rows": [
+      [
+       "askNormalPrice",
+       "No RPI order best ask price",
+       "1200"
+      ],
+      [
+       "askNormalSize",
+       "No RPI order best ask size",
+       "100"
+      ],
+      [
+       "askRpiPrice",
+       "RPI order best ask price",
+       "1000"
+      ],
+      [
+       "askRpiSize",
+       "RPI order best ask size",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n  \"op\": \"subscribe\",\n  \"args\": [\"ob.rpi.1.sbe.BTCUSDT\"]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"success\": true,\n  \"ret_msg\": \"\",\n  \"conn_id\": \"d30fdpbboasp1pjbe7r0\",\n  \"req_id\": \"xxx\",\n  \"op\": \"subscribe\"\n}"
+    },
+    {
+     "language": "text",
+     "body": "b\"R\\x00 N\\x01\\x00\\x00\\x00\\xdb\\x84\\xd0k\\x00\\x00\\x00\\x00f\\xb7\\x003\\x99\\x01\\x00\\x00\\x02\\x06\\xa1\\xcb\\xa1\\x00\\x00\\x00\\x00\\x00\\xe7\\xda\\x0b\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x04\\xc8\\xa1\\x00\\x00\\x00\\x00\\x00 N\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x008\\x01\\x00\\x00\\x00\\x00\\x00\\x00v\\xba\\x003\\x99\\x01\\x00\\x00\\x07BTCUSDT\""
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"header\": {\n    \"block_length\": 82,\n    \"template_id\": 20000,\n    \"schema_id\": 1,\n    \"version\": 0\n  },\n  \"seq\": 1808827611,\n  \"cts\": 1757497309030,\n  \"price_exponent\": 2,\n  \"size_exponent\": 6,\n  \"ask_price\": 1060342500,\n  \"ask_normal_size\": 776935000000,\n  \"ask_rpi_size\": 0,\n  \"bid_price\": 1060250000,\n  \"bid_normal_size\": 20000000000,\n  \"bid_rpi_size\": 0,\n  \"u\": 312,\n  \"ts\": 1757497309814,\n  \"symbol\": \"BTCUSDT\",\n  \"parsed_length\": 98\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [],
+   "section_headings": [
+    "Overview",
+    "Connection",
+    "Subscription Flow",
+    "Send subscription request",
+    "Subscription confirmation",
+    "Receive data",
+    "Decode example",
+    "SBE Message Structure",
+    "SBE XML Schema",
+    "Message Structure Details",
+    "Message Header (8 bytes)",
+    "Message Body (`BestOBRpiEvent`)",
+    "Optimisation",
+    "Case 1: `askNormalSize != 0 && askRpiSize != 0`",
+    "Case 2: `askNormalSize != 0 && askRpiSize == 0`",
+    "Case 3: `askNormalSize == 0 && askRpiSize != 0`",
+    "Case 4",
+    "Integration Example"
+   ],
+   "gaps": [],
+   "sha256": "d37211cd4b3a78cb6b21afc6cd3e5cb5c7075316ab2dafcfcb5269b5558dccc1",
+   "role": "contract"
+  },
+  {
+   "id": "v5.sbe.market.level-50",
+   "title": "SBE Level 50 Integration",
+   "sidebar_label": "Level 50",
+   "source_file": "docs/v5/sbe/market/level-50.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/sbe/market/level-50",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "ob.50.sbe.{symbol}"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Field Name",
+      "ID",
+      "SBE Type",
+      "Unit / Format",
+      "Notes"
+     ],
+     "rows": [
+      [
+       "ts",
+       "1",
+       "int64",
+       "µs",
+       "System generation time at push side (dispatcher)."
+      ],
+      [
+       "seq",
+       "2",
+       "int64",
+       "integer",
+       "Cross-sequence id (monotonic per feed; not guaranteed continuous)."
+      ],
+      [
+       "cts",
+       "3",
+       "int64",
+       "µs",
+       "Matching-engine creation time of this OB snapshot or delta; used for latency measurements."
+      ],
+      [
+       "u",
+       "4",
+       "int64",
+       "integer",
+       "Update id (monotonic per symbol). Useful to check continuity."
+      ],
+      [
+       "priceExponent",
+       "5",
+       "int8",
+       "exponent",
+       "Decimal places for price. Display price = mantissa × 10^`priceExponent`."
+      ],
+      [
+       "sizeExponent",
+       "6",
+       "int8",
+       "exponent",
+       "Decimal places for size. Display size = mantissa × 10^`sizeExponent`."
+      ],
+      [
+       "pkgType",
+       "7",
+       "uint8 (`pkgTypeEnum`)",
+       "integer",
+       "Package type (0 = snapshot, 1 = delta)."
+      ],
+      [
+       "asks",
+       "40",
+       "group(`groupSize16Encoding`)",
+       "—",
+       "Sell side updates (up to 50 levels)."
+      ],
+      [
+       "bids",
+       "41",
+       "group(`groupSize16Encoding`)",
+       "—",
+       "Buy side updates (up to 50 levels)."
+      ],
+      [
+       "symbol",
+       "55",
+       "varString8",
+       "UTF-8",
+       "1-byte length + bytes, e.g., `0x07 \"BTCUSDT\"`."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field (id)",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "price (1)",
+       "int64",
+       "Ask price mantissa. Display ask price = `price × 10^priceExponent`."
+      ],
+      [
+       "size  (2)",
+       "int64",
+       "Ask size mantissa. Display ask size  = `size × 10^sizeExponent`."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field (id)",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "price (1)",
+       "int64",
+       "Bid price mantissa. Display bid price = `price × 10^priceExponent`."
+      ],
+      [
+       "size  (2)",
+       "int64",
+       "Bid size mantissa. Display bid size  = `size × 10^sizeExponent`."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Condition",
+      "Action"
+     ],
+     "rows": [
+      [
+       "`u != 1`",
+       "Validate continuity: next `u` should follow previous `u + 1`."
+      ],
+      [
+       "`u == 1`",
+       "Special snapshot (service restart / precision change). **Do not** perform continuity checks."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "u",
+      "Type",
+      "Notes"
+     ],
+     "rows": [
+      [
+       "10000",
+       "snapshot",
+       "First message after subscription."
+      ],
+      [
+       "10001",
+       "delta",
+       "Incremental updates. Must **apply changes** to the existing book."
+      ],
+      [
+       "10002",
+       "delta",
+       "Normal incremental update."
+      ],
+      [
+       "10003",
+       "snapshot",
+       "Large market move (> 100 level changes). Use snapshot to **replace** local book."
+      ],
+      [
+       "10004",
+       "delta",
+       "Continue delta from the new snapshot."
+      ],
+      [
+       "1",
+       "snapshot",
+       "Service restarted / precision changed — reset `u` to 1."
+      ],
+      [
+       "2",
+       "delta",
+       "New continuity sequence."
+      ],
+      [
+       "3",
+       "delta",
+       "—"
+      ],
+      [
+       "4",
+       "delta",
+       "—"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\"req_id\": \"100001\", \"op\": \"ping\"}"
+    },
+    {
+     "language": "json",
+     "body": "{\"success\": true,\"ret_msg\": \"pong\",\"conn_id\": \"xxxxx-xx\",\"req_id\": \"\",\"op\": \"ping\"}"
+    },
+    {
+     "language": "json",
+     "body": "{\"op\": \"subscribe\", \"args\": [\"ob.50.sbe.BTCUSDT\"]}"
+    },
+    {
+     "language": "json",
+     "body": "{\"success\": true,\"ret_msg\": \"\",\"conn_id\": \"d30fdpbboasp1pjbe7r0\",\"req_id\": \"xxx\",\"op\": \"subscribe\"}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "Overview",
+    "Flow",
+    "Ping / Pong (JSON control frames)",
+    "Subscribe",
+    "SBE XML Template (L50 OB)",
+    "Field Reference",
+    "Asks Group",
+    "Bids Group",
+    "Order Book Update Logic",
+    "Rules for the u (Update ID) Field",
+    "Behavior of `u`",
+    "Continuity Validation",
+    "Rules for Order Book Maintenance",
+    "First Message of connection and reconnection",
+    "Snapshot Handling",
+    "Delta Handling",
+    "Example Push Update",
+    "Integration Script",
+    "Python",
+    "Golang"
+   ],
+   "gaps": [],
+   "sha256": "8ae773ac779a8237db92e44a581029ab08ef8f7e3c204c2d8381f5be1454bd80",
+   "role": "contract"
+  },
+  {
+   "id": "v5.sbe.market.public-trade",
+   "title": "SBE Public Trade Integration",
+   "sidebar_label": "Public Trade",
+   "source_file": "docs/v5/sbe/market/public-trade.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/sbe/market/public-trade",
+   "kind": "websocket",
+   "endpoints": [],
+   "topics": [
+    "publicTrade.sbe.<symbol>"
+   ],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Field Name",
+      "ID",
+      "SBE Type",
+      "Unit / Format",
+      "Notes"
+     ],
+     "rows": [
+      [
+       "ts",
+       "1",
+       "int64",
+       "µs",
+       "System generation time at market data service."
+      ],
+      [
+       "priceExponent",
+       "2",
+       "int8",
+       "exponent",
+       "Decimal places for price. Display price = priceMantissa × 10^`priceExponent`."
+      ],
+      [
+       "sizeExponent",
+       "3",
+       "int8",
+       "exponent",
+       "Decimal places for size. Display size = sizeMantissa × 10^`sizeExponent`."
+      ],
+      [
+       "tradeItems",
+       "40",
+       "group(`groupSize16Encoding`)",
+       "-",
+       "Repeating trade items"
+      ],
+      [
+       "symbol",
+       "55",
+       "varString8",
+       "UTF-8",
+       "1-byte length + bytes, e.g., `0x07 \"BTCUSDT\"`."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field (id)",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "fillTime (1)",
+       "int64",
+       "Trade fill timestamp(µs)"
+      ],
+      [
+       "price  (2)",
+       "int64",
+       "Apply priceExponent. Display ask size  = `size × 10^sizeExponent`."
+      ],
+      [
+       "size  (3)",
+       "int64",
+       "Apply sizeExponent. Display ask size  = `size × 10^sizeExponent`."
+      ],
+      [
+       "seq  (4)",
+       "int64",
+       "Cross sequence id"
+      ],
+      [
+       "side  (5)",
+       "[SideType](#sidetype)(uint8)",
+       "Side of taker"
+      ],
+      [
+       "isBlockTrade  (6)",
+       "[BoolEnum](#boolenum)(uint8)",
+       "IsBlockTrade(0 = not blockTrade, 1 = blockTrade)"
+      ],
+      [
+       "isRPI  (7)",
+       "[BoolEnum](#boolenum)(uint8)",
+       "IsRPI (0 = not RPI, 1 = RPI)"
+      ],
+      [
+       "execId  (100)",
+       "varString8",
+       "Trade ID"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\"req_id\": \"100001\", \"op\": \"ping\"}"
+    },
+    {
+     "language": "json",
+     "body": "{\"success\": true,\"ret_msg\": \"pong\",\"conn_id\": \"xxxxx-xx\",\"req_id\": \"\",\"op\": \"ping\"}"
+    },
+    {
+     "language": "json",
+     "body": "{\"op\": \"subscribe\",\"req_id\":\"100001\",\"args\": [\"publicTrade.sbe.BTCUSDT\"]}"
+    },
+    {
+     "language": "json",
+     "body": "{\"success\":true,\"ret_msg\":\"\",\"conn_id\":\"d5phu6rboasumi7uds7g-223s\",\"req_id\":\"100001\",\"op\":\"subscribe\"}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "Overview",
+    "Flow",
+    "Ping / Pong (JSON control frames)",
+    "Subscribe",
+    "SBE XML Template (Public Trade)",
+    "Field Reference",
+    "Each tradeItems[i] entry",
+    "SideType",
+    "BoolEnum",
+    "Integration Script",
+    "Python",
+    "Golang"
+   ],
+   "gaps": [],
+   "sha256": "fcc49317dd733fd48ffd7c845593561e6f61cac4b1a6041ab567729080ab8657",
+   "role": "contract"
+  },
+  {
+   "id": "v5.sbe.private.fast-order",
+   "title": "Fast Order Response SBE",
+   "sidebar_label": "Fast Order Response",
+   "source_file": "docs/v5/sbe/private/fast-order.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/sbe/private/fast-order",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Product",
+      "Testnet",
+      "Mainnet"
+     ],
+     "rows": [
+      [
+       "Spot",
+       "✅",
+       "✅"
+      ],
+      [
+       "Futures (linear & inverse)",
+       "✅",
+       "✅"
+      ],
+      [
+       "Options",
+       "✅",
+       "✅"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Environment",
+      "URL"
+     ],
+     "rows": [
+      [
+       "Testnet",
+       "`wss://stream-testnet.bybit.com/v5/private-sbe`"
+      ],
+      [
+       "Mainnet",
+       "`wss://<your-dedicated-MMWS-host>.bybit-aws.com/v5/private-sbe`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Description"
+     ],
+     "rows": [
+      [
+       "req_id",
+       "Optional client identifier"
+      ],
+      [
+       "args[1]",
+       "Timestamp — must be greater than current time"
+      ],
+      [
+       "args[2]",
+       "Generated using the [Bybit API signing algorithm](../../guide#authentication)"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Topic",
+      "Description"
+     ],
+     "rows": [
+      [
+       "`order.sbe.resp.spot`",
+       "Spot fast order response"
+      ],
+      [
+       "`order.sbe.resp.linear`",
+       "Linear (USDT/USDC) fast order response"
+      ],
+      [
+       "`order.sbe.resp.inverse`",
+       "Inverse fast order response"
+      ],
+      [
+       "`order.sbe.resp.option`",
+       "Options fast order response"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Scenario / Event",
+      "Push via Fast Order Channel",
+      "Notes"
+     ],
+     "rows": [
+      [
+       "Maker order new (accepted / ack)",
+       "✅ Yes",
+       "All active actions initiated by client (place / amend / cancel / reject)."
+      ],
+      [
+       "Maker order filled / partial filled",
+       "✅ Yes",
+       "All active actions initiated by client (place / amend / cancel / reject)."
+      ],
+      [
+       "Taker order (active side)",
+       "✅ Yes",
+       "All active actions initiated by client (place / amend / cancel / reject)."
+      ],
+      [
+       "COT (CloseOnTrigger) order",
+       "✅ Yes (for triggered order)",
+       "Triggered COT order acts like a new taker order; if it opens opposite side, `orderLinkId=\"\"`."
+      ],
+      [
+       "RO / ReduceOnly order",
+       "✅ Yes",
+       "Normal push; if rejected due to cost or position box, `rejectReason` populated."
+      ],
+      [
+       "Condition / TP-SL triggered order",
+       "✅ Yes",
+       "Once condition triggers and order becomes active, it's pushed. `orderLinkId=\"\"` (empty)."
+      ],
+      [
+       "DCP (Disconnect All Protection)",
+       "✅ Yes",
+       "Pushes when DCP forcibly cancels orders on disconnect."
+      ],
+      [
+       "SMP cancel-taker / Cancel Both (Self Match Protection)",
+       "✅ Yes",
+       "Both taker/maker side cancellations will be pushed."
+      ],
+      [
+       "SMP cancel-maker",
+       "✅ Yes",
+       "Both taker/maker side cancellations will be pushed."
+      ],
+      [
+       "MMP (Market Maker Protection)",
+       "✅ Yes",
+       "MMP trigger cancels also pushed in fast order channel."
+      ],
+      [
+       "ADL (Auto-Deleveraging)",
+       "❌ No",
+       "ADL is system-initiated and does not generate Fast Order pushes."
+      ],
+      [
+       "Position liquidation order",
+       "❌ No",
+       "Liquidation is system-initiated and does not generate Fast Order pushes."
+      ],
+      [
+       "Delist / Contract expiry / Option delivery",
+       "❌ No",
+       "System-initiated close; no fast order push."
+      ],
+      [
+       "Order reject (matching / validation reject)",
+       "✅ Yes",
+       "Pushed immediately with `rejectReason`."
+      ],
+      [
+       "Amend success / reject",
+       "✅ Yes",
+       "Active amend ack / reject are pushed."
+      ],
+      [
+       "Cancel success / reject",
+       "✅ Yes",
+       "Active cancel ack / reject are pushed."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Scenario",
+      "Fast Order Channel",
+      "Standard WS Order Channel",
+      "Notes"
+     ],
+     "rows": [
+      [
+       "Conditional order — place / amend / cancel (before trigger)",
+       "❌ No push",
+       "✅ Push",
+       "Conditional orders are not sent to the matching engine before being triggered; the matching engine has no pre-trigger order state to push."
+      ],
+      [
+       "TP/SL order — place / amend / cancel (before trigger)",
+       "❌ No push",
+       "✅ Push",
+       "Same reason as above."
+      ],
+      [
+       "Trailing stop order — place / amend / cancel (before trigger)",
+       "❌ No push",
+       "✅ Push",
+       "Same reason as above."
+      ],
+      [
+       "Position liquidation order",
+       "❌ No push",
+       "✅ Push",
+       "Note: liquidation-triggered cancellations are consistent between both channels."
+      ],
+      [
+       "Contract delist cancellation",
+       "❌ No push",
+       "✅ Push",
+       "Delist cancellations are handled internally and not forwarded to the matching engine."
+      ],
+      [
+       "Amend / cancel an order that was fully filled before the request arrived",
+       "Fast Order: `orderStatus=Rejected`",
+       "Standard WS: `orderStatus=Filled`",
+       "e.g. qty=10, amend to 12, but 10 lots already filled — Fast Order returns the amend/cancel as `Rejected`; Standard WS returns `Filled`."
+      ],
+      [
+       "Normal place / amend / cancel — `leavesValue` field",
+       "No value (`0`)",
+       "Has value",
+       "Fast Order always returns `0` for `leavesValue` on non-spot-market-order-by-value orders."
+      ],
+      [
+       "Pre-market call auction — cancel rejected",
+       "`orderStatus=Rejected`",
+       "`orderStatus=New`",
+       "During the pre-market call auction phase, cancel requests are rejected; Fast Order reflects `Rejected` while Standard WS reflects `New`."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Scenario",
+      "2026 Testnet / Mainnet",
+      "Notes"
+     ],
+     "rows": [
+      [
+       "Active new order (user-initiated)",
+       "✅ Present",
+       "Client-initiated place includes user's `orderLinkId`."
+      ],
+      [
+       "Amend / Cancel (user-initiated)",
+       "✅ Present",
+       "Client-initiated place includes user's `orderLinkId`."
+      ],
+      [
+       "Maker→Taker transition (e.g. price amend crosses book)",
+       "✅ Present",
+       "Client-initiated place includes user's `orderLinkId`."
+      ],
+      [
+       "Active new conditional order (user-initiated)",
+       "✅ Present",
+       "Client-initiated place includes user's `orderLinkId`."
+      ],
+      [
+       "Position set trading stop order",
+       "❌ Empty",
+       "System-created, no `orderLinkId`."
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "blockLength",
+       "uint16",
+       "2",
+       "Message body length"
+      ],
+      [
+       "templateId",
+       "uint16",
+       "2",
+       "Fixed = `21000`"
+      ],
+      [
+       "schemaId",
+       "uint16",
+       "2",
+       "Fixed = `1`"
+      ],
+      [
+       "version",
+       "uint16",
+       "2",
+       "Fixed = `2`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "category",
+       "uint8",
+       "`1`=spot, `2`=linear, `3`=inverse, `4`=option"
+      ],
+      [
+       "2",
+       "side",
+       "uint8",
+       "`1`=Buy, `2`=Sell"
+      ],
+      [
+       "3",
+       "orderStatus",
+       "uint8",
+       "Order state enum. `0`=Others, `4`=PartiallyFilledAndCancelled, `5`=Rejected, `6`=New, `7`=Cancelled, `8`=PartiallyFilled, `9`=Filled"
+      ],
+      [
+       "4",
+       "priceExponent",
+       "int8",
+       "Decimal places for price. `price = mantissa / 10^priceExponent`"
+      ],
+      [
+       "5",
+       "sizeExponent",
+       "int8",
+       "Decimal places for size"
+      ],
+      [
+       "6",
+       "valueExponent",
+       "int8",
+       "Decimal places for value"
+      ],
+      [
+       "7",
+       "rejectReason",
+       "uint16",
+       "`0` if N/A. See [rejectReason mapping](#rejectreason-mapping)"
+      ],
+      [
+       "8",
+       "price",
+       "int64",
+       "Price mantissa (apply `priceExponent`)"
+      ],
+      [
+       "9",
+       "leavesQty",
+       "int64",
+       "Remaining quantity mantissa (apply `sizeExponent`)"
+      ],
+      [
+       "10",
+       "leavesValue",
+       "int64",
+       "Active only when spot order type is market and `marketUnit=quoteCoin`; otherwise `0` (apply `valueExponent`)"
+      ],
+      [
+       "11",
+       "creationTime",
+       "int64",
+       "Order creation timestamp in Fast Order channel (microseconds)"
+      ],
+      [
+       "12",
+       "updatedTime",
+       "int64",
+       "Matching timestamp (microseconds) <br/><i>Note: ME timestamp does not represent the end-to-end processing completion time of the transaction. For the final completion timestamp, please refer to `updatedTime` in [Order](../../websocket/private/order)</i>"
+      ],
+      [
+       "13",
+       "seq",
+       "int64",
+       "Cross sequence ID"
+      ],
+      [
+       "14",
+       "symbolID",
+       "int32",
+       "Symbol ID"
+      ],
+      [
+       "15",
+       "liquidity",
+       "int8",
+       "`1`=taker, `2`=maker when trade, otherwise `0`. Added in schema version 1 <li>For pre-market perps, only applied to Continuous Trading stage</li>"
+      ],
+      [
+       "16",
+       "amendFlag",
+       "int8",
+       "`0`=the feed is not triggered by amend action, `1`=triggered by amend action. Added in schema version 2 (prod 21 July)"
+      ],
+      [
+       "17",
+       "fillQty",
+       "int64",
+       "Order filled quantity mantissa (apply `sizeExponent`). Added in schema version 2 (prod 21 July) <li>For pre-market perps, only applied to Continuous Trading stage</li><li>Provides the accumulated filled quantity across multiple executions within a single taker fill</li>"
+      ],
+      [
+       "18",
+       "fillPrice",
+       "int64",
+       "Order fill price mantissa (apply `priceExponent`). Added in schema version 2 (prod 21 July) <li>For pre-market perps, only applied to Continuous Trading stage</li><li>Provides the last filled price of execution across multiple executions within a single taker fill</li>"
+      ],
+      [
+       "19",
+       "originalQty",
+       "int64",
+       "Order quantity mantissa (apply `sizeExponent`). Added in schema version 2 (prod 21 July)"
+      ],
+      [
+       "100",
+       "orderId",
+       "varString8",
+       "Order ID (UUID)"
+      ],
+      [
+       "101",
+       "orderLinkId",
+       "varString8",
+       "Optional; present for user-initiated orders"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Code",
+      "Name"
+     ],
+     "rows": [
+      [
+       "0",
+       "EC_NoError"
+      ],
+      [
+       "1",
+       "EC_Others"
+      ],
+      [
+       "2",
+       "EC_UnknownMessageType"
+      ],
+      [
+       "3",
+       "EC_MissingClOrdID"
+      ],
+      [
+       "4",
+       "EC_MissingOrigClOrdID"
+      ],
+      [
+       "5",
+       "EC_ClOrdIDOrigClOrdIDAreTheSame"
+      ],
+      [
+       "6",
+       "EC_DuplicatedClOrdID"
+      ],
+      [
+       "7",
+       "EC_OrigClOrdIDDoesNotExist"
+      ],
+      [
+       "8",
+       "EC_TooLateToCancel"
+      ],
+      [
+       "9",
+       "EC_UnknownOrderType"
+      ],
+      [
+       "10",
+       "EC_UnknownSide"
+      ],
+      [
+       "11",
+       "EC_UnknownTimeInForce"
+      ],
+      [
+       "12",
+       "EC_WronglyRouted"
+      ],
+      [
+       "13",
+       "EC_MarketOrderPriceIsNotZero"
+      ],
+      [
+       "14",
+       "EC_LimitOrderInvalidPrice"
+      ],
+      [
+       "15",
+       "EC_NoEnoughQtyToFill"
+      ],
+      [
+       "16",
+       "EC_NoImmediateQtyToFill"
+      ],
+      [
+       "17",
+       "EC_QtyCannotBeZero"
+      ],
+      [
+       "18",
+       "EC_PerCancelRequest"
+      ],
+      [
+       "19",
+       "EC_MarketOrderCannotBePostOnly"
+      ],
+      [
+       "20",
+       "EC_PostOnlyWillTakeLiquidity"
+      ],
+      [
+       "21",
+       "EC_CancelReplaceOrder"
+      ],
+      [
+       "22",
+       "EC_InvalidSymbolStatus"
+      ],
+      [
+       "23",
+       "EC_MarketOrderNoSupportTIF"
+      ],
+      [
+       "24",
+       "EC_ReachMaxTradeNum"
+      ],
+      [
+       "25",
+       "EC_InvalidPriceScale"
+      ],
+      [
+       "26",
+       "EC_BitIndexInvalid"
+      ],
+      [
+       "27",
+       "EC_StopBySelfMatch"
+      ],
+      [
+       "28",
+       "EC_BySelfMatch"
+      ],
+      [
+       "29",
+       "EC_InvalidSmpType"
+      ],
+      [
+       "30",
+       "EC_CancelByMMP"
+      ],
+      [
+       "31",
+       "EC_InCallAuctionStatus"
+      ],
+      [
+       "34",
+       "EC_InvalidUserType"
+      ],
+      [
+       "35",
+       "EC_InvalidMirrorOid"
+      ],
+      [
+       "36",
+       "EC_InvalidMirrorUid"
+      ],
+      [
+       "37",
+       "EC_SymbolNotExist"
+      ],
+      [
+       "38",
+       "EC_CancelNoActiveOrders"
+      ],
+      [
+       "39",
+       "EC_MissingUID"
+      ],
+      [
+       "100",
+       "EC_EcInvalidQty"
+      ],
+      [
+       "101",
+       "EC_InvalidAmount"
+      ],
+      [
+       "102",
+       "EC_LoadOrderCancel"
+      ],
+      [
+       "103",
+       "EC_CancelForNoFullFill"
+      ],
+      [
+       "104",
+       "EC_MarketQuoteNoSuppSell"
+      ],
+      [
+       "105",
+       "EC_DisorderOrderID"
+      ],
+      [
+       "106",
+       "EC_InvalidBaseValue"
+      ],
+      [
+       "107",
+       "EC_LoadOrderCanMatch"
+      ],
+      [
+       "108",
+       "EC_SecurityStatusFail"
+      ],
+      [
+       "110",
+       "EC_ReachRiskPriceLimit"
+      ],
+      [
+       "111",
+       "EC_OrderNotExist"
+      ],
+      [
+       "112",
+       "EC_CancelByOrderValueZero"
+      ],
+      [
+       "113",
+       "EC_CancelByMatchValueZero"
+      ],
+      [
+       "200",
+       "EC_ReachMarketPriceLimit"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"req_id\": \"10001\",\n    \"op\": \"auth\",\n    \"args\": [\n        \"api_key\",\n        1662350400000,\n        \"signature\"\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"\",\n    \"op\": \"auth\",\n    \"conn_id\": \"cejreaspqfh3sjdnldmg-p\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\"req_id\": \"100001\", \"op\": \"ping\"}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"pong\",\n    \"conn_id\": \"465772b1-7630-4fdc-a492-e003e6f0f260\",\n    \"req_id\": \"100001\",\n    \"op\": \"ping\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"op\": \"subscribe\",\n    \"args\": [\"order.sbe.resp.linear\", \"order.sbe.resp.spot\", \"order.sbe.resp.option\"]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"success\": true,\n    \"ret_msg\": \"\",\n    \"conn_id\": \"d30fdpbboasp1pjbe7r0\",\n    \"req_id\": \"abc123\",\n    \"op\": \"subscribe\"\n}"
+    },
+    {
+     "language": "xml",
+     "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<sbe:messageSchema xmlns:sbe=\"http://fixprotocol.io/2016/sbe\" xmlns:mbx=\"https://bybit-exchange.github.io/docs/v5/intro\" package=\"order.fast.sbe\" id=\"1\" version=\"2\" semanticVersion=\"1.0.0\" description=\"Bybit fast order response SBE schema\" byteOrder=\"littleEndian\" headerType=\"messageHeader\">\n  <types>\n    <composite name=\"messageHeader\" description=\"Template ID and length of message root\">\n      <type name=\"blockLength\" primitiveType=\"uint16\"/>\n      <type name=\"templateId\" primitiveType=\"uint16\"/>\n      <type name=\"schemaId\" primitiveType=\"uint16\"/>\n      <type name=\"version\" primitiveType=\"uint16\"/>\n    </composite>\n    <composite name=\"varString8\" description=\"Variable length UTF-8 string\">\n      <type name=\"length\" primitiveType=\"uint8\"/>\n      <type name=\"varData\" length=\"0\" primitiveType=\"uint8\" semanticType=\"String\" characterEncoding=\"UTF-8\"/>\n    </composite>\n  </types>\n  <!-- Fast order response: active place/cancel/amend acknowledgements -->\n  <sbe:message name=\"FastOrderResp\" id=\"21000\">\n    <!-- Routing / classification -->\n    <field id=\"1\" name=\"category\" type=\"uint8\" description=\"1=spot, 2=linear, 3=inverse, 4=option\"/>\n    <!-- Side / status / rejection -->\n    <field id=\"2\" name=\"side\" type=\"uint8\" description=\"1=Buy, 2=Sell\"/>\n    <field id=\"3\" name=\"orderStatus\" type=\"uint8\" description=\"Order state enum\"/>\n    <!-- Price / size (mantissas) with exponents -->\n    <field id=\"4\" name=\"priceExponent\" type=\"int8\" description=\"Decimal places for price\"/>\n    <field id=\"5\" name=\"sizeExponent\" type=\"int8\" description=\"Decimal places for size\"/>\n    <field id=\"6\" name=\"valueExponent\" type=\"int8\" description=\"Decimal places for value\"/>\n    <field id=\"7\" name=\"rejectReason\" type=\"uint16\" description=\"0 if N/A\"/>\n    <field id=\"8\" name=\"price\" type=\"int64\" mbx:exponent=\"priceExponent\" description=\"Price mantissa\"/>\n    <field id=\"9\" name=\"leavesQty\" type=\"int64\" mbx:exponent=\"sizeExponent\" description=\"Remaining quantity mantissa\"/>\n    <field id=\"10\" name=\"leavesValue\" type=\"int64\" mbx:exponent=\"valueExponent\" description=\"Active only when spot order type is market and marketUnit=quoteCoin; otherwise 0.\"/>\n    <!-- Timing -->\n    <field id=\"11\" name=\"creationTime\" type=\"int64\" description=\"Order creation timestamp in Fast order channel(microseconds)\"/>\n    <field id=\"12\" name=\"updatedTime\" type=\"int64\" description=\"Matching timestamp (microseconds)\"/>\n    <field id=\"13\" name=\"seq\" type=\"int64\" description=\"Cross sequence ID\"/>\n    <!-- SymbolID -->\n    <field id=\"14\" name=\"symbolID\" type=\"int32\" description=\"Symbol ID\"/>\n    <!-- Liquidity -->\n    <field id=\"15\" name=\"liquidity\" type=\"int8\" sinceVersion=\"1\" description=\"1=taker, 2=maker when trade, otherwise 0\"/>\n    <!-- Version 2 add new fields-->\n    <field id=\"16\" name=\"amendFlag\" type=\"int8\" sinceVersion=\"2\" description=\"0=not amended, 1=amended\"/>\n    <field id=\"17\" name=\"fillQty\" type=\"int64\" sinceVersion=\"2\" description=\"order Filled quantity mantissa\"/>\n    <field id=\"18\" name=\"fillPrice\" type=\"int64\" sinceVersion=\"2\" description=\"order fill price mantissa\"/>\n    <field id=\"19\" name=\"originalQty\" type=\"int64\" sinceVersion=\"2\" description=\"order originalorder quantity mantissa\"/>\n    <!-- Order identifiers -->\n    <data id=\"100\" name=\"orderId\" type=\"varString8\" description=\"Order ID\"/>\n    <data id=\"101\" name=\"orderLinkId\" type=\"varString8\" description=\"Optional; present for user-initiated orders\"/>\n  </sbe:message>\n</sbe:messageSchema>"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "MMWS only",
+     "text": "This channel is available **only** via your **dedicated Market Maker WebSocket (MMWS)** host. It is not accessible from standard WebSocket endpoints."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Upon channel restart or re-subscription, pushes start from the latest matching event — the focus is **speed**, not backfill."
+    }
+   ],
+   "section_headings": [
+    "Overview",
+    "Release Schedule",
+    "Connection",
+    "Authentication",
+    "Auth Request",
+    "Auth Success Response",
+    "Heartbeat",
+    "Send Ping",
+    "Receive Pong",
+    "Subscription",
+    "Available Topics",
+    "Subscribe Example",
+    "Subscription Acknowledgment",
+    "Push Logic",
+    "Differences from Standard WebSocket Order Channel",
+    "OrderLinkId Behavior by Version",
+    "Message Structure (SBE)",
+    "Message Header (8 bytes)",
+    "Message Body",
+    "rejectReason Mapping",
+    "SBE XML Template (Fast Order Response)",
+    "Code Example"
+   ],
+   "gaps": [],
+   "sha256": "e1302aa0e572c609a125bd5b5158353f1e0fe5d6412ee292a88c5fbb3c5bb9c3",
+   "role": "contract"
+  },
+  {
+   "id": "v5.sbe.sbe-basic-info",
+   "title": "SBE Basic Information",
+   "sidebar_label": "SBE Basic Information",
+   "source_file": "docs/v5/sbe/sbe-basic-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/sbe/sbe-basic-info",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "xml",
+     "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<sbe:messageSchema xmlns:sbe=\"http://fixprotocol.io/2016/sbe\" xmlns:mbx=\"https://bybit-exchange.github.io/docs/v5/intro\" package=\"quote.sbe\" id=\"1\" version=\"0\" semanticVersion=\"1.0.0\" description=\"Bybit market data streams SBE message schema\" byteOrder=\"littleEndian\" headerType=\"messageHeader\">\n  <types>\n    <composite name=\"messageHeader\" description=\"Template ID and length of message root\">\n      <type name=\"blockLength\" primitiveType=\"uint16\"/>\n      <type name=\"templateId\" primitiveType=\"uint16\"/>\n      <type name=\"schemaId\" primitiveType=\"uint16\"/>\n      <type name=\"version\" primitiveType=\"uint16\"/>\n    </composite>\n    <composite name=\"varString8\" description=\"Variable length UTF-8 string.\">\n      <type name=\"length\" primitiveType=\"uint8\"/>\n      <type name=\"varData\" length=\"0\" primitiveType=\"uint8\" semanticType=\"String\" characterEncoding=\"UTF-8\"/>\n    </composite>\n    <composite name=\"groupSize16Encoding\" description=\"Repeating group dimensions.\">\n      <type name=\"blockLength\" primitiveType=\"uint16\"/>\n      <type name=\"numInGroup\" primitiveType=\"uint16\"/>\n    </composite>\n    <enum name=\"pkgTypeEnum\" encodingType=\"uint8\">\n      <validValue name=\"SNAPSHOT\">0</validValue>\n      <validValue name=\"DELTA\">1</validValue>\n    </enum>\n    <enum name=\"SideType\" encodingType=\"uint8\">\n      <validValue name=\"UNKNOWN\">0</validValue>\n      <validValue name=\"BUY\">1</validValue>\n      <validValue name=\"SELL\">2</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n    </enum>\n    <enum name=\"BoolEnum\" encodingType=\"uint8\">\n      <validValue name=\"FALSE\">0</validValue>\n      <validValue name=\"TRUE\">1</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n    </enum>\n  </types>\n  <!-- Stream event for \"ob.rpi.1.sbe.<symbol>\" channel -->\n  <sbe:message name=\"BestOBRpiEvent\" id=\"20000\">\n    <field id=\"1\" name=\"ts\" type=\"int64\" description=\"The timestamp in microseconds that the system generates the data\"/>\n    <field id=\"2\" name=\"seq\" type=\"int64\" description=\"Cross sequence ID\"/>\n    <field id=\"3\" name=\"cts\" type=\"int64\" description=\"The timestamp in microseconds from the matching engine when this orderbook data is produced.\"/>\n    <field id=\"4\" name=\"u\" type=\"int64\" description=\"Update Id\"/>\n    <field id=\"5\" name=\"askNormalPrice\" type=\"int64\" mbx:exponent=\"priceExponent\" description=\"Mantissa for the best ask normal price\"/>\n    <field id=\"6\" name=\"askNormalSize\" type=\"int64\" mbx:exponent=\"sizeExponent\" description=\"Mantissa for the best ask normal size\"/>\n    <field id=\"7\" name=\"askRpiPrice\" type=\"int64\" mbx:exponent=\"priceExponent\" description=\"Mantissa for the best ask rpi price\"/>\n    <field id=\"8\" name=\"askRpiSize\" type=\"int64\" mbx:exponent=\"sizeExponent\" description=\"Mantissa for the best ask rpi size\"/>\n    <field id=\"9\" name=\"bidNormalPrice\" type=\"int64\" mbx:exponent=\"priceExponent\" description=\"Mantissa for the best bid normal price\"/>\n    <field id=\"10\" name=\"bidNormalSize\" type=\"int64\" mbx:exponent=\"sizeExponent\" description=\"Mantissa for the best bid normal size\"/>\n    <field id=\"11\" name=\"bidRpiPrice\" type=\"int64\" mbx:exponent=\"priceExponent\" description=\"Mantissa for the best bid rpi price\"/>\n    <field id=\"12\" name=\"bidRpiSize\" type=\"int64\" mbx:exponent=\"sizeExponent\" description=\"Mantissa for the best bid rpi size\"/>\n    <field id=\"13\" name=\"priceExponent\" type=\"int8\" description=\"Price exponent for decimal point positioning\"/>\n    <field id=\"14\" name=\"sizeExponent\" type=\"int8\" description=\"Size exponent for decimal point positioning\"/>\n    <data id=\"55\" name=\"symbol\" type=\"varString8\"/>\n  </sbe:message>\n  <!-- Stream event for \"ob.50.sbe.<symbol>\" channel -->\n  <sbe:message name=\"OBL50Event\" id=\"20001\">\n    <field id=\"1\" name=\"ts\" type=\"int64\" description=\"The timestamp in microseconds that the system generates the data\"/>\n    <field id=\"2\" name=\"seq\" type=\"int64\" description=\"Cross sequence ID\"/>\n    <field id=\"3\" name=\"cts\" type=\"int64\" description=\"The timestamp in microseconds from the matching engine when this orderbook data is produced.\"/>\n    <field id=\"4\" name=\"u\" type=\"int64\" description=\"Update Id\"/>\n    <field id=\"5\" name=\"priceExponent\" type=\"int8\" description=\"Price exponent for decimal point positioning\"/>\n    <field id=\"6\" name=\"sizeExponent\" type=\"int8\" description=\"Size exponent for decimal point positioning\"/>\n    <field id=\"7\" name=\"pkgType\" type=\"pkgTypeEnum\" description=\"Package type\"/>\n    <group id=\"40\" name=\"asks\" dimensionType=\"groupSize16Encoding\" description=\"Sell side order book updates\">\n      <field id=\"1\" name=\"price\" type=\"int64\" description=\"Price mantissa\"/>\n      <field id=\"2\" name=\"size\" type=\"int64\" description=\"Size mantissa\"/>\n    </group>\n    <group id=\"41\" name=\"bids\" dimensionType=\"groupSize16Encoding\" description=\"Buy side order book updates\">\n      <field id=\"1\" name=\"price\" type=\"int64\" description=\"Price mantissa\"/>\n      <field id=\"2\" name=\"size\" type=\"int64\" description=\"Size mantissa\"/>\n    </group>\n    <data id=\"55\" name=\"symbol\" type=\"varString8\"/>\n  </sbe:message>\n  <!-- Stream event for \"publicTrade.sbe.<symbol>\" channel -->\n  <sbe:message name=\"PublicTradeEvent\" id=\"20002\">\n    <field id=\"1\" name=\"ts\" type=\"int64\" description=\"The timestamp in microseconds that the system generates the data\"/>\n    <field id=\"2\" name=\"priceExponent\" type=\"int8\" description=\"Price exponent for decimal point positioning\"/>\n    <field id=\"3\" name=\"sizeExponent\" type=\"int8\" description=\"Size exponent for decimal point positioning\"/>\n    <group id=\"40\" name=\"tradeItems\" dimensionType=\"groupSize16Encoding\" description=\"trade items\">\n      <field id=\"1\" name=\"fillTime\" type=\"int64\" description=\"The timestamp in microseconds that the order is filled\"/>\n      <field id=\"2\" name=\"price\" type=\"int64\" description=\"Price mantissa\"/>\n      <field id=\"3\" name=\"size\" type=\"int64\" description=\"Size mantissa\"/>\n      <field id=\"4\" name=\"seq\" type=\"int64\" description=\"Cross sequence ID\"/>\n      <field id=\"5\" name=\"side\" type=\"SideType\" description=\"Side of taker\"/>\n      <field id=\"6\" name=\"isBlockTrade\" type=\"BoolEnum\" description=\"Whether it is a block trade order or not\"/>\n      <field id=\"7\" name=\"isRPI\" type=\"BoolEnum\" description=\"Whether it is a RPI trade or not\"/>\n      <data id=\"100\" name=\"execId\" type=\"varString8\" description=\"Trade ID\"/>\n    </group>\n    <data id=\"55\" name=\"symbol\" type=\"varString8\"/>\n  </sbe:message>\n</sbe:messageSchema>"
+    },
+    {
+     "language": "xml",
+     "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<sbe:messageSchema xmlns:sbe=\"http://fixprotocol.io/2016/sbe\" package=\"order.trading.api.sbe\" id=\"2\" version=\"2\" semanticVersion=\"1.0.0\" description=\"Order Trading API SBE Schema\" byteOrder=\"littleEndian\">\n  <types>\n    <composite name=\"messageHeader\" description=\"Standard message header\">\n      <type name=\"blockLength\" primitiveType=\"uint16\"/>\n      <type name=\"templateId\" primitiveType=\"uint16\"/>\n      <type name=\"schemaId\" primitiveType=\"uint16\"/>\n      <type name=\"version\" primitiveType=\"uint16\"/>\n    </composite>\n    <composite name=\"groupSize16Encoding\" description=\"Repeating group dimensions.\">\n      <type name=\"blockLength\" primitiveType=\"uint16\"/>\n      <type name=\"numInGroup\" primitiveType=\"uint16\"/>\n    </composite>\n    <type name=\"String8\" primitiveType=\"char\" length=\"8\"/>\n    <type name=\"String16\" primitiveType=\"char\" length=\"16\"/>\n    <type name=\"String32\" primitiveType=\"char\" length=\"32\"/>\n    <type name=\"String64\" primitiveType=\"char\" length=\"64\"/>\n    <composite name=\"varString16\" description=\"Variable length UTF-8 string\">\n      <type name=\"length\" primitiveType=\"uint16\"/>\n      <type name=\"varData\" length=\"0\" primitiveType=\"uint8\" semanticType=\"String\" characterEncoding=\"UTF-8\"/>\n    </composite>\n    <composite name=\"Decimal64\" description=\"Decimal floating point number\">\n      <type name=\"exponent\" primitiveType=\"int8\"/>\n      <type name=\"mantissa\" primitiveType=\"int64\"/>\n    </composite>\n    <enum name=\"CategoryType\" encodingType=\"uint8\">\n      <validValue name=\"UNKNOWN\">0</validValue>\n      <validValue name=\"SPOT\">1</validValue>\n      <validValue name=\"LINEAR\">2</validValue>\n      <validValue name=\"INVERSE\">3</validValue>\n      <validValue name=\"OPTION\">4</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n      <sbe:metaAttribute name=\"sbe:unknownName\" value=\"UNKNOWN\"/>\n    </enum>\n    <enum name=\"PositionIdxType\" encodingType=\"uint8\">\n      <validValue name=\"ONE_WAY\">0</validValue>\n      <validValue name=\"HEDGE_BUY\">1</validValue>\n      <validValue name=\"HEDGE_SELL\">2</validValue>\n      <validValue name=\"UNKNOWN\">253</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n      <sbe:metaAttribute name=\"sbe:unknownName\" value=\"UNKNOWN\"/>\n    </enum>\n    <enum name=\"OrderType\" encodingType=\"uint8\">\n      <validValue name=\"UNKNOWN\">0</validValue>\n      <validValue name=\"MARKET\">1</validValue>\n      <validValue name=\"LIMIT\">2</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n      <sbe:metaAttribute name=\"sbe:unknownName\" value=\"UNKNOWN\"/>\n    </enum>\n    <enum name=\"SideType\" encodingType=\"uint8\">\n      <validValue name=\"UNKNOWN\">0</validValue>\n      <validValue name=\"BUY\">1</validValue>\n      <validValue name=\"SELL\">2</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n      <sbe:metaAttribute name=\"sbe:unknownName\" value=\"UNKNOWN\"/>\n    </enum>\n    <enum name=\"TimeInForceType\" encodingType=\"uint8\">\n      <validValue name=\"UNKNOWN\">0</validValue>\n      <validValue name=\"GOOD_TILL_CANCEL\">1</validValue>\n      <validValue name=\"POST_ONLY\">2</validValue>\n      <validValue name=\"IMMEDIATE_OR_CANCEL\">3</validValue>\n      <validValue name=\"FILL_OR_KILL\">4</validValue>\n      <validValue name=\"RPI\">5</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n      <sbe:metaAttribute name=\"sbe:unknownName\" value=\"UNKNOWN\"/>\n    </enum>\n    <enum name=\"SmpType\" encodingType=\"uint8\">\n      <validValue name=\"UNKNOWN\">0</validValue>\n      <validValue name=\"CANCEL_TAKER\">1</validValue>\n      <validValue name=\"CANCEL_MAKER\">2</validValue>\n      <validValue name=\"CANCEL_BOTH\">3</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n      <sbe:metaAttribute name=\"sbe:unknownName\" value=\"UNKNOWN\"/>\n    </enum>\n    <enum name=\"MarketUnitType\" encodingType=\"uint8\">\n      <validValue name=\"UNKNOWN\">0</validValue>\n      <validValue name=\"BASE_COIN\">1</validValue>\n      <validValue name=\"QUOTE_COIN\">2</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n      <sbe:metaAttribute name=\"sbe:unknownName\" value=\"UNKNOWN\"/>\n    </enum>\n    <enum name=\"BoolEnum\" encodingType=\"uint8\">\n      <validValue name=\"FALSE\">0</validValue>\n      <validValue name=\"TRUE\">1</validValue>\n      <validValue name=\"NON_REPRESENTABLE\">254</validValue>\n    </enum>\n    <composite name=\"ApiRequestHeader\" description=\"API Request header\">\n      <type name=\"reqId\" primitiveType=\"char\" length=\"64\"/>\n      <type name=\"timestamp\" primitiveType=\"uint64\"/>\n      <type name=\"recvWindow\" primitiveType=\"uint32\"/>\n      <type name=\"referer\" primitiveType=\"char\" length=\"64\"/>\n    </composite>\n    <composite name=\"ApiRespHeader\" description=\"Response header\">\n      <type name=\"reqId\" primitiveType=\"char\" length=\"64\"/>\n      <type name=\"connId\" primitiveType=\"char\" length=\"64\"/>\n      <type name=\"traceId\" primitiveType=\"char\" length=\"64\"/>\n      <type name=\"timeNow\" primitiveType=\"int64\"/>\n      <type name=\"inTime\" primitiveType=\"int64\"/>\n      <type name=\"bapiLimit\" primitiveType=\"int64\"/>\n      <type name=\"bapiLimitStatus\" primitiveType=\"int64\"/>\n      <type name=\"bapiLimitResetTimestamp\" primitiveType=\"int64\"/>\n    </composite>\n    <composite name=\"CommonOrderRespData\" description=\"Common order response data\">\n      <type name=\"orderId\" primitiveType=\"char\" length=\"64\"/>\n      <type name=\"orderLinkId\" primitiveType=\"char\" length=\"64\"/>\n    </composite>\n  </types>\n  <message name=\"AuthReq\" id=\"1\" description=\"Authentication request\">\n    <field name=\"reqId\" id=\"1\" type=\"String64\"/>\n    <field name=\"apiKey\" id=\"2\" type=\"String64\"/>\n    <field name=\"expires\" id=\"3\" type=\"uint64\"/>\n    <field name=\"signature\" id=\"4\" type=\"String64\"/>\n  </message>\n  <message name=\"AuthResp\" id=\"2\" description=\"Authentication response\">\n    <field name=\"reqId\" id=\"1\" type=\"String64\"/>\n    <field name=\"retCode\" id=\"2\" type=\"int32\"/>\n    <field name=\"connId\" id=\"3\" type=\"String64\"/>\n    <data name=\"retMsg\" id=\"20\" type=\"varString16\"/>\n  </message>\n  <message name=\"PingReq\" id=\"3\" description=\"Ping request\">\n    <field name=\"timestamp\" id=\"1\" type=\"uint64\"/>\n  </message>\n  <message name=\"PongResp\" id=\"4\" description=\"Pong response\">\n    <field name=\"timestamp\" id=\"1\" type=\"uint64\"/>\n    <field name=\"pongTime\" id=\"2\" type=\"uint64\"/>\n  </message>\n  <message name=\"CreateOrderReqV5\" id=\"5\" description=\"Create order request\">\n    <field name=\"header\" id=\"1\" type=\"ApiRequestHeader\"/>\n    <field name=\"category\" id=\"2\" type=\"CategoryType\"/>\n    <field name=\"symbolId\" id=\"3\" type=\"int64\"/>\n    <field name=\"side\" id=\"4\" type=\"SideType\"/>\n    <field name=\"orderType\" id=\"5\" type=\"OrderType\"/>\n    <field name=\"qty\" id=\"6\" type=\"Decimal64\"/>\n    <field name=\"price\" id=\"7\" type=\"Decimal64\"/>\n    <field name=\"orderLinkId\" id=\"8\" type=\"String64\"/>\n    <field name=\"timeInForce\" id=\"9\" type=\"TimeInForceType\"/>\n    <field name=\"positionIdx\" id=\"10\" type=\"PositionIdxType\"/>\n    <field name=\"marketUnit\" id=\"11\" type=\"MarketUnitType\"/>\n    <field name=\"isLeverage\" id=\"12\" type=\"BoolEnum\"/>\n    <field name=\"reduceOnly\" id=\"13\" type=\"BoolEnum\"/>\n    <field name=\"closeOnTrigger\" id=\"14\" type=\"BoolEnum\"/>\n    <field name=\"mmp\" id=\"15\" type=\"BoolEnum\"/>\n    <field name=\"smpType\" id=\"16\" type=\"SmpType\"/>\n    <field name=\"rpiTakerAccess\" id=\"17\" type=\"BoolEnum\" sinceVersion=\"2\"/>\n  </message>\n  <message name=\"CreateOrderRespV5\" id=\"6\" description=\"Create order response\">\n    <field name=\"respHeader\" id=\"1\" type=\"ApiRespHeader\"/>\n    <field name=\"retCode\" id=\"2\" type=\"int32\"/>\n    <field name=\"result\" id=\"3\" type=\"CommonOrderRespData\"/>\n    <data name=\"retMsg\" id=\"20\" type=\"varString16\"/>\n  </message>\n  <message name=\"ReplaceOrderReqV5\" id=\"7\" description=\"Replace order request\">\n    <field name=\"header\" id=\"1\" type=\"ApiRequestHeader\"/>\n    <field name=\"category\" id=\"2\" type=\"CategoryType\"/>\n    <field name=\"symbolId\" id=\"3\" type=\"int64\"/>\n    <field name=\"orderId\" id=\"4\" type=\"String64\"/>\n    <field name=\"orderLinkId\" id=\"5\" type=\"String64\"/>\n    <field name=\"qty\" id=\"6\" type=\"Decimal64\"/>\n    <field name=\"price\" id=\"7\" type=\"Decimal64\"/>\n  </message>\n  <message name=\"ReplaceOrderRespV5\" id=\"8\" description=\"Replace order response\">\n    <field name=\"respHeader\" id=\"1\" type=\"ApiRespHeader\"/>\n    <field name=\"retCode\" id=\"2\" type=\"int32\"/>\n    <field name=\"result\" id=\"3\" type=\"CommonOrderRespData\"/>\n    <data name=\"retMsg\" id=\"20\" type=\"varString16\"/>\n  </message>\n  <message name=\"CancelOrderReqV5\" id=\"9\" description=\"Cancel order request\">\n    <field name=\"header\" id=\"1\" type=\"ApiRequestHeader\"/>\n    <field name=\"category\" id=\"2\" type=\"CategoryType\"/>\n    <field name=\"symbolId\" id=\"3\" type=\"int64\"/>\n    <field name=\"orderId\" id=\"4\" type=\"String64\"/>\n    <field name=\"orderLinkId\" id=\"5\" type=\"String64\"/>\n  </message>\n  <message name=\"CancelOrderRespV5\" id=\"10\" description=\"Cancel order response\">\n    <field name=\"respHeader\" id=\"1\" type=\"ApiRespHeader\"/>\n    <field name=\"retCode\" id=\"2\" type=\"int32\"/>\n    <field name=\"result\" id=\"3\" type=\"CommonOrderRespData\"/>\n    <data name=\"retMsg\" id=\"20\" type=\"varString16\"/>\n  </message>\n  <message name=\"BatchCreateOrderReqV5\" id=\"11\" description=\"Batch create order request\">\n    <field name=\"header\" id=\"1\" type=\"ApiRequestHeader\"/>\n    <field name=\"category\" id=\"2\" type=\"CategoryType\"/>\n    <group name=\"request\" id=\"200\" dimensionType=\"groupSize16Encoding\">\n      <field name=\"symbolId\" id=\"1\" type=\"int64\"/>\n      <field name=\"side\" id=\"2\" type=\"SideType\"/>\n      <field name=\"orderType\" id=\"3\" type=\"OrderType\"/>\n      <field name=\"qty\" id=\"4\" type=\"Decimal64\"/>\n      <field name=\"price\" id=\"5\" type=\"Decimal64\"/>\n      <field name=\"orderLinkId\" id=\"6\" type=\"String64\"/>\n      <field name=\"timeInForce\" id=\"7\" type=\"TimeInForceType\"/>\n      <field name=\"positionIdx\" id=\"8\" type=\"PositionIdxType\"/>\n      <field name=\"marketUnit\" id=\"9\" type=\"MarketUnitType\"/>\n      <field name=\"isLeverage\" id=\"10\" type=\"BoolEnum\"/>\n      <field name=\"reduceOnly\" id=\"11\" type=\"BoolEnum\"/>\n      <field name=\"closeOnTrigger\" id=\"12\" type=\"BoolEnum\"/>\n      <field name=\"mmp\" id=\"13\" type=\"BoolEnum\"/>\n      <field name=\"smpType\" id=\"14\" type=\"SmpType\"/>\n    </group>\n  </message>\n  <message name=\"BatchCreateOrderRespV5\" id=\"12\" description=\"Batch create order response\">\n    <field name=\"respHeader\" id=\"1\" type=\"ApiRespHeader\"/>\n    <field name=\"retCode\" id=\"2\" type=\"int32\"/>\n    <group name=\"list\" id=\"100\" dimensionType=\"groupSize16Encoding\">\n      <field name=\"code\" id=\"1\" type=\"int32\"/>\n      <field name=\"category\" id=\"2\" type=\"CategoryType\"/>\n      <field name=\"symbolId\" id=\"3\" type=\"int64\"/>\n      <field name=\"orderId\" id=\"4\" type=\"String64\"/>\n      <field name=\"orderLinkId\" id=\"5\" type=\"String64\"/>\n      <data name=\"msg\" id=\"20\" type=\"varString16\"/>\n    </group>\n    <data name=\"retMsg\" id=\"200\" type=\"varString16\"/>\n  </message>\n  <message name=\"BatchReplaceOrderReqV5\" id=\"13\" description=\"Batch replace order request\">\n    <field name=\"header\" id=\"1\" type=\"ApiRequestHeader\"/>\n    <field name=\"category\" id=\"2\" type=\"CategoryType\"/>\n    <group name=\"request\" id=\"200\" dimensionType=\"groupSize16Encoding\">\n      <field name=\"symbolId\" id=\"1\" type=\"int64\"/>\n      <field name=\"orderId\" id=\"2\" type=\"String64\"/>\n      <field name=\"orderLinkId\" id=\"3\" type=\"String64\"/>\n      <field name=\"qty\" id=\"4\" type=\"Decimal64\"/>\n      <field name=\"price\" id=\"5\" type=\"Decimal64\"/>\n    </group>\n  </message>\n  <message name=\"BatchReplaceOrderRespV5\" id=\"14\" description=\"Batch replace order response\">\n    <field name=\"respHeader\" id=\"1\" type=\"ApiRespHeader\"/>\n    <field name=\"retCode\" id=\"2\" type=\"int32\"/>\n    <group name=\"list\" id=\"100\" dimensionType=\"groupSize16Encoding\">\n      <field name=\"code\" id=\"1\" type=\"int32\"/>\n      <field name=\"category\" id=\"2\" type=\"CategoryType\"/>\n      <field name=\"symbolId\" id=\"3\" type=\"int64\"/>\n      <field name=\"orderId\" id=\"4\" type=\"String64\"/>\n      <field name=\"orderLinkId\" id=\"5\" type=\"String64\"/>\n      <data name=\"msg\" id=\"20\" type=\"varString16\"/>\n    </group>\n    <data name=\"retMsg\" id=\"200\" type=\"varString16\"/>\n  </message>\n  <message name=\"BatchCancelOrderReqV5\" id=\"15\" description=\"Batch cancel order request\">\n    <field name=\"header\" id=\"1\" type=\"ApiRequestHeader\"/>\n    <field name=\"category\" id=\"2\" type=\"CategoryType\"/>\n    <group name=\"request\" id=\"200\" dimensionType=\"groupSize16Encoding\">\n      <field name=\"symbolId\" id=\"1\" type=\"int64\"/>\n      <field name=\"orderId\" id=\"2\" type=\"String64\"/>\n      <field name=\"orderLinkId\" id=\"3\" type=\"String64\"/>\n    </group>\n  </message>\n  <message name=\"BatchCancelOrderRespV5\" id=\"16\" description=\"Batch cancel order response\">\n    <field name=\"respHeader\" id=\"1\" type=\"ApiRespHeader\"/>\n    <field name=\"retCode\" id=\"2\" type=\"int32\"/>\n    <group name=\"list\" id=\"100\" dimensionType=\"groupSize16Encoding\">\n      <field name=\"code\" id=\"1\" type=\"int32\"/>\n      <field name=\"category\" id=\"2\" type=\"CategoryType\"/>\n      <field name=\"symbolId\" id=\"3\" type=\"int64\"/>\n      <field name=\"orderId\" id=\"4\" type=\"String64\"/>\n      <field name=\"orderLinkId\" id=\"5\" type=\"String64\"/>\n      <data name=\"msg\" id=\"20\" type=\"varString16\"/>\n    </group>\n    <data name=\"retMsg\" id=\"200\" type=\"varString16\"/>\n  </message>\n  <message name=\"CommonErrResp\" id=\"17\" description=\"Common error response\">\n    <field name=\"respHeader\" id=\"1\" type=\"ApiRespHeader\"/>\n    <field name=\"retCode\" id=\"2\" type=\"int32\"/>\n    <data name=\"retMsg\" id=\"20\" type=\"varString16\"/>\n  </message>\n</sbe:messageSchema>"
+    },
+    {
+     "language": "xml",
+     "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<sbe:messageSchema xmlns:sbe=\"http://fixprotocol.io/2016/sbe\" xmlns:mbx=\"https://bybit-exchange.github.io/docs/v5/intro\" package=\"order.fast.sbe\" id=\"1\" version=\"2\" semanticVersion=\"1.0.0\" description=\"Bybit fast order response SBE schema\" byteOrder=\"littleEndian\" headerType=\"messageHeader\">\n  <types>\n    <composite name=\"messageHeader\" description=\"Template ID and length of message root\">\n      <type name=\"blockLength\" primitiveType=\"uint16\"/>\n      <type name=\"templateId\" primitiveType=\"uint16\"/>\n      <type name=\"schemaId\" primitiveType=\"uint16\"/>\n      <type name=\"version\" primitiveType=\"uint16\"/>\n    </composite>\n    <composite name=\"varString8\" description=\"Variable length UTF-8 string\">\n      <type name=\"length\" primitiveType=\"uint8\"/>\n      <type name=\"varData\" length=\"0\" primitiveType=\"uint8\" semanticType=\"String\" characterEncoding=\"UTF-8\"/>\n    </composite>\n  </types>\n  <!-- Fast order response: active place/cancel/amend acknowledgements -->\n  <sbe:message name=\"FastOrderResp\" id=\"21000\">\n    <!-- Routing / classification -->\n    <field id=\"1\" name=\"category\" type=\"uint8\" description=\"1=spot, 2=linear, 3=inverse, 4=option\"/>\n    <!-- Side / status / rejection -->\n    <field id=\"2\" name=\"side\" type=\"uint8\" description=\"1=Buy, 2=Sell\"/>\n    <field id=\"3\" name=\"orderStatus\" type=\"uint8\" description=\"Order state enum\"/>\n    <!-- Price / size (mantissas) with exponents -->\n    <field id=\"4\" name=\"priceExponent\" type=\"int8\" description=\"Decimal places for price\"/>\n    <field id=\"5\" name=\"sizeExponent\" type=\"int8\" description=\"Decimal places for size\"/>\n    <field id=\"6\" name=\"valueExponent\" type=\"int8\" description=\"Decimal places for value\"/>\n    <field id=\"7\" name=\"rejectReason\" type=\"uint16\" description=\"0 if N/A\"/>\n    <field id=\"8\" name=\"price\" type=\"int64\" mbx:exponent=\"priceExponent\" description=\"Price mantissa\"/>\n    <field id=\"9\" name=\"leavesQty\" type=\"int64\" mbx:exponent=\"sizeExponent\" description=\"Remaining quantity mantissa\"/>\n    <field id=\"10\" name=\"leavesValue\" type=\"int64\" mbx:exponent=\"valueExponent\" description=\"Active only when spot order type is market and marketUnit=quoteCoin; otherwise 0.\"/>\n    <!-- Timing -->\n    <field id=\"11\" name=\"creationTime\" type=\"int64\" description=\"Order creation timestamp in Fast order channel(microseconds)\"/>\n    <field id=\"12\" name=\"updatedTime\" type=\"int64\" description=\"Matching timestamp (microseconds)\"/>\n    <field id=\"13\" name=\"seq\" type=\"int64\" description=\"Cross sequence ID\"/>\n    <!-- SymbolID -->\n    <field id=\"14\" name=\"symbolID\" type=\"int32\" description=\"Symbol ID\"/>\n    <!-- Liquidity -->\n    <field id=\"15\" name=\"liquidity\" type=\"int8\" sinceVersion=\"1\" description=\"1=taker, 2=maker when trade, otherwise 0\"/>\n    <!-- Version 2 add new fields-->\n    <field id=\"16\" name=\"amendFlag\" type=\"int8\" sinceVersion=\"2\" description=\"0=not amended, 1=amended\"/>\n    <field id=\"17\" name=\"fillQty\" type=\"int64\" sinceVersion=\"2\" description=\"order Filled quantity mantissa\"/>\n    <field id=\"18\" name=\"fillPrice\" type=\"int64\" sinceVersion=\"2\" description=\"order fill price mantissa\"/>\n    <field id=\"19\" name=\"originalQty\" type=\"int64\" sinceVersion=\"2\" description=\"order originalorder quantity mantissa\"/>\n    <!-- Order identifiers -->\n    <data id=\"100\" name=\"orderId\" type=\"varString8\" description=\"Order ID\"/>\n    <data id=\"101\" name=\"orderLinkId\" type=\"varString8\" description=\"Optional; present for user-initiated orders\"/>\n  </sbe:message>\n</sbe:messageSchema>"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "MMWS only",
+     "text": "All SBE-based feeds are described in this section are available **only** via the **Market Maker WebSocket (MMWS) / Primary WS** infrastructure.\nFor access and architecture details, see the official announcement: [Market Maker Gateway](https://announcements.bybit.com/en/article/introducing-the-market-maker-gateway-for-enhanced-api-connectivity-and-performance-bltfaba80a427cac5e5/)"
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "\"primiary-xxx.bybit-ws-tkyo.com\" does not support JSON market data connection."
+    }
+   ],
+   "section_headings": [
+    "SBE path",
+    "What is SBE?",
+    "Market Data Limit",
+    "SBE Connection",
+    "JSON Connection",
+    "Behavior Of PreLaunch Contracts",
+    "Market SBE XML Template",
+    "WS Order Entry SBE XML Template",
+    "Fast Order Response SBE XML Template"
+   ],
+   "gaps": [],
+   "sha256": "0a32eb54b152178fe9c0cbbb60a812a11829b7bb0f5c8d20aede67607baa01cc",
+   "role": "reference"
+  },
+  {
+   "id": "v5.sbe.trade.order-entry",
+   "title": "SBE Order Entry Integration",
+   "sidebar_label": "WS Order Entry",
+   "source_file": "docs/v5/sbe/trade/order-entry.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/sbe/trade/order-entry",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Operation",
+      "Request Template ID",
+      "Response Template ID"
+     ],
+     "rows": [
+      [
+       "Batch Create",
+       "11",
+       "12"
+      ],
+      [
+       "Batch Replace",
+       "13",
+       "14"
+      ],
+      [
+       "Batch Cancel",
+       "15",
+       "16"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "blockLength",
+       "uint16",
+       "2",
+       "Fixed-body length"
+      ],
+      [
+       "templateId",
+       "uint16",
+       "2",
+       "Message type identifier"
+      ],
+      [
+       "schemaId",
+       "uint16",
+       "2",
+       "Fixed = 2"
+      ],
+      [
+       "version",
+       "uint16",
+       "2",
+       "Fixed = 2"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "reqId",
+       "char[64]",
+       "64",
+       "Client request ID (optional; echoed in response)"
+      ],
+      [
+       "timestamp",
+       "uint64",
+       "8",
+       "Client timestamp (milliseconds); must satisfy: `server_time − recvWindow ≤ timestamp < server_time + 1000`"
+      ],
+      [
+       "recvWindow",
+       "uint32",
+       "4",
+       "Acceptable time window (milliseconds); default 5000"
+      ],
+      [
+       "referer",
+       "char[64]",
+       "64",
+       "Broker / source identifier"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "reqId",
+       "char[64]",
+       "64",
+       "Echoed client request ID"
+      ],
+      [
+       "connId",
+       "char[64]",
+       "64",
+       "Connection identifier"
+      ],
+      [
+       "traceId",
+       "char[64]",
+       "64",
+       "Trace ID for diagnostics"
+      ],
+      [
+       "timeNow",
+       "int64",
+       "8",
+       "Server timestamp (microseconds)"
+      ],
+      [
+       "inTime",
+       "int64",
+       "8",
+       "Message ingress timestamp (microseconds)"
+      ],
+      [
+       "bapiLimit",
+       "int64",
+       "8",
+       "Total rate limit"
+      ],
+      [
+       "bapiLimitStatus",
+       "int64",
+       "8",
+       "Remaining rate limit tokens"
+      ],
+      [
+       "bapiLimitResetTimestamp",
+       "int64",
+       "8",
+       "Rate-limit reset timestamp (milliseconds)"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "orderId",
+       "char[64]",
+       "64",
+       "Exchange-assigned order ID"
+      ],
+      [
+       "orderLinkId",
+       "char[64]",
+       "64",
+       "Echoed client order ID"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "exponent",
+       "int8",
+       "1",
+       "Power of 10"
+      ],
+      [
+       "mantissa",
+       "int64",
+       "8",
+       "Significand"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Enum",
+      "Values (uint8)"
+     ],
+     "rows": [
+      [
+       "`CategoryType`",
+       "0=UNKNOWN, 1=SPOT, 2=LINEAR, 3=INVERSE, 4=OPTION, 254=NON_REPRESENTABLE"
+      ],
+      [
+       "`SideType`",
+       "0=UNKNOWN, 1=BUY, 2=SELL, 254=NON_REPRESENTABLE"
+      ],
+      [
+       "`OrderType`",
+       "0=UNKNOWN, 1=MARKET, 2=LIMIT, 254=NON_REPRESENTABLE"
+      ],
+      [
+       "`TimeInForceType`",
+       "0=UNKNOWN, 1=GTC, 2=POST_ONLY, 3=IOC, 4=FOK, 5=RPI, 254=NON_REPRESENTABLE"
+      ],
+      [
+       "`PositionIdxType`",
+       "0=ONE_WAY, 1=HEDGE_BUY, 2=HEDGE_SELL, 253=UNKNOWN, 254=NON_REPRESENTABLE"
+      ],
+      [
+       "`MarketUnitType`",
+       "0=UNKNOWN, 1=BASE_COIN, 2=QUOTE_COIN, 254=NON_REPRESENTABLE"
+      ],
+      [
+       "`SmpType`",
+       "0=UNKNOWN, 1=CANCEL_TAKER, 2=CANCEL_MAKER, 3=CANCEL_BOTH, 254=NON_REPRESENTABLE"
+      ],
+      [
+       "`BoolEnum`",
+       "0=FALSE, 1=TRUE, 254=NON_REPRESENTABLE"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "reqId",
+       "char[64]",
+       "64",
+       "Client request ID"
+      ],
+      [
+       "2",
+       "apiKey",
+       "char[64]",
+       "64",
+       "API Key (null-padded)"
+      ],
+      [
+       "3",
+       "expires",
+       "uint64",
+       "8",
+       "Expiry timestamp (milliseconds); must be in future"
+      ],
+      [
+       "4",
+       "signature",
+       "char[64]",
+       "64",
+       "HMAC-SHA256 over `\"GET/realtime{expires}\"`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "reqId",
+       "char[64]",
+       "64",
+       "Echoed request ID"
+      ],
+      [
+       "2",
+       "retCode",
+       "int32",
+       "4",
+       "0 = OK"
+      ],
+      [
+       "3",
+       "connId",
+       "char[64]",
+       "64",
+       "Connection identifier"
+      ],
+      [
+       "20",
+       "retMsg",
+       "varString16",
+       "variable",
+       "`\"OK\"` on success; error text otherwise"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "timestamp",
+       "uint64",
+       "8",
+       "Client timestamp (milliseconds)"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "timestamp",
+       "uint64",
+       "8",
+       "Echoed client timestamp (milliseconds)"
+      ],
+      [
+       "2",
+       "pongTime",
+       "uint64",
+       "8",
+       "Server pong timestamp (milliseconds)"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "header",
+       "ApiRequestHeader",
+       "140",
+       "Request header"
+      ],
+      [
+       "2",
+       "category",
+       "CategoryType",
+       "1",
+       "1=SPOT, 2=LINEAR, 3=INVERSE, 4=OPTION"
+      ],
+      [
+       "3",
+       "symbolId",
+       "int64",
+       "8",
+       "Internal numeric symbol ID"
+      ],
+      [
+       "4",
+       "side",
+       "SideType",
+       "1",
+       "1=BUY, 2=SELL"
+      ],
+      [
+       "5",
+       "orderType",
+       "OrderType",
+       "1",
+       "1=MARKET, 2=LIMIT"
+      ],
+      [
+       "6",
+       "qty",
+       "Decimal64",
+       "9",
+       "Order quantity"
+      ],
+      [
+       "7",
+       "price",
+       "Decimal64",
+       "9",
+       "Order price; set mantissa=0 for MARKET orders"
+      ],
+      [
+       "8",
+       "orderLinkId",
+       "char[64]",
+       "64",
+       "Client order ID (null-padded)"
+      ],
+      [
+       "9",
+       "timeInForce",
+       "TimeInForceType",
+       "1",
+       "1=GTC, 2=POST_ONLY, 3=IOC, 4=FOK, 5=RPI"
+      ],
+      [
+       "10",
+       "positionIdx",
+       "PositionIdxType",
+       "1",
+       "0=ONE_WAY, 1=HEDGE_BUY, 2=HEDGE_SELL"
+      ],
+      [
+       "11",
+       "marketUnit",
+       "MarketUnitType",
+       "1",
+       "1=BASE_COIN, 2=QUOTE_COIN"
+      ],
+      [
+       "12",
+       "isLeverage",
+       "BoolEnum",
+       "1",
+       "0=FALSE, 1=TRUE"
+      ],
+      [
+       "13",
+       "reduceOnly",
+       "BoolEnum",
+       "1",
+       "0=FALSE, 1=TRUE"
+      ],
+      [
+       "14",
+       "closeOnTrigger",
+       "BoolEnum",
+       "1",
+       "0=FALSE, 1=TRUE"
+      ],
+      [
+       "15",
+       "mmp",
+       "BoolEnum",
+       "1",
+       "Market Maker Protection"
+      ],
+      [
+       "16",
+       "smpType",
+       "SmpType",
+       "1",
+       "0=UNKNOWN, 1=CANCEL_TAKER, 2=CANCEL_MAKER, 3=CANCEL_BOTH"
+      ],
+      [
+       "17",
+       "rpiTakerAccess",
+       "BoolEnum",
+       "1",
+       "0=FALSE, 1=TRUE; added in schema version 2; Supported order combinations: (1) `orderType=Market`; (2) `orderType=Limit` with `timeInForce=IOC` or `FOK`. See [announcement](https://announcements.bybit.com/en/article/rpi-liquidity-now-available-to-api-taker-orders-bltb943887bfa4c4d17/)"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "respHeader",
+       "ApiRespHeader",
+       "232",
+       "Response header"
+      ],
+      [
+       "2",
+       "retCode",
+       "int32",
+       "4",
+       "0 = accepted"
+      ],
+      [
+       "3",
+       "result",
+       "CommonOrderRespData",
+       "128",
+       "Order identifiers"
+      ],
+      [
+       "20",
+       "retMsg",
+       "varString16",
+       "variable",
+       "`\"OK\"` on success"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "header",
+       "ApiRequestHeader",
+       "140",
+       "Request header"
+      ],
+      [
+       "2",
+       "category",
+       "CategoryType",
+       "1",
+       "Product category"
+      ],
+      [
+       "3",
+       "symbolId",
+       "int64",
+       "8",
+       "Internal numeric symbol ID"
+      ],
+      [
+       "4",
+       "orderId",
+       "char[64]",
+       "64",
+       "Order to replace (use orderId or orderLinkId)"
+      ],
+      [
+       "5",
+       "orderLinkId",
+       "char[64]",
+       "64",
+       "Client order ID of the order to replace"
+      ],
+      [
+       "6",
+       "qty",
+       "Decimal64",
+       "9",
+       "New quantity"
+      ],
+      [
+       "7",
+       "price",
+       "Decimal64",
+       "9",
+       "New price"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "header",
+       "ApiRequestHeader",
+       "140",
+       "Request header"
+      ],
+      [
+       "2",
+       "category",
+       "CategoryType",
+       "1",
+       "Product category"
+      ],
+      [
+       "3",
+       "symbolId",
+       "int64",
+       "8",
+       "Internal numeric symbol ID"
+      ],
+      [
+       "4",
+       "orderId",
+       "char[64]",
+       "64",
+       "Order to cancel (use orderId or orderLinkId)"
+      ],
+      [
+       "5",
+       "orderLinkId",
+       "char[64]",
+       "64",
+       "Client order ID of the order to cancel"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "symbolId",
+       "int64",
+       "8",
+       "Internal numeric symbol ID"
+      ],
+      [
+       "2",
+       "side",
+       "SideType",
+       "1",
+       "1=BUY, 2=SELL"
+      ],
+      [
+       "3",
+       "orderType",
+       "OrderType",
+       "1",
+       "1=MARKET, 2=LIMIT"
+      ],
+      [
+       "4",
+       "qty",
+       "Decimal64",
+       "9",
+       "Order quantity"
+      ],
+      [
+       "5",
+       "price",
+       "Decimal64",
+       "9",
+       "Order price"
+      ],
+      [
+       "6",
+       "orderLinkId",
+       "char[64]",
+       "64",
+       "Client order ID"
+      ],
+      [
+       "7",
+       "timeInForce",
+       "TimeInForceType",
+       "1",
+       "1=GTC, 2=POST_ONLY, 3=IOC, 4=FOK, 5=RPI"
+      ],
+      [
+       "8",
+       "positionIdx",
+       "PositionIdxType",
+       "1",
+       "Position mode"
+      ],
+      [
+       "9",
+       "marketUnit",
+       "MarketUnitType",
+       "1",
+       "1=BASE_COIN, 2=QUOTE_COIN"
+      ],
+      [
+       "10",
+       "isLeverage",
+       "BoolEnum",
+       "1",
+       "0=FALSE, 1=TRUE"
+      ],
+      [
+       "11",
+       "reduceOnly",
+       "BoolEnum",
+       "1",
+       "0=FALSE, 1=TRUE"
+      ],
+      [
+       "12",
+       "closeOnTrigger",
+       "BoolEnum",
+       "1",
+       "0=FALSE, 1=TRUE"
+      ],
+      [
+       "13",
+       "mmp",
+       "BoolEnum",
+       "1",
+       "Market Maker Protection"
+      ],
+      [
+       "14",
+       "smpType",
+       "SmpType",
+       "1",
+       "0=UNKNOWN, 1=CANCEL_TAKER, 2=CANCEL_MAKER, 3=CANCEL_BOTH"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "code",
+       "int32",
+       "4",
+       "Per-order result code"
+      ],
+      [
+       "2",
+       "category",
+       "CategoryType",
+       "1",
+       ""
+      ],
+      [
+       "3",
+       "symbolId",
+       "int64",
+       "8",
+       ""
+      ],
+      [
+       "4",
+       "orderId",
+       "char[64]",
+       "64",
+       "Exchange order ID"
+      ],
+      [
+       "5",
+       "orderLinkId",
+       "char[64]",
+       "64",
+       "Client order ID"
+      ],
+      [
+       "20",
+       "msg",
+       "varString16",
+       "variable",
+       "Per-order message"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "symbolId",
+       "int64",
+       "8",
+       ""
+      ],
+      [
+       "2",
+       "orderId",
+       "char[64]",
+       "64",
+       "Order to replace"
+      ],
+      [
+       "3",
+       "orderLinkId",
+       "char[64]",
+       "64",
+       ""
+      ],
+      [
+       "4",
+       "qty",
+       "Decimal64",
+       "9",
+       "New quantity"
+      ],
+      [
+       "5",
+       "price",
+       "Decimal64",
+       "9",
+       "New price"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "symbolId",
+       "int64",
+       "8",
+       ""
+      ],
+      [
+       "2",
+       "orderId",
+       "char[64]",
+       "64",
+       "Order to cancel"
+      ],
+      [
+       "3",
+       "orderLinkId",
+       "char[64]",
+       "64",
+       ""
+      ]
+     ]
+    },
+    {
+     "header": [
+      "ID",
+      "Field",
+      "Type",
+      "Size (bytes)",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "respHeader",
+       "ApiRespHeader",
+       "232",
+       "Response header"
+      ],
+      [
+       "2",
+       "retCode",
+       "int32",
+       "4",
+       "Error code"
+      ],
+      [
+       "20",
+       "retMsg",
+       "varString16",
+       "variable",
+       "Error description"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n  \"header\": {\n    \"block_length\": 132,\n    \"template_id\": 2,\n    \"schema_id\": 2,\n    \"version\": 2\n  },\n  \"reqId\": \"req_00000000001\",\n  \"retCode\": 0,\n  \"connId\": \"d30fdpbboasp1pjbe7r0\",\n  \"retMsg\": \"OK\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n  \"header\": {\n    \"block_length\": 364,\n    \"template_id\": 6,\n    \"schema_id\": 2,\n    \"version\": 2\n  },\n  \"respHeader\": {\n    \"reqId\": \"req_00000000002\",\n    \"connId\": \"d30fdpbboasp1pjbe7r0\",\n    \"traceId\": \"abc123def456789\",\n    \"timeNow\": 1780902835759344,\n    \"inTime\": 1780902835758533,\n    \"bapiLimit\": 1000,\n    \"bapiLimitStatus\": 999,\n    \"bapiLimitResetTimestamp\": 1780902835758\n  },\n  \"retCode\": 0,\n  \"result\": {\n    \"orderId\": \"1912284048591699456\",\n    \"orderLinkId\": \"cli_order_001\"\n  },\n  \"retMsg\": \"OK\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "Overview",
+    "Testnet",
+    "SBE XML Template",
+    "Connection",
+    "Connection Lifecycle",
+    "Heartbeat",
+    "Reconnect Strategy",
+    "Authentication Flow",
+    "Send AuthReq",
+    "Receive AuthResp",
+    "Order Operations",
+    "Create Order",
+    "Replace Order",
+    "Cancel Order",
+    "Batch Operations",
+    "Error Handling",
+    "SBE Message Structure",
+    "Message Header (8 bytes)",
+    "Composite Types",
+    "`ApiRequestHeader` (140 bytes)",
+    "`ApiRespHeader` (232 bytes)",
+    "`CommonOrderRespData` (128 bytes)",
+    "`Decimal64` (9 bytes)",
+    "Enumerations",
+    "Message Field Tables",
+    "`AuthReq` (id=1, blockLength=200)",
+    "`AuthResp` (id=2, blockLength=132)",
+    "`PingReq` (id=3, blockLength=8)",
+    "`PongResp` (id=4, blockLength=16)",
+    "`CreateOrderReqV5` (id=5, blockLength=242)",
+    "`CreateOrderRespV5` (id=6, blockLength=364)",
+    "`ReplaceOrderReqV5` (id=7, blockLength=295)",
+    "`ReplaceOrderRespV5` (id=8, blockLength=364)",
+    "`CancelOrderReqV5` (id=9, blockLength=277)",
+    "`CancelOrderRespV5` (id=10, blockLength=364)",
+    "`BatchCreateOrderReqV5` (id=11)",
+    "`BatchCreateOrderRespV5` (id=12)",
+    "`BatchReplaceOrderReqV5` (id=13)",
+    "`BatchReplaceOrderRespV5` (id=14)",
+    "`BatchCancelOrderReqV5` (id=15)",
+    "`BatchCancelOrderRespV5` (id=16)",
+    "`CommonErrResp` (id=17, blockLength=236)",
+    "Integration Example",
+    "Limits & Errors",
+    "Compatibility Notes"
+   ],
+   "gaps": [],
+   "sha256": "4adb03f1d858a2891882f4b58e4ad373a15c886c992596251b9be1432ae06657",
+   "role": "contract"
+  }
+ ]
+}

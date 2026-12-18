@@ -1,0 +1,5165 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/alpha",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.alpha.lp.order-list",
+   "title": "Get LP Order List",
+   "sidebar_label": "Get LP Order List",
+   "source_file": "docs/v5/alpha/lp/order-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/lp/order-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/lp/order-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderType",
+       "false",
+       "integer",
+       "Filter by order type. `0`: All (default), `1`: Stake, `2`: Redeem"
+      ],
+      [
+       "tokenCode",
+       "false",
+       "string",
+       "Filter by token code"
+      ],
+      [
+       "orderStatus",
+       "false",
+       "array",
+       "Filter by order status (multiple values allowed). `1`: Processing, `2`: Success, `3`: Failed"
+      ],
+      [
+       "days",
+       "false",
+       "integer",
+       "Query last N days. Default: `90`, Max: `365`"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Results per page. Default: `20`, Max: `100`"
+      ],
+      [
+       "pageIndex",
+       "false",
+       "integer",
+       "Page number (1-based). Default: `1`"
+      ],
+      [
+       "poolAddress",
+       "false",
+       "string",
+       "Filter by pool contract address"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "total",
+       "integer",
+       "Total order count matching the filter"
+      ],
+      [
+       "pageIndex",
+       "integer",
+       "Current page number"
+      ],
+      [
+       "orders",
+       "array",
+       "Order list"
+      ],
+      [
+       "> orderType",
+       "integer",
+       "Order type. `1`: Stake, `2`: Redeem"
+      ],
+      [
+       "> orderNo",
+       "string",
+       "System order number"
+      ],
+      [
+       "> orderStatus",
+       "integer",
+       "Order status. `1`: Processing, `2`: Success, `3`: Failed"
+      ],
+      [
+       "> poolAddress",
+       "string",
+       "Pool contract address"
+      ],
+      [
+       "> poolName",
+       "string",
+       "Pool name"
+      ],
+      [
+       "> positionId",
+       "integer",
+       "Associated position ID"
+      ],
+      [
+       "> tokenCode",
+       "string",
+       "Payment token code"
+      ],
+      [
+       "> tokenSymbol",
+       "string",
+       "Payment token symbol"
+      ],
+      [
+       "> tokenIconUrlDay",
+       "string",
+       "Token icon URL (light mode)"
+      ],
+      [
+       "> tokenIconUrlNight",
+       "string",
+       "Token icon URL (dark mode)"
+      ],
+      [
+       "> amount",
+       "string",
+       "Order amount"
+      ],
+      [
+       "> chainCode",
+       "string",
+       "Blockchain identifier"
+      ],
+      [
+       "> chainIconUrl",
+       "string",
+       "Blockchain icon URL"
+      ],
+      [
+       "> gasTokenSymbol",
+       "string",
+       "Gas token symbol"
+      ],
+      [
+       "> gasOnchain",
+       "string",
+       "On-chain gas fee"
+      ],
+      [
+       "> gasUsd",
+       "string",
+       "Gas fee in USD"
+      ],
+      [
+       "> platformFee",
+       "string",
+       "Platform fee"
+      ],
+      [
+       "> platformFeeUsd",
+       "string",
+       "Platform fee in USD"
+      ],
+      [
+       "> createTime",
+       "integer",
+       "Order creation time (Unix seconds)"
+      ],
+      [
+       "> executionTime",
+       "integer",
+       "Order completion time (Unix seconds)"
+      ],
+      [
+       "> failureReason",
+       "string",
+       "Failure reason; only present when `orderStatus` = `3`"
+      ],
+      [
+       "> dercRatio",
+       "string",
+       "Reduction ratio; only applicable for redeem orders"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/lp/order-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"orderType\": 0,\n    \"days\": 7,\n    \"limit\": 20,\n    \"pageIndex\": 1\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"total\": 1,\n        \"pageIndex\": 1,\n        \"orders\": [\n            {\n                \"orderType\": 1,\n                \"orderNo\": \"LP_ORD_20240101_001\",\n                \"orderStatus\": 2,\n                \"poolAddress\": \"0x1234567890abcdef\",\n                \"poolName\": \"ETH-USDC Pool\",\n                \"positionId\": 12345,\n                \"tokenCode\": \"CEX_1\",\n                \"tokenSymbol\": \"USDT\",\n                \"tokenIconUrlDay\": \"\",\n                \"tokenIconUrlNight\": \"\",\n                \"amount\": \"1000\",\n                \"chainCode\": \"\",\n                \"chainIconUrl\": \"\",\n                \"gasTokenSymbol\": \"\",\n                \"gasOnchain\": \"\",\n                \"gasUsd\": null,\n                \"platformFee\": \"\",\n                \"platformFeeUsd\": null,\n                \"createTime\": 1704067200,\n                \"executionTime\": 1704067230,\n                \"failureReason\": \"\",\n                \"dercRatio\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067300000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Use this endpoint after executing [Execute LP Stake](./stake) or [Execute LP Redeem](./redeem) to confirm order status\n- Orders are sorted by creation time descending\n- Maximum query range: 365 days\n- For current position details, use Get LP Position List instead\n- **Rate Limit:** 3 req/s (per user), 2000 req/s (global)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "64e90de5d18a651b9fb6288ef52318865c2329b37c06952bce581431c37c60cd",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.lp.pay-token-list",
+   "title": "Get LP Pay Token List",
+   "sidebar_label": "Get LP Pay Token List",
+   "source_file": "docs/v5/alpha/lp/pay-token-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/lp/pay-token-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/lp/pay-token-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "chainCode",
+       "false",
+       "string",
+       "Filter by blockchain identifier"
+      ],
+      [
+       "tokenAddress",
+       "false",
+       "string",
+       "Filter by token contract address"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokens",
+       "array",
+       "Payment token list"
+      ],
+      [
+       "> tokenCode",
+       "string",
+       "Token identifier, e.g. `CEX_1`"
+      ],
+      [
+       "> tokenSymbol",
+       "string",
+       "Token symbol, e.g. `USDT`"
+      ],
+      [
+       "> chainCode",
+       "string",
+       "Blockchain identifier"
+      ],
+      [
+       "> chainIconUrl",
+       "string",
+       "Blockchain icon URL"
+      ],
+      [
+       "> decimals",
+       "integer",
+       "Token decimal precision"
+      ],
+      [
+       "> availableBalance",
+       "string",
+       "User's available balance for this token"
+      ],
+      [
+       "> tokenIconUrlDay",
+       "string",
+       "Token icon URL (light mode)"
+      ],
+      [
+       "> tokenIconUrlNight",
+       "string",
+       "Token icon URL (dark mode)"
+      ],
+      [
+       "> minStakeAmount",
+       "string",
+       "Minimum stake amount for this token"
+      ],
+      [
+       "> maxStakeAmount",
+       "string",
+       "Maximum stake amount for this token"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/lp/pay-token-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"tokens\": [\n            {\n                \"tokenCode\": \"CEX_1\",\n                \"tokenSymbol\": \"USDT\",\n                \"chainCode\": \"ETH\",\n                \"chainIconUrl\": \"\",\n                \"decimals\": 6,\n                \"availableBalance\": \"1000\",\n                \"tokenIconUrlDay\": \"\",\n                \"tokenIconUrlNight\": \"\",\n                \"minStakeAmount\": \"\",\n                \"maxStakeAmount\": \"\"\n            },\n            {\n                \"tokenCode\": \"CEX_2\",\n                \"tokenSymbol\": \"USDC\",\n                \"chainCode\": \"ETH\",\n                \"chainIconUrl\": \"\",\n                \"decimals\": 6,\n                \"availableBalance\": \"500\",\n                \"tokenIconUrlDay\": \"\",\n                \"tokenIconUrlNight\": \"\",\n                \"minStakeAmount\": \"\",\n                \"maxStakeAmount\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Call this before staking to verify which tokens are available and check balances\n- **Rate Limit:** 5 req/s (per user), 5000 req/s (global)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "1c478ff045fa9f25babf8ec83cc6fb7610e208cd0e8126515c64bf27bc1f46e7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.lp.pay-token-price",
+   "title": "Get LP Pay Token Price",
+   "sidebar_label": "Get LP Pay Token Price",
+   "source_file": "docs/v5/alpha/lp/pay-token-price.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/lp/pay-token-price",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/lp/pay-token-price"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenCode",
+       "**true**",
+       "array",
+       "Array of token codes to query, e.g. `[\"CEX_1\", \"CEX_2\"]`. Max 50 items"
+      ],
+      [
+       "chainCode",
+       "false",
+       "string",
+       "Filter by blockchain identifier"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "prices",
+       "array",
+       "Token price list"
+      ],
+      [
+       "> tokenCode",
+       "string",
+       "Token identifier"
+      ],
+      [
+       "> tokenSymbol",
+       "string",
+       "Token symbol"
+      ],
+      [
+       "> priceUsd",
+       "string",
+       "Current price in USD"
+      ],
+      [
+       "> chainCode",
+       "string",
+       "Blockchain identifier"
+      ],
+      [
+       "> updateTime",
+       "integer",
+       "Price update timestamp (Unix seconds)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/lp/pay-token-price HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenCode\": [\"CEX_1\", \"CEX_2\"]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"prices\": [\n            {\n                \"tokenCode\": \"CEX_1\",\n                \"tokenSymbol\": \"USDT\",\n                \"priceUsd\": \"1.00\",\n                \"chainCode\": \"ETH\",\n                \"updateTime\": 1704067200\n            },\n            {\n                \"tokenCode\": \"CEX_2\",\n                \"tokenSymbol\": \"USDC\",\n                \"priceUsd\": \"0.9998\",\n                \"chainCode\": \"ETH\",\n                \"updateTime\": 1704067200\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Supports up to 50 token codes per request\n- Use this to calculate USD value of stake amounts before confirming with users\n- **Rate Limit:** 5 req/s (per user), 5000 req/s (global)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "e97fb6de2f51ea8824edf572d1dfe1dccbf66cad4a198b14d72619e78704eed1",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.lp.pool-info",
+   "title": "Get LP Pool Info",
+   "sidebar_label": "Get LP Pool Info",
+   "source_file": "docs/v5/alpha/lp/pool-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/lp/pool-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/lp/pool-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "poolAddress",
+       "**true**",
+       "string",
+       "Pool contract address"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "poolAddress",
+       "string",
+       "Pool contract address"
+      ],
+      [
+       "poolName",
+       "string",
+       "Pool name"
+      ],
+      [
+       "apy",
+       "string",
+       "Annual percentage yield"
+      ],
+      [
+       "tvl",
+       "string",
+       "Total value locked"
+      ],
+      [
+       "feeRate",
+       "string",
+       "Pool fee rate, e.g. `\"0.003\"` = 0.3%"
+      ],
+      [
+       "token0Symbol",
+       "string",
+       "Token0 symbol"
+      ],
+      [
+       "token0Reserve",
+       "string",
+       "Token0 reserve amount"
+      ],
+      [
+       "token1Symbol",
+       "string",
+       "Token1 symbol"
+      ],
+      [
+       "token1Reserve",
+       "string",
+       "Token1 reserve amount"
+      ],
+      [
+       "priceRangeLower",
+       "string",
+       "Price range lower bound"
+      ],
+      [
+       "priceRangeUpper",
+       "string",
+       "Price range upper bound"
+      ],
+      [
+       "currentPrice",
+       "string",
+       "Current pool price"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/lp/pool-info HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"poolAddress\": \"0x1234567890abcdef\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"poolAddress\": \"0x1234567890abcdef\",\n        \"poolName\": \"ETH-USDC Pool\",\n        \"apy\": \"12.5\",\n        \"tvl\": \"1000000\",\n        \"feeRate\": \"0.003\",\n        \"token0Symbol\": \"ETH\",\n        \"token0Reserve\": \"500\",\n        \"token1Symbol\": \"USDC\",\n        \"token1Reserve\": \"1000000\",\n        \"priceRangeLower\": \"\",\n        \"priceRangeUpper\": \"\",\n        \"currentPrice\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Call this before staking to show users complete pool details\n- `poolAddress` must be obtained from the pool list\n- **Rate Limit:** 5 req/s (per user), 5000 req/s (global)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "c4908d7f6a18e857a1261eba914a346f535cb27c86f36706783c30d5392cc6dc",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.lp.pool-list",
+   "title": "Get LP Pool List",
+   "sidebar_label": "Get LP Pool List",
+   "source_file": "docs/v5/alpha/lp/pool-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/lp/pool-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/lp/pool-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenSymbol",
+       "false",
+       "string",
+       "Search pools containing this token symbol, e.g. `ETH`, `USDC`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "pools",
+       "array",
+       "Pool list"
+      ],
+      [
+       "> poolAddress",
+       "string",
+       "Pool contract address"
+      ],
+      [
+       "> poolName",
+       "string",
+       "Pool name"
+      ],
+      [
+       "> poolTag",
+       "string",
+       "Pool category tag"
+      ],
+      [
+       "> apy",
+       "string",
+       "Annual percentage yield"
+      ],
+      [
+       "> tvl",
+       "string",
+       "Total value locked (USD)"
+      ],
+      [
+       "> token0Symbol",
+       "string",
+       "First token symbol"
+      ],
+      [
+       "> token0IconUrlDay",
+       "string",
+       "First token icon URL (light mode)"
+      ],
+      [
+       "> token0IconUrlNight",
+       "string",
+       "First token icon URL (dark mode)"
+      ],
+      [
+       "> token1Symbol",
+       "string",
+       "Second token symbol"
+      ],
+      [
+       "> token1IconUrlDay",
+       "string",
+       "Second token icon URL (light mode)"
+      ],
+      [
+       "> token1IconUrlNight",
+       "string",
+       "Second token icon URL (dark mode)"
+      ],
+      [
+       "> chainCode",
+       "string",
+       "Blockchain identifier"
+      ],
+      [
+       "> chainIconUrl",
+       "string",
+       "Blockchain icon URL"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/lp/pool-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenSymbol\": \"ETH\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"pools\": [\n            {\n                \"poolAddress\": \"0x1234567890abcdef\",\n                \"poolName\": \"ETH-USDC Pool\",\n                \"poolTag\": \"Trending\",\n                \"apy\": \"12.5\",\n                \"tvl\": \"1000000\",\n                \"token0Symbol\": \"ETH\",\n                \"token0IconUrlDay\": \"\",\n                \"token0IconUrlNight\": \"\",\n                \"token1Symbol\": \"USDC\",\n                \"token1IconUrlDay\": \"\",\n                \"token1IconUrlNight\": \"\",\n                \"chainCode\": \"\",\n                \"chainIconUrl\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Use this to help users discover and compare available LP pools\n- Filter by `tokenSymbol` to find pools containing a specific token\n- **Rate Limit:** 5 req/s (per user), 5000 req/s (global)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "36e78022ccf1ed8b5b3729aa60cd1cc6938fd4504541993976499e7fc3f722c4",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.lp.position-list",
+   "title": "Get LP Position List",
+   "sidebar_label": "Get LP Position List",
+   "source_file": "docs/v5/alpha/lp/position-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/lp/position-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/lp/position-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positions",
+       "array",
+       "Position list"
+      ],
+      [
+       "> positionId",
+       "integer",
+       "Position identifier"
+      ],
+      [
+       "> poolAddress",
+       "string",
+       "Pool contract address"
+      ],
+      [
+       "> poolName",
+       "string",
+       "Pool name"
+      ],
+      [
+       "> stakedAmount",
+       "string",
+       "Total staked amount in payment token"
+      ],
+      [
+       "> stakedTokenCode",
+       "string",
+       "Staked token code"
+      ],
+      [
+       "> stakedTokenSymbol",
+       "string",
+       "Staked token symbol"
+      ],
+      [
+       "> currentValueUsd",
+       "string",
+       "Current position value in USD"
+      ],
+      [
+       "> earnedRewardsUsd",
+       "string",
+       "Total earned rewards in USD"
+      ],
+      [
+       "> unrealizedPnl",
+       "string",
+       "Unrealized profit/loss"
+      ],
+      [
+       "> realizedPnl",
+       "string",
+       "Realized profit/loss"
+      ],
+      [
+       "> apy",
+       "string",
+       "Current APY for this position"
+      ],
+      [
+       "> token0Amount",
+       "string",
+       "Amount of token0 in position"
+      ],
+      [
+       "> token0Symbol",
+       "string",
+       "Token0 symbol"
+      ],
+      [
+       "> token1Amount",
+       "string",
+       "Amount of token1 in position"
+      ],
+      [
+       "> token1Symbol",
+       "string",
+       "Token1 symbol"
+      ],
+      [
+       "> rangeUpper",
+       "string",
+       "Position upper range/price"
+      ],
+      [
+       "> rangeLower",
+       "string",
+       "Position lower range/price"
+      ],
+      [
+       "> createTime",
+       "integer",
+       "Position creation time (Unix seconds)"
+      ],
+      [
+       "> updateTime",
+       "integer",
+       "Last update time (Unix seconds)"
+      ],
+      [
+       "> status",
+       "integer",
+       "Position status. `1`: Active, `2`: Closed, `3`: Processing"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/lp/position-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"positions\": [\n            {\n                \"positionId\": 12345,\n                \"poolAddress\": \"0x1234567890abcdef\",\n                \"poolName\": \"ETH-USDC Pool\",\n                \"stakedAmount\": \"1000\",\n                \"stakedTokenCode\": \"CEX_1\",\n                \"stakedTokenSymbol\": \"USDT\",\n                \"currentValueUsd\": \"1050.25\",\n                \"earnedRewardsUsd\": \"50.25\",\n                \"unrealizedPnl\": \"30.00\",\n                \"realizedPnl\": \"20.25\",\n                \"apy\": \"12.5\",\n                \"token0Amount\": \"0.3\",\n                \"token0Symbol\": \"ETH\",\n                \"token1Amount\": \"600\",\n                \"token1Symbol\": \"USDC\",\n                \"rangeUpper\": \"2000\",\n                \"rangeLower\": \"1800\",\n                \"createTime\": 1704067200,\n                \"updateTime\": 1704067260,\n                \"status\": 1\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067300000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Use this to display the user's LP portfolio, or to confirm position changes after [Execute LP Stake](./stake) / [Execute LP Redeem](./redeem)\n- For pool details, use [Get LP Pool Info](./pool-info) instead\n- **Rate Limit:** 3 req/s (per user), 2000 req/s (global)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "5bc479d93f982dd122e809f269d7ea51c7031e78f71a2012c5636d923a89f08e",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.lp.redeem",
+   "title": "Execute LP Redeem",
+   "sidebar_label": "Execute LP Redeem",
+   "source_file": "docs/v5/alpha/lp/redeem.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/lp/redeem",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/lp/redeem"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "**true**",
+       "integer",
+       "Position ID (from Get LP Position List)"
+      ],
+      [
+       "poolAddress",
+       "**true**",
+       "string",
+       "Pool contract address"
+      ],
+      [
+       "dercRatio",
+       "**true**",
+       "string",
+       "Reduction ratio (0–1). `\"0.25\"` = redeem 25%, `\"0.5\"` = redeem 50%, `\"1\"` = close entire position"
+      ],
+      [
+       "receiveTokenCode",
+       "false",
+       "string",
+       "Token code for receiving the redeemed amount"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderNo",
+       "string",
+       "Order number for this redemption operation. Use this to track status via [Get Order List](../trade/order-list)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/lp/redeem HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"positionId\": 12345,\n    \"poolAddress\": \"0x1234567890abcdef\",\n    \"dercRatio\": \"0.5\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderNo\": \"LP_REDEEM_20240101_001\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Must call Get LP Position List to get a valid `positionId` before redeeming\n- Must display redemption details (amount, expected tokens, fees) to user and obtain explicit confirmation before calling this endpoint\n- `200` response is only an ACK — use [Get Order List](../trade/order-list) to check redemption status\n- Redeemed tokens are returned to user's wallet after on-chain confirmation (typically 10–60 seconds)\n- Partial or full redemption supported via `dercRatio`\n- **Rate Limit:** 1 req/s (per user), 2000 req/s (global)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "993bc708437f3a08243c89d940824822e9778a06c30e77ace55905231dd9b2bb",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.lp.stake",
+   "title": "Execute LP Stake",
+   "sidebar_label": "Execute LP Stake",
+   "source_file": "docs/v5/alpha/lp/stake.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/lp/stake",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/lp/stake"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "**true**",
+       "integer",
+       "Position ID. Use `0` to create a new position, or provide an existing position ID to add liquidity"
+      ],
+      [
+       "poolAddress",
+       "**true**",
+       "string",
+       "Pool contract address"
+      ],
+      [
+       "payTokenAmount",
+       "**true**",
+       "string",
+       "Payment token amount (positive decimal as string)"
+      ],
+      [
+       "payTokenCode",
+       "**true**",
+       "string",
+       "Payment token code, e.g. `CEX_1` for USDT"
+      ],
+      [
+       "rangeUpper",
+       "false",
+       "string",
+       "Range order upper limit. Use this OR `priceUpper`, not both"
+      ],
+      [
+       "rangeLower",
+       "false",
+       "string",
+       "Range order lower limit. Use this OR `priceLower`, not both"
+      ],
+      [
+       "priceUpper",
+       "false",
+       "string",
+       "Price order upper limit (price priority). Use this OR `rangeUpper`, not both"
+      ],
+      [
+       "priceLower",
+       "false",
+       "string",
+       "Price order lower limit (price priority). Use this OR `rangeLower`, not both"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionId",
+       "integer",
+       "Position ID (new or existing)"
+      ],
+      [
+       "orderNo",
+       "string",
+       "Order number for this stake operation"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/lp/stake HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"positionId\": 0,\n    \"poolAddress\": \"0x1234567890abcdef\",\n    \"payTokenAmount\": \"1000\",\n    \"payTokenCode\": \"CEX_1\",\n    \"rangeUpper\": \"2000\",\n    \"rangeLower\": \"1800\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"positionId\": 12345,\n        \"orderNo\": \"LP_ORD_20240101_001\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Must call [Get Pay Token List](../trade/pay-token-list) to verify available balance before staking\n- Must display stake details (amount, fees, expected APY) to user and obtain explicit confirmation before calling this endpoint\n- `200` response is only an ACK — use [Get Order List](../trade/order-list) to check final position status\n- Supports new position creation (`positionId=0`) or adding liquidity to an existing position\n- Either use `rangeLower`/`rangeUpper` OR `priceLower`/`priceUpper`, not both\n- Position activation typically takes 10–60 seconds for on-chain confirmation\n- **Rate Limit:** 1 req/s (per user), 2000 req/s (global)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "89733213764ed2bf1c140a12d16fa9223e736080f3337fabf6db8fd052481907",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.buy",
+   "title": "Execute Buy",
+   "sidebar_label": "Execute Buy",
+   "source_file": "docs/v5/alpha/prediction/buy.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/buy",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/buy"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "**true**",
+       "string",
+       "Outcome token ID to buy (from [Get Event Detail](event-detail))"
+      ],
+      [
+       "amount",
+       "**true**",
+       "string",
+       "USDC amount to invest (positive decimal as string)"
+      ],
+      [
+       "payTokenCode",
+       "**true**",
+       "string",
+       "Payment token code. Phase 1 fixed to `USDC`"
+      ],
+      [
+       "orderType",
+       "**true**",
+       "integer",
+       "Order type. Refer to [predictionOrderType](../../enum#predictionordertype-prediction-market--order-type). Phase 1: `1` (FOK) only"
+      ],
+      [
+       "slippage",
+       "**true**",
+       "string",
+       "Maximum acceptable price slippage as decimal. `0.05` = 5% tolerance"
+      ],
+      [
+       "eventId",
+       "**true**",
+       "string",
+       "Event ID associated with the token"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderNo",
+       "string",
+       "Order number. Use with [Get Order List](order-list) to check fill status"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/buy HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenId\": \"token_yes_123\",\n    \"amount\": \"100\",\n    \"payTokenCode\": \"USDC\",\n    \"orderType\": 1,\n    \"slippage\": \"0.05\",\n    \"eventId\": \"event_123\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderNo\": \"ord_buy_20240101_001\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Must call [Get Engine Status](engine-status) first to verify the engine is available\n- Must call [Get Event Detail](event-detail) to obtain `tokenId` and verify the market is open\n- Must call [Get Order Estimate](order-estimate) to preview the order\n- Must display the estimate to the user and obtain explicit confirmation before calling this endpoint\n- Phase 1 supports `orderType=1` (FOK) only — orders that cannot be fully filled are cancelled\n- A `200` response is an acknowledgment only — use [Get Order List](order-list) to check the final fill status"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "4e18de1d32a8706d29cee10c68a4bc023d85f3ca413bfb4fcba2465506f10622",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.engine-status",
+   "title": "Get Engine Status",
+   "sidebar_label": "Get Engine Status",
+   "source_file": "docs/v5/alpha/prediction/engine-status.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/engine-status",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/alpha/prediction/engine-status"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "available",
+       "boolean",
+       "Whether the matching engine is currently available for trading"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/alpha/prediction/engine-status HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"available\": true\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Call this endpoint before placing any buy or sell order to verify the engine is available\n- If `available=false`, do not proceed with trading"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0eab5c721a02902a4a9184f4b1b354135470a20dc7e7504180a8870f19f8cdbf",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.event-detail",
+   "title": "Get Event Detail",
+   "sidebar_label": "Get Event Detail",
+   "source_file": "docs/v5/alpha/prediction/event-detail.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/event-detail",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/event-detail"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "eventId",
+       "false",
+       "string",
+       "Event ID. Use `slug` when available"
+      ],
+      [
+       "slug",
+       "false",
+       "string",
+       "URL-friendly event slug. Takes priority over `eventId`"
+      ],
+      [
+       "hasMoreMarkets",
+       "false",
+       "boolean",
+       "Whether to include markets from related sub-events. Default: `false`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "eventId",
+       "string",
+       "Event ID"
+      ],
+      [
+       "slug",
+       "string",
+       "URL-friendly slug"
+      ],
+      [
+       "title",
+       "string",
+       "Event question"
+      ],
+      [
+       "description",
+       "string",
+       "Event description and resolution criteria"
+      ],
+      [
+       "category",
+       "string",
+       "Event category"
+      ],
+      [
+       "endDate",
+       "integer",
+       "Resolution timestamp (UTC milliseconds)"
+      ],
+      [
+       "resolved",
+       "boolean",
+       "Whether the event has been resolved"
+      ],
+      [
+       "volume",
+       "string",
+       "Total trading volume (USD)"
+      ],
+      [
+       "liquidity",
+       "string",
+       "Total available liquidity (USD)"
+      ],
+      [
+       "markets",
+       "array",
+       "Outcome markets within this event"
+      ],
+      [
+       "> tokenId",
+       "string",
+       "Outcome token ID. Used in buy/sell/estimate requests"
+      ],
+      [
+       "> outcome",
+       "string",
+       "Outcome label, e.g. `YES`, `NO`, or team name"
+      ],
+      [
+       "> price",
+       "string",
+       "Current price (0–1, represents probability)"
+      ],
+      [
+       "> side",
+       "integer",
+       "Trade direction. Refer to [predictionSide](../../enum#predictionside-prediction-market--trade-direction)"
+      ],
+      [
+       "> volume",
+       "string",
+       "Token trading volume (USD)"
+      ],
+      [
+       "> liquidity",
+       "string",
+       "Token available liquidity (USD)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/event-detail HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"slug\": \"will-argentina-win-world-cup-2026\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"eventId\": \"event_123\",\n        \"slug\": \"will-argentina-win-world-cup-2026\",\n        \"title\": \"Will Argentina win the 2026 World Cup?\",\n        \"description\": \"Argentina must win the FIFA 2026 World Cup final.\",\n        \"category\": \"Sports\",\n        \"endDate\": 1750000000000,\n        \"resolved\": false,\n        \"volume\": \"1500000\",\n        \"liquidity\": \"500000\",\n        \"markets\": [\n            {\n                \"tokenId\": \"token_yes_123\",\n                \"outcome\": \"YES\",\n                \"price\": \"0.65\",\n                \"side\": 1,\n                \"volume\": \"900000\",\n                \"liquidity\": \"300000\"\n            },\n            {\n                \"tokenId\": \"token_no_123\",\n                \"outcome\": \"NO\",\n                \"price\": \"0.35\",\n                \"side\": 2,\n                \"volume\": \"600000\",\n                \"liquidity\": \"200000\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- `slug` takes priority over `eventId` when both are provided\n- Set `hasMoreMarkets=true` to include markets from related sub-events\n- `price` represents probability (0–1): a price of `0.65` means ~65% chance of that outcome"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b08fc872d15c3c4092f3312651d4cd1a7c99706864c324c2a61e4f1ace36314c",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.order-book",
+   "title": "Get Order Book",
+   "sidebar_label": "Get Order Book",
+   "source_file": "docs/v5/alpha/prediction/order-book.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/order-book",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/order-book"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenIds",
+       "**true**",
+       "array",
+       "List of outcome token IDs. Maximum 20"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "string",
+       "Outcome token ID"
+      ],
+      [
+       "bids",
+       "array",
+       "Buy orders sorted by price descending"
+      ],
+      [
+       "> price",
+       "string",
+       "Bid price"
+      ],
+      [
+       "> size",
+       "string",
+       "Available quantity (shares)"
+      ],
+      [
+       "asks",
+       "array",
+       "Sell orders sorted by price ascending"
+      ],
+      [
+       "> price",
+       "string",
+       "Ask price"
+      ],
+      [
+       "> size",
+       "string",
+       "Available quantity (shares)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/order-book HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenIds\": [\"token_yes_123\"]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": [\n        {\n            \"tokenId\": \"token_yes_123\",\n            \"bids\": [\n                {\"price\": \"0.64\", \"size\": \"1000\"},\n                {\"price\": \"0.63\", \"size\": \"2500\"}\n            ],\n            \"asks\": [\n                {\"price\": \"0.66\", \"size\": \"800\"},\n                {\"price\": \"0.67\", \"size\": \"1500\"}\n            ]\n        }\n    ],\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Maximum 20 token IDs per request\n- Returns all price levels with available quantity\n- For current best price only, use [Get Token Price](token-price) instead"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "3feda4083a14ac23399adb763fb6837b564b0750c4437e5b6439251afa5634bc",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.order-estimate",
+   "title": "Get Order Estimate",
+   "sidebar_label": "Get Order Estimate",
+   "source_file": "docs/v5/alpha/prediction/order-estimate.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/order-estimate",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/order-estimate"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "**true**",
+       "string",
+       "Outcome token ID (from [Get Event Detail](event-detail))"
+      ],
+      [
+       "side",
+       "**true**",
+       "integer",
+       "Trade direction. Refer to [predictionSide](../../enum#predictionside-prediction-market--trade-direction)"
+      ],
+      [
+       "eventId",
+       "**true**",
+       "string",
+       "Event ID associated with the token"
+      ],
+      [
+       "amount",
+       "**true**",
+       "string",
+       "BUY: USDC to invest. SELL: number of shares to sell (positive decimal as string)"
+      ],
+      [
+       "orderType",
+       "**true**",
+       "integer",
+       "Order type. Refer to [predictionOrderType](../../enum#predictionordertype-prediction-market--order-type). Phase 1: `1` (FOK) only"
+      ],
+      [
+       "payTokenCode",
+       "false",
+       "string",
+       "Payment token code. Required for BUY. Phase 1 fixed to `USDC`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "avgPrice",
+       "string",
+       "Estimated average execution price per share (0–1)"
+      ],
+      [
+       "estimatedCost",
+       "string",
+       "BUY: USDC to pay. SELL: shares to sell"
+      ],
+      [
+       "estimatedReceive",
+       "string",
+       "BUY: estimated shares received. SELL: estimated USDC received"
+      ],
+      [
+       "toWin",
+       "string",
+       "BUY only: amount to win if outcome is correct (shares × 1 USDC)"
+      ],
+      [
+       "feeAmount",
+       "string",
+       "Total platform fee (USDC) = `serverFee` + `polymarketFee`"
+      ],
+      [
+       "feeDetail",
+       "object",
+       "Fee breakdown"
+      ],
+      [
+       "> serverFee",
+       "string",
+       "Platform service fee (USDC)"
+      ],
+      [
+       "> polymarketFee",
+       "string",
+       "Polymarket protocol fee (USDC)"
+      ],
+      [
+       "slippage",
+       "string",
+       "Slippage applied to this estimate"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/order-estimate HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenId\": \"token_yes_123\",\n    \"side\": 1,\n    \"eventId\": \"event_123\",\n    \"amount\": \"100\",\n    \"orderType\": 1,\n    \"payTokenCode\": \"USDC\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"avgPrice\": \"0.65\",\n        \"estimatedCost\": \"100\",\n        \"estimatedReceive\": \"153.84\",\n        \"toWin\": \"153.84\",\n        \"feeAmount\": \"1.00\",\n        \"feeDetail\": {\n            \"serverFee\": \"0.70\",\n            \"polymarketFee\": \"0.30\"\n        },\n        \"slippage\": \"0.05\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- **BUY**: set `side=1`, `amount` = USDC to invest, include `payTokenCode=\"USDC\"`\n- **SELL**: set `side=2`, `amount` = number of shares to sell\n- Phase 1 supports `orderType=1` (FOK) only\n- Always display `estimatedCost`, `estimatedReceive`, `feeAmount`, and `toWin` (BUY only) to the user before proceeding\n- Do NOT call [Buy](buy) or [Sell](sell) without explicit user confirmation after viewing the estimate"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "24de727c997251473d16bbc341535e256d12f107dbb51a991bedb0d0a32a6cc4",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.order-list",
+   "title": "Get Order List",
+   "sidebar_label": "Get Order List",
+   "source_file": "docs/v5/alpha/prediction/order-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/order-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/order-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "status",
+       "false",
+       "integer",
+       "Filter by order status. Refer to [predictionOrderStatus](../../enum#predictionorderstatus-prediction-market--order-status)"
+      ],
+      [
+       "tokenId",
+       "false",
+       "string",
+       "Filter by outcome token ID"
+      ],
+      [
+       "eventId",
+       "false",
+       "string",
+       "Filter by event ID"
+      ],
+      [
+       "side",
+       "false",
+       "integer",
+       "Filter by trade direction. Refer to [predictionSide](../../enum#predictionside-prediction-market--trade-direction)"
+      ],
+      [
+       "days",
+       "false",
+       "integer",
+       "Look back N days. Max: `90`"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of records per page"
+      ],
+      [
+       "pageIndex",
+       "false",
+       "integer",
+       "Page number starting from `1`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orders",
+       "array",
+       "Order records"
+      ],
+      [
+       "> orderNo",
+       "string",
+       "Order number"
+      ],
+      [
+       "> tokenId",
+       "string",
+       "Outcome token ID"
+      ],
+      [
+       "> eventId",
+       "string",
+       "Event ID"
+      ],
+      [
+       "> side",
+       "integer",
+       "Trade direction. Refer to [predictionSide](../../enum#predictionside-prediction-market--trade-direction)"
+      ],
+      [
+       "> orderType",
+       "integer",
+       "Order type. Refer to [predictionOrderType](../../enum#predictionordertype-prediction-market--order-type)"
+      ],
+      [
+       "> orderAmount",
+       "string",
+       "BUY: USDC invested. SELL: shares sold"
+      ],
+      [
+       "> filledSize",
+       "string",
+       "Filled shares (BUY) or shares sold (SELL)"
+      ],
+      [
+       "> filledPrice",
+       "string",
+       "Average execution price"
+      ],
+      [
+       "> totalFee",
+       "string",
+       "Total platform fee charged (USDC)"
+      ],
+      [
+       "> status",
+       "integer",
+       "Order status. Refer to [predictionOrderStatus](../../enum#predictionorderstatus-prediction-market--order-status)"
+      ],
+      [
+       "> createdAt",
+       "integer",
+       "Order creation timestamp (UTC milliseconds)"
+      ],
+      [
+       "> updatedAt",
+       "integer",
+       "Last update timestamp (UTC milliseconds)"
+      ],
+      [
+       "total",
+       "integer",
+       "Total matching records"
+      ],
+      [
+       "pageIndex",
+       "integer",
+       "Current page number"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/order-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"limit\": 20,\n    \"pageIndex\": 1,\n    \"days\": 7\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orders\": [\n            {\n                \"orderNo\": \"ord_buy_20240101_001\",\n                \"tokenId\": \"token_yes_123\",\n                \"eventId\": \"event_123\",\n                \"side\": 1,\n                \"orderType\": 1,\n                \"orderAmount\": \"100\",\n                \"filledSize\": \"153.84\",\n                \"filledPrice\": \"0.65\",\n                \"totalFee\": \"1.00\",\n                \"status\": 2,\n                \"createdAt\": 1704067200000,\n                \"updatedAt\": 1704067205000\n            }\n        ],\n        \"total\": 1,\n        \"pageIndex\": 1\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "e760a54ddd0ae599eded0cda48ac7d59d3670027737b6fb3f91f817537a754a1",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.pay-token-list",
+   "title": "Get Payment Token List",
+   "sidebar_label": "Get Payment Token List",
+   "source_file": "docs/v5/alpha/prediction/pay-token-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/pay-token-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/alpha/prediction/pay-token-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenCode",
+       "string",
+       "Payment token code, e.g. `USDC`"
+      ],
+      [
+       "symbol",
+       "string",
+       "Token symbol"
+      ],
+      [
+       "tokenDecimals",
+       "integer",
+       "Token decimal precision"
+      ],
+      [
+       "tokenIconUrlDay",
+       "string",
+       "Token icon URL (light mode)"
+      ],
+      [
+       "tokenIconUrlNight",
+       "string",
+       "Token icon URL (dark mode)"
+      ],
+      [
+       "supportChains",
+       "array",
+       "Supported blockchain codes, e.g. `[\"POLYGON\"]`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/alpha/prediction/pay-token-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": [\n        {\n            \"tokenCode\": \"USDC\",\n            \"symbol\": \"USDC\",\n            \"tokenDecimals\": 6,\n            \"tokenIconUrlDay\": \"https://example.com/usdc-day.png\",\n            \"tokenIconUrlNight\": \"https://example.com/usdc-night.png\",\n            \"supportChains\": [\"POLYGON\"]\n        }\n    ],\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Requires API key authentication"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "25a65aa91ef663c3e359e6cb9b3132a59da3b4337e6215c7594a8f27e732c763",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.portfolio-summary",
+   "title": "Get Portfolio Summary",
+   "sidebar_label": "Get Portfolio Summary",
+   "source_file": "docs/v5/alpha/prediction/portfolio-summary.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/portfolio-summary",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/portfolio-summary"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "eventType",
+       "false",
+       "integer",
+       "Filter by event type. Refer to [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positionValue",
+       "string",
+       "Current total market value of all open positions (USDC)"
+      ],
+      [
+       "positionValueUsd",
+       "string",
+       "Current total market value denominated in USD"
+      ],
+      [
+       "biggestWin",
+       "string",
+       "Largest single realized profit (USDC)"
+      ],
+      [
+       "winRate",
+       "string",
+       "Win rate as decimal ratio (e.g. `\"0.67\"` = 67%)"
+      ],
+      [
+       "winCount",
+       "integer",
+       "Number of winning closed positions"
+      ],
+      [
+       "lossCount",
+       "integer",
+       "Number of losing closed positions"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/portfolio-summary HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"positionValue\": \"580.00\",\n        \"positionValueUsd\": \"580.00\",\n        \"biggestWin\": \"120.00\",\n        \"winRate\": \"0.67\",\n        \"winCount\": 10,\n        \"lossCount\": 5\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0ed9adda634d8f3d4f43e21163099311ed0d4ab281d498fcd04e3784ac7321ed",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.position-history",
+   "title": "Get Position History",
+   "sidebar_label": "Get Position History",
+   "source_file": "docs/v5/alpha/prediction/position-history.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/position-history",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/position-history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "false",
+       "string",
+       "Filter by outcome token ID"
+      ],
+      [
+       "eventId",
+       "false",
+       "string",
+       "Filter by event ID"
+      ],
+      [
+       "result",
+       "false",
+       "integer",
+       "Filter by position outcome. Refer to [predictionPositionResult](../../enum#predictionpositionresult-prediction-market--position-result)"
+      ],
+      [
+       "days",
+       "false",
+       "integer",
+       "Look back N days. Max: `90`"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of records per page"
+      ],
+      [
+       "pageIndex",
+       "false",
+       "integer",
+       "Page number starting from `1`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positions",
+       "array",
+       "Closed position records"
+      ],
+      [
+       "> positionId",
+       "string",
+       "Position ID"
+      ],
+      [
+       "> tokenId",
+       "string",
+       "Outcome token ID"
+      ],
+      [
+       "> eventId",
+       "string",
+       "Event ID"
+      ],
+      [
+       "> outcomeName",
+       "string",
+       "Outcome label (e.g., `YES`, `NO`)"
+      ],
+      [
+       "> shares",
+       "string",
+       "Total shares that were held"
+      ],
+      [
+       "> cost",
+       "string",
+       "Total USDC cost of this position"
+      ],
+      [
+       "> avgPrice",
+       "string",
+       "Average cost price per share"
+      ],
+      [
+       "> exitPrice",
+       "string",
+       "Price at which the position was closed"
+      ],
+      [
+       "> realizedPnl",
+       "string",
+       "Realized profit/loss (USDC). Positive = profit"
+      ],
+      [
+       "> realizedPnlRate",
+       "string",
+       "Realized P&L as decimal ratio"
+      ],
+      [
+       "> result",
+       "integer",
+       "Position outcome. Refer to [predictionPositionResult](../../enum#predictionpositionresult-prediction-market--position-result)"
+      ],
+      [
+       "> closedAt",
+       "integer",
+       "Position close timestamp (UTC milliseconds)"
+      ],
+      [
+       "total",
+       "integer",
+       "Total matching records"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/position-history HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"limit\": 20,\n    \"pageIndex\": 1,\n    \"days\": 30\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"positions\": [\n            {\n                \"positionId\": \"pos_456\",\n                \"tokenId\": \"token_yes_456\",\n                \"eventId\": \"event_456\",\n                \"outcomeName\": \"YES\",\n                \"shares\": \"200\",\n                \"cost\": \"140.00\",\n                \"avgPrice\": \"0.70\",\n                \"exitPrice\": \"1.00\",\n                \"realizedPnl\": \"60.00\",\n                \"realizedPnlRate\": \"0.429\",\n                \"result\": 1,\n                \"closedAt\": 1704153600000\n            }\n        ],\n        \"total\": 1\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "c52b9d3ef8c352521aec925bb20ddaba723032bec6263b4051b76d0b95523512",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.position-list",
+   "title": "Get Position List",
+   "sidebar_label": "Get Position List",
+   "source_file": "docs/v5/alpha/prediction/position-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/position-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/position-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "false",
+       "string",
+       "Filter by outcome token ID"
+      ],
+      [
+       "eventId",
+       "false",
+       "string",
+       "Filter by event ID"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of records per page"
+      ],
+      [
+       "pageIndex",
+       "false",
+       "integer",
+       "Page number starting from `1`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "positions",
+       "array",
+       "Active position records"
+      ],
+      [
+       "> positionId",
+       "string",
+       "Position ID"
+      ],
+      [
+       "> tokenId",
+       "string",
+       "Outcome token ID"
+      ],
+      [
+       "> eventId",
+       "string",
+       "Event ID"
+      ],
+      [
+       "> outcomeName",
+       "string",
+       "Outcome label (e.g., `YES`, `NO`, or team name)"
+      ],
+      [
+       "> shares",
+       "string",
+       "Total shares held"
+      ],
+      [
+       "> cost",
+       "string",
+       "Total USDC cost of this position"
+      ],
+      [
+       "> avgPrice",
+       "string",
+       "Average cost price per share"
+      ],
+      [
+       "> currentPrice",
+       "string",
+       "Current market price per share (0–1)"
+      ],
+      [
+       "> value",
+       "string",
+       "Current market value of the position (USDC)"
+      ],
+      [
+       "> unrealizedPnl",
+       "string",
+       "Unrealized profit/loss (USDC)"
+      ],
+      [
+       "> unrealizedPnlRate",
+       "string",
+       "Unrealized P&L as decimal ratio (e.g. `0.107` = 10.7%)"
+      ],
+      [
+       "> createdAt",
+       "integer",
+       "Position open timestamp (UTC milliseconds)"
+      ],
+      [
+       "> finished",
+       "boolean",
+       "Whether the associated event has ended"
+      ],
+      [
+       "total",
+       "integer",
+       "Total matching records"
+      ],
+      [
+       "totalAssetUsd",
+       "string",
+       "Total asset value across all positions (USD)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/position-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"limit\": 20,\n    \"pageIndex\": 1\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"positions\": [\n            {\n                \"positionId\": \"pos_001\",\n                \"tokenId\": \"token_yes_123\",\n                \"eventId\": \"event_123\",\n                \"outcomeName\": \"YES\",\n                \"shares\": \"153.84\",\n                \"cost\": \"100.00\",\n                \"avgPrice\": \"0.65\",\n                \"currentPrice\": \"0.72\",\n                \"value\": \"110.77\",\n                \"unrealizedPnl\": \"10.77\",\n                \"unrealizedPnlRate\": \"0.107\",\n                \"createdAt\": 1704067200000,\n                \"finished\": false\n            }\n        ],\n        \"total\": 1,\n        \"totalAssetUsd\": \"110.77\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "4f358a5187bc12a087b65db0cb6a0237dc7e3dd341500b1758ed5402f085f946",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.price-history",
+   "title": "Get Price History",
+   "sidebar_label": "Get Price History",
+   "source_file": "docs/v5/alpha/prediction/price-history.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/price-history",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/price-history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "**true**",
+       "string",
+       "Outcome token ID"
+      ],
+      [
+       "interval",
+       "**true**",
+       "string",
+       "Time interval. Refer to [predictionPriceInterval](../../enum#predictionpriceinterval-prediction-market--price-interval)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "string",
+       "Outcome token ID"
+      ],
+      [
+       "interval",
+       "string",
+       "Time interval used"
+      ],
+      [
+       "list",
+       "array",
+       "OHLC candlestick records, newest first"
+      ],
+      [
+       "> openTime",
+       "integer",
+       "Candle open timestamp (UTC milliseconds)"
+      ],
+      [
+       "> open",
+       "string",
+       "Open price"
+      ],
+      [
+       "> high",
+       "string",
+       "High price"
+      ],
+      [
+       "> low",
+       "string",
+       "Low price"
+      ],
+      [
+       "> close",
+       "string",
+       "Close price"
+      ],
+      [
+       "> volume",
+       "string",
+       "Trading volume in USDC for this candle"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/price-history HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenId\": \"token_yes_123\",\n    \"interval\": \"1H\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"tokenId\": \"token_yes_123\",\n        \"interval\": \"1H\",\n        \"list\": [\n            {\n                \"openTime\": 1704067200000,\n                \"open\": \"0.63\",\n                \"high\": \"0.68\",\n                \"low\": \"0.62\",\n                \"close\": \"0.65\",\n                \"volume\": \"12500\"\n            },\n            {\n                \"openTime\": 1704063600000,\n                \"open\": \"0.60\",\n                \"high\": \"0.64\",\n                \"low\": \"0.59\",\n                \"close\": \"0.63\",\n                \"volume\": \"9800\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "8b14d538d9d5dfedc3d9c7fd711f2bfdfcf36039a03f695a628c5a69bba9a6ad",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.sell",
+   "title": "Execute Sell",
+   "sidebar_label": "Execute Sell",
+   "source_file": "docs/v5/alpha/prediction/sell.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/sell",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/sell"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "**true**",
+       "string",
+       "Outcome token ID to sell (from [Get Position List](position-list))"
+      ],
+      [
+       "size",
+       "**true**",
+       "string",
+       "Number of shares to sell (positive decimal as string)"
+      ],
+      [
+       "orderType",
+       "**true**",
+       "integer",
+       "Order type. Refer to [predictionOrderType](../../enum#predictionordertype-prediction-market--order-type). Phase 1: `1` (FOK) only"
+      ],
+      [
+       "slippage",
+       "**true**",
+       "string",
+       "Maximum acceptable price slippage as decimal. `0.05` = 5% tolerance"
+      ],
+      [
+       "eventId",
+       "**true**",
+       "string",
+       "Event ID associated with the token"
+      ],
+      [
+       "toTokenCode",
+       "false",
+       "string",
+       "Destination token code. Phase 1 fixed to `USDC`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderNo",
+       "string",
+       "Order number. Use with [Get Order List](order-list) to check fill status"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/sell HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenId\": \"token_yes_123\",\n    \"size\": \"50\",\n    \"orderType\": 1,\n    \"slippage\": \"0.05\",\n    \"eventId\": \"event_123\",\n    \"toTokenCode\": \"USDC\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderNo\": \"ord_sell_20240101_001\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Must call [Get Engine Status](engine-status) first to verify the engine is available\n- Must call [Get Position List](position-list) to confirm the position exists and check available `shares`\n- Must call [Get Order Estimate](order-estimate) to preview the sell order\n- Must display the estimate to the user and obtain explicit confirmation before calling this endpoint\n- Phase 1 supports `orderType=1` (FOK) only — orders that cannot be fully filled are cancelled\n- `size` is in shares, not USDC\n- A `200` response is an acknowledgment only — use [Get Order List](order-list) to check the final fill status"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "43b0c5d630d4280fb663700098777cc7842fe9218e7e9ef9b228b4e664b5ce02",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.side-market-list",
+   "title": "Get Side Market List",
+   "sidebar_label": "Get Side Market List",
+   "source_file": "docs/v5/alpha/prediction/side-market-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/side-market-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/side-market-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "eventId",
+       "**true**",
+       "string",
+       "Event ID to query markets for"
+      ],
+      [
+       "sortBy",
+       "false",
+       "string",
+       "Sort field. Refer to [predictionSortBy](../../enum#predictionsortby-prediction-market--sort-field)"
+      ],
+      [
+       "marketType",
+       "false",
+       "integer",
+       "Filter by market type. Refer to [predictionMarketType](../../enum#predictionmarkettype-prediction-market--market-type)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of records per page"
+      ],
+      [
+       "pageIndex",
+       "false",
+       "integer",
+       "Page number starting from `1`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Side market records"
+      ],
+      [
+       "> marketId",
+       "string",
+       "Side market ID"
+      ],
+      [
+       "> eventId",
+       "string",
+       "Parent event ID"
+      ],
+      [
+       "> marketType",
+       "integer",
+       "Market type. Refer to [predictionMarketType](../../enum#predictionmarkettype-prediction-market--market-type)"
+      ],
+      [
+       "> question",
+       "string",
+       "Market question (e.g., \"Will Argentina win the 2026 FIFA World Cup?\")"
+      ],
+      [
+       "> tokens",
+       "array",
+       "Outcome tokens available in this market"
+      ],
+      [
+       ">> tokenId",
+       "string",
+       "Outcome token ID"
+      ],
+      [
+       ">> outcome",
+       "string",
+       "Outcome label (e.g., \"YES\", \"NO\", team name)"
+      ],
+      [
+       ">> price",
+       "string",
+       "Current price (0–1 implied probability)"
+      ],
+      [
+       ">> liquidity",
+       "string",
+       "Available liquidity in USDC"
+      ],
+      [
+       "> volume24h",
+       "string",
+       "24-hour trading volume in USDC"
+      ],
+      [
+       "> endDate",
+       "integer",
+       "Market resolution timestamp (UTC milliseconds)"
+      ],
+      [
+       "> status",
+       "integer",
+       "Market status. `1`=Open, `2`=Closed, `3`=Resolved"
+      ],
+      [
+       "total",
+       "integer",
+       "Total matching records"
+      ],
+      [
+       "pageIndex",
+       "integer",
+       "Current page number"
+      ],
+      [
+       "pageSize",
+       "integer",
+       "Items per page"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/side-market-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"eventId\": \"event_123\",\n    \"sortBy\": \"volume\",\n    \"limit\": 20,\n    \"pageIndex\": 1\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"marketId\": \"market_001\",\n                \"eventId\": \"event_123\",\n                \"marketType\": 1,\n                \"question\": \"Will Argentina win the 2026 FIFA World Cup?\",\n                \"tokens\": [\n                    {\n                        \"tokenId\": \"token_yes_123\",\n                        \"outcome\": \"YES\",\n                        \"price\": \"0.65\",\n                        \"liquidity\": \"100000\"\n                    },\n                    {\n                        \"tokenId\": \"token_no_123\",\n                        \"outcome\": \"NO\",\n                        \"price\": \"0.35\",\n                        \"liquidity\": \"95000\"\n                    }\n                ],\n                \"volume24h\": \"50000\",\n                \"endDate\": 1750000000000,\n                \"status\": 1\n            }\n        ],\n        \"total\": 1,\n        \"pageIndex\": 1,\n        \"pageSize\": 20\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Results can be sorted by `volume`, `liquidity`, or `endDate`\n- For full event detail including related markets, use [Get Event Detail](event-detail) instead"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "983933478f5106bd9c208a14ff95724f17afcfb6c393dd8d041b9d4cfa152c29",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.sports-group-stage-detail",
+   "title": "Get Sports Group Stage Detail",
+   "sidebar_label": "Get Sports Group Stage Detail",
+   "source_file": "docs/v5/alpha/prediction/sports-group-stage-detail.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/sports-group-stage-detail",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/sports/group-stage-detail"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "eventType",
+       "**true**",
+       "integer",
+       "Sports event type. Refer to [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type). Phase 1: `1` (FIFA_2026)"
+      ],
+      [
+       "groupName",
+       "false",
+       "string",
+       "Filter by group name (e.g., `A`, `B`, … `L` for FIFA 2026)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "groups",
+       "array",
+       "Group stage data"
+      ],
+      [
+       "> groupName",
+       "string",
+       "Group identifier (e.g., `A`)"
+      ],
+      [
+       "> standings",
+       "array",
+       "Team standings for this group, sorted by rank"
+      ],
+      [
+       ">> rank",
+       "integer",
+       "Current rank within the group"
+      ],
+      [
+       ">> teamName",
+       "string",
+       "Team name"
+      ],
+      [
+       ">> played",
+       "integer",
+       "Matches played"
+      ],
+      [
+       ">> won",
+       "integer",
+       "Matches won"
+      ],
+      [
+       ">> drawn",
+       "integer",
+       "Matches drawn"
+      ],
+      [
+       ">> lost",
+       "integer",
+       "Matches lost"
+      ],
+      [
+       ">> goalsFor",
+       "integer",
+       "Goals scored"
+      ],
+      [
+       ">> goalsAgainst",
+       "integer",
+       "Goals conceded"
+      ],
+      [
+       ">> goalDifference",
+       "integer",
+       "Goal difference (goalsFor − goalsAgainst)"
+      ],
+      [
+       ">> points",
+       "integer",
+       "Total points"
+      ],
+      [
+       "> matches",
+       "array",
+       "Matches in this group"
+      ],
+      [
+       ">> matchId",
+       "string",
+       "Match ID"
+      ],
+      [
+       ">> homeTeam",
+       "string",
+       "Home team name"
+      ],
+      [
+       ">> awayTeam",
+       "string",
+       "Away team name"
+      ],
+      [
+       ">> matchTime",
+       "integer",
+       "Match start timestamp (UTC milliseconds)"
+      ],
+      [
+       ">> status",
+       "integer",
+       "Match status. Refer to [predictionMatchStatus](../../enum#predictionmatchstatus-prediction-market--match-status)"
+      ],
+      [
+       ">> homeScore",
+       "integer",
+       "Home team score (`-1` if not yet played)"
+      ],
+      [
+       ">> awayScore",
+       "integer",
+       "Away team score (`-1` if not yet played)"
+      ],
+      [
+       ">> eventId",
+       "string",
+       "Linked prediction event ID (if markets are available)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/sports/group-stage-detail HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"eventType\": 1,\n    \"groupName\": \"A\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"groups\": [\n            {\n                \"groupName\": \"A\",\n                \"standings\": [\n                    {\n                        \"rank\": 1,\n                        \"teamName\": \"Argentina\",\n                        \"played\": 3,\n                        \"won\": 3,\n                        \"drawn\": 0,\n                        \"lost\": 0,\n                        \"goalsFor\": 7,\n                        \"goalsAgainst\": 1,\n                        \"goalDifference\": 6,\n                        \"points\": 9\n                    },\n                    {\n                        \"rank\": 2,\n                        \"teamName\": \"Brazil\",\n                        \"played\": 3,\n                        \"won\": 2,\n                        \"drawn\": 0,\n                        \"lost\": 1,\n                        \"goalsFor\": 5,\n                        \"goalsAgainst\": 3,\n                        \"goalDifference\": 2,\n                        \"points\": 6\n                    }\n                ],\n                \"matches\": [\n                    {\n                        \"matchId\": \"match_001\",\n                        \"homeTeam\": \"Argentina\",\n                        \"awayTeam\": \"Brazil\",\n                        \"matchTime\": 1750000000000,\n                        \"status\": 3,\n                        \"homeScore\": 2,\n                        \"awayScore\": 0,\n                        \"eventId\": \"event_123\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a9a2818db4b76a11cc04d6a190922a3b44c1255e3aa5f67368737cedc0c0bf99",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.sports-match-list",
+   "title": "Get Sports Match List",
+   "sidebar_label": "Get Sports Match List",
+   "source_file": "docs/v5/alpha/prediction/sports-match-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/sports-match-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/sports/match-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "eventType",
+       "**true**",
+       "integer",
+       "Sports event type. Refer to [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type). Phase 1: `1` (FIFA_2026)"
+      ],
+      [
+       "status",
+       "false",
+       "integer",
+       "Match status filter. Refer to [predictionMatchStatus](../../enum#predictionmatchstatus-prediction-market--match-status)"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "Filter matches starting after this timestamp (UTC milliseconds)"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "Filter matches starting before this timestamp (UTC milliseconds)"
+      ],
+      [
+       "stageCode",
+       "false",
+       "string",
+       "Filter by tournament stage. Refer to [predictionStageCode](../../enum#predictionstagecode-prediction-market--stage-code)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of records per page"
+      ],
+      [
+       "pageIndex",
+       "false",
+       "integer",
+       "Page number starting from `1`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Match records"
+      ],
+      [
+       "> matchId",
+       "string",
+       "Match ID"
+      ],
+      [
+       "> eventType",
+       "integer",
+       "Sports event type. Refer to [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type)"
+      ],
+      [
+       "> stageCode",
+       "string",
+       "Tournament stage. Refer to [predictionStageCode](../../enum#predictionstagecode-prediction-market--stage-code)"
+      ],
+      [
+       "> homeTeam",
+       "string",
+       "Home team name"
+      ],
+      [
+       "> awayTeam",
+       "string",
+       "Away team name"
+      ],
+      [
+       "> matchTime",
+       "integer",
+       "Match start timestamp (UTC milliseconds)"
+      ],
+      [
+       "> status",
+       "integer",
+       "Match status. Refer to [predictionMatchStatus](../../enum#predictionmatchstatus-prediction-market--match-status)"
+      ],
+      [
+       "> eventId",
+       "string",
+       "Linked prediction event ID (if markets are available)"
+      ],
+      [
+       "total",
+       "integer",
+       "Total matching records"
+      ],
+      [
+       "pageIndex",
+       "integer",
+       "Current page number"
+      ],
+      [
+       "pageSize",
+       "integer",
+       "Items per page"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/sports/match-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"eventType\": 1,\n    \"status\": 2,\n    \"limit\": 20,\n    \"pageIndex\": 1\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"matchId\": \"match_001\",\n                \"eventType\": 1,\n                \"stageCode\": \"Groups\",\n                \"homeTeam\": \"Argentina\",\n                \"awayTeam\": \"Brazil\",\n                \"matchTime\": 1750000000000,\n                \"status\": 2,\n                \"eventId\": \"event_123\"\n            }\n        ],\n        \"total\": 1,\n        \"pageIndex\": 1,\n        \"pageSize\": 20\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "771d6d9552e1e5f942fad68f850a094aff47a08fb1b2539b06dde1ff6080e01c",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.sports-timeline-stages",
+   "title": "Get Sports Timeline Stages",
+   "sidebar_label": "Get Sports Timeline Stages",
+   "source_file": "docs/v5/alpha/prediction/sports-timeline-stages.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/sports-timeline-stages",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/alpha/prediction/sports/timeline-stages"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "eventType",
+       "**true**",
+       "integer",
+       "Sports event type. Refer to [predictionEventType](../../enum#predictioneventtype-prediction-market--event-type). Phase 1: `1` (FIFA_2026)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "eventType",
+       "integer",
+       "Sports event type"
+      ],
+      [
+       "stages",
+       "array",
+       "Tournament stage timeline"
+      ],
+      [
+       "> stageCode",
+       "string",
+       "Stage code. Refer to [predictionStageCode](../../enum#predictionstagecode-prediction-market--stage-code)"
+      ],
+      [
+       "> stageName",
+       "string",
+       "Localized stage display name"
+      ],
+      [
+       "> status",
+       "integer",
+       "Stage status. Refer to [predictionTimelineStatus](../../enum#predictiontimelinestatus-prediction-market--timeline-status)"
+      ],
+      [
+       "> matchCount",
+       "integer",
+       "Total number of matches in this stage"
+      ],
+      [
+       "> startTime",
+       "integer",
+       "Stage start timestamp (UTC milliseconds)"
+      ],
+      [
+       "> endTime",
+       "integer",
+       "Stage end timestamp (UTC milliseconds)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/alpha/prediction/sports/timeline-stages?eventType=1 HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"eventType\": 1,\n        \"stages\": [\n            {\n                \"stageCode\": \"Groups\",\n                \"stageName\": \"Group Stage\",\n                \"status\": 2,\n                \"matchCount\": 48,\n                \"startTime\": 1748995200000,\n                \"endTime\": 1751500800000\n            },\n            {\n                \"stageCode\": \"R32\",\n                \"stageName\": \"Round of 32\",\n                \"status\": 3,\n                \"matchCount\": 16,\n                \"startTime\": 1751587200000,\n                \"endTime\": 1752192000000\n            },\n            {\n                \"stageCode\": \"R16\",\n                \"stageName\": \"Round of 16\",\n                \"status\": 3,\n                \"matchCount\": 8,\n                \"startTime\": 1752278400000,\n                \"endTime\": 1752624000000\n            },\n            {\n                \"stageCode\": \"QF\",\n                \"stageName\": \"Quarter-Finals\",\n                \"status\": 3,\n                \"matchCount\": 4,\n                \"startTime\": 1752710400000,\n                \"endTime\": 1752883200000\n            },\n            {\n                \"stageCode\": \"SF\",\n                \"stageName\": \"Semi-Finals\",\n                \"status\": 3,\n                \"matchCount\": 2,\n                \"startTime\": 1752969600000,\n                \"endTime\": 1753056000000\n            },\n            {\n                \"stageCode\": \"Final\",\n                \"stageName\": \"Final\",\n                \"status\": 3,\n                \"matchCount\": 1,\n                \"startTime\": 1753142400000,\n                \"endTime\": 1753228800000\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "089a315b7159cfe2b154e2c66c52284da4f5de0aeeb96b23a5696eb60e0c7451",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.prediction.token-price",
+   "title": "Get Token Price",
+   "sidebar_label": "Get Token Price",
+   "source_file": "docs/v5/alpha/prediction/token-price.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/prediction/token-price",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/prediction/token-price"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenIds",
+       "**true**",
+       "array",
+       "List of outcome token IDs to query. Maximum 20"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenId",
+       "string",
+       "Outcome token ID"
+      ],
+      [
+       "bestBid",
+       "string",
+       "Best bid price (0–1)"
+      ],
+      [
+       "bestAsk",
+       "string",
+       "Best ask price (0–1)"
+      ],
+      [
+       "lastPrice",
+       "string",
+       "Last traded price (0–1)"
+      ],
+      [
+       "volume24h",
+       "string",
+       "24-hour trading volume in USDC"
+      ],
+      [
+       "updateTime",
+       "integer",
+       "Price last update timestamp (UTC milliseconds)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/prediction/token-price HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenIds\": [\"token_yes_123\", \"token_no_123\"]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": [\n        {\n            \"tokenId\": \"token_yes_123\",\n            \"bestBid\": \"0.64\",\n            \"bestAsk\": \"0.66\",\n            \"lastPrice\": \"0.65\",\n            \"volume24h\": \"50000\",\n            \"updateTime\": 1704067200000\n        },\n        {\n            \"tokenId\": \"token_no_123\",\n            \"bestBid\": \"0.34\",\n            \"bestAsk\": \"0.36\",\n            \"lastPrice\": \"0.35\",\n            \"volume24h\": \"48000\",\n            \"updateTime\": 1704067200000\n        }\n    ],\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Maximum 20 token IDs per request\n- Prices are on a 0–1 scale representing implied probability (e.g., `0.65` = 65% chance)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "2d3c5ea8554e7a625ed63360b4bbf8552e9b6c075d1550cd82f820ec25b2df3f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.asset-detail",
+   "title": "Get Asset Detail",
+   "sidebar_label": "Get Asset Detail",
+   "source_file": "docs/v5/alpha/trade/asset-detail.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/asset-detail",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/asset-detail"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "chainCode",
+       "**true**",
+       "string",
+       "Blockchain code, e.g. `ETH`, `SOL`, `BSC`"
+      ],
+      [
+       "tokenAddress",
+       "**true**",
+       "string",
+       "Token contract address on the specified chain"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "assetList",
+       "array",
+       "Asset details. Contains 0 or 1 element. Empty if user does not hold this token"
+      ],
+      [
+       "> chainCode",
+       "string",
+       "Blockchain code"
+      ],
+      [
+       "> chainIconUrl",
+       "string",
+       "Chain icon URL"
+      ],
+      [
+       "> tokenAddress",
+       "string",
+       "Token contract address"
+      ],
+      [
+       "> tokenCode",
+       "string",
+       "Token code in `DEX_<id>` format. Use this in quote and execution requests"
+      ],
+      [
+       "> tokenSymbol",
+       "string",
+       "Token symbol"
+      ],
+      [
+       "> tokenDecimals",
+       "integer",
+       "Token decimal precision"
+      ],
+      [
+       "> tokenIconUrlDay",
+       "string",
+       "Token icon URL (light mode)"
+      ],
+      [
+       "> tokenIconUrlNight",
+       "string",
+       "Token icon URL (dark mode)"
+      ],
+      [
+       "> tokenAmount",
+       "string",
+       "Holding quantity"
+      ],
+      [
+       "> tokenAmountUsd",
+       "string",
+       "Holding value in USD"
+      ],
+      [
+       "> tradeFlag",
+       "integer",
+       "Whether tradable. `0`: Not tradable, `1`: Tradable"
+      ],
+      [
+       "> pnl",
+       "string",
+       "Unrealized PnL in USD. Positive = profit. Null if no cost basis available"
+      ],
+      [
+       "> pnlRatio",
+       "string",
+       "PnL ratio as decimal, e.g. `0.15` = +15%. Null if no cost basis available"
+      ],
+      [
+       "> costPrice",
+       "string",
+       "Average cost price. Null if no cost basis available"
+      ],
+      [
+       "> lastPrice",
+       "string",
+       "Current market price"
+      ],
+      [
+       "> costTotalValue",
+       "string",
+       "Total cost basis in USD. Null if no cost basis available"
+      ],
+      [
+       "> assetStatus",
+       "integer",
+       "Token lifecycle status. `0`: Running, `1`: Delisting soon, `2`: Delisted"
+      ],
+      [
+       "> announcementUrl",
+       "string",
+       "Delisting announcement URL. Present when `assetStatus` is `1` or `2`"
+      ],
+      [
+       "> estimatedOfflineTime",
+       "integer",
+       "Estimated delisting timestamp (ms). Present when `assetStatus=1`"
+      ],
+      [
+       "> delistingTime",
+       "integer",
+       "Actual delisting timestamp (ms). Present when `assetStatus=2`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/asset-detail HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"chainCode\": \"ETH\",\n    \"tokenAddress\": \"0x6982508145454ce325ddbe47a25d4ec3d2311933\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"assetList\": [\n            {\n                \"chainCode\": \"ETH\",\n                \"chainIconUrl\": \"https://example.com/eth.png\",\n                \"tokenAddress\": \"0x6982508145454ce325ddbe47a25d4ec3d2311933\",\n                \"tokenCode\": \"DEX_123\",\n                \"tokenSymbol\": \"PEPE\",\n                \"tokenDecimals\": 18,\n                \"tokenIconUrlDay\": \"https://example.com/pepe-day.png\",\n                \"tokenIconUrlNight\": \"https://example.com/pepe-night.png\",\n                \"tokenAmount\": \"50000000\",\n                \"tokenAmountUsd\": \"500.00\",\n                \"tradeFlag\": 1,\n                \"pnl\": \"75.00\",\n                \"pnlRatio\": \"0.15\",\n                \"costPrice\": \"0.0000085\",\n                \"lastPrice\": \"0.00001\",\n                \"costTotalValue\": \"425.00\",\n                \"assetStatus\": 0\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Token is identified by `chainCode` + `tokenAddress` — get these from [Get Asset List](asset-list) or [Get Biz Token List](biz-token-list)\n- Response wraps the asset in an `assetList` array with 0 or 1 element; an empty array means the user does not hold this token\n- Use `tradeFlag` to determine if the token can be sold via [Execute Redeem](trade-redeem)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7b06c29aec167750578a52ef8b23aa41a522968468ee0b8dc7c1f1e05f32637c",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.asset-list",
+   "title": "Get Asset List",
+   "sidebar_label": "Get Asset List",
+   "source_file": "docs/v5/alpha/trade/asset-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/asset-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/asset-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "totalAssetUsd",
+       "string",
+       "Total portfolio value in USD"
+      ],
+      [
+       "assetList",
+       "array",
+       "Token holdings list"
+      ],
+      [
+       "> chainCode",
+       "string",
+       "Blockchain code, e.g. `ETH`, `SOL`, `BSC`"
+      ],
+      [
+       "> chainIconUrl",
+       "string",
+       "Chain icon URL"
+      ],
+      [
+       "> tokenAddress",
+       "string",
+       "Token contract address"
+      ],
+      [
+       "> tokenCode",
+       "string",
+       "Token code in `DEX_<id>` format. Use this in quote and execution requests"
+      ],
+      [
+       "> tokenSymbol",
+       "string",
+       "Token symbol"
+      ],
+      [
+       "> tokenDecimals",
+       "integer",
+       "Token decimal precision"
+      ],
+      [
+       "> tokenIconUrlDay",
+       "string",
+       "Token icon URL (light mode)"
+      ],
+      [
+       "> tokenIconUrlNight",
+       "string",
+       "Token icon URL (dark mode)"
+      ],
+      [
+       "> tokenAmount",
+       "string",
+       "Holding quantity"
+      ],
+      [
+       "> tokenAmountUsd",
+       "string",
+       "Holding value in USD"
+      ],
+      [
+       "> tradeFlag",
+       "integer",
+       "Whether tradable. `0`: Not tradable, `1`: Tradable"
+      ],
+      [
+       "> pnl",
+       "string",
+       "Unrealized profit/loss in USD. Positive = profit. Null if no cost basis available"
+      ],
+      [
+       "> pnlRatio",
+       "string",
+       "PnL ratio as decimal, e.g. `0.15` = +15%. Null if no cost basis available"
+      ],
+      [
+       "> costPrice",
+       "string",
+       "Average cost price. Null if no cost basis available"
+      ],
+      [
+       "> lastPrice",
+       "string",
+       "Current market price"
+      ],
+      [
+       "> costTotalValue",
+       "string",
+       "Total cost basis in USD. Null if no cost basis available"
+      ],
+      [
+       "> assetStatus",
+       "integer",
+       "Token lifecycle status. `0`: Running, `1`: Delisting soon, `2`: Delisted"
+      ],
+      [
+       "> announcementUrl",
+       "string",
+       "Delisting announcement URL. Present when `assetStatus` is `1` or `2`"
+      ],
+      [
+       "> estimatedOfflineTime",
+       "integer",
+       "Estimated delisting timestamp (ms). Present when `assetStatus=1`"
+      ],
+      [
+       "> delistingTime",
+       "integer",
+       "Actual delisting timestamp (ms). Present when `assetStatus=2`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/asset-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"totalAssetUsd\": \"1250.50\",\n        \"assetList\": [\n            {\n                \"chainCode\": \"SOL\",\n                \"chainIconUrl\": \"https://example.com/sol.png\",\n                \"tokenAddress\": \"0xabc...\",\n                \"tokenCode\": \"DEX_123\",\n                \"tokenSymbol\": \"PEPE\",\n                \"tokenDecimals\": 18,\n                \"tokenIconUrlDay\": \"https://example.com/pepe-day.png\",\n                \"tokenIconUrlNight\": \"https://example.com/pepe-night.png\",\n                \"tokenAmount\": \"50000000\",\n                \"tokenAmountUsd\": \"500.00\",\n                \"tradeFlag\": 1,\n                \"pnl\": \"75.00\",\n                \"pnlRatio\": \"0.15\",\n                \"costPrice\": \"0.0000085\",\n                \"lastPrice\": \"0.00001\",\n                \"costTotalValue\": \"425.00\",\n                \"assetStatus\": 0\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Only returns tokens with non-zero balance; zero-balance tokens are filtered out\n- Assets are sorted by USD value descending\n- Use `tradeFlag` to determine if a token can be sold via [Execute Redeem](trade-redeem)\n- Use `tokenCode` from the response for quote and execution requests\n- Use `chainCode` + `tokenAddress` to call [Get Token Details](biz-token-details) for more info"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0fbb052a1457841e2a35fbc8b46da62dbba10d455e2ff80933f8b21bba653f0f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.biz-token-details",
+   "title": "Get Token Details",
+   "sidebar_label": "Get Token Details",
+   "source_file": "docs/v5/alpha/trade/biz-token-details.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/biz-token-details",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/biz-token-details"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "chainCode",
+       "**true**",
+       "string",
+       "Blockchain code, e.g. `ETH`, `SOL`, `BSC`"
+      ],
+      [
+       "tokenAddress",
+       "**true**",
+       "string",
+       "Token contract address on the specified chain"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenCode",
+       "string",
+       "Token code in `DEX_<id>` format"
+      ],
+      [
+       "chainCode",
+       "string",
+       "Blockchain code"
+      ],
+      [
+       "chainIconUrl",
+       "string",
+       "Chain icon URL"
+      ],
+      [
+       "tokenAddress",
+       "string",
+       "Token contract address"
+      ],
+      [
+       "symbol",
+       "string",
+       "Token symbol"
+      ],
+      [
+       "tokenDecimals",
+       "integer",
+       "Token decimal precision"
+      ],
+      [
+       "tokenIconUrlDay",
+       "string",
+       "Token icon URL (light mode)"
+      ],
+      [
+       "tokenIconUrlNight",
+       "string",
+       "Token icon URL (dark mode)"
+      ],
+      [
+       "minOrderQuantity",
+       "string",
+       "Minimum order quantity"
+      ],
+      [
+       "maxOrderQuantity",
+       "string",
+       "Maximum order quantity"
+      ],
+      [
+       "maxPositionQuantity",
+       "string",
+       "Maximum position quantity per user"
+      ],
+      [
+       "tokenDesc",
+       "string",
+       "Token project description"
+      ],
+      [
+       "xUrl",
+       "string",
+       "X (Twitter) profile URL"
+      ],
+      [
+       "officialUrl",
+       "string",
+       "Official website URL"
+      ],
+      [
+       "whitePaperUrl",
+       "string",
+       "Whitepaper URL"
+      ],
+      [
+       "tokenTag",
+       "integer",
+       "Token tag. `0`: No tag, `1`: New token sniping, `2`: On-chain hot token"
+      ],
+      [
+       "riskFlag",
+       "integer",
+       "Risk flag. `0`: No risk, `1`: Risk identified — warn user before trading"
+      ],
+      [
+       "createTimeOnchain",
+       "integer",
+       "On-chain creation time (Unix timestamp in seconds)"
+      ],
+      [
+       "status",
+       "integer",
+       "Token status. `0`: Not listed, `1`: Listed, `2`: Delisting, `3`: In delivery, `4`: Delisted"
+      ],
+      [
+       "tokenTags",
+       "array",
+       "Tag ID list"
+      ],
+      [
+       "showMessage",
+       "integer",
+       "Whether to display a notification. `0`: No notification, `1`: Display notification"
+      ],
+      [
+       "content",
+       "string",
+       "Notification message content. Present when `showMessage=1`"
+      ],
+      [
+       "linkName",
+       "string",
+       "Notification link display name. Present when `showMessage=1`"
+      ],
+      [
+       "linkAddress",
+       "string",
+       "Notification link URL. Present when `showMessage=1`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/biz-token-details HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"chainCode\": \"ETH\",\n    \"tokenAddress\": \"0x6982508145454ce325ddbe47a25d4ec3d2311933\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"tokenCode\": \"DEX_123\",\n        \"chainCode\": \"ETH\",\n        \"chainIconUrl\": \"https://example.com/eth.png\",\n        \"tokenAddress\": \"0x6982508145454ce325ddbe47a25d4ec3d2311933\",\n        \"symbol\": \"PEPE\",\n        \"tokenDecimals\": 18,\n        \"tokenIconUrlDay\": \"https://example.com/pepe-day.png\",\n        \"tokenIconUrlNight\": \"https://example.com/pepe-night.png\",\n        \"minOrderQuantity\": \"1\",\n        \"maxOrderQuantity\": \"50000\",\n        \"maxPositionQuantity\": \"100000\",\n        \"tokenDesc\": \"PEPE is a meme token on Ethereum.\",\n        \"xUrl\": \"https://x.com/pepecoineth\",\n        \"officialUrl\": \"https://www.pepe.vip\",\n        \"whitePaperUrl\": \"\",\n        \"tokenTag\": 2,\n        \"riskFlag\": 0,\n        \"createTimeOnchain\": 1682000000,\n        \"status\": 1,\n        \"tokenTags\": [1, 2],\n        \"showMessage\": 0\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Token is identified by `chainCode` + `tokenAddress` — get these from [Get Biz Token List](biz-token-list) or [Get Asset List](asset-list)\n- `riskFlag=1` indicates risk — warn the user before trading\n- When `showMessage=1`, display the `content` notification to the user; if `linkName` and `linkAddress` are provided, include the link\n- Only returns tokens with `status=1` (Listed) or `status=2` (Delisting)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "255b261000349841f823765158d28ee3cd6b51a80f9c8dc519047dbf4aebae3d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.biz-token-list",
+   "title": "Get Biz Token List",
+   "sidebar_label": "Get Biz Token List",
+   "source_file": "docs/v5/alpha/trade/biz-token-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/biz-token-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/biz-token-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenTag",
+       "false",
+       "integer",
+       "Token tag filter. `0`: All (default), `1`: New token sniping, `2`: On-chain hot token"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenCode",
+       "string",
+       "Token code in `DEX_<id>` format. Use this in quote and execution requests"
+      ],
+      [
+       "chainCode",
+       "string",
+       "Blockchain code, e.g. `ETH`, `BSC`, `SOL`, `TRX`, `BASE`"
+      ],
+      [
+       "chainIconUrl",
+       "string",
+       "Chain icon URL"
+      ],
+      [
+       "tokenAddress",
+       "string",
+       "Token contract address on chain"
+      ],
+      [
+       "symbol",
+       "string",
+       "Token symbol, e.g. `PEPE`"
+      ],
+      [
+       "tokenDecimals",
+       "integer",
+       "Token decimal precision"
+      ],
+      [
+       "tokenIconUrlDay",
+       "string",
+       "Token icon URL (light mode)"
+      ],
+      [
+       "tokenIconUrlNight",
+       "string",
+       "Token icon URL (dark mode)"
+      ],
+      [
+       "createTime",
+       "integer",
+       "Token listing time on platform (Unix timestamp in seconds)"
+      ],
+      [
+       "createTimeOnchain",
+       "integer",
+       "Token creation time on chain (Unix timestamp in seconds)"
+      ],
+      [
+       "riskFlag",
+       "integer",
+       "Risk flag. `0`: No risk identified, `1`: Risk identified — warn user before trading"
+      ],
+      [
+       "minOrderQuantity",
+       "number",
+       "Minimum order quantity (in payment token unit, e.g. USD)"
+      ],
+      [
+       "maxOrderQuantity",
+       "number",
+       "Maximum order quantity (in payment token unit)"
+      ],
+      [
+       "tokenTags",
+       "array",
+       "Tag ID list associated with this token"
+      ],
+      [
+       "payTokenCodes",
+       "array",
+       "Supported payment token codes (`CEX_<id>`), e.g. `[\"CEX_1\", \"CEX_2\"]`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/biz-token-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenTag\": 2\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": [\n        {\n            \"tokenCode\": \"DEX_123\",\n            \"chainCode\": \"ETH\",\n            \"chainIconUrl\": \"https://example.com/eth.png\",\n            \"tokenAddress\": \"0x6982508145454ce325ddbe47a25d4ec3d2311933\",\n            \"symbol\": \"PEPE\",\n            \"tokenDecimals\": 18,\n            \"tokenIconUrlDay\": \"https://example.com/pepe-day.png\",\n            \"tokenIconUrlNight\": \"https://example.com/pepe-night.png\",\n            \"createTime\": 1704067200,\n            \"createTimeOnchain\": 1682000000,\n            \"riskFlag\": 0,\n            \"minOrderQuantity\": 1,\n            \"maxOrderQuantity\": 50000,\n            \"tokenTags\": [1, 2],\n            \"payTokenCodes\": [\"CEX_1\", \"CEX_2\"]\n        }\n    ],\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Returns token codes in `DEX_<id>` format used by [Get Trade Quote](trade-quote) and execution endpoints\n- `riskFlag=1` indicates risk — warn the user before proceeding to trade\n- `payTokenCodes` lists which payment tokens are supported for each trading token\n- To get token prices or market data, use [Get Token Price List](biz-token-price-list) instead"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "e44863668d180bde8de62b5df4968584d83ea7727f444145c1769aa7b5a81e84",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.biz-token-price-list",
+   "title": "Get Token Price List",
+   "sidebar_label": "Get Token Price List",
+   "source_file": "docs/v5/alpha/trade/biz-token-price-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/biz-token-price-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/biz-token-price-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenAddressInfo",
+       "**true**",
+       "array",
+       "List of token identifiers to query. Maximum 20 items per request"
+      ],
+      [
+       "> chainCode",
+       "**true**",
+       "string",
+       "Blockchain code, e.g. `ETH`, `SOL`, `BSC`"
+      ],
+      [
+       "> tokenAddress",
+       "**true**",
+       "string",
+       "Token contract address on the specified chain"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenPriceInfoList",
+       "array",
+       "Token price info list"
+      ],
+      [
+       "> chainCode",
+       "string",
+       "Blockchain code"
+      ],
+      [
+       "> tokenAddress",
+       "string",
+       "Token contract address"
+      ],
+      [
+       "> price",
+       "string",
+       "Current price in USD"
+      ],
+      [
+       "> change24h",
+       "string",
+       "24-hour price change as decimal, e.g. `0.15` = +15%"
+      ],
+      [
+       "> vol24h",
+       "string",
+       "24-hour trading volume in USD"
+      ],
+      [
+       "> marketCap",
+       "string",
+       "Market capitalization in USD"
+      ],
+      [
+       "> liquidity",
+       "string",
+       "Total liquidity in USD"
+      ],
+      [
+       "> holders",
+       "string",
+       "Number of token holders"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/biz-token-price-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tokenAddressInfo\": [\n        {\n            \"chainCode\": \"ETH\",\n            \"tokenAddress\": \"0x6982508145454ce325ddbe47a25d4ec3d2311933\"\n        },\n        {\n            \"chainCode\": \"SOL\",\n            \"tokenAddress\": \"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"tokenPriceInfoList\": [\n            {\n                \"chainCode\": \"ETH\",\n                \"tokenAddress\": \"0x6982508145454ce325ddbe47a25d4ec3d2311933\",\n                \"price\": \"0.00001\",\n                \"change24h\": \"0.15\",\n                \"vol24h\": \"125000000\",\n                \"marketCap\": \"4200000000\",\n                \"liquidity\": \"50000000\",\n                \"holders\": \"250000\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Supports querying multiple tokens in a single request (max 20)\n- Tokens are identified by `chainCode` + `tokenAddress` pairs — get these from [Get Biz Token List](biz-token-list) or [Get Asset List](asset-list)\n- To discover new tokens, use [Get Biz Token List](biz-token-list) instead"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d5ce5d72edb4690563d8ca44dea79094b22da14a805834243d5e4de6dac1dbe4",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.order-list",
+   "title": "Get Order List",
+   "sidebar_label": "Get Order List",
+   "source_file": "docs/v5/alpha/trade/order-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/order-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/order-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tradeType",
+       "false",
+       "integer",
+       "Filter by trade type. `0`: All (default), `1`: Purchase, `2`: Redeem"
+      ],
+      [
+       "tokenCode",
+       "false",
+       "string",
+       "Filter by token code"
+      ],
+      [
+       "orderStatus",
+       "false",
+       "array",
+       "Filter by order status (multiple values allowed). `1`: Processing, `2`: Success, `3`: Failed"
+      ],
+      [
+       "days",
+       "false",
+       "integer",
+       "Query last N days. Range: [0, 90]. `0` uses system default (90 days). Default: `0`"
+      ],
+      [
+       "limit",
+       "**true**",
+       "integer",
+       "Results per page. Range: [1, 100]"
+      ],
+      [
+       "pageIndex",
+       "**true**",
+       "integer",
+       "Page number (1-based)"
+      ],
+      [
+       "direction",
+       "false",
+       "string",
+       "Pagination direction. `prev`, `next`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "total",
+       "integer",
+       "Total order count matching the filter"
+      ],
+      [
+       "pageIndex",
+       "integer",
+       "Current page number"
+      ],
+      [
+       "orders",
+       "array",
+       "Order list"
+      ],
+      [
+       "> orderType",
+       "integer",
+       "Order type. `1`: Market order, `2`: Limit order"
+      ],
+      [
+       "> tradeType",
+       "integer",
+       "Trade type. `1`: Purchase, `2`: Redeem"
+      ],
+      [
+       "> orderNo",
+       "string",
+       "System order number"
+      ],
+      [
+       "> orderStatus",
+       "integer",
+       "Order status. `1`: Processing, `2`: Success, `3`: Failed"
+      ],
+      [
+       "> fromTokenCode",
+       "string",
+       "Source token code"
+      ],
+      [
+       "> fromTokenAmount",
+       "string",
+       "Intended payment amount"
+      ],
+      [
+       "> fromTokenSymbol",
+       "string",
+       "Source token symbol"
+      ],
+      [
+       "> fromTokenDecimals",
+       "integer",
+       "Source token decimal precision"
+      ],
+      [
+       "> fromTokenIconUrlDay",
+       "string",
+       "Source token icon URL (light mode)"
+      ],
+      [
+       "> fromTokenIconUrlNight",
+       "string",
+       "Source token icon URL (dark mode)"
+      ],
+      [
+       "> fromChainCode",
+       "string",
+       "Source chain code"
+      ],
+      [
+       "> fromChainIconUrl",
+       "string",
+       "Source chain icon URL"
+      ],
+      [
+       "> toTokenCode",
+       "string",
+       "Target token code"
+      ],
+      [
+       "> toTokenAmount",
+       "string",
+       "Actual amount received (populated after completion)"
+      ],
+      [
+       "> toTokenSymbol",
+       "string",
+       "Target token symbol"
+      ],
+      [
+       "> toTokenDecimals",
+       "integer",
+       "Target token decimal precision"
+      ],
+      [
+       "> toTokenIconUrlDay",
+       "string",
+       "Target token icon URL (light mode)"
+      ],
+      [
+       "> toTokenIconUrlNight",
+       "string",
+       "Target token icon URL (dark mode)"
+      ],
+      [
+       "> toChainCode",
+       "string",
+       "Target chain code"
+      ],
+      [
+       "> toChainIconUrl",
+       "string",
+       "Target chain icon URL"
+      ],
+      [
+       "> gasTokenSymbol",
+       "string",
+       "Native gas token symbol, e.g. `ETH`, `SOL`, `BNB`"
+      ],
+      [
+       "> gasOnchain",
+       "string",
+       "On-chain gas fee in native token"
+      ],
+      [
+       "> gasUsd",
+       "string",
+       "Gas fee in USD. May be null if order is still processing"
+      ],
+      [
+       "> platformFee",
+       "string",
+       "Platform fee"
+      ],
+      [
+       "> platformFeeUsd",
+       "string",
+       "Platform fee in USD. May be null if order is still processing"
+      ],
+      [
+       "> quoteMode",
+       "integer",
+       "Quote mode used"
+      ],
+      [
+       "> createTime",
+       "integer",
+       "Order creation time (Unix timestamp in seconds)"
+      ],
+      [
+       "> executionTime",
+       "integer",
+       "Order completion time (Unix timestamp in seconds)"
+      ],
+      [
+       "> failureReasonCode",
+       "string",
+       "Failure reason code, only present when `orderStatus=3`. `ERR999`: Unknown, `ERR101`: System exception, `ERR102`: Execution timeout, `ERR103`: Insufficient balance, `ERR104`: Broadcast failed, `ERR105`: On-chain execution failed, `ERR106`: Trade loss too large, `ERR107`: Liquidity range too large"
+      ],
+      [
+       "> source",
+       "string",
+       "Trade source identifier"
+      ],
+      [
+       "> swapRate",
+       "string",
+       "Actual exchange rate"
+      ],
+      [
+       "> actualFromTokenAmount",
+       "string",
+       "Actual amount paid"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/order-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tradeType\": 0,\n    \"days\": 7,\n    \"limit\": 20,\n    \"pageIndex\": 1\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"total\": 1,\n        \"pageIndex\": 1,\n        \"orders\": [\n            {\n                \"orderType\": 1,\n                \"tradeType\": 1,\n                \"orderNo\": \"ORD_20240101_001\",\n                \"orderStatus\": 2,\n                \"fromTokenCode\": \"CEX_1\",\n                \"fromTokenAmount\": \"100\",\n                \"fromTokenSymbol\": \"USDT\",\n                \"fromTokenDecimals\": 6,\n                \"fromChainCode\": \"ETH\",\n                \"toTokenCode\": \"DEX_123\",\n                \"toTokenAmount\": \"12450000\",\n                \"toTokenSymbol\": \"PEPE\",\n                \"toTokenDecimals\": 18,\n                \"toChainCode\": \"ETH\",\n                \"gasTokenSymbol\": \"ETH\",\n                \"gasOnchain\": \"0.0003\",\n                \"gasUsd\": \"0.30\",\n                \"platformFee\": \"0.20\",\n                \"platformFeeUsd\": \"0.20\",\n                \"quoteMode\": 0,\n                \"createTime\": 1704067200,\n                \"executionTime\": 1704067230,\n                \"swapRate\": \"124500\",\n                \"actualFromTokenAmount\": \"100\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067300000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Supports filtering by trade type, order status, token, and time range\n- Maximum query range is 90 days; orders sorted by creation time descending\n- Order status flow: `1` (Processing) → `2` (Success) or `3` (Failed)\n- On-chain confirmation typically takes 10–60 seconds\n- Use this endpoint after [Execute Purchase](trade-purchase) or [Execute Redeem](trade-redeem) to confirm the final order status"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "df796a853c0c3c3f92649c016b5e741d41067f1b99934a999be6312ee0c4dde7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.pay-token-list",
+   "title": "Get Payment Token List",
+   "sidebar_label": "Get Payment Token List",
+   "source_file": "docs/v5/alpha/trade/pay-token-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/pay-token-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/pay-token-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "chainCode",
+       "**true**",
+       "string",
+       "Blockchain code, e.g. `SOL`, `MANTLE`"
+      ],
+      [
+       "tokenAddress",
+       "**true**",
+       "string",
+       "Token contract address on the specified chain"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tokenCode",
+       "string",
+       "Payment token code in `CEX_<id>` format. Use this in quote and execution requests"
+      ],
+      [
+       "symbol",
+       "string",
+       "Token symbol, e.g. `USDT`, `USDC`"
+      ],
+      [
+       "tokenDecimals",
+       "integer",
+       "Token decimal precision"
+      ],
+      [
+       "tokenIconUrlDay",
+       "string",
+       "Token icon URL (light mode)"
+      ],
+      [
+       "tokenIconUrlNight",
+       "string",
+       "Token icon URL (dark mode)"
+      ],
+      [
+       "limit",
+       "string",
+       "Maximum trading amount for this payment token"
+      ],
+      [
+       "supportChains",
+       "array",
+       "Supported blockchain codes, e.g. `[\"ETH\", \"BSC\", \"SOL\"]`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/pay-token-list HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"chainCode\": \"SOL\",\n    \"tokenAddress\": \"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": [\n        {\n            \"tokenCode\": \"CEX_1\",\n            \"symbol\": \"USDT\",\n            \"tokenDecimals\": 6,\n            \"tokenIconUrlDay\": \"https://example.com/usdt-day.png\",\n            \"tokenIconUrlNight\": \"https://example.com/usdt-night.png\",\n            \"limit\": \"50000\",\n            \"supportChains\": [\"ETH\", \"BSC\", \"SOL\", \"TRX\"]\n        },\n        {\n            \"tokenCode\": \"CEX_2\",\n            \"symbol\": \"USDC\",\n            \"tokenDecimals\": 6,\n            \"tokenIconUrlDay\": \"https://example.com/usdc-day.png\",\n            \"tokenIconUrlNight\": \"https://example.com/usdc-night.png\",\n            \"limit\": \"50000\",\n            \"supportChains\": [\"ETH\", \"SOL\", \"BASE\"]\n        }\n    ],\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Returns token codes in `CEX_<id>` format used by [Get Trade Quote](trade-quote) and execution endpoints\n- Each payment token lists supported chains via `supportChains`\n- To get on-chain tradable tokens, use [Get Biz Token List](biz-token-list) instead"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "45d1a69a3bde1d43ccc35b04fdb0b455dffba5fe6010c5d939d7c81fb71a3816",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.trade-purchase",
+   "title": "Execute Purchase",
+   "sidebar_label": "Execute Purchase",
+   "source_file": "docs/v5/alpha/trade/trade-purchase.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/trade-purchase",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/purchase"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "fromTokenCode",
+       "**true**",
+       "string",
+       "Payment token code (`CEX_<id>`), e.g. `CEX_1` for USDT. Must match the quote request"
+      ],
+      [
+       "fromTokenAmount",
+       "**true**",
+       "string",
+       "Payment amount (positive decimal as string). Must match the quote request"
+      ],
+      [
+       "toTokenCode",
+       "**true**",
+       "string",
+       "Target on-chain token code (`DEX_<id>`), e.g. `DEX_123`. Must match the quote request"
+      ],
+      [
+       "slippage",
+       "**true**",
+       "string",
+       "Slippage tolerance as decimal. `0.005` = 0.5%, `0.01` = 1%, `0.05` = 5%"
+      ],
+      [
+       "quoteData",
+       "**true**",
+       "string",
+       "Base64-encoded quote data. Must pass as-is from the `/quote` response"
+      ],
+      [
+       "gas",
+       "**true**",
+       "string",
+       "Estimated gas fee. Must pass as-is from the `/quote` response"
+      ],
+      [
+       "quoteMode",
+       "**true**",
+       "integer",
+       "Quote mode. Must be consistent with the `/quote` request. `0`: Auto, `1`: Price Priority, `2`: Success Rate Priority"
+      ],
+      [
+       "correctingCode",
+       "**true**",
+       "string",
+       "MD5 checksum for data integrity. Must pass as-is from the `/quote` response"
+      ],
+      [
+       "tenant",
+       "false",
+       "string",
+       "Optional tenant identifier"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderNo",
+       "string",
+       "System-generated order number. Use this to query order status via [Get Order List](order-list)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/purchase HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"fromTokenCode\": \"CEX_1\",\n    \"fromTokenAmount\": \"100\",\n    \"toTokenCode\": \"DEX_123\",\n    \"slippage\": \"0.01\",\n    \"quoteData\": \"eyJhbGciOiJIUzI1NiJ9...\",\n    \"gas\": \"0.0003\",\n    \"quoteMode\": 0,\n    \"correctingCode\": \"a1b2c3d4e5f6\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderNo\": \"ORD_20240101_001\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Must call [Get Trade Quote](trade-quote) first to get a valid quote\n- Must display quote details to the user and obtain explicit confirmation before calling this endpoint\n- Pass `quoteData`, `correctingCode`, and `gas` from the quote response as-is\n- A `200` response is only an acknowledgment — use [Get Order List](order-list) to check the final order status\n- Idempotent based on `quoteDataId` — duplicate submissions return the same order number\n- On-chain confirmation typically takes 10–60 seconds"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "73a48ebe6cf0383668cc086f884cf82fcba198699f7d20b7932d21a91136dde3",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.trade-quote",
+   "title": "Get Trade Quote",
+   "sidebar_label": "Get Trade Quote",
+   "source_file": "docs/v5/alpha/trade/trade-quote.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/trade-quote",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/quote"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tradeType",
+       "**true**",
+       "integer",
+       "Trade type. `1`: Purchase (buy on-chain token with payment token), `2`: Redeem (sell on-chain token for payment token)"
+      ],
+      [
+       "fromTokenCode",
+       "**true**",
+       "string",
+       "Source token code (`CEX_<id>` or `DEX_<id>`). Purchase: CEX token (e.g. `CEX_1` for USDT); Redeem: DEX token (e.g. `DEX_123`)"
+      ],
+      [
+       "fromTokenAmount",
+       "**true**",
+       "string",
+       "Amount to pay, string-formatted positive decimal. Must be greater than 0"
+      ],
+      [
+       "toTokenCode",
+       "**true**",
+       "string",
+       "Target token code (`CEX_<id>` or `DEX_<id>`). Purchase: DEX token; Redeem: CEX token (e.g. `CEX_1` for USDT)"
+      ],
+      [
+       "quoteMode",
+       "false",
+       "integer",
+       "Quote mode. `0`: Auto (default), `1`: Price Priority, `2`: Success Rate Priority"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "tradeType",
+       "integer",
+       "Trade type echoed back"
+      ],
+      [
+       "fromTokenCode",
+       "string",
+       "Source token code"
+      ],
+      [
+       "fromTokenAmount",
+       "string",
+       "Amount to pay"
+      ],
+      [
+       "fromTokenAmountUsd",
+       "string",
+       "Payment amount in USD"
+      ],
+      [
+       "toTokenCode",
+       "string",
+       "Target token code"
+      ],
+      [
+       "toTokenAmount",
+       "string",
+       "Expected amount to receive"
+      ],
+      [
+       "toTokenAmountUsd",
+       "string",
+       "Expected receive amount in USD"
+      ],
+      [
+       "minToTokenAmount",
+       "string",
+       "Minimum amount to receive after slippage"
+      ],
+      [
+       "slippage",
+       "string",
+       "Estimated slippage as decimal, e.g. `0.005` = 0.5%"
+      ],
+      [
+       "gas",
+       "string",
+       "Estimated gas fee in native token unit"
+      ],
+      [
+       "gasUsd",
+       "string",
+       "Gas fee in USD"
+      ],
+      [
+       "platformFee",
+       "string",
+       "Platform fee"
+      ],
+      [
+       "platformFeeUsd",
+       "string",
+       "Platform fee in USD"
+      ],
+      [
+       "swapRate",
+       "string",
+       "Exchange rate (toToken per fromToken)"
+      ],
+      [
+       "lossRate",
+       "string",
+       "Estimated loss rate from fees and slippage"
+      ],
+      [
+       "quoteData",
+       "string",
+       "Base64-encoded quote context. **Must be passed as-is to the execution endpoint**"
+      ],
+      [
+       "correctingCode",
+       "string",
+       "MD5 checksum for data integrity. **Must be passed as-is to the execution endpoint**"
+      ],
+      [
+       "quoteMode",
+       "integer",
+       "Actual quote mode used"
+      ],
+      [
+       "quoteDataId",
+       "string",
+       "Unique quote ID for idempotency"
+      ],
+      [
+       "expireTime",
+       "integer",
+       "Quote expiration time (ms). Do not execute with an expired quote"
+      ],
+      [
+       "timestamp",
+       "integer",
+       "Quote timestamp (ms). Use to compare freshness across multiple quotes"
+      ],
+      [
+       "chargeAmount",
+       "string",
+       "Fee charge amount"
+      ],
+      [
+       "modeEstimations",
+       "array",
+       "Alternative mode estimations for comparison"
+      ],
+      [
+       "> quoteMode",
+       "integer",
+       "Quote mode"
+      ],
+      [
+       "> estimatedGas",
+       "string",
+       "Estimated gas fee in this mode"
+      ],
+      [
+       "> estimatedGasUsd",
+       "string",
+       "Estimated gas in USD"
+      ],
+      [
+       "> estimatedSlippage",
+       "string",
+       "Estimated slippage"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/quote HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"tradeType\": 1,\n    \"fromTokenCode\": \"CEX_1\",\n    \"fromTokenAmount\": \"100\",\n    \"toTokenCode\": \"DEX_123\",\n    \"quoteMode\": 0\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"tradeType\": 1,\n        \"fromTokenCode\": \"CEX_1\",\n        \"fromTokenAmount\": \"100\",\n        \"fromTokenAmountUsd\": \"100.00\",\n        \"toTokenCode\": \"DEX_123\",\n        \"toTokenAmount\": \"12500000\",\n        \"toTokenAmountUsd\": \"99.50\",\n        \"minToTokenAmount\": \"12375000\",\n        \"slippage\": \"0.005\",\n        \"gas\": \"0.0003\",\n        \"gasUsd\": \"0.30\",\n        \"platformFee\": \"0.20\",\n        \"platformFeeUsd\": \"0.20\",\n        \"swapRate\": \"125000\",\n        \"lossRate\": \"0.005\",\n        \"quoteData\": \"eyJhbGciOiJIUzI1NiJ9...\",\n        \"correctingCode\": \"a1b2c3d4e5f6\",\n        \"quoteMode\": 0,\n        \"quoteDataId\": \"QD_20240101_001\",\n        \"expireTime\": 1704067230000,\n        \"modeEstimations\": [\n            {\n                \"quoteMode\": 1,\n                \"estimatedGas\": \"12600000\",\n                \"estimatedGasUsd\": \"0.28\",\n                \"estimatedSlippage\": \"0.008\"\n            },\n            {\n                \"quoteMode\": 2,\n                \"estimatedGas\": \"12400000\",\n                \"estimatedGasUsd\": \"0.35\",\n                \"estimatedSlippage\": \"0.003\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Returns estimated receive amount, exchange rate, platform fee, gas cost, and slippage\n- `quoteData` and `correctingCode` must be passed as-is to the execution endpoint — do not modify\n- Quote expires at `expireTime`; re-fetch if expired before executing\n- `correctingCode` is an MD5 of `(quoteData + fromTokenCode + fromTokenAmount + toTokenCode)` for tamper protection\n- Token codes can be obtained from [Get Pay Token List](pay-token-list) (CEX tokens) and [Get Biz Token List](biz-token-list) (DEX tokens)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "960bc2fb54cb35e2247741ff92dfc048fe39bdb204b5a9ce04916a4703706ee4",
+   "role": "contract"
+  },
+  {
+   "id": "v5.alpha.trade.trade-redeem",
+   "title": "Execute Redeem",
+   "sidebar_label": "Execute Redeem",
+   "source_file": "docs/v5/alpha/trade/trade-redeem.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/alpha/trade/trade-redeem",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/alpha/trade/redeem"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "fromTokenCode",
+       "**true**",
+       "string",
+       "On-chain token to sell (`DEX_<id>`). Must match the quote request, e.g. `DEX_123`"
+      ],
+      [
+       "fromTokenAmount",
+       "**true**",
+       "string",
+       "Amount to sell (positive decimal as string). Must match the quote request"
+      ],
+      [
+       "toTokenCode",
+       "**true**",
+       "string",
+       "Payment token to receive (`CEX_<id>`), e.g. `CEX_1` for USDT. Must match the quote request"
+      ],
+      [
+       "slippage",
+       "**true**",
+       "string",
+       "Slippage tolerance as decimal. `0.005` = 0.5%, `0.01` = 1%, `0.05` = 5%"
+      ],
+      [
+       "quoteData",
+       "**true**",
+       "string",
+       "Base64-encoded quote data. Must pass as-is from the `/quote` response"
+      ],
+      [
+       "gas",
+       "**true**",
+       "string",
+       "Estimated gas fee. Must pass as-is from the `/quote` response"
+      ],
+      [
+       "quoteMode",
+       "**true**",
+       "integer",
+       "Quote mode. Must be consistent with the `/quote` request. `0`: Auto, `1`: Price Priority, `2`: Success Rate Priority"
+      ],
+      [
+       "correctingCode",
+       "**true**",
+       "string",
+       "MD5 checksum for data integrity. Must pass as-is from the `/quote` response"
+      ],
+      [
+       "tenant",
+       "false",
+       "string",
+       "Optional tenant identifier"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "orderNo",
+       "string",
+       "System-generated order number. Use this to query order status via [Get Order List](order-list)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/alpha/trade/redeem HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704067200000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"fromTokenCode\": \"DEX_123\",\n    \"fromTokenAmount\": \"10000000\",\n    \"toTokenCode\": \"CEX_1\",\n    \"slippage\": \"0.01\",\n    \"quoteData\": \"eyJhbGciOiJIUzI1NiJ9...\",\n    \"gas\": \"0.0003\",\n    \"quoteMode\": 0,\n    \"correctingCode\": \"a1b2c3d4e5f6\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"orderNo\": \"ORD_20240101_002\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704067200000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- Must call [Get Trade Quote](trade-quote) first to get a valid quote\n- Must display quote details to the user and obtain explicit confirmation before calling this endpoint\n- Pass `quoteData`, `correctingCode`, and `gas` from the quote response as-is\n- A `200` response is only an acknowledgment — use [Get Order List](order-list) to check the final order status\n- Idempotent based on `quoteDataId` — duplicate submissions return the same order number\n- On-chain confirmation typically takes 10–60 seconds"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "09917ef5125e49e6fcdbe7452c08934a9385295f13170fca89f81ec9446edaf0",
+   "role": "contract"
+  }
+ ]
+}

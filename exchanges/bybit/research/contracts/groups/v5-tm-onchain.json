@@ -1,0 +1,625 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/tm-onchain",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.tm-onchain.appeal-commit",
+   "title": "Commit Appeal",
+   "sidebar_label": "Commit Appeal",
+   "source_file": "docs/v5/tm-onchain/appeal-commit.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/tm-onchain/appeal-commit",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/compliance/appeal/commit"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "appealId",
+       "**true**",
+       "string",
+       "Appeal ID"
+      ],
+      [
+       "decisionType",
+       "false",
+       "integer",
+       "`0` = normal submit (default); `1` = refuse submit, appeal will be disused"
+      ],
+      [
+       "itemsData",
+       "**true**",
+       "array&lt;object&gt;",
+       "Submission content per material, one element per material"
+      ],
+      [
+       "> documentCode",
+       "**true**",
+       "string",
+       "Material code, must match the `documentCode` returned by the detail endpoint"
+      ],
+      [
+       "> resources",
+       "Conditional",
+       "array&lt;object&gt;",
+       "File resource list, used when `styleBox` is `UPLOAD` / `MIXUPLOAD`"
+      ],
+      [
+       ">> resourceId",
+       "**true**",
+       "string",
+       "Resource ID returned after a successful file upload"
+      ],
+      [
+       ">> [fileType](../enum#tm-onchain-filetype)",
+       "**true**",
+       "string",
+       "File type: `fiat-image` / `fiat-pdf` / `fiat-video`"
+      ],
+      [
+       "> content",
+       "Conditional",
+       "string",
+       "Text or single-selection value, used when `styleBox` is `INPUT` / `SINGLEINPUT` / `SELECT` / `RADIO` / `DATEPICKER` / `COUNTRYNAME`"
+      ],
+      [
+       "> mulContent",
+       "Conditional",
+       "array&lt;string&gt;",
+       "Multi-selection values, used when `styleBox` is `CHECKBOX`"
+      ],
+      [
+       "> detailContent",
+       "Conditional",
+       "string",
+       "Additional explanation for the selected option; required when the chosen option asks for supplementary details"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "object",
+       "Always an empty object `{}`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/compliance/appeal/commit HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1787053595000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX\nContent-Type: application/json\n\n{\n    \"appealId\": \"01K599X8PGM0HYJCWFR6CSN3ZD\",\n    \"decisionType\": 0,\n    \"itemsData\": [\n        {\n            \"documentCode\": \"OnchainAttachScreenshot\",\n            \"resources\": [\n                {\n                    \"resourceId\": \"1234567890\",\n                    \"fileType\": \"fiat-image\"\n                }\n            ]\n        },\n        {\n            \"documentCode\": \"OnchainWithdrawPurpose\",\n            \"content\": \"investment\"\n        },\n        {\n            \"documentCode\": \"OnchainTransactionDescription\",\n            \"content\": \"Regular withdrawal to my personal cold wallet for long-term holding.\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1787053595200\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "9159b94f33b02f0d56a985230897976c59d307eb18ca4e97f4a4733696b555ac",
+   "role": "contract"
+  },
+  {
+   "id": "v5.tm-onchain.appeal-detail",
+   "title": "Get Appeal Detail",
+   "sidebar_label": "Get Appeal Detail",
+   "source_file": "docs/v5/tm-onchain/appeal-detail.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/tm-onchain/appeal-detail",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/compliance/appeal/detail"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "appealId",
+       "**true**",
+       "string",
+       "Appeal ID, obtained from the [list endpoint](./appeal-list) or the [WebSocket push](./ws-appeal)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "appealId",
+       "string",
+       "Unique appeal ID"
+      ],
+      [
+       "[appealType](../enum#tm-onchain-appealtype)",
+       "string",
+       "Appeal type: `TM_Onchain` / `TM_Onchain_KYB`"
+      ],
+      [
+       "[status](../enum#tm-onchain-resultstatus)",
+       "string",
+       "Appeal status enum"
+      ],
+      [
+       "createdAt",
+       "string",
+       "Appeal creation time (Unix seconds)"
+      ],
+      [
+       "documents",
+       "array&lt;object&gt;",
+       "List of materials to submit, in the suggested filling order"
+      ],
+      [
+       "> documentCode",
+       "string",
+       "Unique material code, echoed as-is on submit"
+      ],
+      [
+       "> [styleBox](../enum#tm-onchain-stylebox)",
+       "string",
+       "Form type enum, determines which field to use on submit"
+      ],
+      [
+       "> title",
+       "string",
+       "Material title (English)"
+      ],
+      [
+       "relatedOrder",
+       "array&lt;object&gt;",
+       "Related order info"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> amount",
+       "string",
+       "Order amount with currency"
+      ],
+      [
+       "> bizType",
+       "string",
+       "Business type"
+      ],
+      [
+       "> paymentMethod",
+       "string",
+       "Payment method"
+      ],
+      [
+       "> date",
+       "string",
+       "Order creation time (UTC)"
+      ],
+      [
+       "> merchantName",
+       "string",
+       "Merchant name"
+      ],
+      [
+       "> goodsName",
+       "string",
+       "Goods name"
+      ],
+      [
+       "> requestId",
+       "string",
+       "requestId"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/compliance/appeal/detail?appealId=01K599X8PGM0HYJCWFR6CSN3ZD HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1787053595000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"\",\n    \"result\": {\n        \"appealId\": \"01K599X8PGM0HYJCWFR6CSN3ZD\",\n        \"appealType\": \"TM_Onchain\",\n        \"status\": \"PENDING\",\n        \"createdAt\": \"1787053595\",\n        \"documents\": [\n            {\n                \"documentCode\": \"OnchainAttachScreenshot\",\n                \"styleBox\": \"UPLOAD\",\n                \"title\": \"Please upload screenshots of your withdrawal transaction\"\n            },\n            {\n                \"documentCode\": \"OnchainTransactionPurpose\",\n                \"styleBox\": \"SELECT\",\n                \"title\": \"Purpose of the transaction\"\n            }\n        ],\n        \"relatedOrder\": []\n    },\n    \"retExtInfo\": {},\n    \"time\": 1787053595200\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "9948718631b139fb93d7158ae9da22bb999f2a9fb7af3d4e4289851ec37f7399",
+   "role": "contract"
+  },
+  {
+   "id": "v5.tm-onchain.appeal-list",
+   "title": "Get Appeal List",
+   "sidebar_label": "Get Appeal List",
+   "source_file": "docs/v5/tm-onchain/appeal-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/tm-onchain/appeal-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/compliance/appeal/list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[appealTypes](../enum#tm-onchain-appealtype)",
+       "false",
+       "array&lt;string&gt;",
+       "Filter by appeal type: `TM_Onchain` / `TM_Onchain_KYB`. Returns all when omitted"
+      ],
+      [
+       "page",
+       "false",
+       "long",
+       "Page number, starts from `1`, default `1`"
+      ],
+      [
+       "pageSize",
+       "false",
+       "long",
+       "Page size, default `20`, max `100`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "total",
+       "string",
+       "Total number of matching appeals"
+      ],
+      [
+       "page",
+       "string",
+       "Current page number"
+      ],
+      [
+       "pageSize",
+       "string",
+       "Current page size"
+      ],
+      [
+       "cases",
+       "array&lt;object&gt;",
+       "Appeal list"
+      ],
+      [
+       "> appealId",
+       "string",
+       "Unique appeal ID, used by subsequent detail / commit calls"
+      ],
+      [
+       "> [appealType](../enum#tm-onchain-appealtype)",
+       "string",
+       "Appeal type: `TM_Onchain` / `TM_Onchain_KYB`"
+      ],
+      [
+       "> [triggerType](../enum#tm-onchain-triggertype)",
+       "string",
+       "Trigger type: `Auto-approve` / `Auto-create-Initial` / `Manual`"
+      ],
+      [
+       "> uid",
+       "string",
+       "Master account UID"
+      ],
+      [
+       "> triggerUid",
+       "string",
+       "UID of the sub-account that triggered this appeal"
+      ],
+      [
+       "> createdAt",
+       "string",
+       "Appeal creation time (Unix seconds)"
+      ],
+      [
+       "> [direction](../enum#tm-onchain-direction)",
+       "string",
+       "Transaction direction enum"
+      ],
+      [
+       "> accountRestriction",
+       "object",
+       "Account restriction info"
+      ],
+      [
+       ">> [ban](../enum#tm-onchain-bandescription)",
+       "array&lt;string&gt;",
+       "List of ban descriptions in English"
+      ],
+      [
+       ">> [unban](../enum#tm-onchain-bandescription)",
+       "array&lt;string&gt;",
+       "List of unban descriptions in English"
+      ],
+      [
+       "> [fundStatus](../enum#tm-onchain-fundstatus)",
+       "string",
+       "Fund action status enum; empty string when no fund action"
+      ],
+      [
+       "> [resultStatus](../enum#tm-onchain-resultstatus)",
+       "string",
+       "Appeal status enum"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/compliance/appeal/list?appealTypes=TM_Onchain&page=1&pageSize=20 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1787053595000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"\",\n    \"result\": {\n        \"total\": \"1\",\n        \"page\": \"1\",\n        \"pageSize\": \"20\",\n        \"cases\": [\n            {\n                \"appealId\": \"01K599X8PGM0HYJCWFR6CSN3ZD\",\n                \"appealType\": \"TM_Onchain\",\n                \"triggerType\": \"Auto-create-Initial\",\n                \"uid\": \"305461592\",\n                \"triggerUid\": \"100669644\",\n                \"createdAt\": \"1787053595\",\n                \"direction\": \"withdraw\",\n                \"accountRestriction\": {\n                    \"ban\": [\"Withdraw Ban\", \"Trading Ban (Allow to Close Position)\"],\n                    \"unban\": []\n                },\n                \"fundStatus\": \"Deposit Intercepted\",\n                \"resultStatus\": \"PENDING\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1787053595200\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "3f01e806b6c9783f883654014a3c4318a9674737321490368fa870e5e1199e8c",
+   "role": "contract"
+  },
+  {
+   "id": "v5.tm-onchain.ws-appeal",
+   "title": "WebSocket Appeal Status Push",
+   "sidebar_label": "WebSocket Appeal Status Push",
+   "source_file": "docs/v5/tm-onchain/ws-appeal.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/tm-onchain/ws-appeal",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "topic",
+       "string",
+       "Topic name, always `fiat.compliance.appeal`"
+      ],
+      [
+       "data",
+       "Object",
+       "Push payload"
+      ],
+      [
+       "> appealId",
+       "string",
+       "Unique appeal ID"
+      ],
+      [
+       "> [appealType](../enum#tm-onchain-appealtype)",
+       "string",
+       "Appeal type: `TM_Onchain` / `TM_Onchain_KYB`"
+      ],
+      [
+       "> uid",
+       "long",
+       "Master account UID"
+      ],
+      [
+       "> triggerUid",
+       "long",
+       "UID of the sub-account that triggered this appeal"
+      ],
+      [
+       "> createdAt",
+       "long",
+       "Appeal creation time (Unix seconds)"
+      ],
+      [
+       "> [direction](../enum#tm-onchain-direction)",
+       "string",
+       "Transaction direction enum"
+      ],
+      [
+       "> [resultStatus](../enum#tm-onchain-resultstatus)",
+       "string",
+       "Appeal status enum"
+      ],
+      [
+       "> accountRestriction",
+       "object",
+       "Account restriction info"
+      ],
+      [
+       ">> [ban](../enum#tm-onchain-bandescription)",
+       "array",
+       "List of ban descriptions in English; empty array when no ban"
+      ],
+      [
+       ">> [unban](../enum#tm-onchain-bandescription)",
+       "array",
+       "List of unban descriptions in English; empty array when no unban"
+      ],
+      [
+       "> [fundStatus](../enum#tm-onchain-fundstatus)",
+       "string",
+       "Fund action status enum; empty string when no fund action"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "URL",
+       "`wss://stream.bybit.com/v5/private`"
+      ],
+      [
+       "Subscribe",
+       "`{\"op\": \"subscribe\", \"args\": [\"fiat.compliance.appeal\"]}`"
+      ],
+      [
+       "Topic",
+       "`fiat.compliance.appeal`"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "Scenario",
+      "Push Status",
+      "Description"
+     ],
+     "rows": [
+      [
+       "Appeal created",
+       "`PENDING`",
+       "Materials need to be submitted"
+      ],
+      [
+       "Materials rejected",
+       "`REJECTED`",
+       "Resubmit with corrections"
+      ],
+      [
+       "Approved",
+       "`PASS`",
+       "Terminal"
+      ],
+      [
+       "Refused",
+       "`REFUSE`",
+       "Terminal"
+      ],
+      [
+       "Appeal disused",
+       "`DISUSED`",
+       "Terminal"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"topic\": \"fiat.compliance.appeal\",\n    \"data\": {\n        \"appealId\": \"01K599X8PGM0HYJCWFR6CSN3ZD\",\n        \"appealType\": \"TM_Onchain\",\n        \"uid\": 10001234,\n        \"triggerUid\": 574968702,\n        \"createdAt\": 1783937150,\n        \"direction\": \"withdraw\",\n        \"resultStatus\": \"PENDING\",\n        \"accountRestriction\": {\n            \"ban\": [\"Withdraw Ban\", \"Trading Ban (Allow to Close Position)\"],\n            \"unban\": []\n        },\n        \"fundStatus\": \"Deposit Intercepted\"\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "- This is a **private channel** push. Authentication is required before subscribing.\n- For the general authentication and subscription flow, refer to [WebSocket Subscribe](/v5/ws/connect#authentication)."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "`COMMITTED` (under review) status is **not pushed**. No action needed while waiting for the review result."
+    }
+   ],
+   "section_headings": [
+    "Connection",
+    "Push Trigger",
+    "Response Parameters",
+    "Push Example"
+   ],
+   "gaps": [],
+   "sha256": "9d9e365aedfc57585dbbe10611ceba5ced9f7e1d04d69a4d0382924d9b52c26b",
+   "role": "contract"
+  }
+ ]
+}

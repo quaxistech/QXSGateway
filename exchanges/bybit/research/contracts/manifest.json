@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "kind": "BYBIT_SOURCE_CONTRACTS",
+  "activated": false,
+  "source_repository": "https://github.com/bybit-exchange/docs",
+  "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+  "source_committed_at": "2026-12-18T16:15:02+08:00",
+  "current_api": "V5",
+  "groups": [
+    {
+      "group": "changelog",
+      "file": "groups/changelog.json",
+      "pages": 1,
+      "contracts": 0
+    },
+    {
+      "group": "faq",
+      "file": "groups/faq.json",
+      "pages": 1,
+      "contracts": 0
+    },
+    {
+      "group": "fix-api",
+      "file": "groups/fix-api.json",
+      "pages": 5,
+      "contracts": 4
+    },
+    {
+      "group": "institutional",
+      "file": "groups/institutional.json",
+      "pages": 1,
+      "contracts": 0
+    },
+    {
+      "group": "p2p",
+      "file": "groups/p2p.json",
+      "pages": 26,
+      "contracts": 24
+    },
+    {
+      "group": "v5",
+      "file": "groups/v5.json",
+      "pages": 11,
+      "contracts": 1
+    },
+    {
+      "group": "v5/account",
+      "file": "groups/v5-account.json",
+      "pages": 29,
+      "contracts": 29
+    },
+    {
+      "group": "v5/affiliate",
+      "file": "groups/v5-affiliate.json",
+      "pages": 3,
+      "contracts": 3
+    },
+    {
+      "group": "v5/alpha",
+      "file": "groups/v5-alpha.json",
+      "pages": 35,
+      "contracts": 35
+    },
+    {
+      "group": "v5/asset",
+      "file": "groups/v5-asset.json",
+      "pages": 49,
+      "contracts": 49
+    },
+    {
+      "group": "v5/bot",
+      "file": "groups/v5-bot.json",
+      "pages": 19,
+      "contracts": 19
+    },
+    {
+      "group": "v5/broker",
+      "file": "groups/v5-broker.json",
+      "pages": 14,
+      "contracts": 14
+    },
+    {
+      "group": "v5/bybit-card",
+      "file": "groups/v5-bybit-card.json",
+      "pages": 8,
+      "contracts": 8
+    },
+    {
+      "group": "v5/dmm-listing",
+      "file": "groups/v5-dmm-listing.json",
+      "pages": 1,
+      "contracts": 1
+    },
+    {
+      "group": "v5/event",
+      "file": "groups/v5-event.json",
+      "pages": 16,
+      "contracts": 15
+    },
+    {
+      "group": "v5/file",
+      "file": "groups/v5-file.json",
+      "pages": 2,
+      "contracts": 2
+    },
+    {
+      "group": "v5/finance",
+      "file": "groups/v5-finance.json",
+      "pages": 97,
+      "contracts": 97
+    },
+    {
+      "group": "v5/institution",
+      "file": "groups/v5-institution.json",
+      "pages": 7,
+      "contracts": 7
+    },
+    {
+      "group": "v5/market",
+      "file": "groups/v5-market.json",
+      "pages": 26,
+      "contracts": 26
+    },
+    {
+      "group": "v5/new-crypto-loan",
+      "file": "groups/v5-new-crypto-loan.json",
+      "pages": 33,
+      "contracts": 33
+    },
+    {
+      "group": "v5/order",
+      "file": "groups/v5-order.json",
+      "pages": 13,
+      "contracts": 13
+    },
+    {
+      "group": "v5/otc",
+      "file": "groups/v5-otc.json",
+      "pages": 9,
+      "contracts": 9
+    },
+    {
+      "group": "v5/position",
+      "file": "groups/v5-position.json",
+      "pages": 12,
+      "contracts": 12
+    },
+    {
+      "group": "v5/pre-upgrade",
+      "file": "groups/v5-pre-upgrade.json",
+      "pages": 6,
+      "contracts": 6
+    },
+    {
+      "group": "v5/rate-limit",
+      "file": "groups/v5-rate-limit.json",
+      "pages": 7,
+      "contracts": 4
+    },
+    {
+      "group": "v5/referral",
+      "file": "groups/v5-referral.json",
+      "pages": 4,
+      "contracts": 4
+    },
+    {
+      "group": "v5/rfq",
+      "file": "groups/v5-rfq.json",
+      "pages": 21,
+      "contracts": 20
+    },
+    {
+      "group": "v5/sbe",
+      "file": "groups/v5-sbe.json",
+      "pages": 6,
+      "contracts": 5
+    },
+    {
+      "group": "v5/spot-margin-uta",
+      "file": "groups/v5-spot-margin-uta.json",
+      "pages": 25,
+      "contracts": 25
+    },
+    {
+      "group": "v5/strategy",
+      "file": "groups/v5-strategy.json",
+      "pages": 4,
+      "contracts": 4
+    },
+    {
+      "group": "v5/tax",
+      "file": "groups/v5-tax.json",
+      "pages": 3,
+      "contracts": 3
+    },
+    {
+      "group": "v5/tm-onchain",
+      "file": "groups/v5-tm-onchain.json",
+      "pages": 4,
+      "contracts": 4
+    },
+    {
+      "group": "v5/user",
+      "file": "groups/v5-user.json",
+      "pages": 17,
+      "contracts": 17
+    },
+    {
+      "group": "v5/websocket",
+      "file": "groups/v5-websocket.json",
+      "pages": 20,
+      "contracts": 18
+    }
+  ],
+  "contract_pages": 511,
+  "reference_pages": 24,
+  "rest_endpoints": 457,
+  "websocket_topics": 55,
+  "fix_messages": 4,
+  "excluded_pages": 149
+}

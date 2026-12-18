@@ -1,0 +1,603 @@
+{
+  "schema_version": 1,
+  "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+  "policy": "Only the published current V5 surface, plus current FIX and P2P product APIs. Old trading versions are not retained.",
+  "records": [
+    {
+      "source_file": "docs/api-explorer/v5/account/account-info.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/account.tag.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/borrow-history.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/coin-greeks.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/collateral-info.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/fee-rate.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/set-collateral.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/set-margin-mode.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/set-spot-hedge.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/transaction-log.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/upgrade-unified-account.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/account/wallet.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/account-coin-balance.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/all-balance.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/asset-info.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/asset.tag.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/coin-info.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/create-inter-transfer.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/delivery.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/deposit-coin-spec.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/deposit-record.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/exchange.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/inter-transfer-list.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/internal-deposit-record.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/master-deposit-addr.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/set-deposit-acct.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/settlement.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/sub-deposit-addr.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/sub-deposit-record.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/sub-uid-list.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/transferable-coin.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/unitransfer-list.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/unitransfer.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/asset/withdraw-record.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/delivery-price.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/history-fund-rate.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/index-kline.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/instrument.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/insurance.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/iv.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/kline.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/long-short-ratio.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/mark-kline.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/market.tag.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/open-interest.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/orderbook.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/premium-index-kline.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/recent-trade.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/risk-limit.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/tickers.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/market/time.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/auto-add-margin.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/close-pnl.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/cross-isolate.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/execution.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/leverage.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/manual-add-margin.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/position-info.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/position-mode.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/position.tag.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/set-risk-limit.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/tpsl-mode.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/position/trading-stop.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/bybit-open-api-v-5-explorer-spot-margin-trade.info.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/fixedborrow-interest-accrued.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/fixedborrow-order-cancel.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/get-trade-auto-repay.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/set-leverage.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/set-trade-auto-repay.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/status.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/switch-mode.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/uta-margin-trade.tag.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/spot-margin-uta/vip-margin.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/amend-order.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/batch-amend.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/batch-cancel.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/batch-place.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/cancel-all.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/cancel-order.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/create-order.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/open-order.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/order-list.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/query-spot-quota.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/trade/trade.tag.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/user/affiliate-info.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/user/apikey-info.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/user/list-sub-apikeys.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/user/user.tag.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/api-explorer/v5/user/wallet-type.api.mdx",
+      "reason": "Generated explorer, not the normative MDX contract."
+    },
+    {
+      "source_file": "docs/v3/intro.mdx",
+      "reason": "Duplicate of the current tax pages under v5/tax; the tax product path still contains /v3/."
+    },
+    {
+      "source_file": "docs/v3/tax/data-explain.mdx",
+      "reason": "Duplicate of the current tax pages under v5/tax; the tax product path still contains /v3/."
+    },
+    {
+      "source_file": "docs/v3/tax/data-export.mdx",
+      "reason": "Duplicate of the current tax pages under v5/tax; the tax product path still contains /v3/."
+    },
+    {
+      "source_file": "docs/v3/tax/enum.mdx",
+      "reason": "Duplicate of the current tax pages under v5/tax; the tax product path still contains /v3/."
+    },
+    {
+      "source_file": "docs/v3/tax/register-time.mdx",
+      "reason": "Duplicate of the current tax pages under v5/tax; the tax product path still contains /v3/."
+    },
+    {
+      "source_file": "docs/v3/tax/report-status.mdx",
+      "reason": "Duplicate of the current tax pages under v5/tax; the tax product path still contains /v3/."
+    },
+    {
+      "source_file": "docs/v3/tax/request-report.mdx",
+      "reason": "Duplicate of the current tax pages under v5/tax; the tax product path still contains /v3/."
+    },
+    {
+      "source_file": "docs/v5/abandon/account-info.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/asset-info.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/borrow.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/cancel-redeem.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/coin-info.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/contract-transaction-log.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/cross-isolate.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/deposit.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/earning.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/enable-unitransfer-subuid.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/ltv.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/margin-coin-info.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/order-record.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/redeem.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/set-risk-limit.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/abandon/tpsl-mode.mdx",
+      "reason": "Published V5 marks these routes abandoned or replaced."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/acct-borrow-collateral.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/adjust-collateral.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/collateral-coin.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/completed-loan-order.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/loan-coin.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/ltv-adjust-history.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/reduce-max-collateral-amt.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/repay-transaction.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/repay.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/crypto-loan/unpaid-loan-order.mdx",
+      "reason": "Sidebar labels this family Crypto Loan (legacy); current family is v5/new-crypto-loan."
+    },
+    {
+      "source_file": "docs/v5/spread/market/instrument.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/market/orderbook.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/market/recent-trade.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/market/tickers.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/trade/amend-order.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/trade/cancel-all.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/trade/cancel-order.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/trade/create-order.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/trade/max-qty.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/trade/open-order.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/trade/order-history.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/trade/trade-history.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/websocket/private/execution.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/websocket/private/order.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/websocket/public/orderbook.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/websocket/public/ticker.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/spread/websocket/public/trade.mdx",
+      "reason": "Spread Trading is commented out of the current sidebar."
+    },
+    {
+      "source_file": "docs/v5/stocks/cancel-order.mdx",
+      "reason": "Sidebar hides RWA Stocks until public release."
+    },
+    {
+      "source_file": "docs/v5/stocks/convert-detail.mdx",
+      "reason": "Sidebar hides RWA Stocks until public release."
+    },
+    {
+      "source_file": "docs/v5/stocks/convert-list.mdx",
+      "reason": "Sidebar hides RWA Stocks until public release."
+    },
+    {
+      "source_file": "docs/v5/stocks/convert-submit.mdx",
+      "reason": "Sidebar hides RWA Stocks until public release."
+    },
+    {
+      "source_file": "docs/v5/stocks/market-session.mdx",
+      "reason": "Sidebar hides RWA Stocks until public release."
+    },
+    {
+      "source_file": "docs/v5/stocks/multiplier-list.mdx",
+      "reason": "Sidebar hides RWA Stocks until public release."
+    },
+    {
+      "source_file": "docs/v5/stocks/order-detail.mdx",
+      "reason": "Sidebar hides RWA Stocks until public release."
+    },
+    {
+      "source_file": "docs/v5/stocks/place-order.mdx",
+      "reason": "Sidebar hides RWA Stocks until public release."
+    },
+    {
+      "source_file": "docs/v5/stocks/positions.mdx",
+      "reason": "Sidebar hides RWA Stocks until public release."
+    },
+    {
+      "source_file": "docs/v5/websocket/system/system-status.mdx",
+      "reason": "System WebSocket category is commented out of the current sidebar."
+    }
+  ]
+}

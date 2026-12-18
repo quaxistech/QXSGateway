@@ -1,0 +1,132 @@
+# Локальный корпус актуального Bybit API
+
+Это исходная карта для будущей реализации, не runtime-каталог и не
+production-приёмка. Исполняемый адаптер Bybit по-прежнему содержит только
+ранее зарегистрированные публичные чтения. BingX этим срезом не изменялся.
+
+## Источник
+
+Нормативный снимок — [bybit-exchange/docs](https://github.com/bybit-exchange/docs)
+`521b73510c16d4ae8ab4d3405514e9076109cbfd`, время коммита
+`2026-12-18T16:15:02+08:00`. Публичная витрина:
+[Bybit API Documentation](https://bybit-exchange.github.io/docs/v5/intro).
+
+Действующая торговая версия — **V5**. Старые торговые версии не сохранялись.
+Сгенерированный API Explorer и неполный `yml-folder/v5` не используются как
+источник: они покрывают только часть групп и отстают от MDX. Официальные
+примеры SDK тоже не являются wire-контрактом: на одной странице HTTP-пример
+и пример Go расходятся по параметрам. В корпусе оставлены HTTP и JSON.
+
+Повторное извлечение из того же checkout:
+
+```bash
+python3 scripts/extract_bybit_docs.py --docs /path/to/bybit-docs
+```
+
+Скрипт отказывается работать, если `HEAD` checkout не равен зафиксированному
+коммиту.
+
+## Где читать при реализации
+
+Не перечитывать портал и не открывать весь корпус. Для одной операции:
+
+1. Найти метод и путь в
+   [`exchanges/bybit/research/contracts/endpoints.json`](../exchanges/bybit/research/contracts/endpoints.json).
+2. Открыть только указанную группу в
+   [`exchanges/bybit/research/contracts/groups/`](../exchanges/bybit/research/contracts/groups/).
+3. Брать параметры, примечания и примеры этой страницы. Денежные и
+   количественные поля остаются строками, как в официальном JSON.
+4. Квоты, коды ошибок, enum, demo и подпись читать из reference-страниц той
+   же группы, а не выводить из соседнего endpoint.
+
+Снимок содержит 511 контрактных страниц, 24 справочные страницы, 457 REST
+method+path, 55 WebSocket topic и 4 FIX-сообщения. 149 страниц исключены и
+перечислены в
+[`exclusions.json`](../exchanges/bybit/research/contracts/exclusions.json).
+`activated` остаётся `false`.
+
+## Что входит
+
+Опубликованная боковая панель V5: Market, Trade, Bot, Strategy, Spot Margin,
+Position, Account, Asset, User, Institution, SBE, Tax, RFQ, Affiliate,
+Referral, Crypto Loan (New), Broker, File, Finance, Bybit Card, Web3,
+Pre-upgrade и WebSocket Stream. Отдельно включены текущие продуктовые
+интерфейсы, которые не являются старой версией торгового API:
+
+- FIX — только подтверждённый spot order entry: `NewOrderSingle (D)`,
+  `AtomicReplaceRequest (XAR)`, `OrderCancelRequest (F)`, `ExecutionReport (8)`.
+- P2P — текущие `/v5/p2p/...`, включая chat/order WebSocket.
+
+Tax в актуальной панели лежит в `v5/tax`, но пути остаются
+`/fht/compliance/tax/v3/...`. Это текущий tax API, а не заменённый торговый
+V3. Дублирующая боковая панель `docs/v3` исключена.
+
+## Что исключено
+
+| Раздел | Причина |
+|---|---|
+| `v5/abandon` | Страницы помечены оставленными или заменёнными. |
+| `v5/crypto-loan` | В панели подписан `Crypto Loan (legacy)`. Текущее семейство — `v5/new-crypto-loan`. |
+| `v5/stocks` | Панель скрывает RWA Stocks до публичного запуска. |
+| `v5/spread` | Spread Trading закомментирован в текущей панели. |
+| `v5/websocket/system` | System WebSocket закомментирован. |
+| `docs/v3` | Дублирует текущие tax-страницы. |
+| `api-explorer` и YAML | Неполный сгенерированный срез, не нормативный MDX. |
+| Bybit Pay, Byreal | Отдельные продукты и сайты документации, не V5 биржевого API. |
+
+Pre-upgrade остаётся в опубликованной панели, поэтому страницы сохранены.
+Документация заранее указывала, что `category=spot` для части pre-upgrade
+чтений прекращается в конце августа 2026. На 2026-12-19 этот срок уже прошёл;
+перед реализацией этих чтений нужно сверить, не исчезли ли они из панели.
+
+## Общие правила, которые нельзя выводить заново
+
+Подпись V5: `timestamp + apiKey + recvWindow + queryString` для GET и
+`timestamp + apiKey + recvWindow + raw JSON body` для POST. HMAC-SHA256
+кодируется lowercase hex, RSA-SHA256 — base64. Заголовки:
+`X-BAPI-API-KEY`, `X-BAPI-TIMESTAMP`, `X-BAPI-SIGN`, необязательный
+`X-BAPI-RECV-WINDOW` (по умолчанию 5000 мс) и `X-Referer` только для broker.
+Окно времени: `server_time - recv_window <= timestamp < server_time + 1000`.
+Часы берутся из `GET /v5/market/time`.
+
+В шаге 3 [Integration Guidance](https://bybit-exchange.github.io/docs/v5/guide)
+есть противоречие: текст предлагает поместить подпись в `X-BAPI-API-KEY`,
+тогда как таблица заголовков и HTTP-примеры используют `X-BAPI-SIGN`.
+Для реализации верна таблица и примеры, не эта фраза.
+
+Успешный REST-конверт — `retCode=0`, `retMsg`, `result`, `retExtInfo`, `time`.
+`retCode=10006` означает превышение UID rate limit. HTTP 403
+`access too frequent` — превышение IP-лимита; документация требует остановить
+сессии и ждать не меньше 10 минут. Базовый IP-лимит — 600 запросов за 5 секунд
+на `api.bybit.com`, `api.bytick.com` и локальные hostname. Заголовки ответа
+`X-Bapi-Limit`, `X-Bapi-Limit-Status`, `X-Bapi-Limit-Reset-Timestamp` относятся
+к конкретному endpoint и UID, не заменяют таблицу квот.
+
+Основные origin:
+
+| Среда | REST | WebSocket |
+|---|---|---|
+| Production | `https://api.bybit.com`, `https://api.bytick.com` | `wss://stream.bybit.com/v5/public/{spot,linear,inverse,option}`, private `wss://stream.bybit.com/v5/private`, trade `wss://stream.bybit.com/v5/trade` |
+| Testnet | `https://api-testnet.bybit.com` | `wss://stream-testnet.bybit.com/v5/...` |
+| Demo | `https://api-demo.bybit.com` | `wss://stream-demo.bybit.com` только для private; public берётся с production, trade WS в Demo не поддерживается |
+
+Региональные hostname не взаимозаменяемы: `.tr`, `.kz`, `.ge`, `.ae`, `.eu`,
+`.id`, `api.manepa.jp`, `api.spark-fintech.com`. EEA API ограничен функцией
+подключения сторонних приложений для API broker. Список доступных Demo
+endpoint находится на странице Demo Trading Service и не равен production.
+
+WebSocket: не больше 500 новых соединений за 5 минут на IP и не больше 1000
+market-data соединений на IP отдельно для Spot, Linear, Inverse и Options.
+Приватные topic `execution`, `order`, `position`, `wallet` имеют all-in-one и
+category-форму; их нельзя смешивать в одной подписке. Level 1 order book —
+только snapshot. SBE и MMWS требуют отдельного institutional entitlement;
+адрес не выводится из публичного `/v5/public`.
+
+## Одинаковые пути
+
+[`shared-paths.json`](../exchanges/bybit/research/contracts/shared-paths.json)
+фиксирует семь method+path, описанных более чем на одной текущей странице.
+`GET /v5/asset/transfer/query-account-coins-balance` документирован и в Asset,
+и в P2P: это один путь. Пять `/v5/earn/advance/...` используются разными
+продуктами Advanced Earn. Страницы не взаимозаменяемы: параметры и примеры
+нужно брать из страницы конкретного продукта, а не из первой найденной копии.

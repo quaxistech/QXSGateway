@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "institutional",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "institutional.dmm-listing.spot",
+   "title": "Spot DMM Listing Integration",
+   "sidebar_label": "Spot DMM Listing Integration",
+   "source_file": "docs/institutional/dmm-listing/spot.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/institutional/dmm-listing/spot",
+   "kind": "reference",
+   "endpoints": [],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [],
+   "sdk_examples_omitted": 5,
+   "notes": [],
+   "section_headings": [
+    "Prerequisites",
+    "Docs:",
+    "1. REST – Query Instrument Info (Spot)",
+    "2. REST – Place a PostOnly Limit Order (Spot)",
+    "3. WebSocket – Authenticate + Place Spot Order",
+    "Recommended Validation Checklist (for DMM onboarding)",
+    "Tips on Pybit & CCXT",
+    "1. Pybit",
+    "2. CCXT"
+   ],
+   "sdk_fallback_examples": [
+    {
+     "language": "python",
+     "body": "import requests\nimport time\nimport hashlib\nimport hmac\n\napi_key = 'xxxxxxxxx'\nsecret_key = 'xxxxxxxxx'\nsymbol = 'xxxxx'\nhttpClient = requests.Session()\nrecv_window = str(5000)\nurl = \"https://api.bybit.com\"\n\ndef HTTP_Request(endPoint, method, payload, Info):\n    global time_stamp\n    time_stamp = str(int(time.time() * 10 ** 3))\n    signature = genSignature(payload)\n    headers = {\n        'X-BAPI-API-KEY': api_key,\n        'X-BAPI-SIGN': signature,\n        'X-BAPI-SIGN-TYPE': '2',\n        'X-BAPI-TIMESTAMP': time_stamp,\n        'X-BAPI-RECV-WINDOW': recv_window,\n        'Content-Type': 'application/json'\n    }\n    if method == \"POST\":\n        response = httpClient.request(method, url + endPoint, headers=headers, data=payload)\n    else:\n        response = httpClient.request(method, url + endPoint + \"?\" + payload, headers=headers)\n    print(response.text)\n    print(response.headers)\n    print(Info + \" Elapsed Time : \" + str(response.elapsed))\n\ndef genSignature(payload):\n    param_str = str(time_stamp) + api_key + recv_window + payload\n    hash = hmac.new(bytes(secret_key, \"utf-8\"), param_str.encode(\"utf-8\"), hashlib.sha256)\n    signature = hash.hexdigest()\n    return signature\n\nendpoint = \"/v5/market/instruments-info\"\nmethod = \"GET\"\nparams = 'symbol=' + symbol + '&category=spot'\nHTTP_Request(endpoint, method, params, \"Get Symbol Details\")"
+    },
+    {
+     "language": "python",
+     "body": "import requests\nimport time\nimport hashlib\nimport hmac\n\napi_key='xxxx'\nsecret_key='xxxxx'\nhttpClient=requests.Session()\nrecv_window=str(5000)\nurl=\"https://api-testnet.bybit.com\"\nendpoint=\"/v5/order/create\"\nmethod=\"POST\"\nparams='{\"category\":\"spot\", \"symbol\":\"XRPUSDT\", \"orderType\":\"LIMIT\", \"side\":\"buy\", \"qty\":\"10\", \"price\":\"0.55\", \"timeInForce\":\"PostOnly\"}'\n\ndef HTTP_Request(endPoint,method,payload,Info):\n    global time_stamp\n    time_stamp=str(int(time.time() * 10 ** 3))\n    signature=genSignature(payload)\n    headers = {\n        'X-BAPI-API-KEY': api_key,\n        'X-BAPI-SIGN': signature,\n        'X-BAPI-SIGN-TYPE': '2',\n        'X-BAPI-TIMESTAMP': time_stamp,\n        'X-BAPI-RECV-WINDOW': recv_window,\n        'Content-Type': 'application/json'\n    }\n    if(method==\"POST\"):\n        response = httpClient.request(method, url+endPoint, headers=headers, data=payload)\n    else:\n        response = httpClient.request(method, url+endPoint+\"?\"+payload, headers=headers)\n    print(response.text)\n    print(response.headers)\n    print(Info + \" Elapsed Time : \" + str(response.elapsed))\n\ndef genSignature(payload):\n    param_str= str(time_stamp) + api_key + recv_window + payload\n    hash = hmac.new(bytes(secret_key, \"utf-8\"), param_str.encode(\"utf-8\"),hashlib.sha256)\n    signature = hash.hexdigest()\n    return signature\n\nHTTP_Request(endpoint,method,params,\"Create\")"
+    }
+   ],
+   "gaps": [
+    "wire example absent; retained bounded SDK sample only"
+   ],
+   "sha256": "d552626619a61af509bfb06f479146e961002e06f43df545e1ec181db4468893",
+   "role": "reference"
+  }
+ ]
+}

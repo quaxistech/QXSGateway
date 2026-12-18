@@ -1,0 +1,3696 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/account",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.account.account-info",
+   "title": "Get Account Info",
+   "sidebar_label": "Get Account Info",
+   "source_file": "docs/v5/account/account-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/account-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[unifiedMarginStatus](../enum#unifiedmarginstatus)",
+       "integer",
+       "Account status"
+      ],
+      [
+       "marginMode",
+       "string",
+       "`ISOLATED_MARGIN`, `REGULAR_MARGIN`, `PORTFOLIO_MARGIN`"
+      ],
+      [
+       "isMasterTrader",
+       "boolean",
+       "Whether this account is a leader (copytrading). `true`, `false`"
+      ],
+      [
+       "spotHedgingStatus",
+       "string",
+       "Whether the unified account enables Spot hedging. `ON`, `OFF`"
+      ],
+      [
+       "updatedTime",
+       "string",
+       "Account data updated timestamp (ms)"
+      ],
+      [
+       "dcpStatus",
+       "string",
+       "deprecated, always `OFF`. Please use [Get DCP Info](dcp-info#)"
+      ],
+      [
+       "timeWindow",
+       "integer",
+       "deprecated, always `0`. Please use [Get DCP Info](dcp-info#)"
+      ],
+      [
+       "smpGroup",
+       "integer",
+       "deprecated, always `0`. Please query [Get SMP Group ID](smp-group#) endpoint"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/info HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672129307221\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"marginMode\": \"REGULAR_MARGIN\",\n        \"updatedTime\": \"1697078946000\",\n        \"unifiedMarginStatus\": 4,\n        \"dcpStatus\": \"OFF\",\n        \"timeWindow\": 10,\n        \"smpGroup\": 0,\n        \"isMasterTrader\": false,\n        \"spotHedgingStatus\": \"OFF\"\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "cc9d691b8b8164b46d63bbb22fbc0e8b37b26ce5a7611ac9b0909a62ed320249",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.batch-set-collateral",
+   "title": "Batch Set Collateral Coin",
+   "sidebar_label": "Batch Set Collateral Coin",
+   "source_file": "docs/v5/account/batch-set-collateral.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/batch-set-collateral",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/set-collateral-switch-batch"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "request",
+       "**true**",
+       "array",
+       "Object"
+      ],
+      [
+       "> coin",
+       "**true**",
+       "string",
+       "Coin name, uppercase only <ul><li>You can get collateral coin from [here](collateral-info)</li><li>USDT, USDC cannot be set</li></ul>"
+      ],
+      [
+       "> collateralSwitch",
+       "**true**",
+       "string",
+       "`ON`: switch on collateral, `OFF`: switch off collateral"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "Object",
+       ""
+      ],
+      [
+       "> list",
+       "array",
+       "Object"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Coin name"
+      ],
+      [
+       ">> collateralSwitch",
+       "string",
+       "`ON`: switch on collateral, `OFF`: switch off collateral"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/set-collateral-switch-batch HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1704782042755\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 371\n\n{\n    \"request\": [\n        {\n            \"coin\": \"MATIC\",\n            \"collateralSwitch\": \"OFF\"\n        },\n        {\n            \"coin\": \"BTC\",\n            \"collateralSwitch\": \"OFF\"\n        },\n        {\n            \"coin\": \"ETH\",\n            \"collateralSwitch\": \"OFF\"\n        },\n        {\n            \"coin\": \"SOL\",\n            \"collateralSwitch\": \"OFF\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"SUCCESS\",\n    \"result\": {\n        \"list\": [\n            {\n                \"coin\": \"MATIC\",\n                \"collateralSwitch\": \"OFF\"\n            },\n            {\n                \"coin\": \"BTC\",\n                \"collateralSwitch\": \"OFF\"\n            },\n            {\n                \"coin\": \"ETH\",\n                \"collateralSwitch\": \"OFF\"\n            },\n            {\n                \"coin\": \"SOL\",\n                \"collateralSwitch\": \"OFF\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1704782042913\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "130284e07b4202497baea03508a510b8872cd71e06f2954ef58dd48d371b8a3f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.borrow-history",
+   "title": "Get Borrow History",
+   "sidebar_label": "Get Borrow History (2 years)",
+   "source_file": "docs/v5/account/borrow-history.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/borrow-history",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/borrow-history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "false",
+       "string",
+       "`USDC`,`USDT`,`BTC`,`ETH` etc, uppercase only"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>startTime and endTime are not passed, return 30 days by default</li><li>Only startTime is passed, return range between startTime and startTime + 30 days </li><li>Only endTime is passed, return range between endTime-30 days and endTime</li><li>If both are passed, the rule is endTime - startTime <= 30 days</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end time. timestamp (ms)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `50`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "`USDC`,`USDT`,`BTC`,`ETH`"
+      ],
+      [
+       "> createdTime",
+       "integer",
+       "Created timestamp (ms)"
+      ],
+      [
+       "> borrowCost",
+       "string",
+       "Interest"
+      ],
+      [
+       "> hourlyBorrowRate",
+       "string",
+       "Hourly Borrow Rate"
+      ],
+      [
+       "> InterestBearingBorrowSize",
+       "string",
+       "Interest Bearing Borrow Size"
+      ],
+      [
+       "> costExemption",
+       "string",
+       "Cost exemption"
+      ],
+      [
+       "> borrowAmount",
+       "string",
+       "Total borrow amount"
+      ],
+      [
+       "> unrealisedLoss",
+       "string",
+       "Unrealised loss"
+      ],
+      [
+       "> freeBorrowedAmount",
+       "string",
+       "The borrowed amount for interest free"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/borrow-history?currency=BTC&limit=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672277745427\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"nextPageCursor\": \"2671153%3A1%2C2671153%3A1\",\n        \"list\": [\n            {\n                \"borrowAmount\": \"1.06333265702840778\",\n                \"costExemption\": \"0\",\n                \"freeBorrowedAmount\": \"0\",\n                \"createdTime\": 1697439900204,\n                \"InterestBearingBorrowSize\": \"1.06333265702840778\",\n                \"currency\": \"BTC\",\n                \"unrealisedLoss\": \"0\",\n                \"hourlyBorrowRate\": \"0.000001216904\",\n                \"borrowCost\": \"0.00000129\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1697442206478\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "6c530208f39ef8c6c6bd2dd3643d7df20e7dbce523ea78b9c5aece6aa101cf73",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.borrow",
+   "title": "Manual Borrow",
+   "sidebar_label": "Manual Borrow",
+   "source_file": "docs/v5/account/borrow.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/borrow",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/borrow"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "coin",
+       "**true**",
+       "string",
+       "coin name, uppercase only"
+      ],
+      [
+       "amount",
+       "**true**",
+       "string",
+       "Borrow amount"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Object"
+      ],
+      [
+       "> coin",
+       "string",
+       "coin name, uppercase only"
+      ],
+      [
+       "> amount",
+       "string",
+       "Borrow amount"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/borrow HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675842997277\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"coin\":\"BTC\",\n    \"amount\":\"0.01\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"coin\": \"BTC\",\n        \"amount\": \"0.01\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756197991955\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Borrowing via OpenAPI endpoint supports variable rate borrowing only."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d0780dbac5f139fd77f7451346df69dd9ee9e0cfba513ad6a6085f6b0d7b42e8",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.coin-greeks",
+   "title": "Get Coin Greeks",
+   "sidebar_label": "Get Coin Greeks",
+   "source_file": "docs/v5/account/coin-greeks.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/coin-greeks",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/asset/coin-greeks"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin, uppercase only. If not passed, all supported base coin greeks will be returned by default"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin. e.g.,`BTC`,`ETH`,`SOL`"
+      ],
+      [
+       "> totalDelta",
+       "string",
+       "Delta value"
+      ],
+      [
+       "> totalGamma",
+       "string",
+       "Gamma value"
+      ],
+      [
+       "> totalVega",
+       "string",
+       "Vega value"
+      ],
+      [
+       "> totalTheta",
+       "string",
+       "Theta value"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/asset/coin-greeks?baseCoin=BTC HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672287887610\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"baseCoin\": \"BTC\",\n                \"totalDelta\": \"0.00004001\",\n                \"totalGamma\": \"-0.00000009\",\n                \"totalVega\": \"-0.00039689\",\n                \"totalTheta\": \"0.01243824\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672287887942\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "001e9244259abeb5c03e9010123213d3320af1ead87f0fb59282fa8d4f7b2945",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.collateral-info",
+   "title": "Get Collateral Info",
+   "sidebar_label": "Get Collateral Info",
+   "source_file": "docs/v5/account/collateral-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/collateral-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/collateral-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "currency",
+       "false",
+       "string",
+       "Asset currency of all current collateral, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> currency",
+       "string",
+       "Currency of all current collateral"
+      ],
+      [
+       "> hourlyBorrowRate",
+       "string",
+       "Hourly borrow rate"
+      ],
+      [
+       "> maxBorrowingAmount",
+       "string",
+       "Max borrow amount. This value is shared across main-sub UIDs"
+      ],
+      [
+       "> freeBorrowingLimit",
+       "string",
+       "The maximum limit for interest-free borrowing <ul><li>Only the borrowing caused by contracts unrealised loss has interest-free amount</li><li>Spot margin borrowing always has interest</li></ul>"
+      ],
+      [
+       "> freeBorrowAmount",
+       "string",
+       "The amount of borrowing within your total borrowing amount that is exempt from interest charges"
+      ],
+      [
+       "> borrowAmount",
+       "string",
+       "Borrow amount"
+      ],
+      [
+       "> otherBorrowAmount",
+       "string",
+       "The sum of borrowing amount for other accounts under the same main account"
+      ],
+      [
+       "> availableToBorrow",
+       "string",
+       "Available amount to borrow. This value is shared across main-sub UIDs"
+      ],
+      [
+       "> borrowable",
+       "boolean",
+       "Whether currency can be borrowed"
+      ],
+      [
+       "> borrowUsageRate",
+       "string",
+       "Borrow usage rate: sum of main & sub accounts borrowAmount/maxBorrowingAmount, it is an actual value, 0.5 means 50%"
+      ],
+      [
+       "> marginCollateral",
+       "boolean",
+       "Whether it can be used as a margin collateral currency (platform), `true`: YES, `false`: NO <ul><li>When marginCollateral=false, then collateralSwitch is meaningless</li></ul>"
+      ],
+      [
+       "> collateralSwitch",
+       "boolean",
+       "Whether the collateral is turned on by user (user), `true`: ON, `false`: OFF <ul><li>When marginCollateral=true, then collateralSwitch is meaningful</li></ul>"
+      ],
+      [
+       "> collateralRatio",
+       "string",
+       "**Deprecated** field. Due to the new Tiered Collateral value logic, this field will no longer be accurate starting on February 19, 2025. Please refer to [Get Tiered Collateral Ratio](../spot-margin-uta/tier-collateral-ratio)"
+      ],
+      [
+       "> freeBorrowingAmount",
+       "string",
+       "**Deprecated** field, always return `\"\"`, please refer to `freeBorrowingLimit`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/collateral-info?currency=BTC HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672127952719\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"availableToBorrow\": \"3\",\n                \"freeBorrowingAmount\": \"\",\n                \"freeBorrowAmount\": \"0\",\n                \"maxBorrowingAmount\": \"3\",\n                \"hourlyBorrowRate\": \"0.00000147\",\n                \"borrowUsageRate\": \"0\",\n                \"collateralSwitch\": true,\n                \"borrowAmount\": \"0\",\n                \"borrowable\": true,\n                \"currency\": \"BTC\",\n                \"otherBorrowAmount\": \"0\",\n                \"marginCollateral\": true,\n                \"freeBorrowingLimit\": \"0\",\n                \"collateralRatio\": \"0.95\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1691565901952\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "55120843f43bc581df843f0987c516ec730a23a29a77b340dc4b83f0caf10eec",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.dcp-info",
+   "title": "Get DCP Info",
+   "sidebar_label": "Get DCP Info",
+   "source_file": "docs/v5/account/dcp-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/dcp-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/query-dcp-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "dcpInfos",
+       "array&lt;object&gt;",
+       "DCP config for each product"
+      ],
+      [
+       "> product",
+       "string",
+       "`SPOT`, `DERIVATIVES`, `OPTIONS`"
+      ],
+      [
+       "> dcpStatus",
+       "string",
+       "[Disconnected-CancelAll-Prevention](../order/dcp) status: `ON`"
+      ],
+      [
+       "> timeWindow",
+       "string",
+       "DCP trigger time window which user pre-set. Between [3, 300] seconds, default: 10 sec"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/query-dcp-info HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1717065530867\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "// it means my account enables Spot and Deriviatvies on the backend\n// Options is not enabled with DCP\n{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"dcpInfos\": [\n            {\n                \"product\": \"SPOT\",\n                \"dcpStatus\": \"ON\",\n                \"timeWindow\": \"10\"\n            },\n            {\n                \"product\": \"DERIVATIVES\",\n                \"dcpStatus\": \"ON\",\n                \"timeWindow\": \"10\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1717065531697\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Support USDT Perpetuals, USDT Futures, USDC Perpetuals, USDC Futures, Inverse Perpetuals, Inverse Futures [DERIVATIVES]Spot [SPOT]Options [OPTIONS]"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "77448d44aba446fd3a6f4bc4d62195ffbdd8580c5fe817bcad6cc5c6577ad1f7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.fee-rate",
+   "title": "Get Fee Rate",
+   "sidebar_label": "Get Fee Rate",
+   "source_file": "docs/v5/account/fee-rate.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/fee-rate",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/fee-rate"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "false",
+       "string",
+       "Product type. `spot`, `linear`, `inverse`, `option`. Passing `linear` or `inverse` returns the same result — fee rates for all contracts (both linear and inverse)"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only. Valid for `linear`, `inverse`, `spot`"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin, uppercase only. `SOL`, `BTC`, `ETH`. Valid for `option`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "string",
+       "Product type. `spot`, `option`. _Derivatives does not have this field_"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name. Keeps `\"\"` for Options"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin. `SOL`, `BTC`, `ETH` <ul><li>Spot and Derivatives does not have this field</li></ul>"
+      ],
+      [
+       "> takerFeeRate",
+       "string",
+       "Taker fee rate"
+      ],
+      [
+       "> makerFeeRate",
+       "string",
+       "Maker fee rate"
+      ],
+      [
+       "> rpiMakerFeeRate",
+       "string",
+       "Maker fee rate for RPI orders"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/fee-rate?category=spot&symbol=BTCUSDT HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1676360412362\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"category\": \"spot\",\n        \"list\": [\n            {\n                \"symbol\": \"BTCUSDT\",\n                \"takerFeeRate\": \"0.001\",\n                \"makerFeeRate\": \"0.001\",\n                \"rpiMakerFeeRate\": \"0.001\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1787901023267\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "798965c3f9496a90c59411ab734cb05e365f867bafa01842683ad03d54c968f5",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.get-mmp-state",
+   "title": "Get MMP State",
+   "sidebar_label": "Get MMP State",
+   "source_file": "docs/v5/account/get-mmp-state.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/get-mmp-state",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/mmp-state"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "baseCoin",
+       "**true**",
+       "string",
+       "Base coin, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Object"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> mmpEnabled",
+       "boolean",
+       "Whether the account is enabled mmp"
+      ],
+      [
+       "> window",
+       "string",
+       "Time window (ms)"
+      ],
+      [
+       "> frozenPeriod",
+       "string",
+       "Frozen period (ms)"
+      ],
+      [
+       "> qtyLimit",
+       "string",
+       "Trade qty limit"
+      ],
+      [
+       "> deltaLimit",
+       "string",
+       "Delta limit"
+      ],
+      [
+       "> vegaLimit",
+       "string",
+       "Vega limit"
+      ],
+      [
+       "> mmpFrozenUntil",
+       "string",
+       "Unfreeze timestamp (ms)"
+      ],
+      [
+       "> mmpFrozen",
+       "boolean",
+       "Whether the mmp is triggered. <ul><li>`true`: mmpFrozenUntil is meaningful</li><li>`false`: please ignore the value of mmpFrozenUntil</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/mmp-reset HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675842997277\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"baseCoin\": \"ETH\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"result\": [\n            {\n                \"baseCoin\": \"BTC\",\n                \"mmpEnabled\": true,\n                \"window\": \"5000\",\n                \"frozenPeriod\": \"100000\",\n                \"qtyLimit\": \"0.01\",\n                \"deltaLimit\": \"0.01\",\n                \"vegaLimit\": \"500000\",\n                \"mmpFrozenUntil\": \"1675760625519\",\n                \"mmpFrozen\": false\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1675843188984\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "adbbc990d1a4fa3c2d76d79db708d9ffb17f5f493b3eb4066159076a712383fd",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.get-user-setting-config",
+   "title": "Get Trade Behaviour Config",
+   "sidebar_label": "Get Trade Behaviour Config",
+   "source_file": "docs/v5/account/get-user-setting-config.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/get-user-setting-config",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/user-setting-config"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Object"
+      ],
+      [
+       "> lpaSpot",
+       "boolean",
+       "<ul><li>`true`: If the order price exceeds the limit, the system will automatically adjust the price to the nearest allowed price</li><li>`false`: If the order price exceeds the limit, the system rejects the request.</li></ul>"
+      ],
+      [
+       "> lpaPerp",
+       "boolean",
+       "<ul><li>`true`: If the order price exceeds the limit, the system rejects the request.</li><li>`false`: If the order price exceeds the limit, the system will automatically adjust the price to the nearest allowed price.</li></ul>"
+      ],
+      [
+       "> deltaEnable",
+       "boolean",
+       "Whether [Delta Neutral mode](/docs/v5/account/set-delta-mode) is enabled. `true`: enabled; `false`: disabled"
+      ],
+      [
+       "> smsef",
+       "boolean",
+       "Whether Spot MNT fee deduction is enabled. `true`: enabled; `false`: disabled"
+      ],
+      [
+       "> fmsef",
+       "boolean",
+       "Whether Futures MNT fee deduction is enabled. `true`: enabled; `false`: disabled"
+      ],
+      [
+       "> smpType",
+       "integer",
+       "User SMP (Self-Match Prevention) type configuration. `0`: Default, does not trigger self-match prevention; `1`: Cancel Taker order when self-match detected; `2`: Cancel Maker order when self-match detected; `3`: Cancel both Maker and Taker orders when self-match detected"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/user-setting-config HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1753255927950\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 52"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"lpaSpot\": false,\n        \"lpaPerp\": false,\n        \"smsef\": false,\n        \"fmsef\": false,\n        \"smpType\": 0\n    },\n    \"retExtInfo\": {},\n    \"time\": 1773234932707\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "Default Setting",
+     "text": "*\tSpot:\n**lpaSpot = false.** If the order price exceeds the limit, the system rejects the request.\n\n*\tFutures:\n**lpaPerp = false.** If the order price exceeds the limit, the system will automatically adjust the price to the nearest allowed price (i.e., highest bid or lowest ask)."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "b0d8bc612ab2ebe78c01e88f92ce623971706a7107619af58766dfff35816c0b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.instrument",
+   "title": "Get Account Instruments Info",
+   "sidebar_label": "Get Account Instruments Info",
+   "source_file": "docs/v5/account/instrument.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/instrument",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/instruments-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "not-observed",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "<b>true</b>",
+       "string",
+       "Product type. `spot`,`linear`,`inverse`"
+      ],
+      [
+       "[symbol](../enum#symbol)",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `200`]. Default: `200`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "string",
+       "Product type"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Cursor. Used to pagination"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> symbolId",
+       "integer",
+       "The ID of symbol name"
+      ],
+      [
+       "> contractType",
+       "string",
+       "Contract type"
+      ],
+      [
+       "> status",
+       "string",
+       "Instrument status"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> quoteCoin",
+       "string",
+       "Quote coin"
+      ],
+      [
+       "> launchTime",
+       "string",
+       "Launch timestamp (ms)"
+      ],
+      [
+       "> deliveryTime",
+       "string",
+       "Delivery timestamp (ms) Expired futures delivery timePerpetual delisting time"
+      ],
+      [
+       "> deliveryFeeRate",
+       "string",
+       "Delivery fee rate"
+      ],
+      [
+       "> priceScale",
+       "string",
+       "Price scale"
+      ],
+      [
+       "> leverageFilter",
+       "Object",
+       "Leverage attributes"
+      ],
+      [
+       ">> minLeverage",
+       "string",
+       "Minimum leverage"
+      ],
+      [
+       ">> maxLeverage",
+       "string",
+       "Maximum leverage"
+      ],
+      [
+       ">> leverageStep",
+       "string",
+       "The step to increase/reduce leverage"
+      ],
+      [
+       "> priceFilter",
+       "Object",
+       "Price attributes"
+      ],
+      [
+       ">> minPrice",
+       "string",
+       "Minimum order price"
+      ],
+      [
+       ">> maxPrice",
+       "string",
+       "Maximum order price"
+      ],
+      [
+       ">> tickSize",
+       "string",
+       "The step to increase/reduce order price"
+      ],
+      [
+       "> lotSizeFilter",
+       "Object",
+       "Size attributes"
+      ],
+      [
+       ">> minNotionalValue",
+       "string",
+       "Minimum notional value"
+      ],
+      [
+       ">> maxOrderQty",
+       "string",
+       "Maximum quantity for Limit and PostOnly order"
+      ],
+      [
+       ">> maxMktOrderQty",
+       "string",
+       "Maximum quantity for Market order"
+      ],
+      [
+       ">> minOrderQty",
+       "string",
+       "Minimum order quantity"
+      ],
+      [
+       ">> qtyStep",
+       "string",
+       "The step to increase/reduce order quantity"
+      ],
+      [
+       ">> postOnlyMaxOrderQty",
+       "string",
+       "deprecated, please use maxOrderQty"
+      ],
+      [
+       "> unifiedMarginTrade",
+       "boolean",
+       "Whether to support unified margin trade"
+      ],
+      [
+       "> fundingInterval",
+       "integer",
+       "Funding interval (minute)"
+      ],
+      [
+       "> settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "> copyTrading",
+       "string",
+       "Copy trade symbol or not"
+      ],
+      [
+       "> upperFundingRate",
+       "string",
+       "Upper limit of funding date"
+      ],
+      [
+       "> lowerFundingRate",
+       "string",
+       "Lower limit of funding date"
+      ],
+      [
+       "> displayName",
+       "string",
+       "It is the contract name displayed in the Web or App, use utf-8/unicode to parse to store the value"
+      ],
+      [
+       "> fullName",
+       "string",
+       "The full name of the underlying asset, including the ETF name, company name, or cryptocurrency/project name."
+      ],
+      [
+       "> marketRegion",
+       "string",
+       "Market region of the underlying asset, used to determine its trading calendar and market session hours. US: United States market, CN: Mainland China market, HK:Hong Kong market, KR: South Korea market, \"\": Not applicableUsed for Tradfi Perp"
+      ],
+      [
+       "> underlyingTicker",
+       "string",
+       "Underlying ticker/code/symbol of the referenced asset in its native marketUsed for Tradfi Perp"
+      ],
+      [
+       "> riskParameters",
+       "object",
+       "Risk parameters for limit order price. Note that the formula changed in May 2026"
+      ],
+      [
+       ">> priceLimitRatioX",
+       "string",
+       "Ratio X"
+      ],
+      [
+       ">> priceLimitRatioY",
+       "string",
+       "Ratio Y"
+      ],
+      [
+       "> isPreListing",
+       "boolean",
+       "Whether the contract is a pre-market contractWhen the pre-market contract is converted to official contract, it will be false"
+      ],
+      [
+       "> preListingInfo",
+       "object",
+       "If isPreListing=false, preListingInfo=nullIf isPreListing=true, preListingInfo is an object"
+      ],
+      [
+       ">> curAuctionPhase",
+       "string",
+       "The current auction phase"
+      ],
+      [
+       ">> phases",
+       "array&lt;object&gt;",
+       "Each phase time info"
+      ],
+      [
+       ">>> phase",
+       "string",
+       "pre-market trading phase"
+      ],
+      [
+       ">>> startTime",
+       "string",
+       "The start time of the phase, timestamp(ms)"
+      ],
+      [
+       ">>> endTime",
+       "string",
+       "The end time of the phase, timestamp(ms)"
+      ],
+      [
+       ">> auctionFeeInfo",
+       "object",
+       "Action fee info"
+      ],
+      [
+       ">>> auctionFeeRate",
+       "string",
+       "The trading fee rate during auction phase There is no trading fee until entering continues trading phase"
+      ],
+      [
+       ">>> takerFeeRate",
+       "string",
+       "The taker fee rate during continues trading phase"
+      ],
+      [
+       ">>> makerFeeRate",
+       "string",
+       "The maker fee rate during continues trading phase"
+      ],
+      [
+       ">> skipCallAuction",
+       "boolean",
+       "false, true Whether the pre-market contract skips the call auction phase"
+      ],
+      [
+       "> isPublicRpi",
+       "boolean",
+       "Indicates whether RPI quoting is enabled for this symbol.true: All users can submit RPI orders.false: RPI orders are disabled for this symbol, and no users can submit them.Note: The value may be delayed by up to 1 hour."
+      ],
+      [
+       "> myRpiPermission",
+       "boolean",
+       "Deprecated, and will always have the same value as isPublicRpi"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbolId",
+       "integer",
+       "The ID of symbol name"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "> quoteCoin",
+       "string",
+       "Quote coin"
+      ],
+      [
+       "> innovation",
+       "string",
+       "deprecated, please use symbolType"
+      ],
+      [
+       "> symbolType",
+       "string",
+       "the region to which the trading pair belongs"
+      ],
+      [
+       "> xstockMultiplier",
+       "string",
+       "Xstock mutiplier It only applies to those \"symbolType\"=xstocks trading pairsrelationship: stock_price = token_price / mutiplier; stock_qty = token_qty * mutiplierdefault value: \"1\""
+      ],
+      [
+       "> status",
+       "string",
+       "Instrument status"
+      ],
+      [
+       "> marginTrading",
+       "string",
+       "Margin trade symbol or not This is to identify if the symbol support margin trading under different account modesYou may find some symbols not supporting margin buy or margin sell, so you need to go to Collateral Info (UTA) to check if that coin is borrowable"
+      ],
+      [
+       "> stTag",
+       "string",
+       "Whether or not it has an special treatment label. 0: false, 1: true"
+      ],
+      [
+       "> lotSizeFilter",
+       "Object",
+       "Size attributes"
+      ],
+      [
+       ">> basePrecision",
+       "string",
+       "The precision of base coin"
+      ],
+      [
+       ">> quotePrecision",
+       "string",
+       "The precision of quote coin"
+      ],
+      [
+       ">> minOrderQty",
+       "string",
+       "Minimum order quantity, deprecated, no longer check minOrderQty, check minOrderAmt instead"
+      ],
+      [
+       ">> maxOrderQty",
+       "string",
+       "Maximum order quantity, deprecated, please refer to maxLimitOrderQty, maxMarketOrderQty based on order type"
+      ],
+      [
+       ">> minOrderAmt",
+       "string",
+       "Minimum order amount"
+      ],
+      [
+       ">> maxOrderAmt",
+       "string",
+       "Maximum order amount, deprecated, no longer check maxOrderAmt, check maxLimitOrderQty and maxMarketOrderQty instead"
+      ],
+      [
+       ">> maxLimitOrderQty",
+       "string",
+       "Maximum Limit order quantity"
+      ],
+      [
+       ">> maxMarketOrderQty",
+       "string",
+       "Maximum Market order quantity"
+      ],
+      [
+       ">> postOnlyMaxLimitOrderSize",
+       "string",
+       "Maximum limit order size for Post-only and RPI orders"
+      ],
+      [
+       "> priceFilter",
+       "Object",
+       "Price attributes"
+      ],
+      [
+       ">> tickSize",
+       "string",
+       "The step to increase/reduce order price"
+      ],
+      [
+       "> riskParameters",
+       "Object",
+       "Risk parameters for limit order price, refer to announcement"
+      ],
+      [
+       ">> priceLimitRatioX",
+       "string",
+       "Ratio X"
+      ],
+      [
+       ">> priceLimitRatioY",
+       "string",
+       "Ratio Y"
+      ],
+      [
+       "> isPublicRpi",
+       "boolean",
+       "Indicates whether RPI quoting is enabled for this symbol.true: All users can submit RPI orders.false: RPI orders are disabled for this symbol, and no users can submit them.Note: The value may be delayed by up to 1 hour."
+      ],
+      [
+       "> myRpiPermission",
+       "boolean",
+       "Deprecated, and will always have the same value as isPublicRpi"
+      ]
+     ],
+     "html": true
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/instruments-info?category=linear&symbol=1000000BABYDOGEUSDT HTTP/1.1\nHost: api-testnet.bybit.com"
+    },
+    {
+     "language": "http",
+     "body": "GET /v5/account/instruments-info?category=spot&symbol=BTCUSDT HTTP/1.1\nHost: api-testnet.bybit.com"
+    },
+    {
+     "language": "json",
+     "body": "// official USDT Perpetual instrument structure\n{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"category\": \"linear\",\n        \"list\": [\n            {\n                \"symbol\": \"1000000BABYDOGEUSDT\",\n                \"symbolId\": 527,\n                \"contractType\": \"LinearPerpetual\",\n                \"status\": \"Trading\",\n                \"baseCoin\": \"1000000BABYDOGE\",\n                \"quoteCoin\": \"USDT\",\n                \"launchTime\": \"1718098044000\",\n                \"deliveryTime\": \"0\",\n                \"deliveryFeeRate\": \"\",\n                \"priceScale\": \"7\",\n                \"leverageFilter\": {\n                    \"minLeverage\": \"1\",\n                    \"maxLeverage\": \"25.00\",\n                    \"leverageStep\": \"0.01\"\n                },\n                \"priceFilter\": {\n                    \"minPrice\": \"0.0000001\",\n                    \"maxPrice\": \"1.9999998\",\n                    \"tickSize\": \"0.0000001\"\n                },\n                \"lotSizeFilter\": {\n                    \"maxOrderQty\": \"60000000\",\n                    \"minOrderQty\": \"100\",\n                    \"qtyStep\": \"100\",\n                    \"postOnlyMaxOrderQty\": \"60000000\",\n                    \"maxMktOrderQty\": \"12000000\",\n                    \"minNotionalValue\": \"5\"\n                },\n                \"unifiedMarginTrade\": true,\n                \"fundingInterval\": 240,\n                \"settleCoin\": \"USDT\",\n                \"copyTrading\": \"none\",\n                \"upperFundingRate\": \"0.02\",\n                \"lowerFundingRate\": \"-0.02\",\n                \"isPreListing\": false,\n                \"preListingInfo\": null,\n                \"riskParameters\": {\n                    \"priceLimitRatioX\": \"0.15\",\n                    \"priceLimitRatioY\": \"0.3\"\n                },\n                \"displayName\": \"\",\n                \"symbolType\": \"innovation\",\n                \"myRpiPermission\": true,\n                \"isPublicRpi\": true\n            }\n        ],\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1760510800094\n}\n"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"category\": \"spot\",\n        \"list\": [\n            {\n                \"symbolId\": 9,\n                \"symbol\": \"BTCUSDT\",\n                \"baseCoin\": \"BTC\",\n                \"quoteCoin\": \"USDT\",\n                \"innovation\": \"0\",\n                \"status\": \"Trading\",\n                \"marginTrading\": \"utaOnly\",\n                \"stTag\": \"0\",\n                \"lotSizeFilter\": {\n                    \"basePrecision\": \"0.000001\",\n                    \"quotePrecision\": \"0.00000001\",\n                    \"minOrderQty\": \"0.000001\",\n                    \"maxOrderQty\": \"17000\",\n                    \"minOrderAmt\": \"5\",\n                    \"maxOrderAmt\": \"1999999999\",\n                    \"maxLimitOrderQty\": \"17000\",\n                    \"maxMarketOrderQty\": \"8500\",\n                    \"postOnlyMaxLimitOrderSize\":\"60000\"\n                },\n                \"priceFilter\": {\n                    \"tickSize\": \"0.01\"\n                },\n                \"riskParameters\": {\n                    \"priceLimitRatioX\": \"0.05\",\n                    \"priceLimitRatioY\": \"0.05\"\n                },\n                \"symbolType\": \"\",\n                \"isPublicRpi\": true,\n                \"myRpiPermission\": true\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1760682563907\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "caution",
+     "title": "",
+     "text": "* Spot does not support pagination, so `limit`, `cursor` are invalid.\n* This endpoint returns 200 entries by default. There are now more than 200 `linear` symbols on the platform. As a result, you will need to use `cursor` for pagination or `limit` to get all entries.\n* Custodial sub-accounts do not support queries.\n* During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery\n* The fields `maxLimitOrderQty`, `maxMarketOrderQty`, and `postOnlyMaxLimitOrderSize` are adjusted bi-monthly (3rd and 17th, 08:00 UTC+8). Developers should not assume these values remain constant."
+    },
+    {
+     "kind": "info",
+     "title": "Tradfi",
+     "text": "There may be limited price movement and reduced liquidity outside the underlying asset’s regular trading hours on its primary market. During weekends, some symbols may be subject to position risk control, and only reduce-only orders are allowed."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "ede6944f5ba3986b1f32558150c5acfb398730c5f6ef00f3001535d90800042d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.no-convert-repay",
+   "title": "Manual Repay Without Asset Conversion",
+   "sidebar_label": "Manual Repay Without Asset Conversion",
+   "source_file": "docs/v5/account/no-convert-repay.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/no-convert-repay",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/no-convert-repay"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "coin",
+       "**true**",
+       "string",
+       "coin name, uppercase only"
+      ],
+      [
+       "amount",
+       "false",
+       "string",
+       "Repay amount. If `coin` is not passed in input parameter, `amount` can not be passed in input parameter"
+      ],
+      [
+       "repaymentType",
+       "false",
+       "string",
+       "Repayment type. `ALL`: repay both fixed-rate and floating-rate liabilities, repaying floating-rate first; `FIXED`: repay fixed-rate liabilities only; `FLEXIBLE`: repay floating-rate liabilities only. Default: `FLEXIBLE`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Object"
+      ],
+      [
+       "> resultStatus",
+       "string",
+       "<ul><li>`P`: Processing</li><li>`SU`: Success</li><li>`FA`: Failed</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/no-convert-repay HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675842997277\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"coin\":\"BTC\",\n    \"amount\":\"0.01\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"resultStatus\": \"P\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756295680801\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* When `coin` is provided and `amount` is provided, the following validation applies based on `repaymentType`:\n  * `ALL`: request is rejected if `amount` exceeds total liability\n  * `FIXED`: request is rejected if `amount` exceeds fixed-rate liability\n  * `FLEXIBLE`: request is rejected if `amount` exceeds floating-rate liability\n* When `coin` is provided and `amount` is not, repayment uses the spot available balance of that coin:\n  * `FLEXIBLE`: repays floating-rate liability of that coin only\n  * `FIXED`: repays fixed-rate liability of that coin only\n  * `ALL`: repays all liabilities of that coin (floating-rate first, then fixed-rate)"
+    },
+    {
+     "kind": "note",
+     "title": "important",
+     "text": "1. When repaying, system will only use the spot available balance of the debt currency. Users can perform a manual repay without converting their other assets.\n2. To check the spot available amount to repay, you can call this API: [Get Available Amount to Repay](../spot-margin-uta/repayment-available-amount)\n3. Repayment is prohibited between 04:00 and 05:30 per hour. Interest is calculated based on the BorrowAmount at 05:00 per hour.\n4. System repays floating-rate liabilities first, followed by fixed-rate\n5. Starting Mar 17, 2026 (gradual rollout, fully released on Mar 24, 2026), BYUSDT can be used for repayment.\n6. API response behavior based on `repaymentType`: `FIXED`: asynchronous; `FLEXIBLE`: synchronous; `ALL`: asynchronous"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0b0cad8ef316810ccf0d496ce8e67e31cc4aa8dbbbac79fb6e739256a34b2fd0",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.option-asset-info",
+   "title": "Get Option Asset Info",
+   "sidebar_label": "Get Option Asset Info",
+   "source_file": "docs/v5/account/option-asset-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/option-asset-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/option-asset-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array&lt;object&gt;",
+       "Asset P&L info list"
+      ],
+      [
+       "> coin",
+       "string",
+       "Coin name"
+      ],
+      [
+       "> totalDelta",
+       "string",
+       "Total delta. Only includes delta from option **positions**"
+      ],
+      [
+       "> totalRPL",
+       "string",
+       "Total realised P&L"
+      ],
+      [
+       "> totalUPL",
+       "string",
+       "Total unrealised P&L"
+      ],
+      [
+       "> assetIM",
+       "string",
+       "Asset initial margin. Includes IM occupied by option **open orders**"
+      ],
+      [
+       "> assetMM",
+       "string",
+       "Asset maintenance margin. Includes MM occupied by option **open orders**"
+      ],
+      [
+       "> sendTime",
+       "number",
+       "Snapshot timestamp (ms)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/option-asset-info HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1773230920000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"Success\",\n    \"result\": {\n        \"result\": [\n            {\n                \"totalDelta\": \"0.0118\",\n                \"assetIM\": \"0.0000\",\n                \"totalUPL\": \"-47.6318\",\n                \"totalRPL\": \"-0.2790\",\n                \"assetMM\": \"0.0000\",\n                \"coin\": \"BTC\",\n                \"sendTime\": 1773230923530\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1773230923533\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "116ceff4a54da968102559a5794cd4767d8a76f53dc10660fa9b7309f80b2e87",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.pay-info",
+   "title": "Get Pay Info",
+   "sidebar_label": "Get Pay Info",
+   "source_file": "docs/v5/account/pay-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/pay-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/pay-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "coin",
+       "false",
+       "string",
+       "Coin name, e.g. `USDT`, `BTC`. Must be a coin with outstanding liabilities, otherwise an error will be returned. If not passed, returns the aggregated total across all liabilities."
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "collateralInfo",
+       "object",
+       "Collateral info"
+      ],
+      [
+       "> collateralList",
+       "array&lt;object&gt;",
+       "Collateral list"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Coin name"
+      ],
+      [
+       ">> availableSize",
+       "string",
+       "Available size"
+      ],
+      [
+       ">> availableValue",
+       "string",
+       "Available value (in USD)"
+      ],
+      [
+       ">> coinScale",
+       "integer",
+       "Coin precision"
+      ],
+      [
+       ">> borrowSize",
+       "string",
+       "Borrow size"
+      ],
+      [
+       ">> spotHedgeAmount",
+       "string",
+       "Spot hedge amount"
+      ],
+      [
+       ">> assetFrozen",
+       "string",
+       "Frozen asset"
+      ],
+      [
+       "borrowInfo",
+       "object",
+       "Borrow info for the queried coin."
+      ],
+      [
+       "> coin",
+       "string",
+       "Coin name. Only returned when `coin` is passed in the request"
+      ],
+      [
+       "> borrowSize",
+       "string",
+       "Borrow size"
+      ],
+      [
+       "> borrowValue",
+       "string",
+       "Borrow value (in USD)"
+      ],
+      [
+       "> assetFrozen",
+       "string",
+       "Frozen asset"
+      ],
+      [
+       "> availableBalance",
+       "string",
+       "Available balance"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/pay-info?coin=SOL HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1773230920000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"Success\",\n    \"result\": {\n        \"collateralInfo\": {\n            \"collateralList\": [\n                {\n                    \"availableValue\": \"13038.369918809215134556464993\",\n                    \"coinScale\": 4,\n                    \"borrowSize\": \"0\",\n                    \"spotHedgeAmount\": \"0\",\n                    \"assetFrozen\": \"0\",\n                    \"availableSize\": \"13041.904274867704282417\",\n                    \"coin\": \"USDT\"\n                },\n                {\n                    \"availableValue\": \"4997.9120975285472554850\",\n                    \"coinScale\": 6,\n                    \"borrowSize\": \"0\",\n                    \"spotHedgeAmount\": \"0\",\n                    \"assetFrozen\": \"0\",\n                    \"availableSize\": \"4997.912097528547255485\",\n                    \"coin\": \"USDC\"\n                },\n                {\n                    \"availableValue\": \"0\",\n                    \"coinScale\": 8,\n                    \"borrowSize\": \"0.10006839\",\n                    \"spotHedgeAmount\": \"0\",\n                    \"assetFrozen\": \"0\",\n                    \"availableSize\": \"0\",\n                    \"coin\": \"SOL\"\n                },\n                {\n                    \"availableValue\": \"0\",\n                    \"coinScale\": 9,\n                    \"borrowSize\": \"0.001000068\",\n                    \"spotHedgeAmount\": \"-0.00100006728685180109293673123005419256514869630336761474609375\",\n                    \"assetFrozen\": \"0\",\n                    \"availableSize\": \"0\",\n                    \"coin\": \"BTC\"\n                },\n                {\n                    \"availableValue\": \"38488.319604591478793130841305\",\n                    \"coinScale\": 8,\n                    \"borrowSize\": \"0\",\n                    \"spotHedgeAmount\": \"0\",\n                    \"assetFrozen\": \"0\",\n                    \"availableSize\": \"17.867158854367695555\",\n                    \"coin\": \"ETH\"\n                }\n            ]\n        },\n        \"borrowInfo\": {\n            \"borrowSize\": \"0.100068384926503532\",\n            \"assetFrozen\": \"0\",\n            \"borrowValue\": \"9.172497619169950215718876\",\n            \"coin\": \"SOL\",\n            \"availableBalance\": \"0\"\n        }\n    },\n    \"retExtInfo\": {},\n    \"time\": 1774344990873\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "78714f2e323434fff34c44d2416ed9732c0a15330ef89e5ad0e313ecc642c56c",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.repay-liability",
+   "title": "Repay Liability",
+   "sidebar_label": "Repay Liability",
+   "source_file": "docs/v5/account/repay-liability.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/repay-liability",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/quick-repayment"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "coin",
+       "false",
+       "string",
+       "The coin with liability, uppercase only <ul><li>Input the specific coin: repay the liability of this coin in particular</li><li>No coin specified: repay the liability of all coins</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> coin",
+       "string",
+       "Coin used for repayment <ul><li>The order of currencies used to repay liability is based on `liquidationOrder` from [this endpoint](../spot-margin-uta/vip-margin)</li></ul>"
+      ],
+      [
+       "> repaymentQty",
+       "string",
+       "Repayment qty"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 182120,\n    \"retMsg\": \"Please use the repay and no-convert-repay API.\"\n}"
+    },
+    {
+     "language": "http",
+     "body": "POST /v5/account/quick-repayment HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1701848610019\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 22\n\n{\n    \"coin\": \"USDT\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"SUCCESS\",\n    \"result\": {\n        \"list\": [\n            {\n                \"coin\": \"BTC\",\n                \"repaymentQty\": \"0.10549670\"\n            },\n            {\n                \"coin\": \"ETH\",\n                \"repaymentQty\": \"2.27768114\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1701848610941\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "warning",
+     "title": "",
+     "text": "This API does not support repaying manual borrow liabilities. If you attempt to do so, the following error will be returned:\n```json\n{\n    \"retCode\": 182120,\n    \"retMsg\": \"Please use the repay and no-convert-repay API.\"\n}\n```\nPlease use [Manual Repay](/docs/v5/account/repay) (`/v5/account/repay`) or [Manual Repay Without Asset Conversion](/docs/v5/account/no-convert-repay) (`/v5/account/no-convert-repay`) to repay manual borrow liabilities."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "1. Starting Mar 17, 2026 (gradual rollout, fully released on Mar 24, 2026), BYUSDT can be used for repayment.\n2. MNT will temporarily not be used for repayment, and repaying MNT liabilities through convert-repay is not supported. However, you may still use [Manual Repay Without Asset Conversion](/docs/v5/account/no-convert-repay) to repay MNT using your existing balance.\n3. Starting Feb 10, 2026 at 08:00 UTC, UTA Loan manual repayments will be updated to calculate coin-conversion repayment fees using the higher of the collateral or debt asset fee rate and introduce a per-transaction coin-conversion limit of USD 300,000 (Total coin-conversion amount must less than 300,000 USD equivalent) to strengthen stability and risk controls. Please refer to [UTA Loan manual repayment update](https://announcements.bybit.com/article/uta-loan-manual-repayment-update-bltbef3f1ad72a8295d/)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "2265d076171a7c6196f45135ebf758bbb31dc395d9418038d00f7acfb617f40f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.repay",
+   "title": "Manual Repay",
+   "sidebar_label": "Manual Repay",
+   "source_file": "docs/v5/account/repay.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/repay",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/repay"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "coin",
+       "false",
+       "string",
+       "coin name, uppercase only"
+      ],
+      [
+       "amount",
+       "false",
+       "string",
+       "Repay amount. If `coin` is not passed in input parameter, `amount` can not be passed in input parameter"
+      ],
+      [
+       "repaymentType",
+       "false",
+       "string",
+       "Repayment type. `ALL`: repay both fixed-rate and floating-rate liabilities, repaying floating-rate first; `FIXED`: repay fixed-rate liabilities only; `FLEXIBLE`: repay floating-rate liabilities only. Default: `FLEXIBLE`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "result",
+       "array",
+       "Object"
+      ],
+      [
+       "> resultStatus",
+       "string",
+       "<ul><li>`P`: Processing</li><li>`SU`: Success</li><li>`FA`: Failed</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/repay HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675842997277\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"coin\":\"BTC\",\n    \"amount\":\"0.01\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"resultStatus\": \"P\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1756295680801\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* When `coin` is provided and `amount` is provided, the following validation applies based on `repaymentType`:\n  * `ALL`: request is rejected if `amount` exceeds total liability\n  * `FIXED`: request is rejected if `amount` exceeds fixed-rate liability\n  * `FLEXIBLE`: request is rejected if `amount` exceeds floating-rate liability\n* When `coin` is provided and `amount` is not:\n  * `FLEXIBLE`: repays floating-rate liability of that coin only\n  * `FIXED`: repays fixed-rate liability of that coin only\n  * `ALL`: repays all liabilities of that coin (floating-rate first, then fixed-rate)\n* When neither `coin` nor `amount` is provided, `repaymentType` must be `ALL`, then repay all the liabilities; otherwise the request will be rejected."
+    },
+    {
+     "kind": "note",
+     "title": "important",
+     "text": "1. When repaying, the system will first use the spot available balance of the debt currency. If that’s not enough, the remaining amount will be repaid by converting other assets according to the [liquidation order](https://www.bybit.com/en/announcement-info/fullstock-leverage-uta/).\n2. If you only want to repay using your spot balance and don't want to trigger currency convert repayment, please refer to [Manual Repay Without Asset Conversion](../account/no-convert-repay)\n3. Repayment is prohibited between 04:00 and 05:30 per hour. Interest is calculated based on the BorrowAmount at 05:00 per hour.\n4. System repays floating-rate liabilities first, followed by fixed-rate\n5. Starting Mar 17, 2026 (gradual rollout, fully released on Mar 24, 2026), BYUSDT can be used for repayment.\n6. MNT will temporarily not be used for repayment, and repaying MNT liabilities through convert-repay is not supported. However, you may still use [Manual Repay Without Asset Conversion](/docs/v5/account/no-convert-repay) to repay MNT using your existing balance.\n7. Starting Feb 10, 2026 at 08:00 UTC, UTA Loan manual repayments will be updated to calculate coin-conversion repayment fees using the higher of the collateral or debt asset fee rate and introduce a per-transaction coin-conversion limit of USD 300,000 (Total coin-conversion amount must less than 300,000 USD equivalent) to strengthen stability and risk controls. Please refer to [UTA Loan manual repayment update](https://announcements.bybit.com/article/uta-loan-manual-repayment-update-bltbef3f1ad72a8295d/) \n8. API response behavior based on `repaymentType`: `FIXED`: asynchronous; `FLEXIBLE`: synchronous; `ALL`: asynchronous"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "6ed4e0dfee2380cbe3e8285eafa49f61f29f9285fadeae056607ffbf1c68c411",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.reset-mmp",
+   "title": "Reset MMP",
+   "sidebar_label": "Reset MMP",
+   "source_file": "docs/v5/account/reset-mmp.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/reset-mmp",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/mmp-reset"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "baseCoin",
+       "**true**",
+       "string",
+       "Base coin, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/mmp-reset HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675842997277\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"baseCoin\": \"ETH\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Once the mmp triggered, you can unfreeze the account by this endpoint, then `qtyLimit`, `deltaLimit` and `vegaLimit` will be reset to 0.\n* If the account is not frozen, reset action can also remove previous accumulation, i.e., `qtyLimit`, `deltaLimit` and `vegaLimit` will be reset to 0."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "868d9314aa72c2271d5175070a9a07139bfc2b73e2b01a7af5b42ae4393ae870",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.set-collateral",
+   "title": "Set Collateral Coin",
+   "sidebar_label": "Set Collateral Coin",
+   "source_file": "docs/v5/account/set-collateral.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/set-collateral",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/set-collateral-switch"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "coin",
+       "**true**",
+       "string",
+       "Coin name, uppercase only <ul><li>You can get collateral coin from [here](collateral-info)</li><li>USDT, USDC cannot be set</li></ul>"
+      ],
+      [
+       "collateralSwitch",
+       "**true**",
+       "string",
+       "`ON`: switch on collateral, `OFF`: switch off collateral"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/set-collateral-switch HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1690513916181\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 55\n\n{\n    \"coin\": \"BTC\",\n    \"collateralSwitch\": \"ON\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"SUCCESS\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1690515818656\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "207fd6394f9a04c0761636848386ce314b5b40f439998e6bc9f08af0af0015aa",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.set-delta-mode",
+   "title": "Set Delta Neutral Mode",
+   "sidebar_label": "Set Delta Neutral Mode",
+   "source_file": "docs/v5/account/set-delta-mode.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/set-delta-mode",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/set-delta-mode"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "deltaEnable",
+       "**true**",
+       "string",
+       "`1`: Enable; `0`: Disable"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "resultStatus",
+       "integer",
+       "`success`;`failed`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/set-delta-mode HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1773113846000\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 20\n\n{\n    \"deltaEnable\": \"1\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1773113846355\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d8ee49f58e3a33961453aee904d9d007a77d26a5d9c4061352a0a2901d7668a9",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.set-margin-mode",
+   "title": "Set Margin Mode",
+   "sidebar_label": "Set Margin Mode",
+   "source_file": "docs/v5/account/set-margin-mode.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/set-margin-mode",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/set-margin-mode"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "setMarginMode",
+       "**true**",
+       "string",
+       "`ISOLATED_MARGIN`, `REGULAR_MARGIN`(i.e. Cross margin), `PORTFOLIO_MARGIN`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "reasons",
+       "array",
+       "Object. If requested successfully, it is an empty array"
+      ],
+      [
+       "> reasonCode",
+       "string",
+       "Fail reason code"
+      ],
+      [
+       "> reasonMsg",
+       "string",
+       "Fail reason msg"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/set-margin-mode HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672134396332\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"setMarginMode\": \"PORTFOLIO_MARGIN\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 3400045,\n    \"retMsg\": \"Set margin mode failed\",\n    \"result\": {\n        \"reasons\": [\n            {\n                \"reasonCode\": \"3400000\",\n                \"reasonMsg\": \"Equity needs to be equal to or greater than 1000 USDC\"\n            }\n        ]\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "0dd54a5f8b8bdb2b4e47b85e1919f09e46fc954b61489dd4b6c2031f360456bc",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.set-mmp",
+   "title": "Set MMP",
+   "sidebar_label": "Set MMP",
+   "source_file": "docs/v5/account/set-mmp.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/set-mmp",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/mmp-modify"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "baseCoin",
+       "**true**",
+       "string",
+       "Base coin, uppercase only"
+      ],
+      [
+       "window",
+       "**true**",
+       "string",
+       "Time window (ms)"
+      ],
+      [
+       "frozenPeriod",
+       "**true**",
+       "string",
+       "Frozen period (ms). \"0\" means the trade will remain frozen until manually reset"
+      ],
+      [
+       "qtyLimit",
+       "**true**",
+       "string",
+       "Trade qty limit (positive and up to 2 decimal places)"
+      ],
+      [
+       "deltaLimit",
+       "**true**",
+       "string",
+       "Delta limit (positive and up to 2 decimal places)"
+      ],
+      [
+       "vegaLimit",
+       "false",
+       "string",
+       "Vega limit (positive and up to 2 decimal places). Default: `500000`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments",
+      "Default value"
+     ],
+     "rows": [
+      [
+       "baseCoin",
+       "string",
+       "Base coin",
+       "BTC"
+      ],
+      [
+       "window",
+       "string",
+       "Time window (millisecond)",
+       "5000"
+      ],
+      [
+       "frozenPeriod",
+       "string",
+       "Frozen period (millisecond)",
+       "100"
+      ],
+      [
+       "qtyLimit",
+       "string",
+       "Quantity limit",
+       "100"
+      ],
+      [
+       "deltaLimit",
+       "string",
+       "Delta limit",
+       "100"
+      ],
+      [
+       "vegaLimit",
+       "string",
+       "Vega limit",
+       "500000"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/mmp-modify HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675833524616\nX-BAPI-RECV-WINDOW: 50000\nContent-Type: application/json\n\n{\n    \"baseCoin\": \"ETH\",\n    \"window\": \"5000\",\n    \"frozenPeriod\": \"100000\",\n    \"qtyLimit\": \"50\",\n    \"deltaLimit\": \"20\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "## What is MMP?\n*Market Maker Protection* (MMP) is an automated mechanism designed to protect market makers (MM) against liquidity risks\nand over-exposure in the market. It prevents simultaneous trade executions on quotes provided by the MM within a short time span.\nThe MM can automatically pull their quotes if the number of contracts traded for an underlying asset exceeds the configured\nthreshold within a certain time frame. Once MMP is triggered, any pre-existing MMP orders will be **automatically cancelled**,\nand new orders tagged as MMP will be **rejected** for a specific duration — known as the frozen period — so that MM can\nreassess the market and modify the quotes.\n\n## How to enable MMP\nSend an email to Bybit (financial.inst@bybit.com) or contact your business development (BD) manager to apply for MMP.\nAfter processed, the default settings are as below table:\n\n| Parameter | Type | Comments|Default value |\n|:----- |:-------|:-----|------ |\n|baseCoin |string |Base coin | BTC |\n|window |string |Time window (millisecond)| 5000 |\n|frozenPeriod |string |Frozen period (millisecond)| 100 |\n|qtyLimit |string |Quantity limit| 100 |\n|deltaLimit |string |Delta limit| 100 |\n|vegaLimit |string |Vega limit| 500000 |\n\n## Applicable\nEffective for **options** only. When you place an `option` order, set `mmp`=true, which means you mark this order as a mmp order.\n\n## Some points to note\n1. Only maker order qty and delta will be counted into `qtyLimit` and `deltaLimit`.\n2. `qty_limit` is the sum of absolute value of qty of each trade executions. `delta_limit` is the absolute value of the sum of qty*delta. If any of these reaches or exceeds the limit amount, the account's market maker protection will be triggered."
+    }
+   ],
+   "section_headings": [
+    "What is MMP?",
+    "How to enable MMP",
+    "Applicable",
+    "Some points to note",
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "fd85663619c5ecff2bfeff8e511402ff980ab5639c07f0d01db9035dacf7fff9",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.set-price-limit",
+   "title": "Set Price Limit Behaviour",
+   "sidebar_label": "Set Price Limit Behaviour",
+   "source_file": "docs/v5/account/set-price-limit.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/set-price-limit",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/set-limit-px-action"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "**true**",
+       "string",
+       "`linear`, `inverse`, `spot`"
+      ],
+      [
+       "modifyEnable",
+       "**true**",
+       "boolean",
+       "`true`: allow the system to modify the order price<br/>`false`: reject your order request"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/set-limit-px-action HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: XXXXXX\nX-BAPI-TIMESTAMP: 1753255927950\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 52\n\n{\n    \"category\": \"spot\",\n    \"modifyEnable\": true\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1753255927952\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "Default Setting",
+     "text": "*\tSpot:\n**modifyEnable = false.** If the order price exceeds the limit, the system rejects the request. \nCorresponds to Get Limit Price Behaviour, where **lpaSpot = false, lpaPerp = true**\n\n*\tFutures:\n**modifyEnable = true.** If the order price exceeds the limit, the system will automatically adjust the price to the nearest allowed price (i.e., highest bid or lowest ask).\nCorresponds to Get Limit Price Behaviour, where **lpaSpot = true, lpaPerp = false**\n\n* Setting either `linear` or `inverse` will set the behaviour for **all futures**."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "bcfe9a9095cc74455623ea9c2666b5290a69bd675b57604f41465d10bd59d93f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.set-spot-hedge",
+   "title": "Set Spot Hedging",
+   "sidebar_label": "Set Spot Hedging",
+   "source_file": "docs/v5/account/set-spot-hedge.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/set-spot-hedge",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/set-hedging-mode"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "setHedgingMode",
+       "**true**",
+       "string",
+       "`ON`, `OFF`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Result code"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Result message"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/set-hedging-mode HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1700117968580\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 31\n\n{\n    \"setHedgingMode\": \"OFF\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"SUCCESS\"\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "037022799185e6c92e06335a29d7119a311448779b67d006b97f1e60f2aec7b9",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.smp-group",
+   "title": "Get SMP Group ID",
+   "sidebar_label": "Get SMP Group ID",
+   "source_file": "docs/v5/account/smp-group.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/smp-group",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/smp-group"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "smpGroup",
+       "integer",
+       "Smp group ID. If the UID has no group, it is `0` by default"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/smp-group HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1702363848192\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"smpGroup\": 0\n    },\n    \"retExtInfo\": {},\n    \"time\": 1702363848539\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "9476b6837d6dd12ce63de666fbf73291e7a85ba8dce6aa3d7f45035d1dac58ca",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.trade-info-for-analysis",
+   "title": "Get Trade Info For Analysis",
+   "sidebar_label": "Get Trade Info For Analysis",
+   "source_file": "docs/v5/account/trade-info-for-analysis.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/trade-info-for-analysis",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/trade-info-for-analysis"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, e.g. `BTCUSDT`, `ETHUSDT`"
+      ],
+      [
+       "startTime",
+       "false",
+       "long",
+       "Query start time (ms)"
+      ],
+      [
+       "endTime",
+       "false",
+       "long",
+       "Query end time (ms)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "symbolRnl",
+       "string",
+       "Symbol realised P&L"
+      ],
+      [
+       "netExecQty",
+       "string",
+       "Net execution quantity"
+      ],
+      [
+       "sumExecValue",
+       "string",
+       "Total execution value"
+      ],
+      [
+       "sumExecQty",
+       "string",
+       "Total execution quantity"
+      ],
+      [
+       "avgBuyExecPrice",
+       "string",
+       "Average buy execution price"
+      ],
+      [
+       "sumBuyExecValue",
+       "string",
+       "Total buy execution value"
+      ],
+      [
+       "sumBuyExecQty",
+       "string",
+       "Total buy execution quantity"
+      ],
+      [
+       "sumBuyExecFee",
+       "string",
+       "Total buy execution fee"
+      ],
+      [
+       "sumBuyOrderQty",
+       "string",
+       "Total buy order quantity"
+      ],
+      [
+       "avgSellExecPrice",
+       "string",
+       "Average sell execution price"
+      ],
+      [
+       "sumSellExecValue",
+       "string",
+       "Total sell execution value"
+      ],
+      [
+       "sumSellExecQty",
+       "string",
+       "Total sell execution quantity"
+      ],
+      [
+       "sumSellExecFee",
+       "string",
+       "Total sell execution fee"
+      ],
+      [
+       "sumSellOrderQty",
+       "string",
+       "Total sell order quantity"
+      ],
+      [
+       "maxMarginVersion",
+       "integer",
+       "Max margin version number"
+      ],
+      [
+       "baseCoin",
+       "string",
+       "Base coin"
+      ],
+      [
+       "settleCoin",
+       "string",
+       "Settle coin"
+      ],
+      [
+       "sumPriceList",
+       "array&lt;object&gt;",
+       "Daily aggregated price list"
+      ],
+      [
+       "> day",
+       "string",
+       "Date"
+      ],
+      [
+       "> sumBuyExecValue",
+       "string",
+       "Daily total buy execution value"
+      ],
+      [
+       "> sumSellExecValue",
+       "string",
+       "Daily total sell execution value"
+      ],
+      [
+       "> sumExecValue",
+       "string",
+       "Daily total execution value"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/trade-info-for-analysis?symbol=ETHUSDT HTTP/1.1\nHost: api.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1773230920000\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"Success\",\n    \"result\": {\n        \"symbolRnl\": \"0\",\n        \"sumBuyExecValue\": \"0\",\n        \"sumBuyExecQty\": \"0\",\n        \"sumSellExecFee\": \"0\",\n        \"netExecQty\": \"0\",\n        \"sumExecQty\": \"0\",\n        \"settleCoin\": \"USDT\",\n        \"sumExecValue\": \"0\",\n        \"sumSellExecValue\": \"0\",\n        \"sumBuyOrderQty\": \"0\",\n        \"sumSellOrderQty\": \"0\",\n        \"maxMarginVersion\": 0,\n        \"avgSellExecPrice\": \"0\",\n        \"avgBuyExecPrice\": \"0\",\n        \"sumBuyExecFee\": \"0\",\n        \"sumSellExecQty\": \"0\",\n        \"baseCoin\": \"ETH\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1773230927308\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "800149fe93616c6a5fb9a30524e47521052d561eb407ecec282709a31915d7e1",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.transaction-log",
+   "title": "Get Transaction Log",
+   "sidebar_label": "Get Transaction Log (UTA)",
+   "source_file": "docs/v5/account/transaction-log.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/transaction-log",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/transaction-log"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[accountType](../enum#accounttype)",
+       "false",
+       "string",
+       "Account Type. `UNIFIED`"
+      ],
+      [
+       "[category](../enum#category)",
+       "false",
+       "string",
+       "Product type `spot`,`linear`,`option`,`inverse`,`event`"
+      ],
+      [
+       "currency",
+       "false",
+       "string",
+       "Currency, uppercase only"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "BaseCoin, uppercase only. e.g., BTC of BTCPERP"
+      ],
+      [
+       "[type](../enum#typeuta-translog)",
+       "false",
+       "string",
+       "Types of transaction logs"
+      ],
+      [
+       "transSubType",
+       "false",
+       "string",
+       "`movePosition`, used to filter trans logs of Move Position only"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>startTime and endTime are not passed, return 24 hours by default</li><li>Only startTime is passed, return range between startTime and startTime+24 hours</li><li>Only endTime is passed, return range between endTime-24 hours and endTime</li><li>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `50`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> id",
+       "string",
+       "Unique id"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> category",
+       "string",
+       "Product type. `spot`,`linear`,`option`,`inverse`,`event`"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`,`None`"
+      ],
+      [
+       "> transactionTime",
+       "string",
+       "Transaction timestamp (ms)"
+      ],
+      [
+       "> [type](../enum#typeuta-translog)",
+       "string",
+       "Type"
+      ],
+      [
+       "> transSubType",
+       "string",
+       "Transaction sub type, `movePosition`, used for the logs generated by move position. `\"\"` by default"
+      ],
+      [
+       "> qty",
+       "string",
+       "Quantity <ul><li>Spot: the negative means the qty of this currency is decreased, the positive means the qty of this currency is increased</li><li>Perps & Futures: it is the quantity for each trade entry and it does not have direction</li></ul>"
+      ],
+      [
+       "> size",
+       "string",
+       "Size. The rest position size after the trade is executed, and it has direction, i.e., short with \"-\""
+      ],
+      [
+       "> currency",
+       "string",
+       "e.g., USDC, USDT, BTC, ETH"
+      ],
+      [
+       "> tradePrice",
+       "string",
+       "Trade price"
+      ],
+      [
+       "> funding",
+       "string",
+       "Funding fee <ul><li>Positive fee value means receive funding; negative fee value means pay funding. This is opposite to the `execFee` from [Get Trade History](https://bybit-exchange.github.io/docs/v5/order/execution).</li><li>For USDC Perp, as funding settlement and session settlement occur at the same time, they are represented in a single record at settlement. Please refer to `funding` to understand funding fee, and `cashFlow` to understand 8-hour P&L.</li></ul>"
+      ],
+      [
+       "> fee",
+       "string",
+       "Trading fee <ul><li>Positive fee value means expense</li><li>Negative fee value means rebates</li></ul>"
+      ],
+      [
+       "> cashFlow",
+       "string",
+       "Cash flow, e.g., (1) close the position, and unRPL converts to RPL, (2) 8-hour session settlement for USDC Perp and Futures, (3) transfer in or transfer out. This does not include trading fee, funding fee"
+      ],
+      [
+       "> change",
+       "string",
+       "Change = cashFlow + funding - fee"
+      ],
+      [
+       "> cashBalance",
+       "string",
+       "Cash balance. This is the wallet balance after a cash change"
+      ],
+      [
+       "> feeRate",
+       "string",
+       "<ul><li>When type=`TRADE`, then it is trading fee rate</li><li>When type=`SETTLEMENT`, it means funding fee rate. For side=Buy, feeRate=market fee rate; For side=Sell, feeRate= - market fee rate</li></ul>"
+      ],
+      [
+       "> bonusChange",
+       "string",
+       "The change of bonus"
+      ],
+      [
+       "> tradeId",
+       "string",
+       "Trade ID"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customised order ID"
+      ]
+     ]
+    },
+    {
+     "header": [
+      "> displayType",
+      "string",
+      "Display type for the transaction log entry, consistent with the UI display"
+     ],
+     "rows": [
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/transaction-log?accountType=UNIFIED&category=linear&currency=USDT HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672132480085\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"nextPageCursor\": \"21963%3A1%2C14954%3A1\",\n        \"list\": [\n            {\n                \"transSubType\": \"\",\n                \"id\": \"592324_XRPUSDT_161440249321\",\n                \"symbol\": \"XRPUSDT\",\n                \"side\": \"Buy\",\n                \"funding\": \"-0.003676\",\n                \"orderLinkId\": \"\",\n                \"orderId\": \"1672128000-8-592324-1-2\",\n                \"fee\": \"0.00000000\",\n                \"change\": \"-0.003676\",\n                \"cashFlow\": \"0\",\n                \"transactionTime\": \"1672128000000\",\n                \"type\": \"SETTLEMENT\",\n                \"feeRate\": \"0.0001\",\n                \"bonusChange\": \"\",\n                \"size\": \"100\",\n                \"qty\": \"100\",\n                \"cashBalance\": \"5086.55825002\",\n                \"currency\": \"USDT\",\n                \"category\": \"linear\",\n                \"tradePrice\": \"0.3676\",\n                \"tradeId\": \"534c0003-4bf7-486f-aa02-78cee36825e4\",\n                \"extraFees\": \"\"\n            },\n            {\n                \"transSubType\": \"\",\n                \"id\": \"592324_XRPUSDT_161440249321\",\n                \"symbol\": \"XRPUSDT\",\n                \"side\": \"Buy\",\n                \"funding\": \"\",\n                \"orderLinkId\": \"linear-order\",\n                \"orderId\": \"592b7e41-78fd-42e2-9aa3-91e1835ef3e1\",\n                \"fee\": \"0.01908720\",\n                \"change\": \"-0.0190872\",\n                \"cashFlow\": \"0\",\n                \"transactionTime\": \"1672121182224\",\n                \"type\": \"TRADE\",\n                \"feeRate\": \"0.0006\",\n                \"bonusChange\": \"-0.1430544\",\n                \"size\": \"100\",\n                \"qty\": \"88\",\n                \"cashBalance\": \"5086.56192602\",\n                \"currency\": \"USDT\",\n                \"category\": \"linear\",\n                \"tradePrice\": \"0.3615\",\n                \"tradeId\": \"5184f079-88ec-54c7-8774-5173cafd2b4e\",\n                \"extraFees\": \"\"\n            },\n            {\n                \"transSubType\": \"\",\n                \"id\": \"592324_XRPUSDT_161407743011\",\n                \"symbol\": \"XRPUSDT\",\n                \"side\": \"Buy\",\n                \"funding\": \"\",\n                \"orderLinkId\": \"linear-order\",\n                \"orderId\": \"592b7e41-78fd-42e2-9aa3-91e1835ef3e1\",\n                \"fee\": \"0.00260280\",\n                \"change\": \"-0.0026028\",\n                \"cashFlow\": \"0\",\n                \"transactionTime\": \"1672121182224\",\n                \"type\": \"TRADE\",\n                \"feeRate\": \"0.0006\",\n                \"bonusChange\": \"\",\n                \"size\": \"12\",\n                \"qty\": \"12\",\n                \"cashBalance\": \"5086.58101322\",\n                \"currency\": \"USDT\",\n                \"category\": \"linear\",\n                \"tradePrice\": \"0.3615\",\n                \"tradeId\": \"8569c10f-5061-5891-81c4-a54929847eb3\",\n                \"extraFees\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672132481405\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7c46ced6dda4f086ad7f1a84d1d81e4c65594838e047d6eb0a1a94a749ef7cb9",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.unified-trans-amnt",
+   "title": "Get Transferable Amount (Unified)",
+   "sidebar_label": "Get Transferable Amount (Unified)",
+   "source_file": "docs/v5/account/unified-trans-amnt.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/unified-trans-amnt",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/withdrawal"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "coinName",
+       "**true**",
+       "string",
+       "Coin name, uppercase only. Supports up to 20 coins per request, use comma to separate. `BTC,USDC,USDT,SOL`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "availableWithdrawal",
+       "string",
+       "Transferable amount for the 1st coin in the request"
+      ],
+      [
+       "availableWithdrawalMap",
+       "Object",
+       "Transferable amount map for each requested coin. In the map, key is the requested coin, and value is the accordingly amount(string)<br/>e.g., \"availableWithdrawalMap\":{\"BTC\":\"4.54549050\",\"SOL\":\"33.16713007\",\"XRP\":\"10805.54548970\",\"ETH\":\"17.76451865\"}"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/withdrawal?coinName=BTC,SOL,ETH,XRP HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1739861239242\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"availableWithdrawal\": \"4.54549050\",\n        \"availableWithdrawalMap\": {\n            \"BTC\": \"4.54549050\",\n            \"SOL\": \"33.16713007\",\n            \"XRP\": \"10805.54548970\",\n            \"ETH\": \"17.76451865\"\n        }\n    },\n    \"retExtInfo\": {},\n    \"time\": 1739858984601\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Formula of Asset Available Balance for withdraw: \n1. Reverse calculate Asset Available Amount = X, using `totalAvailableBalance` in [Get Wallet Balance](wallet-balance#) and the asset's tiered collateral ratio \n2. Asset Available Balance for withdraw = min(X, asset withdraw Available balance)\n- under Cross marin mode: asset withdraw Available balance = asset wallet balance + min(unrealised pnl,0) + asset reservation - frozen + negative option value - bonus - Positive Option OrderIM + orderloss \n- under Portfolio margin mode: asset withdraw Available balance = asset wallet balance + min(unrealised pnl,0) + asset reservation - frozen  - max(bonus, Pm spot Hedged Balance) + orderloss + min(optionValue,0) \n3. During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "7be4f215149ea6390895f342deae5a183f94317d5c0b94905058ad5d875f5e0d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.upgrade-unified-account",
+   "title": "Upgrade to Unified Account Pro",
+   "sidebar_label": "Upgrade to Unified Account Pro",
+   "source_file": "docs/v5/account/upgrade-unified-account.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/upgrade-unified-account",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/account/upgrade-to-uta"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "unifiedUpdateStatus",
+       "string",
+       "Upgrade status. `FAIL`,`PROCESS`,`SUCCESS`"
+      ],
+      [
+       "unifiedUpdateMsg",
+       "Object",
+       "If `PROCESS`,`SUCCESS`, it returns `null`"
+      ],
+      [
+       "> msg",
+       "array",
+       "Error message array. Only `FAIL` will have this field"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/account/upgrade-to-uta HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672125123533\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"\",\n    \"result\": {\n        \"unifiedUpdateStatus\": \"FAIL\",\n        \"unifiedUpdateMsg\": {\n            \"msg\": [\n                \"Update account failed. You have outstanding liabilities in your Spot account.\",\n                \"Update account failed. Please close the usdc perpetual positions in USDC Account.\",\n                \"unable to upgrade, please cancel the usdt perpetual open orders in USDT account.\",\n                \"unable to upgrade, please close the usdt perpetual positions in USDT account.\"\n            ]\n    }\n},\n    \"retExtInfo\": {},\n    \"time\": 1672125124195\n}"
+    }
+   ],
+   "sdk_examples_omitted": 5,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "Upgrade Guidance",
+     "text": "Check your current account status by calling this [Get Account Info](account-info)\n\n* if unifiedMarginStatus=5, then it is [UTA2.0](../acct-mode#uta-20), you can call below upgrade endpoint to [UTA2.0](../acct-mode#uta-20) Pro. Check\n[Get Account Info](account-info) after a while and if unifiedMarginStatus=6, then the account has successfully upgraded to [UTA2.0](../acct-mode#uta-20) Pro.\n* When the user is a master account, the current user is allowed to upgrade to UTA PRO if they are a VIP or PRO level user.\n* When the user is a sub-account, only parent accounts with VIP or PRO level are allowed to upgrade to UTA PRO."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "please note belows:\n1. Please avoid upgrading during these period:\n\n| | |\n|:----- |:-----|\n|every hour | 50th minute to 5th minute of next hour |\n\n2. Upgrading from UTA PUBLIC to UTA PRO is prohibited daily between **07:55 and 08:05 UTC+0**\n3. Please ensure: there is no open orders when upgrade from [UTA2.0](../acct-mode#uta-20) to [UTA2.0](../acct-mode#uta-20) Pro\n3. During the account upgrade process, the data of **Rest API/Websocket stream** may be inaccurate due to the fact that the account-related\nasset data is in the processing state. It is recommended to query and use it after the upgrade is completed."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "06063e887184386591daced2cc92abe42b987eb28a0bae353bfe12c54706d475",
+   "role": "contract"
+  },
+  {
+   "id": "v5.account.wallet-balance",
+   "title": "Get Wallet Balance",
+   "sidebar_label": "Get Wallet Balance",
+   "source_file": "docs/v5/account/wallet-balance.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/account/wallet-balance",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/account/wallet-balance"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[accountType](../enum#accounttype)",
+       "**true**",
+       "string",
+       "Account type `UNIFIED`. To get Funding wallet balance, please go to this [endpoint](../asset/balance/all-balance)"
+      ],
+      [
+       "coin",
+       "false",
+       "string",
+       "Coin name, uppercase only <ul><li>If not passed, it returns non-zero asset info</li><li>You can pass multiple coins to query, separated by comma. `USDT,USDC`</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> accountType",
+       "string",
+       "Account type"
+      ],
+      [
+       "> accountIMRate",
+       "string",
+       "Account IM rate <ul><li>You can refer to this [Glossary](https://www.bybit.com/en/help-center/article/Glossary-Unified-Trading-Account) to understand the below fields calculation and mearning</li><li>All account wide fields are <b>not</b> applicable to isolated margin</li></ul>"
+      ],
+      [
+       "> accountMMRate",
+       "string",
+       "Account MM rate"
+      ],
+      [
+       "> totalEquity",
+       "string",
+       "Account total equity (USD): ∑Asset Equity By USD value of each asset"
+      ],
+      [
+       "> totalWalletBalance",
+       "string",
+       "Account wallet balance (USD): ∑Asset Wallet Balance By USD value of each asset"
+      ],
+      [
+       "> totalMarginBalance",
+       "string",
+       "Account margin balance (USD): totalWalletBalance + totalPerpUPL"
+      ],
+      [
+       "> totalAvailableBalance",
+       "string",
+       "Account available balance (USD), <ul><li>Cross Margin: totalMarginBalance - Haircut - totalInitialMargin.</li><li> Porfolio Margin: total Equity - Haircut - totalInitialMargin. </li></ul>"
+      ],
+      [
+       "> totalPerpUPL",
+       "string",
+       "Account Perps and Futures unrealised p&l (USD): ∑Each Perp and USDC Futures upl by base coin"
+      ],
+      [
+       "> totalInitialMargin",
+       "string",
+       "Account initial margin (USD): ∑Asset Total Initial Margin Base Coin"
+      ],
+      [
+       "> totalMaintenanceMargin",
+       "string",
+       "Account maintenance margin (USD): ∑ Asset Total Maintenance Margin Base Coin"
+      ],
+      [
+       "> accountIMRateByMp",
+       "string",
+       "You can **ignore** this field, and refer to `accountIMRate`, which has the same calculation"
+      ],
+      [
+       "> accountMMRateByMp",
+       "string",
+       "You can **ignore** this field, and refer to `accountMMRate`, which has the same calculation"
+      ],
+      [
+       "> totalInitialMarginByMp",
+       "string",
+       "You can **ignore** this field, and refer to `totalInitialMargin`, which has the same calculation"
+      ],
+      [
+       "> totalMaintenanceMarginByMp",
+       "string",
+       "You can **ignore** this field, and refer to `totalMaintenanceMargin`, which has the same calculation"
+      ],
+      [
+       "> accountLTV",
+       "string",
+       "**Deprecated** field"
+      ],
+      [
+       "> coin",
+       "array",
+       "Object"
+      ],
+      [
+       ">> coin",
+       "string",
+       "Coin name, such as BTC, ETH, USDT, USDC"
+      ],
+      [
+       ">> equity",
+       "string",
+       "Equity of coin.  Asset Equity = Asset Wallet Balance + Asset Perp UPL + Asset Future UPL + Asset Option Value = `walletBalance` - `spotBorrow` + `unrealisedPnl` + Asset Option Value"
+      ],
+      [
+       ">> usdValue",
+       "string",
+       "USD value of coin"
+      ],
+      [
+       ">> walletBalance",
+       "string",
+       "Wallet balance of coin"
+      ],
+      [
+       ">> locked",
+       "string",
+       "Locked balance due to the Spot open order"
+      ],
+      [
+       ">> spotHedgingQty",
+       "string",
+       "The spot asset qty that is used to hedge in the portfolio margin, truncate to 8 decimals and \"0\" by default"
+      ],
+      [
+       ">> borrowAmount",
+       "string",
+       "Borrow amount of current coin = spot liabilities + derivatives liabilities"
+      ],
+      [
+       ">> accruedInterest",
+       "string",
+       "Accrued interest"
+      ],
+      [
+       ">> totalOrderIM",
+       "string",
+       "Pre-occupied margin for order. For portfolio margin mode, it returns \"\""
+      ],
+      [
+       ">> totalPositionIM",
+       "string",
+       "Sum of initial margin of all positions + Pre-occupied liquidation fee. For portfolio margin mode, it returns \"\""
+      ],
+      [
+       ">> totalPositionMM",
+       "string",
+       "Sum of maintenance margin for all positions. For portfolio margin mode, it returns \"\""
+      ],
+      [
+       ">> unrealisedPnl",
+       "string",
+       "Unrealised P&L"
+      ],
+      [
+       ">> cumRealisedPnl",
+       "string",
+       "Cumulative Realised P&L"
+      ],
+      [
+       ">> bonus",
+       "string",
+       "Bonus"
+      ],
+      [
+       ">> marginCollateral",
+       "boolean",
+       "Whether it can be used as a margin collateral currency (platform), `true`: YES, `false`: NO <ul><li>When marginCollateral=false, then collateralSwitch is meaningless</li></ul>"
+      ],
+      [
+       ">> collateralSwitch",
+       "boolean",
+       "Whether the collateral is turned on by user (user), `true`: ON, `false`: OFF <ul><li>When marginCollateral=true, then collateralSwitch is meaningful</li></ul>"
+      ],
+      [
+       ">> colRes",
+       "string",
+       "Platform level collateral restriction status. `-1`: Unknown. `0`: The restriction is not enabled. `1`: The restriction is not enabled. But the crypto is close to the platform's collateral limit. `2`: The restriction is enabled. Adding collateral, enabling the collateral switch, and switching margin mode will all be rejected. Refer to the [announcement](https://announcements.bybit.com/en/article/platform-collateral-limits-launching-june-2-2026-blt7794f992398fa15f/?category=maintenance_updates) for more details."
+      ],
+      [
+       ">> spotBorrow",
+       "string",
+       "Borrow amount by spot margin trade and manual borrow amount (does not include borrow amount by spot margin active order). `spotBorrow` field corresponding to spot liabilities is detailed in the <a href=\"https://announcements.bybit.com/en/article/bybit-uta-function-optimization-manual-coin-borrowing-will-be-launched-soon-blt5d858199bd12e849/\"> announcement</a>."
+      ],
+      [
+       ">> free",
+       "string",
+       "**Deprecated** since there is no Spot wallet any more"
+      ],
+      [
+       ">> availableToWithdraw",
+       "string",
+       "**Deprecated** for `accountType=UNIFIED` from 9 Jan, 2025 <ul><li>Transferable balance: you can use [Get Transferable Amount (Unified)](unified-trans-amnt#) or [Get All Coins Balance](../asset/balance/all-balance#) instead</li><li>Derivatives available balance: <br/><b>isolated margin</b>: walletBalance - totalPositionIM - totalOrderIM - locked - bonus<br/><b>cross & portfolio margin</b>: look at field `totalAvailableBalance`(USD), which needs to be converted into the available balance of accordingly coin through index price</li><li>Spot (margin) available balance: refer to [Get Borrow Quota (Spot)](../order/spot-borrow-quota#)</li></ul>"
+      ],
+      [
+       ">> availableToBorrow",
+       "string",
+       "**Deprecated** field, always return `\"\"`. Please refer to `availableToBorrow` in the [Get Collateral Info](collateral-info)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/account/wallet-balance?accountType=UNIFIED&coin=BTC HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672125440406\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"totalEquity\": \"3.31216591\",\n                \"accountIMRate\": \"0\",\n                \"accountIMRateByMp\": \"0\",\n                \"totalMarginBalance\": \"3.00326056\",\n                \"totalInitialMargin\": \"0\",\n                \"totalInitialMarginByMp\": \"0\",\n                \"accountType\": \"UNIFIED\",\n                \"totalAvailableBalance\": \"3.00326056\",\n                \"accountMMRate\": \"0\",\n                \"accountMMRateByMp\": \"0\",\n                \"totalPerpUPL\": \"0\",\n                \"totalWalletBalance\": \"3.00326056\",\n                \"accountLTV\": \"0\",\n                \"totalMaintenanceMargin\": \"0\",\n                \"totalMaintenanceMarginByMp\": \"0\",\n                \"coin\": [\n                    {\n                        \"availableToBorrow\": \"3\",\n                        \"bonus\": \"0\",\n                        \"accruedInterest\": \"0\",\n                        \"availableToWithdraw\": \"0\",\n                        \"totalOrderIM\": \"0\",\n                        \"equity\": \"0\",\n                        \"totalPositionMM\": \"0\",\n                        \"usdValue\": \"0\",\n                        \"spotHedgingQty\": \"0.01592413\",\n                        \"unrealisedPnl\": \"0\",\n                        \"collateralSwitch\": true,\n                        \"borrowAmount\": \"0.0\",\n                        \"totalPositionIM\": \"0\",\n                        \"walletBalance\": \"0\",\n                        \"cumRealisedPnl\": \"0\",\n                        \"locked\": \"0\",\n                        \"marginCollateral\": true,\n                        \"coin\": \"BTC\",\n                        \"spotBorrow\": \"0\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1690872862481\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Under the new logic of UTA manual borrow, `spotBorrow` field corresponding to spot liabilities is detailed in the  announcement.\n* Old `walletBalance` = New `walletBalance` - `spotBorrow`\n* During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "002a351976872856bcceee76c11a268c35ffa61573f022a1b9fce04532df51f2",
+   "role": "contract"
+  }
+ ]
+}

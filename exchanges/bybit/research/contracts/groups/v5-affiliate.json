@@ -1,0 +1,591 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/affiliate",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.affiliate.affiliate-info",
+   "title": "Get Affiliate User Info",
+   "sidebar_label": "Get Affiliate User Info",
+   "source_file": "docs/v5/affiliate/affiliate-info.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/affiliate/affiliate-info",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/user/aff-customer-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "uid",
+       "**true**",
+       "string",
+       "The master account UID of affiliate's client"
+      ],
+      [
+       "coin",
+       "false",
+       "string",
+       "Coin type for filtering, e.g., `USDT`"
+      ],
+      [
+       "business",
+       "false",
+       "string",
+       "Business line filter. `1`: Derivatives, `2`: Spot, `3`: ByFi, `4`: USDC, `5`: Options"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "uid",
+       "string",
+       "UID"
+      ],
+      [
+       "vipLevel",
+       "string",
+       "VIP tier. Common values: `0` (No VIP), `1`, `2`, `3`, `4`, `99` (VVIP)"
+      ],
+      [
+       "takerVol30Day",
+       "string",
+       "Taker volume in last 30 days (USDT). All volume fields below include Derivatives, Options, and Spot volume"
+      ],
+      [
+       "makerVol30Day",
+       "string",
+       "Maker volume in last 30 days (USDT)"
+      ],
+      [
+       "tradeVol30Day",
+       "string",
+       "Total trading volume in last 30 days (USDT)"
+      ],
+      [
+       "depositAmount30Day",
+       "string",
+       "Deposit amount in last 30 days (USDT), updated every 5 mins"
+      ],
+      [
+       "takerVol365Day",
+       "string",
+       "Lifetime taker volume since becoming affiliate's client (USDT)"
+      ],
+      [
+       "makerVol365Day",
+       "string",
+       "Lifetime maker volume since becoming affiliate's client (USDT)"
+      ],
+      [
+       "tradeVol365Day",
+       "string",
+       "Lifetime total trading volume since becoming affiliate's client (USDT)"
+      ],
+      [
+       "depositAmount365Day",
+       "string",
+       "Lifetime total deposit amount since becoming affiliate's client (USDT). Includes all deposit types regardless of account or business"
+      ],
+      [
+       "totalWalletBalance",
+       "string",
+       "Wallet balance range <ul><li>`1`: less than 100 USDT</li><li>`2`: [100, 250) USDT</li><li>`3`: [250, 500) USDT</li><li>`4`: >= 500 USDT</li></ul>"
+      ],
+      [
+       "depositUpdateTime",
+       "string",
+       "UTC timestamp (ms) of the latest deposit data update"
+      ],
+      [
+       "volUpdateTime",
+       "string",
+       "UTC timestamp (ms) of the latest trading volume data update"
+      ],
+      [
+       "KycLevel",
+       "integer",
+       "KYC level. `0`: No KYC, `1`: KYC Level 1, `2`: KYC Level 2"
+      ],
+      [
+       "tradfiTradeVol30Day",
+       "string",
+       "TradFi trade volume in last 30 days (USDT)"
+      ],
+      [
+       "tradfiTradeVol365Day",
+       "string",
+       "TradFi trade volume in last 365 days (USDT)"
+      ],
+      [
+       "commissions30Day",
+       "object",
+       "Commission breakdown by coin for the last 30 days (e.g., BTC, ETH, USDT)"
+      ],
+      [
+       "commissions365Day",
+       "object",
+       "Commission breakdown by coin for the last 365 days (e.g., BTC, ETH, USDT)"
+      ],
+      [
+       "paySendAmount30Day",
+       "string",
+       "Payment amount in the last 30 days"
+      ],
+      [
+       "payFtt",
+       "string",
+       "Pay first transaction amount"
+      ],
+      [
+       "cardFtt",
+       "string",
+       "Card first-time transaction amount"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/user/aff-customer-info?uid=1513500 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1685596324209\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: xxxxxx\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"\",\n    \"result\": {\n        \"uid\": \"1087997\",\n        \"takerVol30Day\": \"17061.64983\",\n        \"makerVol30Day\": \"10756.454142\",\n        \"tradeVol30Day\": \"27818.103972\",\n        \"depositAmount30Day\": \"0\",\n        \"takerVol365Day\": \"1183752.53919162\",\n        \"makerVol365Day\": \"44349.42819772\",\n        \"tradeVol365Day\": \"1228101.96738934\",\n        \"depositAmount365Day\": \"0\",\n        \"totalWalletBalance\": \"4\",\n        \"depositUpdateTime\": \"2026-02-04 00:00:00\",\n        \"vipLevel\": \"5\",\n        \"volUpdateTime\": \"2026-02-04 00:00:00\",\n        \"KycLevel\": 0,\n        \"tradfiTradeVol30Day\": \"1828890.6352\",\n        \"tradfiTradeVol365Day\": \"1828890.6352\",\n        \"commissions30Day\": {\n            \"BTC\": \"\",\n            \"ETH\": \"\",\n            \"MNT\": \"2.14012088\",\n            \"USDC\": \"\",\n            \"USDT\": \"17.0461748\"\n        },\n        \"commissions365Day\": {\n            \"BTC\": \"0.00012928\",\n            \"ETH\": \"0.00099384\",\n            \"MNT\": \"95.72886531\",\n            \"USDC\": \"2.81382591\",\n            \"USDT\": \"130.48078429\"\n        },\n        \"paySendAmount30Day\": \"1000.00\",\n        \"payFtt\": \"100.00\",\n        \"cardFtt\": \"50.00\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1770197061282\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "* Use master UID only\n* The api key can only have \"Affiliate\" permission\n* The transaction volume and deposit amount are the total amount of the user done on Bybit, and have nothing to do with commission settlement. Any transaction volume data related to commission settlement is subject to the Affiliate Portal."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "46da7227251f1f8f3c30a96d0410f1ec59c08179452d13809fccc1b8ffb38b70",
+   "role": "contract"
+  },
+  {
+   "id": "v5.affiliate.affiliate-sub-list",
+   "title": "Get Affiliate Sub-Affiliate List",
+   "sidebar_label": "Get Affiliate Sub-Affiliate List",
+   "source_file": "docs/v5/affiliate/affiliate-sub-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/affiliate/affiliate-sub-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/affiliate/affiliate-sub-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ],
+      [
+       "size",
+       "false",
+       "integer",
+       "Limit for data size per page. [`0`, `100`]. Default: `0`"
+      ],
+      [
+       "startDate",
+       "false",
+       "string",
+       "Start date of the query period, format `YYYY-MM-DD`. The range between \"startDate\" and \"endTime\" cannot exceed 3 months"
+      ],
+      [
+       "endDate",
+       "false",
+       "string",
+       "End date of the query period, format `YYYY-MM-DD`. \"startDate\" and \"endDate\" must either both be provided or both be omitted. If both are omitted, it returns T-1 data by default"
+      ],
+      [
+       "subAffId",
+       "false",
+       "integer",
+       "Sub-affiliate ID for exact lookup. Pass `0` or omit to return all sub-affiliates without filtering"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> subAffId",
+       "string",
+       "Sub-affiliate ID"
+      ],
+      [
+       "> userId",
+       "string",
+       "Sub-affiliate UID"
+      ],
+      [
+       "> name",
+       "string",
+       "Sub-affiliate account nickname"
+      ],
+      [
+       "> email",
+       "string",
+       "Sub-affiliate email address (partially masked)"
+      ],
+      [
+       "> commissionsVol",
+       "json",
+       "Commission amount per currency for the queried date range (fixed five currencies: BTC / ETH / MNT / USDC / USDT)"
+      ],
+      [
+       "> commissionsForUsdt",
+       "string",
+       "Total commission converted to USDT for the queried date range"
+      ],
+      [
+       "> becameAffTime",
+       "string",
+       "Time when this user became a sub-affiliate, format `YYYY-MM-DD HH:mm:ss` (UTC)"
+      ],
+      [
+       "> startDate",
+       "string",
+       "Query start time echoed from the request parameters, format `YYYY-MM-DD HH:mm:ss`"
+      ],
+      [
+       "> endDate",
+       "string",
+       "Query end time echoed from the request parameters, format `YYYY-MM-DD HH:mm:ss`"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/affiliate/affiliate-sub-list?cursor=&size=100&startDate=2024-01-01&endDate=2024-01-31 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1706745600000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: xxxxxx\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"subAffId\": \"10001\",\n                \"userId\": \"123456789\",\n                \"name\": \"sub_affiliate_nick\",\n                \"email\": \"sub***@example.com\",\n                \"commissionsVol\": {\n                    \"BTC\": \"0.005\",\n                    \"ETH\": \"0.2\",\n                    \"MNT\": \"40.0\",\n                    \"USDC\": \"100.0\",\n                    \"USDT\": \"400.0\"\n                },\n                \"commissionsForUsdt\": \"550.00\",\n                \"becameAffTime\": \"2023-06-01 10:00:00\",\n                \"startDate\": \"2024-01-01 00:00:00\",\n                \"endDate\": \"2024-01-31 23:59:59\"\n            }\n        ],\n        \"nextPageCursor\": \"eyJsYXN0SWQiOiIxMDAwMSJ9\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1706745600000\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "* Use master UID only\n* The api key can only have \"Affiliate\" permission"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "1fba87a882016ef328a8c93fd2ccc58782b2f6e7910a499215fb7286c1e01bd6",
+   "role": "contract"
+  },
+  {
+   "id": "v5.affiliate.affiliate-user-list",
+   "title": "Get Affiliate User List",
+   "sidebar_label": "Get Affiliate User List",
+   "source_file": "docs/v5/affiliate/affiliate-user-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/affiliate/affiliate-user-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/affiliate/aff-user-list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "size",
+       "false",
+       "integer",
+       "Limit for data size per page. [`0`, `100`]. Default: `0`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ],
+      [
+       "needDeposit",
+       "false",
+       "boolean",
+       "`true`: return deposit info; `false`(default): does not return deposit info"
+      ],
+      [
+       "need30",
+       "false",
+       "boolean",
+       "`true`: return 30 days trading info; `false`(default): does not return 30 days trading info"
+      ],
+      [
+       "need365",
+       "false",
+       "boolean",
+       "`true`: return 365 days trading info; `false`(default): does not return 365 days trading info"
+      ],
+      [
+       "startDate",
+       "false",
+       "string",
+       "Start date of the query period, format `YYYY-MM-DD`"
+      ],
+      [
+       "endDate",
+       "false",
+       "string",
+       "End date of the query period, format `YYYY-MM-DD`"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> userId",
+       "string",
+       "user Id"
+      ],
+      [
+       "> registerTime",
+       "string",
+       "user register time"
+      ],
+      [
+       "> source",
+       "string",
+       "user registration source, from which referrer code"
+      ],
+      [
+       "> remarks",
+       "string",
+       "The remark"
+      ],
+      [
+       "> isKyc",
+       "boolean",
+       "Whether KYC is completed"
+      ],
+      [
+       "> takerVol30Day",
+       "string",
+       "Taker volume in last 30 days (USDT), update at T + 1. All volume related attributes below includes Derivatives, Option, Spot volume"
+      ],
+      [
+       "> makerVol30Day",
+       "string",
+       "Maker volume in last 30 days (USDT), update at T + 1"
+      ],
+      [
+       "> tradeVol30Day",
+       "string",
+       "Total trading volume in last 30 days (USDT), update at T + 1"
+      ],
+      [
+       "> depositAmount30Day",
+       "string",
+       "Deposit amount in last 30 days (USDT)"
+      ],
+      [
+       "> takerVol365Day",
+       "string",
+       "Taker volume in the past year (USDT), update at T + 1"
+      ],
+      [
+       "> makerVol365Day",
+       "string",
+       "Maker volume in the past year (USDT), update at T + 1"
+      ],
+      [
+       "> tradeVol365Day",
+       "string",
+       "Total trading volume in the past year (USDT), update at T + 1"
+      ],
+      [
+       "> depositAmount365Day",
+       "string",
+       "Total deposit amount in the past year (USDT)"
+      ],
+      [
+       "> takerVol",
+       "string",
+       "Taker volume in [`startDate`, `endDate`] (USDT), update at T + 1, includes Derivatives, Option, Spot volume"
+      ],
+      [
+       "> makerVol",
+       "string",
+       "Maker volume in [`startDate`, `endDate`] (USDT), update at T + 1, includes Derivatives, Option, Spot volume"
+      ],
+      [
+       "> tradeVol",
+       "string",
+       "Total trading volume in [`startDate`, `endDate`]  (USDT), update at T + 1, includes Derivatives, Option, Spot volume"
+      ],
+      [
+       "> startDate",
+       "string",
+       "Start date of the query period"
+      ],
+      [
+       "> endDate",
+       "string",
+       "End date of the query period"
+      ],
+      [
+       "> tradfiTradeVol",
+       "string",
+       "Only when `startDate` and `endDate` are in the input parameters, returns tradfi trade volume between `startDate` and `endDate`"
+      ],
+      [
+       "> tradfiTradeVol30Day",
+       "string",
+       "tradfi trade volume in last 30 days (USDT). When `startDate` and `endDate` are in the input parameters, return 0"
+      ],
+      [
+       "> tradfiTradeVol365Day",
+       "string",
+       "tradfi trade volume in the past year (USDT). When `startDate` and `endDate` are in the input parameters, return 0"
+      ],
+      [
+       "> commissionsVol",
+       "json",
+       "Only when `startDate` and `endDate` are in the input parameters, returns commission between `startDate` and `endDate`"
+      ],
+      [
+       "> commissions30Day",
+       "json",
+       "commission in last 30 days"
+      ],
+      [
+       "> commissions365Day",
+       "json",
+       "commission in the past year"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/affiliate/aff-user-list?cursor=0&size=2&need365=true&need30=true&needDeposit=true&startDate=2025-10-21&endDate=2025-10-22 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1685596324209\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: xxxxxx\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"\",\n    \"result\": {\n        \"list\": [\n            {\n                \"userId\": \"103895898\",\n                \"registerTime\": \"2024-10-29\",\n                \"source\": \"Default\",\n                \"remarks\": \"\",\n                \"isKyc\": true,\n                \"takerVol30Day\": \"12861.362976\",\n                \"makerVol30Day\": \"262.60865\",\n                \"tradeVol30Day\": \"13123.971626\",\n                \"depositAmount30Day\": \"\",\n                \"takerVol365Day\": \"208971.63737375\",\n                \"makerVol365Day\": \"33392.64275\",\n                \"tradeVol365Day\": \"242364.28012375\",\n                \"depositAmount365Day\": \"\",\n                \"takerVol\": \"194231.4175\",\n                \"makerVol\": \"32886.108\",\n                \"tradeVol\": \"227117.5255\",\n                \"startDate\": \"2025-08-21\",\n                \"endDate\": \"2025-10-22\",\n                \"tradfiTradeVol\": \"0\",\n                \"tradfiTradeVol30Day\": \"0\",\n                \"tradfiTradeVol365Day\": \"0\",\n                \"commissions30Day\": {\n                    \"BTC\": \"0\",\n                    \"ETH\": \"0\",\n                    \"MNT\": \"0.0621748\",\n                    \"USDC\": \"0\",\n                    \"USDT\": \"2.64288011\"\n                },\n                \"commissionsVol\": {\n                    \"BTC\": \"0\",\n                    \"ETH\": \"0\",\n                    \"MNT\": \"0\",\n                    \"USDC\": \"0\",\n                    \"USDT\": \"0.00835765\"\n                },\n                \"commissions365Day\": {\n                    \"BTC\": \"0.00000002\",\n                    \"ETH\": \"0.00000063\",\n                    \"MNT\": \"0.1210605\",\n                    \"USDC\": \"0.13462624\",\n                    \"USDT\": \"2.79509816\"\n                }\n            },\n            {\n                \"userId\": \"1547321\",\n                \"registerTime\": \"2023-06-28\",\n                \"source\": \"Default\",\n                \"remarks\": \"\",\n                \"isKyc\": false,\n                \"takerVol30Day\": \"\",\n                \"makerVol30Day\": \"\",\n                \"tradeVol30Day\": \"\",\n                \"depositAmount30Day\": \"\",\n                \"takerVol365Day\": \"147664.35398115\",\n                \"makerVol365Day\": \"74696.351\",\n                \"tradeVol365Day\": \"222360.70498115\",\n                \"depositAmount365Day\": \"\",\n                \"takerVol\": \"30936.86124\",\n                \"makerVol\": \"36.032\",\n                \"tradeVol\": \"30972.89324\",\n                \"startDate\": \"2025-08-21\",\n                \"endDate\": \"2025-10-22\",\n                \"tradfiTradeVol\": \"0\",\n                \"tradfiTradeVol30Day\": \"0\",\n                \"tradfiTradeVol365Day\": \"0\",\n                \"commissions30Day\": {\n                    \"BTC\": \"0\",\n                    \"ETH\": \"0\",\n                    \"MNT\": \"0\",\n                    \"USDC\": \"0\",\n                    \"USDT\": \"0\"\n                },\n                \"commissionsVol\": {\n                    \"BTC\": \"0\",\n                    \"ETH\": \"0\",\n                    \"MNT\": \"2.35583601\",\n                    \"USDC\": \"0\",\n                    \"USDT\": \"3.1648939\"\n                },\n                \"commissions365Day\": {\n                    \"BTC\": \"0\",\n                    \"ETH\": \"0\",\n                    \"MNT\": \"8.90403178\",\n                    \"USDC\": \"0\",\n                    \"USDT\": \"23.89337689\"\n                }\n            }\n        ],\n        \"nextPageCursor\": \"16197\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1733205472513\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "* Use master UID only\n* The api key can only have \"Affiliate\" permission"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "4a6734e1cd6739779d0392124a2ca4fa1f9d7224d56f4bd454872d26a259f024",
+   "role": "contract"
+  }
+ ]
+}

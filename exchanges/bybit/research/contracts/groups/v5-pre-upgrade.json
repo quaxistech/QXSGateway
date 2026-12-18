@@ -1,0 +1,1346 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/pre-upgrade",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.pre-upgrade.close-pnl",
+   "title": "Get Pre-upgrade Closed PnL",
+   "sidebar_label": "Get Pre-upgrade Closed PnL",
+   "source_file": "docs/v5/pre-upgrade/close-pnl.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/pre-upgrade/close-pnl",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/pre-upgrade/position/closed-pnl"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>startTime and endTime are not passed, return 7 days by default</li><li>Only startTime is passed, return range between startTime and startTime+7 days</li><li>Only endTime is passed, return range between endTime-7 days and endTime</li><li>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> side",
+       "string",
+       "`Buy`, `Side`"
+      ],
+      [
+       "> qty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> orderPrice",
+       "string",
+       "Order price"
+      ],
+      [
+       "> [orderType](../enum#ordertype)",
+       "string",
+       "Order type. `Market`,`Limit`"
+      ],
+      [
+       "> execType",
+       "string",
+       "Exec type. `Trade`, `BustTrade`, `SessionSettlePnL`, `Settle`"
+      ],
+      [
+       "> closedSize",
+       "string",
+       "Closed size"
+      ],
+      [
+       "> cumEntryValue",
+       "string",
+       "Cumulated Position value"
+      ],
+      [
+       "> avgEntryPrice",
+       "string",
+       "Average entry price"
+      ],
+      [
+       "> cumExitValue",
+       "string",
+       "Cumulated exit position value"
+      ],
+      [
+       "> avgExitPrice",
+       "string",
+       "Average exit price"
+      ],
+      [
+       "> closedPnl",
+       "string",
+       "Closed PnL"
+      ],
+      [
+       "> fillCount",
+       "string",
+       "The number of fills in a single order"
+      ],
+      [
+       "> leverage",
+       "string",
+       "leverage"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "The created time (ms)"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "The updated time (ms)"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/pre-upgrade/position/closed-pnl?category=linear&symbol=BTCUSDT HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1682580911998\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"symbol\": \"BTCUSDT\",\n                \"orderId\": \"67836246-460e-4c52-a009-af0c3e1d12bc\",\n                \"side\": \"Sell\",\n                \"qty\": \"0.200\",\n                \"orderPrice\": \"27203.40\",\n                \"orderType\": \"Market\",\n                \"execType\": \"Trade\",\n                \"closedSize\": \"0.200\",\n                \"cumEntryValue\": \"5588.88\",\n                \"avgEntryPrice\": \"27944.40\",\n                \"cumExitValue\": \"5726.4252\",\n                \"avgExitPrice\": \"28632.13\",\n                \"closedPnl\": \"204.25510011\",\n                \"fillCount\": \"22\",\n                \"leverage\": \"10\",\n                \"createdTime\": \"1682487465732\",\n                \"updatedTime\": \"1682487465732\"\n            }\n        ],\n        \"category\": \"linear\",\n        \"nextPageCursor\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1682580912259\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "By `category`=\"linear\", you can query USDT Perps data occurred during classic account\nBy `category`=\"inverse\", you can query Inverse Contract data occurred during **classic account or [UTA1.0](../acct-mode#uta-10)**"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "12302313310bf74106329d93a9392bad1b98d4da88915e8915167c676afed9b8",
+   "role": "contract"
+  },
+  {
+   "id": "v5.pre-upgrade.delivery",
+   "title": "Get Pre-upgrade Delivery Record",
+   "sidebar_label": "Get Pre-upgrade Delivery Record",
+   "source_file": "docs/v5/pre-upgrade/delivery.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/pre-upgrade/delivery",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/pre-upgrade/asset/delivery-record"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `option`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, uppercase only"
+      ],
+      [
+       "expDate",
+       "false",
+       "string",
+       "Expiry date. `25MAR22`. Default: return all"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `50`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Used for pagination"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> deliveryTime",
+       "number",
+       "Delivery time (ms)"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> side",
+       "string",
+       "`Buy`,`Sell`"
+      ],
+      [
+       "> position",
+       "string",
+       "Executed size"
+      ],
+      [
+       "> deliveryPrice",
+       "string",
+       "Delivery price"
+      ],
+      [
+       "> strike",
+       "string",
+       "Exercise price"
+      ],
+      [
+       "> fee",
+       "string",
+       "Trading fee"
+      ],
+      [
+       "> deliveryRpl",
+       "string",
+       "Realized PnL of the delivery"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Cursor. Used for pagination"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/pre-upgrade/asset/delivery-record?category=option HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1686809005774\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"nextPageCursor\": \"21%3A0%2C21%3A0\",\n        \"category\": \"option\",\n        \"list\": [\n            {\n                \"symbol\": \"ETH-14JUN23-1750-C\",\n                \"side\": \"Buy\",\n                \"deliveryTime\": 1686729604507,\n                \"strike\": \"1750\",\n                \"fee\": \"0\",\n                \"position\": \"0.5\",\n                \"deliveryPrice\": \"1740.25036667\",\n                \"deliveryRpl\": \"0.175\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1686796328492\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* By `category`=\"option\", you can query Options delivery data occurred during classic account\n* Supports the recent 6 months Options delivery data. Please download older data via GUI"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "4c4cb3c7127fe3c0739ed6abcee66def0c479fb0368374e50cc1c895b6138a79",
+   "role": "contract"
+  },
+  {
+   "id": "v5.pre-upgrade.execution",
+   "title": "Get Pre-upgrade Trade History",
+   "sidebar_label": "Get Pre-upgrade Trade History",
+   "source_file": "docs/v5/pre-upgrade/execution.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/pre-upgrade/execution",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/pre-upgrade/execution/list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`, `option`, `spot`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin, uppercase only. Used for `option`"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>startTime and endTime are not passed, return 7 days by default</li><li>Only startTime is passed, return range between startTime and startTime+7 days</li><li>Only endTime is passed, return range between endTime-7 days and endTime</li><li>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ],
+      [
+       "[execType](../enum#exectype)",
+       "false",
+       "string",
+       "Execution type"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customized order ID"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`"
+      ],
+      [
+       "> orderPrice",
+       "string",
+       "Order price"
+      ],
+      [
+       "> orderQty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> leavesQty",
+       "string",
+       "The remaining qty not executed"
+      ],
+      [
+       "> [orderType](../enum#ordertype)",
+       "string",
+       "Order type. `Market`,`Limit`"
+      ],
+      [
+       "> [stopOrderType](../enum#stopordertype)",
+       "string",
+       "Stop order type. If the order is not stop order, any type is not returned"
+      ],
+      [
+       "> execFee",
+       "string",
+       "Executed trading fee"
+      ],
+      [
+       "> execId",
+       "string",
+       "Execution ID"
+      ],
+      [
+       "> execPrice",
+       "string",
+       "Execution price"
+      ],
+      [
+       "> execQty",
+       "string",
+       "Execution qty"
+      ],
+      [
+       "> [execType](../enum#exectype)",
+       "string",
+       "Executed type"
+      ],
+      [
+       "> execValue",
+       "string",
+       "Executed order value"
+      ],
+      [
+       "> execTime",
+       "string",
+       "Executed timestamp (ms)"
+      ],
+      [
+       "> isMaker",
+       "boolean",
+       "Is maker order. `true`: maker, `false`: taker"
+      ],
+      [
+       "> feeRate",
+       "string",
+       "Trading fee rate"
+      ],
+      [
+       "> tradeIv",
+       "string",
+       "Implied volatility"
+      ],
+      [
+       "> markIv",
+       "string",
+       "Implied volatility of mark price"
+      ],
+      [
+       "> markPrice",
+       "string",
+       "The mark price of the symbol when executing"
+      ],
+      [
+       "> indexPrice",
+       "string",
+       "The index price of the symbol when executing"
+      ],
+      [
+       "> underlyingPrice",
+       "string",
+       "The underlying price of the symbol when executing"
+      ],
+      [
+       "> blockTradeId",
+       "string",
+       "Paradigm block trade ID"
+      ],
+      [
+       "> closedSize",
+       "string",
+       "Closed position size"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/pre-upgrade/execution/list?category=linear&limit=1&execType=Funding&symbol=BTCUSDT HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1682580752432\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"symbol\": \"BTCUSDT\",\n                \"orderId\": \"1682553600-BTCUSDT-592334-Sell\",\n                \"orderLinkId\": \"\",\n                \"side\": \"Sell\",\n                \"orderPrice\": \"0.00\",\n                \"orderQty\": \"0.000\",\n                \"leavesQty\": \"0.000\",\n                \"orderType\": \"UNKNOWN\",\n                \"stopOrderType\": \"UNKNOWN\",\n                \"execFee\": \"0.6364003\",\n                \"execId\": \"11f1c4ed-ff20-4d73-acb7-96e43a917f25\",\n                \"execPrice\": \"28399.90\",\n                \"execQty\": \"0.011\",\n                \"execType\": \"Funding\",\n                \"execValue\": \"312.3989\",\n                \"execTime\": \"1682553600000\",\n                \"isMaker\": false,\n                \"feeRate\": \"0.00203714\",\n                \"tradeIv\": \"\",\n                \"markIv\": \"\",\n                \"markPrice\": \"28399.90\",\n                \"indexPrice\": \"\",\n                \"underlyingPrice\": \"\",\n                \"blockTradeId\": \"\",\n                \"closedSize\": \"0.000\"\n            }\n        ],\n        \"nextPageCursor\": \"page_token%3D96184191%26\",\n        \"category\": \"linear\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1682580752717\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "USDC Perpeual & Option support the recent 6 months data. Please download older data via GUI"
+    },
+    {
+     "kind": "note",
+     "title": "deprecate plan",
+     "text": "category=spot will be deprecated by the end of Aug, 2026."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "6a583de8052c740e31ecd1f993c59e650dfbad308753d0f4e4aade1b1dfd9b0c",
+   "role": "contract"
+  },
+  {
+   "id": "v5.pre-upgrade.order-list",
+   "title": "Get Pre-upgrade Order History",
+   "sidebar_label": "Get Pre-upgrade Order History",
+   "source_file": "docs/v5/pre-upgrade/order-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/pre-upgrade/order-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/pre-upgrade/order/history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`, `option`, `spot`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only. <ul><li>If not passed, return settleCoin=USDT by default</li><li>To get USDC perp, please pass symbol</li></ul>"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin, uppercase only. Used for `option` query"
+      ],
+      [
+       "orderId",
+       "false",
+       "string",
+       "Order ID"
+      ],
+      [
+       "orderLinkId",
+       "false",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "orderFilter",
+       "false",
+       "string",
+       "`Order`: active order, `StopOrder`: conditional order"
+      ],
+      [
+       "[orderStatus](../enum#orderstatus)",
+       "false",
+       "string",
+       "Order status. Not supported for `spot` category"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>`startTime` and `endTime` must be passed together or both are not passed</li><li>endTime - startTime <= 7 days</li><li>If both are not passed, it returns recent 7 days by default</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `50`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "> blockTradeId",
+       "string",
+       "Block trade ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> price",
+       "string",
+       "Order price"
+      ],
+      [
+       "> qty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`"
+      ],
+      [
+       "> isLeverage",
+       "string",
+       "Useless field for those orders before upgraded"
+      ],
+      [
+       "> [positionIdx](../enum#positionidx)",
+       "integer",
+       "Position index. Used to identify positions in different position modes"
+      ],
+      [
+       "> [orderStatus](../enum#orderstatus)",
+       "string",
+       "Order status"
+      ],
+      [
+       "> [cancelType](../enum#canceltype)",
+       "string",
+       "Cancel type"
+      ],
+      [
+       "> [rejectReason](../enum#rejectreason)",
+       "string",
+       "Reject reason"
+      ],
+      [
+       "> avgPrice",
+       "string",
+       "Average filled price. If unfilled, it is `\"\"`, and also for those orders have partilly filled but cancelled at the end"
+      ],
+      [
+       "> leavesQty",
+       "string",
+       "The remaining qty not executed"
+      ],
+      [
+       "> leavesValue",
+       "string",
+       "The estimated value not executed"
+      ],
+      [
+       "> cumExecQty",
+       "string",
+       "Cumulative executed order qty"
+      ],
+      [
+       "> cumExecValue",
+       "string",
+       "Cumulative executed order value"
+      ],
+      [
+       "> cumExecFee",
+       "string",
+       "Cumulative executed trading fee"
+      ],
+      [
+       "> [timeInForce](../enum#timeinforce)",
+       "string",
+       "Time in force"
+      ],
+      [
+       "> [orderType](../enum#ordertype)",
+       "string",
+       "Order type. `Market`,`Limit`"
+      ],
+      [
+       "> [stopOrderType](../enum#stopordertype)",
+       "string",
+       "Stop order type"
+      ],
+      [
+       "> orderIv",
+       "string",
+       "Implied volatility"
+      ],
+      [
+       "> triggerPrice",
+       "string",
+       "Trigger price. If `stopOrderType`=_TrailingStop_, it is activate price. Otherwise, it is trigger price"
+      ],
+      [
+       "> takeProfit",
+       "string",
+       "Take profit price"
+      ],
+      [
+       "> stopLoss",
+       "string",
+       "Stop loss price"
+      ],
+      [
+       "> [tpTriggerBy](../enum#triggerby)",
+       "string",
+       "The price type to trigger take profit"
+      ],
+      [
+       "> [slTriggerBy](../enum#triggerby)",
+       "string",
+       "The price type to trigger stop loss"
+      ],
+      [
+       "> triggerDirection",
+       "integer",
+       "Trigger direction. `1`: rise, `2`: fall"
+      ],
+      [
+       "> [triggerBy](../enum#triggerby)",
+       "string",
+       "The price type of trigger price"
+      ],
+      [
+       "> lastPriceOnCreated",
+       "string",
+       "Last price when place the order"
+      ],
+      [
+       "> reduceOnly",
+       "boolean",
+       "Reduce only. `true` means reduce position size"
+      ],
+      [
+       "> closeOnTrigger",
+       "boolean",
+       "Close on trigger. <a href=\"https://www.bybit.com/en/help-center/article/Close-On-Trigger-Order\">What is a close on trigger order?</a>"
+      ],
+      [
+       "> placeType",
+       "string",
+       "Place type, `option` used. `iv`, `price`"
+      ],
+      [
+       "> [smpType](../enum#smptype)",
+       "string",
+       "SMP execution type"
+      ],
+      [
+       "> smpGroup",
+       "integer",
+       "Smp group ID. If the UID has no group, it is `0` by default"
+      ],
+      [
+       "> smpOrderId",
+       "string",
+       "The counterparty's orderID which triggers this SMP execution"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Order created timestamp (ms)"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Order updated timestamp (ms)"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/pre-upgrade/order/history?category=linear&limit=1&orderStatus=Filled HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1682576940304\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"orderId\": \"67836246-460e-4c52-a009-af0c3e1d12bc\",\n                \"orderLinkId\": \"\",\n                \"blockTradeId\": \"\",\n                \"symbol\": \"BTCUSDT\",\n                \"price\": \"27203.40\",\n                \"qty\": \"0.200\",\n                \"side\": \"Sell\",\n                \"isLeverage\": \"\",\n                \"positionIdx\": 0,\n                \"orderStatus\": \"Filled\",\n                \"cancelType\": \"UNKNOWN\",\n                \"rejectReason\": \"EC_NoError\",\n                \"avgPrice\": \"28632.126000\",\n                \"leavesQty\": \"0.000\",\n                \"leavesValue\": \"0\",\n                \"cumExecQty\": \"0.200\",\n                \"cumExecValue\": \"5726.4252\",\n                \"cumExecFee\": \"3.43585512\",\n                \"timeInForce\": \"IOC\",\n                \"orderType\": \"Market\",\n                \"stopOrderType\": \"UNKNOWN\",\n                \"orderIv\": \"\",\n                \"triggerPrice\": \"0.00\",\n                \"takeProfit\": \"0.00\",\n                \"stopLoss\": \"0.00\",\n                \"tpTriggerBy\": \"UNKNOWN\",\n                \"slTriggerBy\": \"UNKNOWN\",\n                \"triggerDirection\": 0,\n                \"triggerBy\": \"UNKNOWN\",\n                \"lastPriceOnCreated\": \"0.00\",\n                \"reduceOnly\": true,\n                \"closeOnTrigger\": true,\n                \"smpType\": \"None\",\n                \"smpGroup\": 0,\n                \"smpOrderId\": \"\",\n                \"createdTime\": \"1682487465732\",\n                \"updatedTime\": \"1682487465735\",\n                \"placeType\": \"\"\n            }\n        ],\n        \"nextPageCursor\": \"page_token%3D69406%26\",\n        \"category\": \"linear\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1682576940540\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* can get all status in 7 days\n* can only get filled orders beyond 7 days\n* USDC Perpeual & Option support the recent 6 months data. Please download older data via GUI"
+    },
+    {
+     "kind": "note",
+     "title": "deprecate plan",
+     "text": "category=spot will be deprecated by the end of Aug, 2026."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "437ac5e0c615f02cc05687a98431678946f9e5625c4795aa96f9ba21e9bfd5ef",
+   "role": "contract"
+  },
+  {
+   "id": "v5.pre-upgrade.settlement",
+   "title": "Get Pre-upgrade USDC Session Settlement",
+   "sidebar_label": "Get Pre-upgrade USDC Session Settlement",
+   "source_file": "docs/v5/pre-upgrade/settlement.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/pre-upgrade/settlement",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/pre-upgrade/asset/settlement-record"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `50`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Used for pagination"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "category",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> side",
+       "string",
+       "`Buy`,`Sell`"
+      ],
+      [
+       "> size",
+       "string",
+       "Position size"
+      ],
+      [
+       "> sessionAvgPrice",
+       "string",
+       "Settlement price"
+      ],
+      [
+       "> markPrice",
+       "string",
+       "Mark price"
+      ],
+      [
+       "> realisedPnl",
+       "string",
+       "Realised PnL"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Created time (ms)"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Cursor. Used for pagination"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/pre-upgrade/asset/settlement-record?category=linear&symbol=ETHPERP&limit=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1686809850982\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"nextPageCursor\": \"25%3A0%2C25%3A0\",\n        \"category\": \"linear\",\n        \"list\": [\n            {\n                \"realisedPnl\": \"45.76\",\n                \"symbol\": \"ETHPERP\",\n                \"side\": \"Sell\",\n                \"markPrice\": \"1668.44\",\n                \"size\": \"-0.5\",\n                \"createdTime\": \"1686787200000\",\n                \"sessionAvgPrice\": \"1668.41\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1686809851749\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* By category=\"option\", you can query USDC Perps settlement data occurred during classic account\n* USDC Perpeual support the recent 6 months data. Please download older data via GUI"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "958c36c83cc07c6a135ed679db0c7a0081445d6dc1ad331ce538770ab02bd91f",
+   "role": "contract"
+  },
+  {
+   "id": "v5.pre-upgrade.transaction-log",
+   "title": "Get Pre-upgrade Transaction Log",
+   "sidebar_label": "Get Pre-upgrade Transaction Log",
+   "source_file": "docs/v5/pre-upgrade/transaction-log.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/pre-upgrade/transaction-log",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/pre-upgrade/account/transaction-log"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `option`"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "BaseCoin, uppercase only. e.g., BTC of BTCPERP"
+      ],
+      [
+       "[type](../enum#type)",
+       "false",
+       "string",
+       "Types of transaction logs"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>startTime and endTime are not passed, return 7 days by default</li><li>Only startTime is passed, return range between startTime and startTime+7 days</li><li>Only endTime is passed, return range between endTime-7 days and endTime</li><li>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `50`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Used for pagination"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> category",
+       "string",
+       "Product type"
+      ],
+      [
+       "> side",
+       "string",
+       "Side. `Buy`,`Sell`,`None`"
+      ],
+      [
+       "> transactionTime",
+       "string",
+       "Transaction timestamp (ms)"
+      ],
+      [
+       "> [type](../enum#type)",
+       "string",
+       "Type"
+      ],
+      [
+       "> qty",
+       "string",
+       "Quantity"
+      ],
+      [
+       "> size",
+       "string",
+       "Size"
+      ],
+      [
+       "> currency",
+       "string",
+       "USDC、USDT、BTC、ETH"
+      ],
+      [
+       "> tradePrice",
+       "string",
+       "Trade price"
+      ],
+      [
+       "> funding",
+       "string",
+       "Funding fee <ul><li>Positive value means receiving funding fee</li><li>Negative value means deducting funding fee</li></ul>"
+      ],
+      [
+       "> fee",
+       "string",
+       "Trading fee <ul><li>Positive fee value means expense</li><li>Negative fee value means rebates</li></ul>"
+      ],
+      [
+       "> cashFlow",
+       "string",
+       "Cash flow"
+      ],
+      [
+       "> change",
+       "string",
+       "Change"
+      ],
+      [
+       "> cashBalance",
+       "string",
+       "Cash balance"
+      ],
+      [
+       "> feeRate",
+       "string",
+       "<ul><li>When type=`TRADE`, then it is trading fee rate</li><li>When type=`SETTLEMENT`, it means funding fee rate. For side=Buy, feeRate=market fee rate; For side=Sell, feeRate= - market fee rate</li></ul>"
+      ],
+      [
+       "> bonusChange",
+       "string",
+       "The change of bonus"
+      ],
+      [
+       "> tradeId",
+       "string",
+       "Trade ID"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> orderLinkId",
+       "string",
+       "User customised order ID"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Cursor. Used for pagination"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/pre-upgrade/account/transaction-log?category=option HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1686808288265\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"nextPageCursor\": \"21%3A0%2C21%3A0\",\n        \"list\": [\n            {\n                \"symbol\": \"ETH-14JUN23-1750-C\",\n                \"side\": \"Buy\",\n                \"funding\": \"\",\n                \"orderLinkId\": \"\",\n                \"orderId\": \"\",\n                \"fee\": \"0\",\n                \"change\": \"0\",\n                \"cashFlow\": \"0\",\n                \"transactionTime\": \"1686729604507\",\n                \"type\": \"DELIVERY\",\n                \"feeRate\": \"0\",\n                \"bonusChange\": \"\",\n                \"size\": \"0\",\n                \"qty\": \"0.5\",\n                \"cashBalance\": \"1001.1438885\",\n                \"currency\": \"USDC\",\n                \"category\": \"option\",\n                \"tradePrice\": \"1740.25036667\",\n                \"tradeId\": \"\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1686809006792\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "USDC Perpeual & Option support the recent 6 months data. Please download older data via GUI"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "e916717e45f096fe1d71d173c18ab2f6a62db076e20f3907822d9b78842c7dcf",
+   "role": "contract"
+  }
+ ]
+}

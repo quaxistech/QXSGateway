@@ -1,0 +1,1968 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/position",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.position.auto-add-margin",
+   "title": "Set Auto Add Margin",
+   "sidebar_label": "Set Auto Add Margin",
+   "source_file": "docs/v5/position/auto-add-margin.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/auto-add-margin",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/position/set-auto-add-margin"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear` (USDT Contract, USDC Contract)"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "autoAddMargin",
+       "**true**",
+       "integer",
+       "Turn on/off. `0`: off. `1`: on"
+      ],
+      [
+       "[positionIdx](../enum#positionidx)",
+       "false",
+       "integer",
+       "Used to identify positions in different position modes. For hedge mode position, this param is **required**<ul><li>`0`: one-way mode</li><li>`1`: hedge-mode Buy side</li><li>`2`: hedge-mode Sell side</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/position/set-auto-add-margin HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN-TYPE: 2\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675255134857\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"category\": \"linear\",\n    \"symbol\": \"BTCUSDT\",\n    \"autoAddmargin\": 1,\n    \"positionIdx\": null\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1675255135069\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "c78e10498c992cfbe5b78f517184f7a3bf839502ee6356bfb3cecfaa60963f6d",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.batch-lvg",
+   "title": "Get Futures Leverage",
+   "sidebar_label": "Get Futures Leverage",
+   "source_file": "docs/v5/position/batch-lvg.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/batch-lvg",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/position/symbol-info"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`(USDT Contract, USDC Contract), `inverse`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> leverage",
+       "string",
+       "Leverage"
+      ],
+      [
+       "> side",
+       "string",
+       "Meaningless field, pls ignore. `Buy`, `Sell`, `\"\"`"
+      ],
+      [
+       "> positionIdx",
+       "integer",
+       "Position mode. `0`: one-way; `1`: two-way Buy; `2`: two-way Sell"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/position/symbol-info?category=linear&symbol=BTCUSDT HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672284128523\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"category\": \"linear\",\n        \"list\": [\n            {\n                \"symbol\": \"MNTUSDT\",\n                \"leverage\": \"10\",\n                \"side\": \"Sell\",\n                \"positionIdx\": 2\n            },\n            {\n                \"symbol\": \"MNTUSDT\",\n                \"leverage\": \"10\",\n                \"side\": \"Sell\",\n                \"positionIdx\": 1\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1781518340920\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "Under Portfolio Margin mode, this endpoint returns an error."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "5a2cd522a2bc532b06396c0c28942604110ed94c83276294dd4efa85dbbb8fa5",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.close-pnl",
+   "title": "Get Closed PnL",
+   "sidebar_label": "Get Closed PnL (2 years)",
+   "source_file": "docs/v5/position/close-pnl.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/close-pnl",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/position/closed-pnl"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`(USDT Contract, USDC Contract), `inverse`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>startTime and endTime are not passed, return 7 days by default</li><li>Only startTime is passed, return range between startTime and startTime+7 days</li><li>Only endTime is passed, return range between endTime-7 days and endTime</li><li>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> side",
+       "string",
+       "`Buy`, `Sell`"
+      ],
+      [
+       "> qty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> orderPrice",
+       "string",
+       "Order price"
+      ],
+      [
+       "> [orderType](../enum#ordertype)",
+       "string",
+       "Order type. `Market`,`Limit`"
+      ],
+      [
+       "> execType",
+       "string",
+       "Exec type<br/>`Trade`, `BustTrade`<br/>`SessionSettlePnL`<br/>`Settle`, `MovePosition`<br/>`ForwardSplitSettle`, `ReverseSplitSettle`"
+      ],
+      [
+       "> closedSize",
+       "string",
+       "Closed size"
+      ],
+      [
+       "> cumEntryValue",
+       "string",
+       "Cumulated Position value"
+      ],
+      [
+       "> avgEntryPrice",
+       "string",
+       "Average entry price"
+      ],
+      [
+       "> cumExitValue",
+       "string",
+       "Cumulated exit position value"
+      ],
+      [
+       "> avgExitPrice",
+       "string",
+       "Average exit price"
+      ],
+      [
+       "> closedPnl",
+       "string",
+       "Closed PnL"
+      ],
+      [
+       "> fillCount",
+       "string",
+       "The number of fills in a single order"
+      ],
+      [
+       "> leverage",
+       "string",
+       "leverage"
+      ],
+      [
+       "> openFee",
+       "string",
+       "Open position trading fee"
+      ],
+      [
+       "> closeFee",
+       "string",
+       "Close position trading fee"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "The created time (ms)"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "The updated time (ms)"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/position/closed-pnl?category=linear&limit=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672284128523\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"nextPageCursor\": \"5a373bfe-188d-4913-9c81-d57ab5be8068%3A1672214887231423699%2C5a373bfe-188d-4913-9c81-d57ab5be8068%3A1672214887231423699\",\n        \"category\": \"linear\",\n        \"list\": [\n            {\n                \"symbol\": \"ETHPERP\",\n                \"orderType\": \"Market\",\n                \"leverage\": \"3\",\n                \"updatedTime\": \"1672214887236\",\n                \"side\": \"Sell\",\n                \"orderId\": \"5a373bfe-188d-4913-9c81-d57ab5be8068\",\n                \"closedPnl\": \"-47.4065323\",\n                \"avgEntryPrice\": \"1194.97516667\",\n                \"qty\": \"3\",\n                \"cumEntryValue\": \"3584.9255\",\n                \"createdTime\": \"1672214887231\",\n                \"orderPrice\": \"1122.95\",\n                \"closedSize\": \"3\",\n                \"avgExitPrice\": \"1180.59833333\",\n                \"execType\": \"Trade\",\n                \"fillCount\": \"4\",\n                \"cumExitValue\": \"3541.795\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672284129153\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "caeb0240c0f43bec7beda8bd14832103ca6fb8b53f05d7ca1e801472107e9079",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.close-position",
+   "title": "Get Closed Options Positions",
+   "sidebar_label": "Get Closed Options Positions (6 months)",
+   "source_file": "docs/v5/position/close-position.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/close-position",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/position/get-closed-positions"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "`option`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "The start timestamp (ms) <ul><li>startTime and endTime are not passed, return 1 days by default</li><li>Only startTime is passed, return range between startTime and startTime+1 days</li><li>Only endTime is passed, return range between endTime-1 days and endTime</li><li>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "The end timestamp (ms)"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `100`]. Default: `50`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "[category](../enum#category)",
+       "string",
+       "Product type"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> side",
+       "string",
+       "`Buy`, `Sell`"
+      ],
+      [
+       "> totalOpenFee",
+       "string",
+       "Total open fee"
+      ],
+      [
+       "> deliveryFee",
+       "string",
+       "Delivery fee"
+      ],
+      [
+       "> totalCloseFee",
+       "string",
+       "Total close fee"
+      ],
+      [
+       "> qty",
+       "string",
+       "Order qty"
+      ],
+      [
+       "> closeTime",
+       "integer",
+       "The closed time (ms)"
+      ],
+      [
+       "> avgExitPrice",
+       "string",
+       "Average exit price"
+      ],
+      [
+       "> deliveryPrice",
+       "string",
+       "Delivery price"
+      ],
+      [
+       "> openTime",
+       "integer",
+       "The opened time (ms)"
+      ],
+      [
+       "> avgEntryPrice",
+       "string",
+       "Average entry price"
+      ],
+      [
+       "> totalPnl",
+       "string",
+       "Total PnL"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/position/get-closed-positions?category=option&limit=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672284128523\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"nextPageCursor\": \"1749726002161%3A0%2C1749715220240%3A1\",\n        \"category\": \"option\",\n        \"list\": [\n            {\n                \"symbol\": \"BTC-12JUN25-104019-C-USDT\",\n                \"side\": \"Sell\",\n                \"totalOpenFee\": \"0.94506647\",\n                \"deliveryFee\": \"0.32184533\",\n                \"totalCloseFee\": \"0.00000000\",\n                \"qty\": \"0.02\",\n                \"closeTime\": 1749726002161,\n                \"avgExitPrice\": \"107281.77405000\",\n                \"deliveryPrice\": \"107281.77405031\",\n                \"openTime\": 1749722990063,\n                \"avgEntryPrice\": \"3371.50000000\",\n                \"totalPnl\": \"0.90760719\"\n            },\n            {\n                \"symbol\": \"BTC-12JUN25-104000-C-USDT\",\n                \"side\": \"Buy\",\n                \"totalOpenFee\": \"0.86379999\",\n                \"deliveryFee\": \"0.32287622\",\n                \"totalCloseFee\": \"0.00000000\",\n                \"qty\": \"0.02\",\n                \"closeTime\": 1749715220240,\n                \"avgExitPrice\": \"107625.40470150\",\n                \"deliveryPrice\": \"107625.40470159\",\n                \"openTime\": 1749710568608,\n                \"avgEntryPrice\": \"3946.50000000\",\n                \"totalPnl\": \"-7.60858218\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1749736532193\n}"
+    }
+   ],
+   "sdk_examples_omitted": 1,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* Only supports users to query closed options positions in the last 6 months.\n* Fee and price are displayed with trailing zeroes up to 8 decimal places."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "89337b80229d0623a5fe8640a05054c0f45acb71438320c4645207d2c2371079",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.confirm-mmr",
+   "title": "Confirm New Risk Limit",
+   "sidebar_label": "Confirm New Risk Limit",
+   "source_file": "docs/v5/position/confirm-mmr.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/confirm-mmr",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/position/confirm-pending-mmr"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/position/confirm-pending-mmr HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1698051123673\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 53\n\n{\n    \"category\": \"linear\",\n    \"symbol\": \"BTCUSDT\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1698051124588\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "df063373a1dbecc3f678298a9dee2be3d1c8c67274b417b9a866e36837cf0d29",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.leverage",
+   "title": "Set Leverage",
+   "sidebar_label": "Set Leverage",
+   "source_file": "docs/v5/position/leverage.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/leverage",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/position/set-leverage"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "buyLeverage",
+       "**true**",
+       "string",
+       "[`1`, max leverage] <ul><li>one-way mode: `buyLeverage` must be the same as `sellLeverage`</li><li>Hedge mode: <br/>isolated margin: `buyLeverage` and `sellLeverage` can be different; <br/>cross margin: `buyLeverage` must be the same as `sellLeverage`</li></ul>"
+      ],
+      [
+       "sellLeverage",
+       "**true**",
+       "string",
+       "[`1`, max leverage]"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/position/set-leverage HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672281605082\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"category\": \"linear\",\n    \"symbol\": \"BTCUSDT\",\n    \"buyLeverage\": \"6\",\n    \"sellLeverage\": \"6\"\n\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1672281607343\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "According to the risk limit, leverage affects the maximum position value that can be opened, \nthat is, the greater the leverage, the smaller the maximum position value that can be opened, \nand vice versa. [Learn more](https://www.bybit.com/en/help-center/article/Risk-Limit-Perpetual-and-FuturesBybit_Perpetual_Contract_mechanism)"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "2f29585a6dd6735bc4ff2d63e9dadff1dd843bc44c824e2f3294e87904e452ae",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.manual-add-margin",
+   "title": "Add Or Reduce Margin",
+   "sidebar_label": "Add Or Reduce Margin",
+   "source_file": "docs/v5/position/manual-add-margin.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/manual-add-margin",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/position/add-margin"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "margin",
+       "**true**",
+       "string",
+       "Add or reduce. To add, then `10`; To reduce, then `-10`. Support up to 4 decimal"
+      ],
+      [
+       "[positionIdx](../enum#positionidx)",
+       "false",
+       "integer",
+       "Used to identify positions in different position modes. For hedge mode position, this param is **required**<ul><li>`0`: one-way mode</li><li>`1`: hedge-mode Buy side</li><li>`2`: hedge-mode Sell side</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "string",
+       "Product type"
+      ],
+      [
+       "symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "[positionIdx](../enum#positionidx)",
+       "integer",
+       "Position idx, used to identify positions in different position modes<ul><li>`0`: One-Way Mode</li><li>`1`: Buy side of both side mode</li><li>`2`: Sell side of both side mode</li></ul>"
+      ],
+      [
+       "riskId",
+       "integer",
+       "Risk limit ID"
+      ],
+      [
+       "riskLimitValue",
+       "string",
+       "Risk limit value"
+      ],
+      [
+       "size",
+       "string",
+       "Position size"
+      ],
+      [
+       "avgPrice",
+       "string",
+       "Average entry price"
+      ],
+      [
+       "liqPrice",
+       "string",
+       "Liquidation price"
+      ],
+      [
+       "bustPrice",
+       "string",
+       "Bankruptcy price"
+      ],
+      [
+       "markPrice",
+       "string",
+       "Last mark price"
+      ],
+      [
+       "positionValue",
+       "string",
+       "Position value"
+      ],
+      [
+       "leverage",
+       "string",
+       "Position leverage"
+      ],
+      [
+       "autoAddMargin",
+       "integer",
+       "Whether to add margin automatically. `0`: false, `1`: true"
+      ],
+      [
+       "[positionStatus](../enum#positionstatus)",
+       "String",
+       "Position status. `Normal`, `Liq`, `Adl`"
+      ],
+      [
+       "positionIM",
+       "string",
+       "Initial margin"
+      ],
+      [
+       "positionMM",
+       "string",
+       "Maintenance margin"
+      ],
+      [
+       "takeProfit",
+       "string",
+       "Take profit price"
+      ],
+      [
+       "stopLoss",
+       "string",
+       "Stop loss price"
+      ],
+      [
+       "trailingStop",
+       "string",
+       "Trailing stop (The distance from market price)"
+      ],
+      [
+       "unrealisedPnl",
+       "string",
+       "Unrealised PnL"
+      ],
+      [
+       "cumRealisedPnl",
+       "string",
+       "Cumulative realised pnl"
+      ],
+      [
+       "createdTime",
+       "string",
+       "Timestamp of the first time a position was created on this symbol (ms)"
+      ],
+      [
+       "updatedTime",
+       "string",
+       "Position updated timestamp (ms)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/position/add-margin HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1684234363665\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 97\n\n{\n    \"category\": \"inverse\",\n    \"symbol\": \"ETHUSD\",\n    \"margin\": \"0.01\",\n    \"positionIdx\": 0\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"category\": \"inverse\",\n        \"symbol\": \"ETHUSD\",\n        \"positionIdx\": 0,\n        \"riskId\": 11,\n        \"riskLimitValue\": \"500\",\n        \"size\": \"200\",\n        \"positionValue\": \"0.11033265\",\n        \"avgPrice\": \"1812.70004844\",\n        \"liqPrice\": \"1550.80\",\n        \"bustPrice\": \"1544.20\",\n        \"markPrice\": \"1812.90\",\n        \"leverage\": \"12\",\n        \"autoAddMargin\": 0,\n        \"positionStatus\": \"Normal\",\n        \"positionIM\": \"0.01926611\",\n        \"positionMM\": \"0\",\n        \"unrealisedPnl\": \"0.00001217\",\n        \"cumRealisedPnl\": \"-0.04618929\",\n        \"stopLoss\": \"0.00\",\n        \"takeProfit\": \"0.00\",\n        \"trailingStop\": \"0.00\",\n        \"createdTime\": \"1672737740039\",\n        \"updatedTime\": \"1684234363788\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1684234363789\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "f76822abbe987a2f5cb2b1fc2ec76255404ab2b6e32b5b7c194eca7b17ac346b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.move-position-history",
+   "title": "Get Move Position History",
+   "sidebar_label": "Get Move Position History",
+   "source_file": "docs/v5/position/move-position-history.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/move-position-history",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/position/move-history"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "false",
+       "string",
+       "Product type `linear`, `inverse`, `spot`, `option`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "startTime",
+       "false",
+       "number",
+       "The order creation start timestamp. The interval is 7 days"
+      ],
+      [
+       "endTime",
+       "false",
+       "number",
+       "The order creation end timestamp. The interval is 7 days"
+      ],
+      [
+       "status",
+       "false",
+       "string",
+       "Order status. `Processing`, `Filled`, `Rejected`"
+      ],
+      [
+       "blockTradeId",
+       "false",
+       "string",
+       "Block trade ID"
+      ],
+      [
+       "limit",
+       "false",
+       "string",
+       "Limit for data size per page. [`1`, `200`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> blockTradeId",
+       "string",
+       "Block trade ID"
+      ],
+      [
+       "> [category](../enum#category)",
+       "string",
+       "Product type. `linear`, `spot`, `option`"
+      ],
+      [
+       "> orderId",
+       "string",
+       "Bybit order ID"
+      ],
+      [
+       "> userId",
+       "integer",
+       "User ID"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> side",
+       "string",
+       "Order side from taker's perspective. `Buy`, `Sell`"
+      ],
+      [
+       "> price",
+       "string",
+       "Order price"
+      ],
+      [
+       "> qty",
+       "string",
+       "Order quantity"
+      ],
+      [
+       "> execFee",
+       "string",
+       "The fee for taker or maker in the base currency paid to the Exchange executing the block trade"
+      ],
+      [
+       "> status",
+       "string",
+       "Block trade status. `Processing`, `Filled`, `Rejected`"
+      ],
+      [
+       "> execId",
+       "string",
+       "The unique trade ID from the exchange"
+      ],
+      [
+       "> reduceOnly",
+       "boolean",
+       "Reduce-only flag"
+      ],
+      [
+       "> resultCode",
+       "integer",
+       "The result code of the order. `0` means success"
+      ],
+      [
+       "> resultMessage",
+       "string",
+       "The error message. `\"\"` when resultCode=0"
+      ],
+      [
+       "> createdAt",
+       "number",
+       "The timestamp (ms) when the order is created"
+      ],
+      [
+       "> updatedAt",
+       "number",
+       "The timestamp (ms) when the order is updated"
+      ],
+      [
+       "> rejectParty",
+       "string",
+       "<ul><li>`\"\"` means the status=`Filled`</li><li>`Taker`, `Maker` when status=`Rejected`</li><li>`bybit` means error is occurred on the Bybit side</li></ul>"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Used to get the next page data"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/position/move-history?limit=1&status=Filled HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1697523024244\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"blockTradeId\": \"1a82e5801af74b67b7ad71ba00a7391a\",\n                \"category\": \"option\",\n                \"orderId\": \"8e09c5b8-f651-4cec-968d-52764cac11ec\",\n                \"userId\": 592324,\n                \"symbol\": \"BTC-14OCT23-27000-C\",\n                \"side\": \"Buy\",\n                \"price\": \"6\",\n                \"qty\": \"0.99\",\n                \"execFee\": \"0\",\n                \"status\": \"Filled\",\n                \"execId\": \"677ad344-6bb4-4ace-baca-128fcffcaca7\",\n                \"resultCode\": 0,\n                \"resultMessage\": \"\",\n                \"createdAt\": 1697186522865,\n                \"updatedAt\": 1697186523289,\n                \"rejectParty\": \"\"\n            }\n        ],\n        \"nextPageCursor\": \"page_token%3D1241742%26\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1697523024386\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "d0067ad2fd3b2feeeee6646497bd5b7de3a71f33aad0916de93f4e668b648982",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.move-position",
+   "title": "Move Position",
+   "sidebar_label": "Move Position",
+   "source_file": "docs/v5/position/move-position.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/move-position",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/position/move-positions"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "fromUid",
+       "**true**",
+       "string",
+       "From UID <ul><li>Must be UTA</li><li>Must be in one-way mode for Futures</li></ul>"
+      ],
+      [
+       "toUid",
+       "**true**",
+       "string",
+       "To UID <ul><li>Must be UTA</li><li>Must be in one-way mode for Futures</li></ul>"
+      ],
+      [
+       "list",
+       "**true**",
+       "array",
+       "Object. Up to 25 legs per request"
+      ],
+      [
+       "> [category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `spot`, `option`,`inverse`"
+      ],
+      [
+       "> symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "> price",
+       "**true**",
+       "string",
+       "Trade price <ul><li>`linear`&`inverse`: the price needs to be between [95% of mark price, 105% of mark price]</li><li>`spot`&`option`: the price needs to follow the price rule from [Instruments Info](../market/instrument)</li></ul>"
+      ],
+      [
+       "> side",
+       "**true**",
+       "string",
+       "Trading side of `fromUid` <ul><li>For example, `fromUid` has a long position, when side=`Sell`, then once executed, the position of `fromUid` will be reduced or open a short position depending on `qty` input</li></ul>"
+      ],
+      [
+       "> qty",
+       "**true**",
+       "string",
+       "Executed qty <ul><li>The value must satisfy the qty rule from [Instruments Info](../market/instrument), in particular, category=`linear` is able to input `maxOrderQty` * 5</li></ul>"
+      ],
+      [
+       "> reduceOnly",
+       "false",
+       "boolean",
+       "<strong>Reduces or closes an existing position without opening a position in the opposite direction.</strong><br /><br /><strong>Usage and requirements:</strong><ol><li>Applies only to <code>fromUid</code> and only to Futures and Options.</li><li>When <code>reduceOnly=true</code>, <code>fromUid</code> must have a non-zero position. For a long position, <code>side</code> must be <code>Sell</code>.</li><li>If <code>qty</code> exceeds the position size, the entire position is closed.</li><li><b>Cancel all active orders</b> for the symbol before initiating the position move with <code>reduceOnly=true</code> in case any executions during position movement in-flight.</li><li>If any leg fails to execute, all other legs also fail.</li></ol>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Result code. `0` means request is successfully accepted"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Result message"
+      ],
+      [
+       "result",
+       "map",
+       "Object"
+      ],
+      [
+       "> blockTradeId",
+       "string",
+       "Block trade ID"
+      ],
+      [
+       "> status",
+       "string",
+       "Status. `Processing`, `Rejected`"
+      ],
+      [
+       "> rejectParty",
+       "string",
+       "<ul><li>`\"\"` means initial validation is passed, please check the order status via [Get Move Position History](move-position-history#)</li><li>`Taker`, `Maker` when status=`Rejected`</li><li>`bybit` means error is occurred on the Bybit side</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/position/move-positions HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1697447928051\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"fromUid\": \"100307601\",\n    \"toUid\": \"592324\",\n    \"list\": [\n        {\n            \"category\": \"spot\",\n            \"symbol\": \"BTCUSDT\",\n            \"price\": \"100\",\n            \"side\": \"Sell\",\n            \"qty\": \"0.01\"\n        }\n    ]\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"blockTradeId\": \"e9bb926c95f54cf1ba3e315a58b8597b\",\n        \"status\": \"Processing\",\n        \"rejectParty\": \"\"\n    }\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "* The endpoint can only be called by master UID api key\n* UIDs must be the same master-sub account relationship\n* The trades generated from move-position endpoint will not be displayed in the Recent Trade (Rest API & Websocket)\n* There is no trading fee\n* `fromUid` and `toUid` both should be Unified trading accounts, and they need to be one-way mode when moving the positions\n* Please note that once executed, you will get execType=`MovePosition` entry from [Get Trade History](../order/execution#), [Get Closed Pnl](close-pnl#), and stream from [Execution](../websocket/private/execution).\n* TradFi perpetual contracts (including forex, stock, and commodities) are supported starting from 2026-08-06"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "16b3365714eeee4d37a94ed68efc1f7bd2bbaf9c0bb0818a694bb2945333ea38",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.position-mode",
+   "title": "Switch Position Mode",
+   "sidebar_label": "Switch Position Mode",
+   "source_file": "docs/v5/position/position-mode.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/position-mode",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/position/switch-mode"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, USDT Contract"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only. Either `symbol` or `coin` is **required**. `symbol` has a higher priority"
+      ],
+      [
+       "coin",
+       "false",
+       "string",
+       "Coin, uppercase only"
+      ],
+      [
+       "mode",
+       "**true**",
+       "integer",
+       "Position mode. `0`: Merged Single. `3`: Both Sides"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [
+    {
+     "header": [
+      "",
+      "System default",
+      "coin",
+      "symbol"
+     ],
+     "rows": [
+      [
+       "Initial setting",
+       "one-way",
+       "never configured",
+       "never configured"
+      ],
+      [
+       "Result",
+       "All USDT perpetual trading pairs are one-way mode"
+      ],
+      [
+       "Change 1",
+       "-",
+       "-",
+       "Set BTCUSDT to hedge-mode"
+      ],
+      [
+       "Result",
+       "BTCUSDT becomes hedge-mode, and all other symbols keep one-way mode"
+      ],
+      [
+       "list new symbol ETHUSDT",
+       "ETHUSDT is one-way mode (inherit default rules)"
+      ],
+      [
+       "Change 2",
+       "-",
+       "Set USDT to hedge-mode",
+       "-"
+      ],
+      [
+       "Result",
+       "All current trading pairs with no positions or orders are hedge-mode, and no adjustments will be made for trading pairs with positions and orders"
+      ],
+      [
+       "list new symbol SOLUSDT",
+       "SOLUSDT is hedge-mode (Inherit coin rule)"
+      ],
+      [
+       "Change 3",
+       "-",
+       "-",
+       "Set ASXUSDT to one-mode"
+      ],
+      [
+       "Take effect result",
+       "AXSUSDT is one-way mode, other trading pairs have no change"
+      ],
+      [
+       "list new symbol BITUSDT",
+       "BITUSDT is hedge-mode (Inherit coin rule)"
+      ]
+     ],
+     "html": true
+    },
+    {
+     "header": [
+      "",
+      "UTA2.0"
+     ],
+     "rows": [
+      [
+       "USDT perpetual",
+       "Support one-way & hedge-mode"
+      ],
+      [
+       "USDT futures",
+       "Support one-way & hedge-mode"
+      ],
+      [
+       "USDC perpetual",
+       "Support one-way & hedge-mode"
+      ],
+      [
+       "Inverse perpetual",
+       "Support one-way & hedge-mode"
+      ],
+      [
+       "Inverse futures",
+       "Support one-way & hedge-mode"
+      ]
+     ],
+     "html": true
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/position/switch-mode HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1675249072041\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\nContent-Length: 87\n\n{\n    \"category\":\"inverse\",\n    \"symbol\":\"BTCUSDH23\",\n    \"coin\": null,\n    \"mode\": 0\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1675249072814\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "* Priority for configuration to take effect: symbol > coin > system default\n* System default: one-way mode\n* If the request is by coin (settleCoin), then all symbols based on this setteCoin that do not have position and open order will be batch switched, and new listed symbol based on this settleCoin will be the same mode you set."
+    }
+   ],
+   "section_headings": [
+    "Example",
+    "The position-switch ability for each contract",
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "127c6da5aebe681930d1d9cf9b231078dba07cbaee4ab7e5f07bddc955d87a38",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.position",
+   "title": "Get Position Info",
+   "sidebar_label": "Get Position Info",
+   "source_file": "docs/v5/position/position.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/position",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/v5/position/list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../v5/enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`, `option`"
+      ],
+      [
+       "symbol",
+       "false",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only<ul><li>If `symbol` passed, it returns data regardless of having position or not.</li><li>If `symbol`=null and `settleCoin` specified, it returns position size greater than zero.</li></ul>"
+      ],
+      [
+       "baseCoin",
+       "false",
+       "string",
+       "Base coin, uppercase only. `option` **only**. Return all option positions if not passed"
+      ],
+      [
+       "settleCoin",
+       "false",
+       "string",
+       "Settle coin<ul><li>`linear`: either `symbol` or `settleCoin` is **required**. `symbol` has a higher priority</li></ul>"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Limit for data size per page. [`1`, `200`]. Default: `20`"
+      ],
+      [
+       "cursor",
+       "false",
+       "string",
+       "Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../v5/enum#category)",
+       "string",
+       "Product type"
+      ],
+      [
+       "nextPageCursor",
+       "string",
+       "Refer to the `cursor` request parameter"
+      ],
+      [
+       "list",
+       "array",
+       "Object"
+      ],
+      [
+       "> [positionIdx](../v5/enum#positionidx)",
+       "integer",
+       "Position idx, used to identify positions in different position modes<ul><li>`0`: One-Way Mode</li><li>`1`: Buy side of both side mode</li><li>`2`: Sell side of both side mode</li> </ul>"
+      ],
+      [
+       "> riskId",
+       "integer",
+       "Risk tier ID<br/>_for portfolio margin mode, this field returns 0, which means risk limit rules are invalid_"
+      ],
+      [
+       "> riskLimitValue",
+       "string",
+       "Risk limit value, become meaningless when auto risk-limit tier is applied<br/>_for portfolio margin mode, this field returns 0, which means risk limit rules are invalid_"
+      ],
+      [
+       "> symbol",
+       "string",
+       "Symbol name"
+      ],
+      [
+       "> side",
+       "string",
+       "Position side. `Buy`: long, `Sell`: short<br/>return an empty string `\"\"` for an empty position"
+      ],
+      [
+       "> size",
+       "string",
+       "Position size, always positive"
+      ],
+      [
+       "> avgPrice",
+       "string",
+       "Average entry price <ul><li>For USDC Perp & Futures, it indicates average entry price, and it will not be changed with 8-hour session settlement</li></ul>"
+      ],
+      [
+       "> positionValue",
+       "string",
+       "Position value"
+      ],
+      [
+       "> autoAddMargin",
+       "integer",
+       "Whether to add margin automatically when using isolated margin mode <ul><li>`0`: false</li><li>`1`: true</li></ul>"
+      ],
+      [
+       "> [positionStatus](../v5/enum#positionstatus)",
+       "String",
+       "Position status. `Normal`, `Liq`, `Adl`"
+      ],
+      [
+       "> leverage",
+       "string",
+       "Position leverage<br/>_for portfolio margin mode, this field returns \"\", which means leverage rules are invalid_"
+      ],
+      [
+       "> breakEvenPrice",
+       "string",
+       "Break even price, Only for `linear`,`inverse`. <li> breakeven_price = (entry_price * qty - realized_pnl) / (qty - abs(qty) * max(taker fee rate, 0.00055))</li>"
+      ],
+      [
+       "> markPrice",
+       "string",
+       "Mark price"
+      ],
+      [
+       "> liqPrice",
+       "string",
+       "Position liquidation price <ul><li>Isolated margin: <br/>it is the real price for isolated and cross positions, and keeps `\"\"` when liqPrice <= minPrice or liqPrice >= maxPrice</li><li>Cross margin:<br/>it is an <b>estimated</b> price for cross positions(because the unified mode controls the risk rate according to the account), and keeps `\"\"` when liqPrice <= minPrice or liqPrice >= maxPrice</li></ul>_this field is empty for Portfolio Margin Mode, and no liquidation price will be provided_"
+      ],
+      [
+       "> positionIM",
+       "string",
+       "Initial margin, the same value as `positionIMByMp`, please note this change [The New Margin Calculation: Adjustments and Implications](https://www.bybit.com/en/help-center/article/Understanding-the-Adjustment-and-Impact-of-the-New-Margin-Calculation)<ul><li>Portfolio margin mode: returns \"\"</li></ul>"
+      ],
+      [
+       "> positionIMByMp",
+       "string",
+       "Initial margin calculated by mark price, the same value as `positionIM`<ul><li>Portfolio margin mode: returns \"\"</li></ul>"
+      ],
+      [
+       "> positionMM",
+       "string",
+       "Maintenance margin, the same value as `positionMMByMp`<ul><li>Portfolio margin mode: returns \"\"</li></ul>"
+      ],
+      [
+       "> positionMMByMp",
+       "string",
+       "Maintenance margin calculated by mark price, the same value as `positionMM`<ul><li>Portfolio margin mode: returns \"\"</li></ul>"
+      ],
+      [
+       "> takeProfit",
+       "string",
+       "Take profit price"
+      ],
+      [
+       "> stopLoss",
+       "string",
+       "Stop loss price"
+      ],
+      [
+       "> trailingStop",
+       "string",
+       "Trailing stop (the distance from market price)"
+      ],
+      [
+       "> sessionAvgPrice",
+       "string",
+       "USDC contract session avg price, it is the same figure as avg entry price shown in the web UI"
+      ],
+      [
+       "> delta",
+       "string",
+       "Delta"
+      ],
+      [
+       "> gamma",
+       "string",
+       "Gamma"
+      ],
+      [
+       "> vega",
+       "string",
+       "Vega"
+      ],
+      [
+       "> theta",
+       "string",
+       "Theta"
+      ],
+      [
+       "> netDeltaRatio",
+       "string",
+       "Net delta ratio. Option delta is excluded from the calculation. Calculation: `coinAccountSize = abs(longSize + shortSize)`, `coinBaseSize = max(longSize, abs(shortSize))`, `netDeltaRatio = coinAccountSize / coinBaseSize`. Returns `\"\"` if delta neutral mode is not enabled. Call [POST /v5/account/set-delta-mode](/v5/account/set-delta-mode) to enable delta neutral mode."
+      ],
+      [
+       "> unrealisedPnl",
+       "string",
+       "Unrealised PnL"
+      ],
+      [
+       "> curRealisedPnl",
+       "string",
+       "The realised PnL for the current holding position"
+      ],
+      [
+       "> cumRealisedPnl",
+       "string",
+       "Cumulative realised pnl <ul><li>Futures & Perps: it is the all time cumulative realised P&L</li><li>Option: always \"\", meaningless</li></ul>"
+      ],
+      [
+       "> [adlRankIndicator](../v5/enum#adlrankindicator)",
+       "integer",
+       "Auto-deleverage rank indicator. <a href=\"https://www.bybit.com/en-US/help-center/s/article/What-is-Auto-Deleveraging-ADL\">What is Auto-Deleveraging?</a>"
+      ],
+      [
+       "> createdTime",
+       "string",
+       "Timestamp of the first time a position was created on this symbol (ms)"
+      ],
+      [
+       "> updatedTime",
+       "string",
+       "Position updated timestamp (ms)"
+      ],
+      [
+       "> openTime",
+       "integer",
+       "Position open timestamp (ms), default: `0`"
+      ],
+      [
+       "> seq",
+       "long",
+       "Cross sequence, used to associate each fill and each position update<ul><li>Different symbols may have the same seq, please use seq + symbol to check unique</li><li>Returns `\"-1\"` if the symbol has never been traded</li><li>Returns the seq updated by the last transaction when there are settings like leverage, risk limit</li></ul>"
+      ],
+      [
+       "> isReduceOnly",
+       "boolean",
+       "Useful when Bybit lower the risk limit <ul><li>`true`: Only allowed to reduce the position. You can consider a series of measures, e.g., lower the risk limit, decrease leverage or reduce the position, add margin, or cancel orders, after these operations, you can call [confirm new risk limit](../v5/position/confirm-mmr#) endpoint to check if your position can be removed the reduceOnly mark</li><li>`false`: There is no restriction, and it means your position is under the risk when the risk limit is systematically adjusted</li><li>Only meaningful for isolated margin & cross margin of USDT Perp, USDC Perp, USDC Futures, Inverse Perp and Inverse Futures, meaningless for others</li></ul>"
+      ],
+      [
+       "> mmrSysUpdatedTime",
+       "string",
+       "Useful when Bybit lower the risk limit <ul><li>When isReduceOnly=`true`: the timestamp (ms) when the MMR will be forcibly adjusted by the system</li>When isReduceOnly=`false`: the timestamp when the MMR had been adjusted by system<ul><li>It returns the timestamp when the system operates, and if you manually operate, there is no timestamp</li><li>Keeps `\"\"` by default, if there was a lower risk limit system adjustment previously, it shows that system operation timestamp</li><li>Only meaningful for isolated margin & cross margin of USDT Perp, USDC Perp, USDC Futures, Inverse Perp and Inverse Futures, meaningless for others</li></ul></ul>"
+      ],
+      [
+       "> leverageSysUpdatedTime",
+       "string",
+       "Useful when Bybit lower the risk limit <ul><li>When isReduceOnly=`true`: the timestamp (ms) when the leverage will be forcibly adjusted by the system</li>When isReduceOnly=`false`: the timestamp when the leverage had been adjusted by system<ul><li>It returns the timestamp when the system operates, and if you manually operate, there is no timestamp</li><li>Keeps `\"\"` by default, if there was a lower risk limit system adjustment previously, it shows that system operation timestamp</li><li>Only meaningful for isolated margin & cross margin of USDT Perp, USDC Perp, USDC Futures, Inverse Perp and Inverse Futures, meaningless for others</li></ul></ul>"
+      ],
+      [
+       "> tpslMode",
+       "string",
+       "**Deprecated**, always \"Full\""
+      ],
+      [
+       "> bustPrice",
+       "string",
+       "**Deprecated**, always `\"\"`"
+      ],
+      [
+       "> positionBalance",
+       "string",
+       "**Deprecated**, can refer to `positionIM` or `positionIMByMp` field"
+      ],
+      [
+       "> tradeMode",
+       "integer",
+       "**Deprecated**, always `0`, check [Get Account Info](/v5/account/account-info) to know the margin mode"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "GET /v5/position/list?category=inverse&symbol=BTCUSD HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672280218882\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"list\": [\n            {\n                \"positionIdx\": 0,\n                \"riskId\": 1,\n                \"riskLimitValue\": \"150\",\n                \"symbol\": \"BTCUSD\",\n                \"side\": \"Sell\",\n                \"size\": \"300\",\n                \"avgPrice\": \"27464.50441675\",\n                \"positionValue\": \"0.01092319\",\n                \"tradeMode\": 0,\n                \"positionStatus\": \"Normal\",\n                \"autoAddMargin\": 1,\n                \"adlRankIndicator\": 2,\n                \"leverage\": \"10\",\n                \"breakEvenPrice\":\"93556.73034991\",\n                \"positionBalance\": \"0.00139186\",\n                \"markPrice\": \"28224.50\",\n                \"liqPrice\": \"\",\n                \"bustPrice\": \"999999.00\",\n                \"positionMM\": \"0.0000015\",\n                \"positionMMByMp\": \"0.0000015\",\n                \"positionIM\": \"0.00010923\",\n                \"positionIMByMp\": \"0.00010923\",\n                \"tpslMode\": \"Full\",\n                \"takeProfit\": \"0.00\",\n                \"stopLoss\": \"0.00\",\n                \"trailingStop\": \"0.00\",\n                \"unrealisedPnl\": \"-0.00029413\",\n                \"curRealisedPnl\": \"0.00013123\",\n                \"cumRealisedPnl\": \"-0.00096902\",\n                \"seq\": 5723621632,\n                \"isReduceOnly\": false,\n                \"mmrSysUpdateTime\": \"\",\n                \"leverageSysUpdatedTime\": \"\",\n                \"sessionAvgPrice\": \"\",\n                \"createdTime\": \"1676538056258\",\n                \"updatedTime\": \"1697673600012\"\n            }\n        ],\n        \"nextPageCursor\": \"\",\n        \"category\": \"inverse\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1697684980172\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "",
+     "text": "**category=\"inverse\"**\n1. You can query all open positions with `/v5/position/list?category=inverse`;\n2. Cannot query multiple symbols in one request\n3. During periods of extreme market volatility, this interface may experience increased latency or temporary delays in data delivery"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a799aadae003f8f6c449ca73c9f3e7482d8524f7d8a0364fb5f654cb2332703b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.position.trading-stop",
+   "title": "Set Trading Stop",
+   "sidebar_label": "Set Trading Stop",
+   "source_file": "docs/v5/position/trading-stop.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/position/trading-stop",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/position/trading-stop"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[category](../enum#category)",
+       "**true**",
+       "string",
+       "Product type `linear`, `inverse`, `option`"
+      ],
+      [
+       "symbol",
+       "**true**",
+       "string",
+       "Symbol name, like `BTCUSDT`, uppercase only"
+      ],
+      [
+       "tpslMode",
+       "**true**",
+       "string",
+       "TP/SL mode<ul><li>`Full`: entire position TP/SL, option supports \"tpslMode\"=`Full` only</li><li>`Partial`: partial position TP/SL</li></ul>"
+      ],
+      [
+       "[positionIdx](../enum#positionidx)",
+       "true",
+       "integer",
+       "Used to identify positions in different position modes. <ul><li>`0`: one-way mode</li><li>`1`: hedge-mode Buy side</li><li>`2`: hedge-mode Sell side</li> </ul>"
+      ],
+      [
+       "takeProfit",
+       "false",
+       "string",
+       "Cannot be less than 0, 0 means cancel TP"
+      ],
+      [
+       "stopLoss",
+       "false",
+       "string",
+       "Cannot be less than 0, 0 means cancel SL"
+      ],
+      [
+       "trailingStop",
+       "false",
+       "string",
+       "Trailing stop by price distance. Cannot be less than 0, 0 means cancel TS"
+      ],
+      [
+       "[tpTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "Take profit trigger price type"
+      ],
+      [
+       "[slTriggerBy](../enum#triggerby)",
+       "false",
+       "string",
+       "Stop loss trigger price type"
+      ],
+      [
+       "activePrice",
+       "false",
+       "string",
+       "Trailing stop trigger price. Trailing stop will be triggered when this price is reached **only**"
+      ],
+      [
+       "tpSize",
+       "false",
+       "string",
+       "Take profit size<br/>valid for TP/SL partial mode, note: the value of tpSize and slSize must equal"
+      ],
+      [
+       "slSize",
+       "false",
+       "string",
+       "Stop loss size<br/>valid for TP/SL partial mode, note: the value of tpSize and slSize must equal"
+      ],
+      [
+       "tpLimitPrice",
+       "false",
+       "string",
+       "The limit order price when take profit price is triggered. Only works when tpslMode=Partial and tpOrderType=Limit"
+      ],
+      [
+       "slLimitPrice",
+       "false",
+       "string",
+       "The limit order price when stop loss price is triggered. Only works when tpslMode=Partial and slOrderType=Limit"
+      ],
+      [
+       "tpOrderType",
+       "false",
+       "string",
+       "The order type when take profit is triggered. `Market`(default), `Limit`<br/>For tpslMode=Full, it only supports tpOrderType=\"Market\""
+      ],
+      [
+       "slOrderType",
+       "false",
+       "string",
+       "The order type when stop loss is triggered. `Market`(default), `Limit`<br/>For tpslMode=Full, it only supports slOrderType=\"Market\""
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/position/trading-stop HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672283124270\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"category\":\"linear\",\n    \"symbol\": \"XRPUSDT\",\n    \"takeProfit\": \"0.6\",\n    \"stopLoss\": \"0.2\",\n    \"tpTriggerBy\": \"MarkPrice\",\n    \"slTriggerBy\": \"IndexPrice\",\n    \"tpslMode\": \"Partial\",\n    \"tpOrderType\": \"Limit\",\n    \"slOrderType\": \"Limit\",\n    \"tpSize\": \"50\",\n    \"slSize\": \"50\",\n    \"tpLimitPrice\": \"0.57\",\n    \"slLimitPrice\": \"0.21\",\n    \"positionIdx\": 0\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {},\n    \"retExtInfo\": {},\n    \"time\": 1672283125359\n}"
+    }
+   ],
+   "sdk_examples_omitted": 3,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "Passing these parameters will create conditional orders by the system internally. The system will cancel these orders if the position is closed, and adjust the qty according to the size of the open position."
+    },
+    {
+     "kind": "info",
+     "title": "",
+     "text": "New version of TP/SL function supports both holding entire position TP/SL orders and holding partial position TP/SL orders.\n* Full position TP/SL orders: This API can be used to modify the parameters of existing TP/SL orders.\n* Partial position TP/SL orders: This API can only add partial position TP/SL orders."
+    },
+    {
+     "kind": "note",
+     "title": "",
+     "text": "Under the new version of TP/SL function, when calling this API to perform one-sided take profit or stop loss modification\non existing TP/SL orders on the holding position, it will cause the paired tp/sl orders to lose binding relationship.\nThis means that when calling the cancel API through the tp/sl order ID, it will only cancel the corresponding one-sided\ntake profit or stop loss order ID."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "e89089de6a2dd030fc215bd8d71f7430bffa2bbbc02432c25e1f2c7930740e5c",
+   "role": "contract"
+  }
+ ]
+}

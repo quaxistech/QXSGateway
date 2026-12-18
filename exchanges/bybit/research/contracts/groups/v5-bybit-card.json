@@ -1,0 +1,1616 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/bybit-card",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.bybit-card.asset-records",
+   "title": "Query Asset Records",
+   "sidebar_label": "Query Asset Records",
+   "source_file": "docs/v5/bybit-card/asset-records.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/bybit-card/asset-records",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/card/transaction/query-asset-records"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "statusCode",
+       "false",
+       "string",
+       "Transaction status code. `0`: Pending, `1`: Cleared, `2`: Declined"
+      ],
+      [
+       "limit",
+       "false",
+       "integer",
+       "Number of items per page. Default: `100`. Range: [`1`, `500`]"
+      ],
+      [
+       "page",
+       "false",
+       "integer",
+       "Page number. Default: `1`. Min: `1`"
+      ],
+      [
+       "pan4",
+       "false",
+       "string",
+       "Last 2/4 digits of card number, used to filter transactions of a specific card"
+      ],
+      [
+       "createBeginTime",
+       "false",
+       "integer",
+       "Start time of transaction (Unix ms timestamp)"
+      ],
+      [
+       "createEndTime",
+       "false",
+       "integer",
+       "End time of transaction (Unix ms timestamp)"
+      ],
+      [
+       "merchName",
+       "false",
+       "string",
+       "Merchant name. Supports fuzzy search"
+      ],
+      [
+       "type",
+       "false",
+       "string",
+       "Query type.<br/>`SIDE_QUERY_AUTH`: Authorization<br/>`SIDE_QUERY_FINANCIAL`: Clearing. Requires `txnId` and `orderNo`.<br/>`SIDE_QUERY_REFUND`: Refund. Requires `txnId` and `orderNo`.<br/>The following query types are available to all users:<br/>`SIDE_QUERY_AUTH_ALL`: All authorization transactions<br/>`SIDE_QUERY_AUTH_REVERSAL`: Authorization reversals<br/>`SIDE_QUERY_FINANCIAL_ALL`: All clearing transactions<br/>`SIDE_QUERY_FINANCIAL_REFUND`: Clearing refunds"
+      ],
+      [
+       "txnId",
+       "false",
+       "string",
+       "Transaction ID. Exact match"
+      ],
+      [
+       "cardToken",
+       "false",
+       "string",
+       "Card token, used to identify a specific card"
+      ],
+      [
+       "orderNo",
+       "false",
+       "string",
+       "Order number. Exact match"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Business return code. `0`: success; non-zero: failure"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Return message"
+      ],
+      [
+       "result",
+       "object",
+       ""
+      ],
+      [
+       "> pageSize",
+       "integer",
+       "Number of items per page"
+      ],
+      [
+       "> pageNo",
+       "integer",
+       "Current page number"
+      ],
+      [
+       "> totalCount",
+       "integer",
+       "Total number of records"
+      ],
+      [
+       "> data",
+       "array",
+       "Transaction record list"
+      ],
+      [
+       ">> pan4",
+       "string",
+       "Last 4 digits of card number"
+      ],
+      [
+       ">> pan6",
+       "string",
+       "First 6 digits of card number (BIN)"
+      ],
+      [
+       ">> tradeStatus",
+       "string",
+       "Trade status. `0`: In_Progress, `1`: Completed, `2`: Declined, `3`: Reversal"
+      ],
+      [
+       ">> side",
+       "string",
+       "Transaction type. `1`: Authorization, `2`: Authorization Reversal, `3`: Transaction, `4`: Refund (unDeduct), `5`: Refund, `6`: Chargeback, `7`: Transaction (Direct), `8`: Refund Reversal, `9`: Chargeback Reversal, `10`: Refund Request, `11`: Refund Reversal Request, `12`: Chargeback Fee, `13`: ATM Withdrawal"
+      ],
+      [
+       ">> basicAmount",
+       "string",
+       "Total amount"
+      ],
+      [
+       ">> basicCurrency",
+       "string",
+       "Total amount currency code"
+      ],
+      [
+       ">> transactionAmount",
+       "string",
+       "Amount before tax"
+      ],
+      [
+       ">> transactionCurrency",
+       "string",
+       "Amount before tax currency code"
+      ],
+      [
+       ">> txnCreate",
+       "integer",
+       "Transaction creation time (Unix ms timestamp)"
+      ],
+      [
+       ">> merchCountry",
+       "string",
+       "Merchant country"
+      ],
+      [
+       ">> merchCity",
+       "string",
+       "Merchant city"
+      ],
+      [
+       ">> merchName",
+       "string",
+       "Merchant name"
+      ],
+      [
+       ">> txnId",
+       "string",
+       "Transaction ID"
+      ],
+      [
+       ">> declinedReason",
+       "string",
+       "Declined reason. Only populated when transaction is declined"
+      ],
+      [
+       ">> totalFees",
+       "string",
+       "Total fees"
+      ],
+      [
+       ">> uid",
+       "integer",
+       "User ID"
+      ],
+      [
+       ">> transactionCurrencyAmount",
+       "string",
+       "Fiat transaction amount"
+      ],
+      [
+       ">> fxPad",
+       "string",
+       "Fee"
+      ],
+      [
+       ">> interchangeFee",
+       "string",
+       "Interchange fee (non-cumulative, unrelated to users, card network related)"
+      ],
+      [
+       ">> billAmount",
+       "string",
+       "Bill amount"
+      ],
+      [
+       ">> paidAmount",
+       "string",
+       "Transaction currency amount"
+      ],
+      [
+       ">> paidCurrency",
+       "string",
+       "Paid currency code"
+      ],
+      [
+       ">> bonusAmount",
+       "string",
+       "Trial bonus"
+      ],
+      [
+       ">> foreignTransactionFee",
+       "string",
+       "Foreign transaction fee"
+      ],
+      [
+       ">> totalTax",
+       "string",
+       "Total tax"
+      ],
+      [
+       ">> paidFiat",
+       "string",
+       "Fiat paid amount"
+      ],
+      [
+       ">> withdrawalFee",
+       "string",
+       "Withdrawal fee"
+      ],
+      [
+       ">> status",
+       "string",
+       "Transaction status. `-1`: Init, `0`: Pending, `1`: Success, `2`: Fail"
+      ],
+      [
+       ">> orderNo",
+       "string",
+       "Order number"
+      ],
+      [
+       ">> mccCode",
+       "string",
+       "Merchant Category Code (MCC)"
+      ],
+      [
+       ">> merchCategoryDesc",
+       "string",
+       "Merchant category description"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/card/transaction/query-asset-records?limit=10&page=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211918471\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"pageSize\": 100,\n        \"pageNo\": 1,\n        \"totalCount\": 2,\n        \"data\": [\n            {\n                \"pan4\": \"1234\",\n                \"pan6\": \"456789\",\n                \"tradeStatus\": \"1\",\n                \"side\": \"3\",\n                \"basicAmount\": \"101.50\",\n                \"basicCurrency\": \"USD\",\n                \"transactionAmount\": \"100.00\",\n                \"transactionCurrency\": \"USD\",\n                \"txnCreate\": 1672211918471,\n                \"merchCountry\": \"US\",\n                \"merchCity\": \"New York\",\n                \"merchName\": \"Amazon\",\n                \"txnId\": \"TXN20230101001\",\n                \"declinedReason\": \"\",\n                \"totalFees\": \"1.50\",\n                \"uid\": 100001,\n                \"transactionCurrencyAmount\": \"100.00\",\n                \"fxPad\": \"\",\n                \"interchangeFee\": \"0.50\",\n                \"billAmount\": \"101.50\",\n                \"paidAmount\": \"101.50\",\n                \"paidCurrency\": \"USDT\",\n                \"bonusAmount\": \"0\",\n                \"foreignTransactionFee\": \"0\",\n                \"totalTax\": \"1.50\",\n                \"paidFiat\": \"0\",\n                \"withdrawalFee\": \"0\",\n                \"status\": \"1\",\n                \"orderNo\": \"ORD20230101001\",\n                \"mccCode\": \"5411\",\n                \"merchCategoryDesc\": \"Grocery Stores\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "`type` is required when neither `txnId` nor `orderNo` is provided. This restriction does not apply when either `txnId` or `orderNo` is present."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "1fda2b814872f5561f1dae791cec5a65c26d3e41bc9d8b9a33bc7dfe4202fcd7",
+   "role": "contract"
+  },
+  {
+   "id": "v5.bybit-card.card-limit",
+   "title": "Query Card Limits",
+   "sidebar_label": "Query Card Limits",
+   "source_file": "docs/v5/bybit-card/card-limit.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-limit",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/card/limit/get"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "cardId",
+       "true",
+       "string",
+       "Card ID belonging to the authenticated user. Cannot be missing, `null`, empty, or whitespace-only"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Business return code. `0`: success; non-zero: failure"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Return message"
+      ],
+      [
+       "result",
+       "object",
+       "Query result. `null` on failure"
+      ],
+      [
+       "> limitItems",
+       "array",
+       "Limit item list. The number of items depends on the product and available limit data"
+      ],
+      [
+       ">> baseFiat",
+       "string",
+       "Base fiat currency code for all amounts in this item. Can be `null`"
+      ],
+      [
+       ">> itemType",
+       "string",
+       "Limit type. `SPENDING`: Spending, `ATM_WITHDRAW`: ATM withdrawal. Other types are returned as their original strings, including `\"3\"`: Total cash, `\"4\"`: Cash-like spending other than ordinary payments, `\"5\"`: QR Pay. Can be `null`"
+      ],
+      [
+       ">> singleAllowed",
+       "number",
+       "System limit per transaction. Can be `null`"
+      ],
+      [
+       ">> singleCustomLimit",
+       "number",
+       "User-configured limit per transaction. Can be `null`"
+      ],
+      [
+       ">> dailyUsed",
+       "number",
+       "Accumulated usage for the current day. Can be `null`"
+      ],
+      [
+       ">> dailyAllowed",
+       "number",
+       "System daily limit. Can be `null`"
+      ],
+      [
+       ">> dailyCustomLimit",
+       "number",
+       "User-configured daily limit. Can be `null`"
+      ],
+      [
+       ">> monthlyUsed",
+       "number",
+       "Accumulated usage for the current month. Can be `null`"
+      ],
+      [
+       ">> monthlyAllowed",
+       "number",
+       "System monthly limit. Can be `null`"
+      ],
+      [
+       ">> monthlyCustomLimit",
+       "number",
+       "User-configured monthly limit. Can be `null`"
+      ],
+      [
+       ">> yearlyUsed",
+       "number",
+       "Accumulated usage for the current year. Can be `null`"
+      ],
+      [
+       ">> yearlyAllowed",
+       "number",
+       "System yearly limit. Can be `null`"
+      ],
+      [
+       ">> lifeTimeUsed",
+       "number",
+       "Accumulated lifetime usage. Can be `null`"
+      ],
+      [
+       ">> lifeTimeAllowed",
+       "number",
+       "System lifetime limit. Can be `null`"
+      ],
+      [
+       "retExtInfo",
+       "object",
+       "Extended information. Defaults to `{}`"
+      ],
+      [
+       "time",
+       "integer",
+       "Response time (Unix ms timestamp)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "retCode",
+      "retMsg",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "913110400",
+       "CARD NOT EXISTS",
+       "Card does not exist or does not belong to the authenticated user"
+      ],
+      [
+       "913110000",
+       "cardId cannot be blank",
+       "`cardId` is missing, `null`, empty, or whitespace-only"
+      ],
+      [
+       "913100000",
+       "SYSTEM ERROR",
+       "Request binding failure or system error"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/card/limit/get HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211918471\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"cardId\": \"180585395564494848\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"limitItems\": [\n            {\n                \"baseFiat\": \"USD\",\n                \"itemType\": \"SPENDING\",\n                \"singleAllowed\": 2500,\n                \"singleCustomLimit\": null,\n                \"dailyUsed\": 1000,\n                \"dailyAllowed\": 5000,\n                \"dailyCustomLimit\": null,\n                \"monthlyUsed\": 5000,\n                \"monthlyAllowed\": 50000,\n                \"monthlyCustomLimit\": null,\n                \"yearlyUsed\": null,\n                \"yearlyAllowed\": null,\n                \"lifeTimeUsed\": null,\n                \"lifeTimeAllowed\": null\n            },\n            {\n                \"baseFiat\": \"USD\",\n                \"itemType\": \"ATM_WITHDRAW\",\n                \"singleAllowed\": 500,\n                \"singleCustomLimit\": null,\n                \"dailyUsed\": 200,\n                \"dailyAllowed\": 1000,\n                \"dailyCustomLimit\": null,\n                \"monthlyUsed\": 1000,\n                \"monthlyAllowed\": 10000,\n                \"monthlyCustomLimit\": null,\n                \"yearlyUsed\": null,\n                \"yearlyAllowed\": null,\n                \"lifeTimeUsed\": null,\n                \"lifeTimeAllowed\": null\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "Only limits for cards belonging to the authenticated user can be queried\n\nAll amounts are JSON numbers in the currency specified by `baseFiat`. Values that are not provided can be `null`."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Error Codes",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "de614e51ebabce85aaa30d1b59372625c55fbf18c44be6278ae50a89b1bf7fb5",
+   "role": "contract"
+  },
+  {
+   "id": "v5.bybit-card.card-list",
+   "title": "Query Card List",
+   "sidebar_label": "Query Card List",
+   "source_file": "docs/v5/bybit-card/card-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/bybit-card/card-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/card/list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "includeFinalCards",
+       "false",
+       "boolean",
+       "Whether to include cancelled and invalid cards. `true`: include final cards. Omitted, `false`, or `null`: use the default filtering"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Business return code. `0`: success; non-zero: failure"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Return message"
+      ],
+      [
+       "result",
+       "object",
+       "Query result. `null` on failure"
+      ],
+      [
+       "> pageNo",
+       "integer",
+       "Current page number. Fixed at `1`"
+      ],
+      [
+       "> pageSize",
+       "integer",
+       "Number of cards returned"
+      ],
+      [
+       "> totalPage",
+       "integer",
+       "Total number of pages. Fixed at `1`"
+      ],
+      [
+       "> totalCount",
+       "integer",
+       "Total number of matching cards"
+      ],
+      [
+       "> data",
+       "array",
+       "Card list. Empty array when no cards match"
+      ],
+      [
+       ">> cardId",
+       "string",
+       "Card ID"
+      ],
+      [
+       ">> cardProductCode",
+       "integer",
+       "Card product code. Identifies the product together with `productId`"
+      ],
+      [
+       ">> productId",
+       "integer",
+       "Card product ID"
+      ],
+      [
+       ">> cardHolderName",
+       "string",
+       "Cardholder name printed on the card"
+      ],
+      [
+       ">> cardType",
+       "integer",
+       "Card type. `1`: Virtual card, `2`: Physical card"
+      ],
+      [
+       ">> maskedCardNumber",
+       "string",
+       "Masked card number"
+      ],
+      [
+       ">> pan6",
+       "string",
+       "Card number prefix, usually the first 6 digits"
+      ],
+      [
+       ">> pan4",
+       "string",
+       "Card number suffix, usually the last 4 digits"
+      ],
+      [
+       ">> cardExpireDate",
+       "string",
+       "Card expiry date, in `MM/yy` format"
+      ],
+      [
+       ">> cardCurrency",
+       "string",
+       "Card currency code"
+      ],
+      [
+       ">> status",
+       "integer",
+       "Card status. `0`: Undefined, `1`: Inactive, `2`: Active, `3`: Frozen, `4`: Banned, `5`: Cancelled, `6`: Invalid, `7`: Created"
+      ],
+      [
+       ">> subStatus",
+       "integer",
+       "Card sub-status code. Examples: `200`: Active, `300`: Regular freeze, `501`: Cancelled by user, `601`: Expired"
+      ],
+      [
+       ">> countryAlpha3",
+       "string",
+       "Country Alpha-3 code, e.g. `AUS`"
+      ],
+      [
+       ">> cardActivateTime",
+       "integer",
+       "Card activation time (Unix ms timestamp)"
+      ],
+      [
+       ">> createTime",
+       "integer",
+       "Card creation time (Unix ms timestamp)"
+      ],
+      [
+       ">> allowOnlineTransaction",
+       "boolean",
+       "Whether online transactions are allowed"
+      ],
+      [
+       ">> allowAtmWithdrawal",
+       "boolean",
+       "Whether ATM withdrawals are allowed"
+      ],
+      [
+       ">> supportedCurrencyList",
+       "array",
+       "List of supported currency codes. Entries can be `null`"
+      ],
+      [
+       ">> shippingInfo",
+       "object",
+       "Physical card shipping information. `null` for virtual cards"
+      ],
+      [
+       ">>> delvProvider",
+       "string",
+       "Delivery provider"
+      ],
+      [
+       ">>> trackingNo",
+       "string",
+       "Tracking number"
+      ],
+      [
+       ">>> shipmentTime",
+       "integer",
+       "Shipment time (Unix ms timestamp)"
+      ],
+      [
+       ">>> shippingStatus",
+       "string",
+       "Shipping status"
+      ],
+      [
+       ">>> shippingStatusDetail",
+       "string",
+       "Detailed shipping status"
+      ],
+      [
+       ">>> trackingUrl",
+       "string",
+       "Tracking URL"
+      ],
+      [
+       ">>> allowToChangeAddress",
+       "boolean",
+       "Whether the shipping address can be changed"
+      ],
+      [
+       ">>> deliverReminderCode",
+       "string",
+       "Delivery reminder code"
+      ],
+      [
+       ">> isGooglePayAvailable",
+       "boolean",
+       "Whether the product supports Google Pay. `false` when the configuration is missing"
+      ],
+      [
+       ">> isApplePayAvailable",
+       "boolean",
+       "Whether the product supports Apple Pay. `false` when the configuration is missing"
+      ],
+      [
+       "retExtInfo",
+       "object",
+       "Extended information. Defaults to `{}`"
+      ],
+      [
+       "time",
+       "integer",
+       "Response time (Unix ms timestamp)"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "retCode",
+      "retMsg",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "913100000",
+       "SYSTEM ERROR",
+       "Request binding failure or system error"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/card/list HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211918471\nX-BAPI-RECV-WINDOW: 5000\nContent-Type: application/json\n\n{\n    \"includeFinalCards\": true\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"pageNo\": 1,\n        \"pageSize\": 1,\n        \"totalPage\": 1,\n        \"totalCount\": 1,\n        \"data\": [\n            {\n                \"cardId\": \"180585395564494848\",\n                \"cardProductCode\": 1,\n                \"productId\": 4,\n                \"cardHolderName\": \"TEST HOLDER\",\n                \"cardType\": 1,\n                \"maskedCardNumber\": \"539900******5497\",\n                \"pan6\": \"539900\",\n                \"pan4\": \"5497\",\n                \"cardExpireDate\": \"12/29\",\n                \"cardCurrency\": \"USD\",\n                \"status\": 2,\n                \"subStatus\": 200,\n                \"countryAlpha3\": \"AUS\",\n                \"cardActivateTime\": 1672211918471,\n                \"createTime\": 1672211918471,\n                \"allowOnlineTransaction\": true,\n                \"allowAtmWithdrawal\": true,\n                \"supportedCurrencyList\": [\"USD\"],\n                \"shippingInfo\": null,\n                \"isGooglePayAvailable\": false,\n                \"isApplePayAvailable\": false\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "tip",
+     "title": "",
+     "text": "Only cards belonging to the authenticated user are returned.\n\nThe request body can be omitted or set to `{}`. Pagination parameters are not accepted."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Error Codes",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "07dacd5cad56113ace5165a549ff0e64044c731b3ae14f4c81a55bb14bf3e693",
+   "role": "contract"
+  },
+  {
+   "id": "v5.bybit-card.point.balance",
+   "title": "Query Point Balance",
+   "sidebar_label": "Query Point Balance",
+   "source_file": "docs/v5/bybit-card/point/balance.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/bybit-card/point/balance",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/card/reward/points/balance"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Business return code. `0`: success; non-zero: failure"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Return message"
+      ],
+      [
+       "result",
+       "object",
+       ""
+      ],
+      [
+       "> accountId",
+       "string",
+       "Account ID"
+      ],
+      [
+       "> availablePoint",
+       "string",
+       "Available points"
+      ],
+      [
+       "> pendingPoint",
+       "string",
+       "Pending (frozen) points"
+      ],
+      [
+       "> status",
+       "string",
+       "Account status"
+      ],
+      [
+       "> updateTime",
+       "string",
+       "Last update time (Unix ms timestamp)"
+      ],
+      [
+       "> settlementPeriod",
+       "integer",
+       "Settlement period"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/card/reward/points/balance HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211918471\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"accountId\": \"100001\",\n        \"availablePoint\": 5000,\n        \"pendingPoint\": 200,\n        \"status\": \"active\",\n        \"updateTime\": 1672211918471,\n        \"settlementPeriod\": 30\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "a130a9e5bdfc209247dc7de7ee4327065e82bdefc60b59feccbdd5edf14fd8eb",
+   "role": "contract"
+  },
+  {
+   "id": "v5.bybit-card.point.cashback-detail",
+   "title": "Query Cashback Detail",
+   "sidebar_label": "Query Cashback Detail",
+   "source_file": "docs/v5/bybit-card/point/cashback-detail.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/bybit-card/point/cashback-detail",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/card/reward/point/cashback/detail"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "bizTxnId",
+       "**true**",
+       "string",
+       "Order ID"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Business return code. `0`: success; non-zero: failure"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Return message"
+      ],
+      [
+       "result",
+       "object",
+       ""
+      ],
+      [
+       "> points",
+       "string",
+       "Point amount"
+      ],
+      [
+       "> amt",
+       "string",
+       "Cashback amount"
+      ],
+      [
+       "> ccy",
+       "string",
+       "Currency"
+      ],
+      [
+       "> ccyType",
+       "string",
+       "Currency type. `FIAT`: fiat currency, `CRYPTO`: crypto currency"
+      ],
+      [
+       "> createTime",
+       "string",
+       "Creation time"
+      ],
+      [
+       "> bizTxnId",
+       "string",
+       "Order ID"
+      ],
+      [
+       "> sourceId",
+       "integer",
+       "Coupon/voucher ID"
+      ],
+      [
+       "> sourceCode",
+       "string",
+       "External order ID"
+      ],
+      [
+       "> orderStatus",
+       "integer",
+       "Order status"
+      ],
+      [
+       "> orderSubStatus",
+       "integer",
+       "Order sub-status"
+      ],
+      [
+       "> orderShowStatus",
+       "string",
+       "Display status. `NO_PAY`: Unpaid, `ORDER_PENDING_SHOW`: Pending, `ORDER_SUCCESS`: Success, `ORDER_FAIL`: Failed"
+      ],
+      [
+       "> failedBizCode",
+       "string",
+       "Failure reason code"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/card/reward/point/cashback/detail?bizTxnId=TXN20230101001 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211918471\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"points\": \"500\",\n        \"amt\": \"1.00\",\n        \"ccy\": \"USDT\",\n        \"ccyType\": \"CRYPTO\",\n        \"createTime\": \"2023-01-01 12:00:00\",\n        \"bizTxnId\": \"TXN20230101001\",\n        \"sourceId\": 12345,\n        \"sourceCode\": \"ORD20230101001\",\n        \"orderStatus\": 1,\n        \"orderSubStatus\": 0,\n        \"orderShowStatus\": \"ORDER_SUCCESS\",\n        \"failedBizCode\": \"\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "922f6bdb0b30b074d83b5170d79509b5422021b7e0d613870467b376ecca66a2",
+   "role": "contract"
+  },
+  {
+   "id": "v5.bybit-card.point.item-list",
+   "title": "Query Mall Item List",
+   "sidebar_label": "Query Mall Item List",
+   "source_file": "docs/v5/bybit-card/point/item-list.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/bybit-card/point/item-list",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/card/reward/mall/item/list"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "pageNo",
+       "false",
+       "integer",
+       "Page number. Default: `1`. Min: `1`"
+      ],
+      [
+       "pageSize",
+       "false",
+       "integer",
+       "Number of items per page. Default: `10`. Min: `1`"
+      ],
+      [
+       "itemType",
+       "false",
+       "integer",
+       "Item type. `1`: Virtual item, `2`: Physical item"
+      ],
+      [
+       "itemBizType",
+       "false",
+       "integer",
+       "Item sub-type. `1`: POINTS, `2`: CURRENCY"
+      ],
+      [
+       "orderBy",
+       "false",
+       "integer",
+       "Sort type. `1`: Priority, `2`: Listing time, `3`: Price"
+      ],
+      [
+       "asc",
+       "false",
+       "boolean",
+       "Whether to sort in ascending order"
+      ],
+      [
+       "source",
+       "false",
+       "integer",
+       "Query source. `0`: Default, `1`: VIP item list"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Business return code. `0`: success; non-zero: failure"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Return message"
+      ],
+      [
+       "result",
+       "object",
+       ""
+      ],
+      [
+       "> pageNo",
+       "integer",
+       "Current page number"
+      ],
+      [
+       "> pageSize",
+       "integer",
+       "Number of items per page"
+      ],
+      [
+       "> totalCount",
+       "integer",
+       "Total number of records"
+      ],
+      [
+       "> data",
+       "array",
+       "Item list"
+      ],
+      [
+       ">> itemId",
+       "string",
+       "Item ID"
+      ],
+      [
+       ">> itemName",
+       "string",
+       "Item name"
+      ],
+      [
+       ">> priority",
+       "integer",
+       "Priority"
+      ],
+      [
+       ">> onTime",
+       "string",
+       "Listing time (Unix ms timestamp)"
+      ],
+      [
+       ">> offTime",
+       "string",
+       "Delisting time (Unix ms timestamp)"
+      ],
+      [
+       ">> price",
+       "string",
+       "Price"
+      ],
+      [
+       ">> discountPrice",
+       "string",
+       "Discounted price"
+      ],
+      [
+       ">> totalNum",
+       "integer",
+       "Total quantity"
+      ],
+      [
+       ">> redeemNum",
+       "integer",
+       "Redeemed quantity"
+      ],
+      [
+       ">> picPath",
+       "string",
+       "Image path"
+      ],
+      [
+       ">> currency",
+       "string",
+       "Currency. `USDT`, `USDC`, `BTC`, `ETH`, `POINT`"
+      ],
+      [
+       ">> currencyType",
+       "integer",
+       "Currency type. `FIAT`, `CRYPTO`, `POINT`"
+      ],
+      [
+       ">> itemType",
+       "integer",
+       "Item type. `VIRTUAL`, `ENTITY`"
+      ],
+      [
+       ">> itemBizType",
+       "integer",
+       "Item sub-type. `POINTS`, `CURRENCY`"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/card/reward/mall/item/list?pageNo=1&pageSize=10 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211918471\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"pageNo\": 1,\n        \"pageSize\": 10,\n        \"totalCount\": 5,\n        \"data\": [\n            {\n                \"itemId\": \"ITEM001\",\n                \"itemName\": \"Amazon Gift Card $10\",\n                \"priority\": 1,\n                \"onTime\": \"1672211918471\",\n                \"offTime\": \"1704000000000\",\n                \"price\": \"5000\",\n                \"discountPrice\": \"4500\",\n                \"totalNum\": 1000,\n                \"redeemNum\": 200,\n                \"picPath\": \"/images/item001.png\",\n                \"currency\": \"POINT\",\n                \"currencyType\": 3,\n                \"itemType\": 1,\n                \"itemBizType\": 1\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "8527975acfcee3d36eedaa1660de08a5f89aa869ae4b835101e369bc6b53ec8c",
+   "role": "contract"
+  },
+  {
+   "id": "v5.bybit-card.point.records",
+   "title": "Query Point Records",
+   "sidebar_label": "Query Point Records",
+   "source_file": "docs/v5/bybit-card/point/records.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/bybit-card/point/records",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/card/reward/points/records"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "type",
+       "false",
+       "string",
+       "Point type filter"
+      ],
+      [
+       "pageSize",
+       "false",
+       "integer",
+       "Number of items per page. Default: `10`. Min: `1`"
+      ],
+      [
+       "pageNo",
+       "false",
+       "integer",
+       "Page number. Default: `1`. Min: `1`"
+      ],
+      [
+       "startTime",
+       "false",
+       "integer",
+       "Start time (Unix timestamp)"
+      ],
+      [
+       "endTime",
+       "false",
+       "integer",
+       "End time (Unix timestamp)"
+      ],
+      [
+       "outOrderId",
+       "false",
+       "string",
+       "External order ID"
+      ],
+      [
+       "bizId",
+       "false",
+       "string",
+       "Point order ID"
+      ],
+      [
+       "bizTxnId",
+       "false",
+       "string",
+       "consumeIdLifecycle"
+      ],
+      [
+       "side",
+       "false",
+       "string",
+       "Point direction. `1`: Earn points, `2`: Deduct points"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Business return code. `0`: success; non-zero: failure"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Return message"
+      ],
+      [
+       "result",
+       "object",
+       ""
+      ],
+      [
+       "> pageSize",
+       "integer",
+       "Number of items per page"
+      ],
+      [
+       "> pageNo",
+       "integer",
+       "Current page number"
+      ],
+      [
+       "> totalCount",
+       "integer",
+       "Total number of records"
+      ],
+      [
+       "> data",
+       "array",
+       "Point record list"
+      ],
+      [
+       ">> outOrderId",
+       "string",
+       "External order ID"
+      ],
+      [
+       ">> point",
+       "integer",
+       "Point amount"
+      ],
+      [
+       ">> side",
+       "string",
+       "Point direction"
+      ],
+      [
+       ">> type",
+       "string",
+       "Type"
+      ],
+      [
+       ">> subType",
+       "string",
+       "Sub-type"
+      ],
+      [
+       ">> createTime",
+       "integer",
+       "Creation time (Unix ms timestamp)"
+      ],
+      [
+       ">> updateTime",
+       "integer",
+       "Update time (Unix ms timestamp)"
+      ],
+      [
+       ">> bizId",
+       "string",
+       "Point order ID"
+      ],
+      [
+       ">> bizTxnId",
+       "string",
+       "consumeIdLifecycle"
+      ],
+      [
+       ">> transactionDate",
+       "string",
+       "Transaction date and time"
+      ],
+      [
+       ">> transactionId",
+       "string",
+       "Transaction ID"
+      ],
+      [
+       ">> transactionAmount",
+       "string",
+       "Transaction amount / Paid with fiat"
+      ],
+      [
+       ">> basicCurrency",
+       "string",
+       "Transaction currency"
+      ],
+      [
+       ">> merchCategoryDesc",
+       "string",
+       "Merchant category"
+      ],
+      [
+       ">> merchName",
+       "string",
+       "Merchant name"
+      ],
+      [
+       ">> merchCountry",
+       "string",
+       "Location (country)"
+      ],
+      [
+       ">> merchCity",
+       "string",
+       "Location (city)"
+      ],
+      [
+       ">> pan4",
+       "string",
+       "Card's last 4 digits"
+      ],
+      [
+       ">> payFiatAmount",
+       "string",
+       "Pay with fiat"
+      ],
+      [
+       ">> transactionCurrencyAmount",
+       "string",
+       "Pay with crypto"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/card/reward/points/records?pageSize=10&pageNo=1 HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211918471\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"pageSize\": 10,\n        \"pageNo\": 1,\n        \"totalCount\": 50,\n        \"data\": [\n            {\n                \"outOrderId\": \"ORD20230101001\",\n                \"point\": 100,\n                \"side\": \"1\",\n                \"type\": \"CASHBACK\",\n                \"subType\": \"\",\n                \"createTime\": 1672211918471,\n                \"updateTime\": 1672211918471,\n                \"bizId\": \"BIZ20230101001\",\n                \"bizTxnId\": \"TXN20230101001\",\n                \"transactionDate\": \"2023-01-01 12:00:00\",\n                \"transactionId\": \"TXN20230101001\",\n                \"transactionAmount\": \"100.00\",\n                \"basicCurrency\": \"USD\",\n                \"merchCategoryDesc\": \"Grocery Stores\",\n                \"merchName\": \"Amazon\",\n                \"merchCountry\": \"US\",\n                \"merchCity\": \"New York\",\n                \"pan4\": \"1234\",\n                \"payFiatAmount\": \"0\",\n                \"transactionCurrencyAmount\": \"100.00\"\n            }\n        ]\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "e9d521448f353098e592b0de22e5fcc70f4cd9c07874f3508508cc3e2ff4cad9",
+   "role": "contract"
+  },
+  {
+   "id": "v5.bybit-card.point.tier",
+   "title": "Query Tier Info",
+   "sidebar_label": "Query Tier Info",
+   "source_file": "docs/v5/bybit-card/point/tier.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/bybit-card/point/tier",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/card/reward/points/tier"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "retCode",
+       "integer",
+       "Business return code. `0`: success; non-zero: failure"
+      ],
+      [
+       "retMsg",
+       "string",
+       "Return message"
+      ],
+      [
+       "result",
+       "object",
+       ""
+      ],
+      [
+       "> usedLimit",
+       "string",
+       "Used spending limit (in USD, converted from points × 0.002, rounded to 2 decimal places)"
+      ],
+      [
+       "> limit",
+       "string",
+       "Total spending limit"
+      ],
+      [
+       "> unit",
+       "string",
+       "Limit unit (e.g. `USD`)"
+      ],
+      [
+       "> tier",
+       "string",
+       "User tier level"
+      ],
+      [
+       "> autoCashback",
+       "boolean",
+       "Whether auto cashback is enabled"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/card/reward/points/tier HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-SIGN: XXXXX\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1672211918471\nX-BAPI-RECV-WINDOW: 5000"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"OK\",\n    \"result\": {\n        \"usedLimit\": \"10.00\",\n        \"limit\": \"500.00\",\n        \"unit\": \"1\",\n        \"tier\": \"GOLD\",\n        \"autoCashback\": true\n    },\n    \"retExtInfo\": {},\n    \"time\": 1672211918471\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "197c78b9cb79b1323a64eeafc9fa6bb0aedd1a86bb383f38613df1e5fb9ddd08",
+   "role": "contract"
+  }
+ ]
+}

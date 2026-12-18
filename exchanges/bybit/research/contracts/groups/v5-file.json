@@ -1,0 +1,231 @@
+{
+ "schema_version": 1,
+ "kind": "BYBIT_SOURCE_CONTRACTS",
+ "group": "v5/file",
+ "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+ "source_committed_at": "2026-12-18T16:15:02+08:00",
+ "pages": [
+  {
+   "id": "v5.file.file-upload-sign",
+   "title": "Get File Upload Sign",
+   "sidebar_label": "Get File Upload Sign",
+   "source_file": "docs/v5/file/file-upload-sign.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/file/file-upload-sign",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/file/get-file-upload-sign"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "[fileType](../enum#tm-onchain-filetype)",
+       "**true**",
+       "string",
+       "File business type: `fiat-pdf`, `fiat-image`, `fiat-video`"
+      ],
+      [
+       "fileMd5",
+       "**true**",
+       "string",
+       "Base64-encoded MD5 of the file content. Formula: `base64(md5(file_content))`, MD5 is **raw binary (16 bytes), not hex**.<br/>Golden cases for self-verification:<ul><li>Empty string `\"\"` → `1B2M2Y8AsgTpgAmY7PhCfg==`</li><li>`\"abc\"` (3 bytes) → `kAFQmDzST7DWlj99KOF/cg==`</li></ul>"
+      ],
+      [
+       "fileLen",
+       "**true**",
+       "integer",
+       "Current file size in bytes. Upper limit: `fiat-pdf` / `fiat-image` / `fiat-video` all `104857600` (100 MB)"
+      ],
+      [
+       "fileName",
+       "**true**",
+       "string",
+       "Full file name, e.g. `evidence.pdf`, `screenshot.png`, `video.mp4`"
+      ],
+      [
+       "fileMimeType",
+       "**true**",
+       "string",
+       "File `Content-Type`.<ul><li>`fiat-pdf`: `application/pdf`</li><li>`fiat-image`: `image/jpeg`, `image/png`, `image/jpg`</li><li>`fiat-video`: `video/mp4`, `video/quicktime`, `video/3gpp`, `video/x-msvideo`, `video/avi`, `video/rm`, `video/rmvb`, `video/wmv`</li></ul>"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "resourceId",
+       "string",
+       "Resource ID, used later in `report-file-upload` and as `resources[].resourceId` in [Commit Appeal](../tm-onchain/appeal-commit)"
+      ],
+      [
+       "urlSign",
+       "string",
+       "S3 pre-signed upload URL. Use with PUT in step 2. Valid for **30 minutes** (URL contains `X-Amz-Expires=1800`); call this endpoint again after expiry"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [
+    {
+     "header": [
+      "Header",
+      "Value"
+     ],
+     "rows": [
+      [
+       "`Content-Type`",
+       "**Must exactly match Step 1's `fileMimeType`** (case, parameters — nothing may differ)"
+      ],
+      [
+       "`Content-MD5`",
+       "**Must exactly match Step 1's `fileMd5`** (`base64(md5(file_content))`)"
+      ],
+      [
+       "`x-amz-acl`",
+       "**Must be `private`**"
+      ]
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/file/get-file-upload-sign HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1787053595000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX\nContent-Type: application/json\n\n{\n    \"fileType\": \"fiat-image\",\n    \"fileMd5\": \"2kKrf8GF2KJkDRtNGMDSXA==\",\n    \"fileLen\": 67,\n    \"fileName\": \"test.png\",\n    \"fileMimeType\": \"image/png\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"resourceId\": \"f1e8a33e-67cb-4683-803f-bb61238e435c\",\n        \"urlSign\": \"https://testnet-pay-security-xxx.s3.ap-southeast-1.amazonaws.com/user/appeal/2026-09-07f1e8a33e-67cb-4683-803f-bb61238e435c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=...&X-Amz-Date=20260907T082401Z&X-Amz-Expires=1800&X-Amz-SignedHeaders=content-length%3Bcontent-md5%3Bcontent-type%3Bhost%3Bx-amz-acl&x-id=PutObject&X-Amz-Signature=...\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1787053595200\n}"
+    }
+   ],
+   "sdk_examples_omitted": 2,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "Three-step file upload flow",
+     "text": "1. **Get upload sign** (this endpoint) → obtain `resourceId` and the S3 pre-signed `urlSign`\n2. **PUT upload to S3** → PUT the file directly to S3 using the returned `urlSign`\n3. [**Report upload complete**](./report-file-upload) → notify the server that the upload finished"
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example",
+    "Step 2: PUT upload to S3",
+    "Step 3"
+   ],
+   "gaps": [],
+   "sha256": "0b0e1880624046ad0e78a1ba84bebd20e05d7fe2b83bc3eec8bebec14d43720b",
+   "role": "contract"
+  },
+  {
+   "id": "v5.file.report-file-upload",
+   "title": "Report File Upload",
+   "sidebar_label": "Report File Upload",
+   "source_file": "docs/v5/file/report-file-upload.mdx",
+   "source_url": "https://bybit-exchange.github.io/docs/v5/file/report-file-upload",
+   "kind": "rest",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v5/file/report-file-upload"
+    }
+   ],
+   "topics": [],
+   "fix_messages": [],
+   "auth_evidence": "signed-header-in-example",
+   "request_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Required",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "resourceId",
+       "**true**",
+       "string",
+       "Resource ID returned by [Get File Upload Sign](./file-upload-sign)"
+      ]
+     ]
+    }
+   ],
+   "response_parameters": [
+    {
+     "header": [
+      "Parameter",
+      "Type",
+      "Comments"
+     ],
+     "rows": [
+      [
+       "shortTimeUrl",
+       "string",
+       "Short-lived access URL for previewing / downloading the uploaded file; must be used together with `sign`"
+      ],
+      [
+       "sign",
+       "string",
+       "Signature for the short-lived URL (contains `exp=` expiry timestamp and `hmac=`); append as query parameters to `shortTimeUrl` to access the file"
+      ],
+      [
+       "encryptedContentMd5",
+       "string",
+       "Server-side MD5 computed after encrypting the file (**not equal to the local MD5**); used for server-side integrity tracking"
+      ]
+     ]
+    }
+   ],
+   "other_tables": [],
+   "examples": [
+    {
+     "language": "http",
+     "body": "POST /v5/file/report-file-upload HTTP/1.1\nHost: api-testnet.bybit.com\nX-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx\nX-BAPI-TIMESTAMP: 1787053595000\nX-BAPI-RECV-WINDOW: 5000\nX-BAPI-SIGN: XXXXX\nContent-Type: application/json\n\n{\n    \"resourceId\": \"f1e8a33e-67cb-4683-803f-bb61238e435c\"\n}"
+    },
+    {
+     "language": "json",
+     "body": "{\n    \"retCode\": 0,\n    \"retMsg\": \"success\",\n    \"result\": {\n        \"shortTimeUrl\": \"https://fiat-ua-testnet.bycsi.com/user/appeal/2026-09-07f1e8a33e-67cb-4683-803f-bb61238e435c.png\",\n        \"sign\": \"exp=1788771243~hmac=a78b4bf589406d115a75a020f771870072023cbc30f651fe603d69711a437e22\",\n        \"encryptedContentMd5\": \"LcTyh50nY2jm/tBnZWpKug==\"\n    },\n    \"retExtInfo\": {},\n    \"time\": 1787053595200\n}"
+    }
+   ],
+   "sdk_examples_omitted": 0,
+   "notes": [
+    {
+     "kind": "info",
+     "title": "Important",
+     "text": "- Only call this endpoint after the S3 PUT upload succeeds.\n- A `resourceId` that has not been reported is treated as an invalid resource by [Commit Appeal](../tm-onchain/appeal-commit).\n- For the full flow, see [Get File Upload Sign](./file-upload-sign)."
+    }
+   ],
+   "section_headings": [
+    "HTTP Request",
+    "Request Parameters",
+    "Response Parameters",
+    "Request Example",
+    "Response Example"
+   ],
+   "gaps": [],
+   "sha256": "8c9e2bf609e6f23dc4a7c959d3b2df2ae41e92621a9044c1f4849d6a533fe6e5",
+   "role": "contract"
+  }
+ ]
+}
