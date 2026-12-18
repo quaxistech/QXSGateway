@@ -413,13 +413,22 @@ namespace
             {"bitget.uta.demo.ws.funding-rate",R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures"})",0,0,{},{},false},
             {"binance.spot.ws.book-ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
             {"bingx.swap.ws.depth5",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
+            {"bingx.swap.ws.book-ticker",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
+            {"bingx.swap.ws.ticker",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
+            {"bingx.swap.ws.trade",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
+            {"bingx.swap.ws.kline",R"({"symbol":"BTC-USDT","interval":"1m"})",0,0,{},{},false},
+            {"bingx.swap.ws.mark-price",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
+            {"bingx.swap.ws.last-price",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
             {"bybit.spot.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
             {"gate.spot.ws.ticker",R"({"symbol":"BTC_USDT"})",0,0,{},{},false},
             {"bitget.uta.sbe.books50",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true},
             {"bitget.uta.sbe.books1",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true},
             {"bitget.uta.sbe.public-trade",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true}
         };
-        if(bingx_only)std::erase_if(probes,[](const auto& probe){return std::string_view(probe.id)!="bingx.swap.ws.depth5";});
+        if(bingx_only)std::erase_if(probes,[capture_frames](const auto& probe){
+            const auto id=std::string_view(probe.id);
+            return capture_frames?id!="bingx.swap.ws.depth5":!id.starts_with("bingx.swap.ws.");
+        });
         ex::WsOptions options;options.unsubscribe_grace=0ms;options.idle_timeout=1s;options.max_queue_messages=128;
         for(const auto& probe:probes)options.enabled_operations.emplace(probe.id);
         if(!bingx_only)options.enabled_operations.emplace("binance.spot.ws.time");
@@ -545,7 +554,7 @@ int main(int argc, char** argv)
         cli.add_option("--check-catalog-set",catalog_set_dir,"Validate all registered catalogs under exchanges root offline");
         cli.add_option("--probe-http",http_probe_dir,"Explicit public REST probes of all five exchanges; no keys or listener");
         cli.add_option("--probe-ws",ws_probe_dir,"Explicit public WS streams and RPC probes; no keys or listener");
-        cli.add_option("--probe-ws-bingx",bingx_probe_dir,"Isolated public BingX depth5 probe with stage diagnostics");
+        cli.add_option("--probe-ws-bingx",bingx_probe_dir,"Isolated public BingX stream probes with stage diagnostics");
         cli.add_flag("--capture-public-frames",capture_bingx_frames,"Capture bounded raw public BingX frames in isolated probe only");
         cli.add_option("--mcp-token-file",mcp_token_file,"Protected externally acquired OAuth bearer file; with --probe-mcp only");
         cli.add_option("--mcp-oauth-file",mcp_oauth_file,"Protected Agent Hub OAuth bundle; with --probe-mcp only");

@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "contractType": {
+            "type": "string"
+          },
+          "marketStatus": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "updateTime": {
+            "type": "integer"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startTime": {
+                  "type": "integer"
+                },
+                "endTime": {
+                  "type": "integer"
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "startTime",
+                "endTime",
+                "type"
+              ],
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "symbol",
+          "contractType",
+          "marketStatus",
+          "timeZone",
+          "updateTime",
+          "sessions"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

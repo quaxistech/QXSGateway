@@ -8,6 +8,36 @@
       "id": "bingx.swap.ws.depth5",
       "profile": "swap-ws-public",
       "channel": "depth5@500ms"
+    },
+    {
+      "id": "bingx.swap.ws.book-ticker",
+      "profile": "swap-ws-public",
+      "channel": "bookTicker"
+    },
+    {
+      "id": "bingx.swap.ws.ticker",
+      "profile": "swap-ws-public",
+      "channel": "ticker"
+    },
+    {
+      "id": "bingx.swap.ws.trade",
+      "profile": "swap-ws-public",
+      "channel": "trade"
+    },
+    {
+      "id": "bingx.swap.ws.kline",
+      "profile": "swap-ws-public",
+      "channel": "kline"
+    },
+    {
+      "id": "bingx.swap.ws.mark-price",
+      "profile": "swap-ws-public",
+      "channel": "markPrice"
+    },
+    {
+      "id": "bingx.swap.ws.last-price",
+      "profile": "swap-ws-public",
+      "channel": "lastPrice"
     }
   ],
   "rpcs": []

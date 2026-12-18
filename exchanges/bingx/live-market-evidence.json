@@ -1,5 +1,5 @@
 {
-  "catalog_revision": "bingx-2026-12-18-r8",
+  "catalog_revision": "bingx-2026-12-18-r9",
   "observed_at": "2026-12-18",
   "records": {
     "bingx.swap.market.book-ticker": {
@@ -18,12 +18,52 @@
       "raw_bytes": 488,
       "schema_valid": true
     },
+    "bingx.swap.market.depth": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "live",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 512,
+      "schema_valid": true
+    },
+    "bingx.swap.market.funding-rate": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "live",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 226,
+      "schema_valid": true
+    },
     "bingx.swap.market.klines": {
       "delivery": "RESPONSE_RECEIVED",
       "environment": "live",
       "exchange_code": "0",
       "http_status": 200,
       "raw_bytes": 254,
+      "schema_valid": true
+    },
+    "bingx.swap.market.mark-price-klines": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "live",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 306,
+      "schema_valid": true
+    },
+    "bingx.swap.market.open-interest": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "live",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 103149,
+      "schema_valid": true
+    },
+    "bingx.swap.market.premium-index": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "live",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 265,
       "schema_valid": true
     },
     "bingx.swap.market.ticker": {
@@ -40,6 +80,46 @@
       "exchange_code": "0",
       "http_status": 200,
       "raw_bytes": 55,
+      "schema_valid": true
+    },
+    "bingx.swap.market.trades": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "live",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 297,
+      "schema_valid": true
+    },
+    "bingx.swap.market.trading-rules": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "live",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 247,
+      "schema_valid": true
+    },
+    "bingx.swap.market.trading-schedule": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "live",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 453489,
+      "schema_valid": true
+    },
+    "bingx.vst.market.book-ticker": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "demo",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 182,
+      "schema_valid": true
+    },
+    "bingx.vst.market.klines": {
+      "delivery": "RESPONSE_RECEIVED",
+      "environment": "demo",
+      "exchange_code": "0",
+      "http_status": 200,
+      "raw_bytes": 254,
       "schema_valid": true
     },
     "bingx.vst.market.time": {

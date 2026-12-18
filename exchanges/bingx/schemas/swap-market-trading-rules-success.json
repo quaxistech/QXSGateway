@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "integer"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "minSizeCoin": {
+          "type": "string"
+        },
+        "minSizeUsd": {
+          "type": "string"
+        },
+        "maxNumOrder": {
+          "type": "string"
+        },
+        "protectionThreshold": {
+          "type": "string"
+        },
+        "buyMaxPrice": {
+          "type": "string"
+        },
+        "buyMinPrice": {
+          "type": "string"
+        },
+        "sellMaxPrice": {
+          "type": "string"
+        },
+        "sellMinPrice": {
+          "type": "string"
+        },
+        "marketRatio": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "minSizeCoin",
+        "minSizeUsd",
+        "maxNumOrder",
+        "protectionThreshold",
+        "buyMaxPrice",
+        "buyMinPrice",
+        "sellMaxPrice",
+        "sellMinPrice",
+        "marketRatio"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -145,6 +145,7 @@ namespace quaxis::gateway::execution {
                 end(ch,Status::access_denied);return;
             }
             if(ch.sequence==UINT64_MAX){end(ch,Status::resync_required);return;}
+            const bool had_consumers=!ch.consumers.empty();
             auto payload=std::make_shared<const std::string>(std::move(bytes));++ch.sequence;
             for(auto it=ch.consumers.begin();it!=ch.consumers.end();){auto& c=consumers.at(*it);
                 if(c.state.terminal){it=ch.consumers.erase(it);continue;}
@@ -157,7 +158,8 @@ namespace quaxis::gateway::execution {
                 c.queue.push_back(WsPacket{ch.epoch,ch.sequence,payload,now,ch.is_rpc,status,binary,received_ms});c.bytes+=payload->size();stats.queued_bytes+=payload->size();
                 c.state={StreamState::live,ch.epoch,status,ch.is_rpc,0};++stats.fanout;++it;
             }
-            ch.last_data=now;if(ch.consumers.empty())ch.empty_since=now;
+            ch.last_data=now;
+            if(had_consumers&&ch.consumers.empty())ch.empty_since=now;
         }
         // В public baseline допустимы только IP/connection capacity scopes.
         // Lease остаётся в Session/Channel до stopped/ACK unsubscribe.
@@ -723,7 +725,9 @@ namespace quaxis::gateway::execution {
                 auto p=cat::prepare_rpc(ch.revision->protocols(),op,ch.params,1);if(!p)return std::unexpected(Status::invalid_request);ch.profile=p->profile;
             }else{auto r=snapshot->resolve_stream(op);if(!r)return std::unexpected(Status::unsupported_operation);ch.revision=r->revision;
                 auto p=cat::prepare_stream(ch.revision->protocols(),op,ch.params,cat::StreamCommand::subscribe,{1,utc_seconds()});if(!p)return std::unexpected(Status::invalid_request);
-                if(p->rule.data!=cat::StreamData::snapshot&&!p->profile.binary_decoder&&p->rule.wire!=cat::StreamWire::bitget_args)return std::unexpected(Status::unsupported_operation);
+                const bool bingx_events=p->rule.wire==cat::StreamWire::bingx_data_type&&p->rule.data==cat::StreamData::event;
+                if(p->rule.data!=cat::StreamData::snapshot&&!p->profile.binary_decoder&&
+                    p->rule.wire!=cat::StreamWire::bitget_args&&!bingx_events)return std::unexpected(Status::unsupported_operation);
                 if(p->profile.access==Access::private_account){
                     if(!binding||binding->principal!=principal||!valid_binding(*binding,p->identity)||
                         !binding->authorized()||!binding->login||p->profile.auth!=cat::SessionAuth::signed_login)

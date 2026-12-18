@@ -40,6 +40,45 @@ namespace quaxis::gateway::catalog
                 });
         }
         bool boolean(const bj::value* v) { return v && v->is_bool(); }
+        bool strings(const bj::value& row,std::initializer_list<std::string_view> names){
+            return std::ranges::all_of(names,[&](auto n){
+                const auto* v=field(row,n);return str(v)&&!v->as_string().empty();
+            });
+        }
+        bool bingx_interval(const bj::value* value){
+            constexpr std::string_view intervals[]{"1m","3m","5m","15m","30m","1h","2h","4h",
+                "6h","8h","12h","1d","3d","1w","1M"};
+            return str(value)&&std::ranges::find(intervals,sv(value->as_string()))!=std::end(intervals);
+        }
+        bool bingx_market_data(const PreparedStream& r,const bj::value& frame,const bj::value* data){
+            if(!numeric_eq(field(frame,"code"),0))return false;
+            const auto channel=std::string_view(r.rule.channel);
+            if(channel=="depth5@500ms")
+                return positive_integer(field(frame,"ts"))&&obj(data)&&
+                    depth5_side(field(*data,"bids"))&&depth5_side(field(*data,"asks"));
+            if(channel=="trade")
+                return arr(data)&&!data->as_array().empty()&&std::ranges::all_of(data->as_array(),[&](const auto& row){
+                    return eq(field(row,"s"),r.symbol)&&positive_integer(field(row,"T"))&&
+                        boolean(field(row,"m"))&&strings(row,{"t","p","q"});
+                });
+            if(channel=="kline"){
+                // The portal describes data.K; live frames also carry a data
+                // array and place the symbol on the envelope.
+                if(arr(data))return eq(field(frame,"s"),r.symbol)&&!data->as_array().empty()&&
+                    std::ranges::all_of(data->as_array(),[](const auto& row){
+                        return positive_integer(field(row,"T"))&&strings(row,{"o","h","l","c","v"});
+                    });
+                if(!obj(data)||!eq(field(*data,"s"),r.symbol))return false;
+                const auto* bar=field(*data,"K");
+                return obj(bar)&&positive_integer(field(*bar,"t"))&&positive_integer(field(*bar,"T"))&&
+                    strings(*bar,{"o","h","l","c","v"});
+            }
+            if(!obj(data)||!eq(field(*data,"s"),r.symbol))return false;
+            if(channel=="ticker")return strings(*data,{"c","L","h","l","v","p","P"});
+            if(channel=="bookTicker")return positive_integer(field(*data,"T"))&&strings(*data,{"b","B","a","A"});
+            if(channel=="markPrice")return (positive_integer(field(*data,"T"))||positive_integer(field(*data,"E")))&&strings(*data,{"p"});
+            return channel=="lastPrice"&&eq(field(*data,"e"),"lastPriceUpdate")&&positive_integer(field(*data,"E"))&&strings(*data,{"c"});
+        }
         bool upper(char c) { return (c>='A' && c<='Z') || (c>='0' && c<='9'); }
         bool symbol_ok(std::string_view symbol,SymbolFormat format) {
             // Консервативный baseline: только ASCII пары, не произвольный
@@ -311,7 +350,8 @@ namespace quaxis::gateway::catalog
             const bool binary=p->encoding==FrameEncoding::json_sbe;
             const bool bg=d->rule.wire==StreamWire::bitget_args;
             const auto topic=std::string_view(d->rule.channel);
-            const bool coin=bg&&!binary&&bg_coin(topic),kline=bg&&!binary&&topic=="kline";
+            const bool bx=d->rule.wire==StreamWire::bingx_data_type;
+            const bool coin=bg&&!binary&&bg_coin(topic),kline=topic=="kline"&&((bg&&!binary)||bx);
             const auto* symbol=field(params,coin?"coin":"symbol");
             const bool category_only=bg&&!binary&&(topic=="instruments"||(topic=="liquidation"&&!symbol));
             const auto* instrument=field(params,"instrument_type");
@@ -330,7 +370,8 @@ namespace quaxis::gateway::catalog
             if(coin&&instrument)return std::unexpected(ProtocolIssue::invalid_params);
             if(instrument&&!( (bg&&bg_reality(topic)&&eq(instrument,"UTA"))||eq(instrument,"spot")||eq(instrument,"usdt-futures")||eq(instrument,"coin-futures")||eq(instrument,"usdc-futures")))return std::unexpected(ProtocolIssue::invalid_params);
             if(bg_future(topic)&&eq(instrument,"spot"))return std::unexpected(ProtocolIssue::invalid_params);
-            if(kline&&!(eq(interval,"1m")||eq(interval,"3m")||eq(interval,"5m")||eq(interval,"15m")||eq(interval,"30m")||eq(interval,"1H")||eq(interval,"4H")||eq(interval,"6H")||eq(interval,"12H")||eq(interval,"1D")))return std::unexpected(ProtocolIssue::invalid_params);
+            if(kline&&bx&&!bingx_interval(interval))return std::unexpected(ProtocolIssue::invalid_params);
+            if(kline&&bg&&!(eq(interval,"1m")||eq(interval,"3m")||eq(interval,"5m")||eq(interval,"15m")||eq(interval,"30m")||eq(interval,"1H")||eq(interval,"4H")||eq(interval,"6H")||eq(interval,"12H")||eq(interval,"1D")))return std::unexpected(ProtocolIssue::invalid_params);
             // 2^53-1 — совместимый с JSON consumers верхний предел ID,
             // не биржевая квота. Повтор ID/epoch контролирует менеджер.
             if (context.request_id==0 || context.request_id>9007199254740991ULL ||
@@ -353,6 +394,7 @@ namespace quaxis::gateway::catalog
                     {"params",bj::array{r.topic}},{"id",r.request_id}}; break;
             case StreamWire::bingx_data_type:
                 r.topic=r.symbol+"@"+r.rule.channel;
+                if(kline)r.topic+='_'+r.interval;
                 msg={{"id",r.request_id},{"reqType",command==StreamCommand::subscribe?"sub":"unsub"},{"dataType",r.topic}}; break;
             case StreamWire::bybit_args:
                 r.topic=r.rule.channel+"."+r.symbol;
@@ -459,11 +501,8 @@ namespace quaxis::gateway::catalog
                 return numeric_eq(code,0)?FrameKind::ack:FrameKind::malformed;
             }
             if (!eq(field(v,"dataType"),r.topic)) return FrameKind::unrelated;
-            // Для выбранного 500 ms limited-depth контракта push содержит
-            // code, top-level ts и два массива пар price/quantity. Пустая
-            // сторона допустима; неизвестный topic и delta не заменяют снимок.
-            return numeric_eq(code,0) && positive_integer(field(v,"ts")) && obj(data) &&
-                depth5_side(field(*data,"bids")) && depth5_side(field(*data,"asks"))?data_kind(r):FrameKind::malformed;
+            if(r.command==StreamCommand::unsubscribe)return FrameKind::ignored;
+            return bingx_market_data(r,v,data)?data_kind(r):FrameKind::malformed;
         case StreamWire::bybit_args:
             if (const auto* req=field(v,"req_id")) {
                 if (!eq(req,r.request_id) || !eq(field(v,"op"),op)) return FrameKind::unrelated;

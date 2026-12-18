@@ -165,18 +165,27 @@ namespace quaxis::gateway::exchanges
     }
     catalog::ProtocolTrust bingx_protocols() {
         ProtocolTrust t;
-        const std::string ws="https://bingx-api.github.io/docs/#/swapV2/socket";
-        // Конкретный адрес и форма dataType проверены в опубликованном docs
-        // bundle BingX-API/docs; private listenKey никогда не берётся из SDK.
+        const std::string ws="https://developers.bingx.com/api-docs/?view=docs&id=swap-ws-depth";
+        // Адрес и форма dataType сверены с актуальными docs-v3 и AI Skills.
         profile(t,"swap-ws-public","wss://open-api-swap.bingx.com/swap-market",ws,P::websocket_stream,E::gzip_json,A::none,H::server_text,pub);
-        profile(t,"swap-ws-private","wss://open-api-swap.bingx.com/swap-market",ws,P::websocket_stream,E::gzip_json,A::listen_key,H::server_text,priv);
+        profile(t,"swap-ws-private","wss://open-api-swap.bingx.com/swap-market",
+            "https://developers.bingx.com/api-docs/?view=docs&id=swap-ws-listenkey-post",
+            P::websocket_stream,E::gzip_json,A::listen_key,H::server_text,priv);
         local_stream_quotas(t,"swap-ws-public","bingx",ws,QA::pong);
         // Явно выбираем документированный 500 ms вариант limited depth.
         // Старый docs bundle также описывает depth5 без интервала, но даёт
         // противоречивый пример dataType ответа. Не переключаем topic скрыто.
         stream(t,"bingx.swap.ws.depth5","swap-ws-public","depth5@500ms",
-            "https://github.com/BingX-API/api-ai-skills/blob/main/skills/swap-ws-market/api-reference.md",
+            "https://github.com/BingX-API/api-ai-skills/blob/74472e365ab83d08734ff1e810c7e8d202687cdf/skills/swap-ws-market/api-reference.md",
             W::bingx_data_type,S::upper_dash_pair);
+        const std::string source="https://developers.bingx.com/api-docs/?view=docs&id=swap-ws-";
+        for(const auto& [id,channel]:{std::pair{"ticker","ticker"},{"book-ticker","bookTicker"},
+                                     {"mark-price","markPrice"},{"last-price","lastPrice"}})
+            stream(t,"bingx.swap.ws."+std::string(id),"swap-ws-public",channel,source+id,
+                W::bingx_data_type,S::upper_dash_pair);
+        for(const auto* topic:{"trade","kline"})
+            stream(t,"bingx.swap.ws."+std::string(topic),"swap-ws-public",topic,source+topic,
+                W::bingx_data_type,S::upper_dash_pair,D::event);
         return t;
     }
     catalog::ProtocolTrust bybit_protocols() {

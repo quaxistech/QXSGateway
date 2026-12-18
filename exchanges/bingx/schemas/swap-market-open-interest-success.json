@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "openInterest": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "time": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "openInterest",
+          "symbol",
+          "time"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

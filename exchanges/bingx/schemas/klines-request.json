@@ -53,8 +53,9 @@
       "maximum": 9223372036854775807
     },
     "timeZone": {
-      "type": "integer",
       "enum": [
+        "0",
+        "8",
         0,
         8
       ]

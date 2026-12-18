@@ -1,0 +1,104 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string"
+            },
+            "markPrice": {
+              "type": "string"
+            },
+            "indexPrice": {
+              "type": "string"
+            },
+            "lastFundingRate": {
+              "type": "string"
+            },
+            "nextFundingTime": {
+              "type": "integer"
+            },
+            "fundingIntervalHours": {
+              "type": "integer"
+            },
+            "minFundingRate": {
+              "type": "string"
+            },
+            "maxFundingRate": {
+              "type": "string"
+            },
+            "updateTime": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "symbol",
+            "markPrice",
+            "indexPrice",
+            "lastFundingRate",
+            "nextFundingTime"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "markPrice": {
+                "type": "string"
+              },
+              "indexPrice": {
+                "type": "string"
+              },
+              "lastFundingRate": {
+                "type": "string"
+              },
+              "nextFundingTime": {
+                "type": "integer"
+              },
+              "fundingIntervalHours": {
+                "type": "integer"
+              },
+              "minFundingRate": {
+                "type": "string"
+              },
+              "maxFundingRate": {
+                "type": "string"
+              },
+              "updateTime": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "symbol",
+              "markPrice",
+              "indexPrice",
+              "lastFundingRate",
+              "nextFundingTime"
+            ],
+            "additionalProperties": true
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -21,17 +21,16 @@ namespace quaxis::gateway::exchanges
         }
         AdapterDefinition bingx_definition() {
             Trust trust{"bingx",{
+                    {"swap-v1-market",{"https://open-api.bingx.com","/openApi/swap/v1/",Environment::live}},
                     {"swap-v2",{"https://open-api.bingx.com","/openApi/swap/v2/",Environment::live}},
                     {"swap-v3",{"https://open-api.bingx.com","/openApi/swap/v3/quote/",Environment::live}},
-                    {"swap-vst",{"https://open-api-vst.bingx.com","/openApi/swap/v2/server/",Environment::demo}},
+                    {"swap-vst",{"https://open-api-vst.bingx.com","/openApi/swap/",Environment::demo}},
                     {"swap-account",{"https://open-api.bingx.com","/openApi/",Environment::live}},
                     {"swap-account-vst",{"https://open-api-vst.bingx.com","/openApi/",Environment::demo}}},
-                {"bingx-rest-v1"},{"https://bingx-api.github.io/docs/","https://github.com/BingX-API/docs/",
+                {"bingx-rest-v1"},{"https://github.com/BingX-API/api-ai-skills/",
                     "https://bingx.com/en/support/","https://developers.bingx.com/"},bingx_protocols()};
             trust.request_check=[](const catalog::Operation& op,const boost::json::object& params) noexcept {
                 const bool account=op.auth=="bingx-rest-v1";
-                if(!account && op.identity.id!="bingx.swap.market.klines" && op.identity.id!="bingx.swap.market.book-ticker" &&
-                   op.identity.id!="bingx.swap.market.contracts")return true;
                 if(const auto* value=params.if_contains("symbol")){
                     const std::string_view symbol=value->as_string();
                     const auto separator=symbol.find('-');
@@ -53,6 +52,12 @@ namespace quaxis::gateway::exchanges
                     if(error!=std::errc{}||last!=end||exact==0||
                        exact>static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()))return false;
                 }
+                if(op.path=="/openApi/swap/v3/quote/klines"||op.path=="/openApi/swap/v1/market/markPriceKlines"){
+                    const auto* limit=params.if_contains("limit");
+                    const auto* interval=params.if_contains("interval");
+                    const auto max=op.identity.environment==Environment::live&&interval&&interval->as_string()=="1m"?1440U:1000U;
+                    if(limit&&limit->to_number<std::uint64_t>()>max)return false;
+                }
                 const auto* start=params.if_contains("startTime");
                 const auto* end=params.if_contains("endTime");
                 if(!start&&!end){
@@ -69,7 +74,8 @@ namespace quaxis::gateway::exchanges
                 return true;
             };
             bingx::apply_rest_review(trust);
-            return {std::move(trust),{{"swap-v2",{"code",CodeType::integer,"0"}},{"swap-v3",{"code",CodeType::integer,"0"}},
+            return {std::move(trust),{{"swap-v1-market",{"code",CodeType::integer,"0"}},
+                {"swap-v2",{"code",CodeType::integer,"0"}},{"swap-v3",{"code",CodeType::integer,"0"}},
                 {"swap-vst",{"code",CodeType::integer,"0"}},{"swap-account",{"code",CodeType::integer,"0"}},
                 {"swap-account-vst",{"code",CodeType::integer,"0"}}}};
         }

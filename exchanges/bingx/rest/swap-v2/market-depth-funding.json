@@ -1,0 +1,218 @@
+[
+  {
+    "id": "bingx.swap.market.depth",
+    "profile": "swap-v2",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/quote/depth",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "timestamp",
+        "in": "query"
+      },
+      {
+        "name": "recvWindow",
+        "in": "query"
+      }
+    ],
+    "request_schema": "swap-market-depth-request.json",
+    "response_variants": {
+      "success": "swap-market-depth-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.market-data-ip",
+        "scope": "ip",
+        "max": 500,
+        "weight": 1,
+        "window_ms": 10000
+      },
+      {
+        "group": "local.bingx.swap.market.depth",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bingx.swap.market.trades",
+    "profile": "swap-v2",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/quote/trades",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "timestamp",
+        "in": "query"
+      },
+      {
+        "name": "recvWindow",
+        "in": "query"
+      }
+    ],
+    "request_schema": "swap-market-trades-request.json",
+    "response_variants": {
+      "success": "swap-market-trades-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.market-data-ip",
+        "scope": "ip",
+        "max": 500,
+        "weight": 1,
+        "window_ms": 10000
+      },
+      {
+        "group": "local.bingx.swap.market.trades",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bingx.swap.market.funding-rate",
+    "profile": "swap-v2",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/quote/fundingRate",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "timestamp",
+        "in": "query"
+      },
+      {
+        "name": "recvWindow",
+        "in": "query"
+      }
+    ],
+    "request_schema": "swap-market-funding-rate-request.json",
+    "response_variants": {
+      "success": "swap-market-funding-rate-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.market-data-ip",
+        "scope": "ip",
+        "max": 500,
+        "weight": 1,
+        "window_ms": 10000
+      },
+      {
+        "group": "local.bingx.swap.market.funding-rate",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "time_range",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "id": "bingx.swap.market.premium-index",
+    "profile": "swap-v2",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/openApi/swap/v2/quote/premiumIndex",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "timestamp",
+        "in": "query"
+      },
+      {
+        "name": "recvWindow",
+        "in": "query"
+      }
+    ],
+    "request_schema": "swap-market-premium-index-request.json",
+    "response_variants": {
+      "success": "swap-market-premium-index-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bingx.market-data-ip",
+        "scope": "ip",
+        "max": 500,
+        "weight": 1,
+        "window_ms": 10000
+      },
+      {
+        "group": "local.bingx.swap.market.premium-index",
+        "scope": "ip",
+        "max": 1,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18"
+  }
+]

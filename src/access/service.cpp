@@ -60,7 +60,17 @@ namespace quaxis::gateway::access {
                 "bingx.swap.market.ticker",
                 "bingx.swap.market.book-ticker",
                 "bingx.swap.market.klines",
+                "bingx.swap.market.depth",
+                "bingx.swap.market.trades",
+                "bingx.swap.market.funding-rate",
+                "bingx.swap.market.premium-index",
+                "bingx.swap.market.open-interest",
+                "bingx.swap.market.mark-price-klines",
+                "bingx.swap.market.trading-rules",
+                "bingx.swap.market.trading-schedule",
                 "bingx.vst.market.time",
+                "bingx.vst.market.book-ticker",
+                "bingx.vst.market.klines",
                 "bybit.v5.market.time",
                 "bybit.v5.market.instruments",
                 "bybit.v5.market.tickers",
@@ -70,7 +80,10 @@ namespace quaxis::gateway::access {
             for (const auto& entry:bitget::reviewed::public_reads) ids.emplace(entry.id);
             return ids;
         }();
-        const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","bitget.uta.ws.books","bitget.uta.ws.books1","bitget.uta.ws.books5","bitget.uta.ws.books50","bitget.uta.ws.rpi-books","bitget.uta.ws.rpi-books1","bitget.uta.ws.rpi-books5","bitget.uta.ws.rpi-books50","bitget.uta.ws.kline","bitget.uta.ws.public-trade","bitget.uta.ws.funding-rate","bitget.uta.ws.instruments","bitget.uta.ws.liquidation","bitget.uta.ws.margin-coins","bitget.uta.ws.margin-loan","bitget.uta.ws.open-interest-limit","bitget.uta.ws.position-tier","bitget.uta.ws.reality-fills","bitget.uta.ws.reality-orderbook","bitget.uta.ws.reality-orderbook-segmented","bitget.uta.demo.ws.ticker","bitget.uta.demo.ws.books","bitget.uta.demo.ws.books1","bitget.uta.demo.ws.books5","bitget.uta.demo.ws.books50","bitget.uta.demo.ws.kline","bitget.uta.demo.ws.public-trade","bitget.uta.demo.ws.funding-rate","bitget.uta.sbe.books50","bitget.uta.sbe.books1","bitget.uta.sbe.public-trade","binance.spot.ws.book-ticker","bingx.swap.ws.depth5","bybit.spot.ws.ticker","gate.spot.ws.ticker","binance.spot.ws.time"};
+        const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","bitget.uta.ws.books","bitget.uta.ws.books1","bitget.uta.ws.books5","bitget.uta.ws.books50","bitget.uta.ws.rpi-books","bitget.uta.ws.rpi-books1","bitget.uta.ws.rpi-books5","bitget.uta.ws.rpi-books50","bitget.uta.ws.kline","bitget.uta.ws.public-trade","bitget.uta.ws.funding-rate","bitget.uta.ws.instruments","bitget.uta.ws.liquidation","bitget.uta.ws.margin-coins","bitget.uta.ws.margin-loan","bitget.uta.ws.open-interest-limit","bitget.uta.ws.position-tier","bitget.uta.ws.reality-fills","bitget.uta.ws.reality-orderbook","bitget.uta.ws.reality-orderbook-segmented","bitget.uta.demo.ws.ticker","bitget.uta.demo.ws.books","bitget.uta.demo.ws.books1","bitget.uta.demo.ws.books5","bitget.uta.demo.ws.books50","bitget.uta.demo.ws.kline","bitget.uta.demo.ws.public-trade","bitget.uta.demo.ws.funding-rate","bitget.uta.sbe.books50","bitget.uta.sbe.books1","bitget.uta.sbe.public-trade",
+            "bingx.swap.ws.depth5","bingx.swap.ws.book-ticker","bingx.swap.ws.ticker","bingx.swap.ws.trade",
+            "bingx.swap.ws.kline","bingx.swap.ws.mark-price","bingx.swap.ws.last-price",
+            "binance.spot.ws.book-ticker","bybit.spot.ws.ticker","gate.spot.ws.ticker","binance.spot.ws.time"};
         constexpr std::size_t max_pending=64,max_subscriptions=256,max_per_client=32,max_http_body=2U*1024U*1024U;
         constexpr std::size_t max_response=32U*1024U*1024U,max_stream_frame=8U*1024U*1024U;
         std::size_t response_limit(const Limits& l){return std::min(l.response_bytes,std::size_t{16U*1024U*1024U});}

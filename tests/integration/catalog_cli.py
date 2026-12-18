@@ -37,7 +37,7 @@ def main():
     result = run(executable, "--check-catalog-set", root)
     check(result["exchange_count"] == 5 and result["documented_operations"] == count + 11 + len(bingx),
           "catalog set counts")
-    check(result["documented_streams"] == 36 and result["protocol_profiles"] == 42 and result["documented_rpc"] == 1, "protocol counts")
+    check(result["documented_streams"] == 42 and result["protocol_profiles"] == 42 and result["documented_rpc"] == 1, "protocol counts")
     check(result["executable_operations"] == 0 and result["activated"] is False,
           "inspection must not activate anything")
     check(result["live_verified_operations"] == sum(row["status"] == "LIVE_VERIFIED" for row in [*review["records"], *bingx]), "reviewed live evidence")
@@ -47,8 +47,8 @@ def main():
     check(set(entries) == {"bitget", "binance", "bingx", "bybit", "gate"}, "registered exchanges")
     check(bingx_live["catalog_revision"] == entries["bingx"]["catalog_revision"]
           and bingx_live["transport"] == "gatewayd-unix-ipc", "BingX live evidence revision")
-    check(set(bingx_live["records"]) == {row["id"] for row in bingx if row["status"] == "LIVE_VERIFIED"}
-          and len(bingx_live["records"]) == 6, "BingX live evidence coverage")
+    check(set(bingx_live["records"]) == {row["id"] for row in bingx if row["status"] == "LIVE_VERIFIED"},
+          "BingX live evidence coverage")
     for operation, row in bingx_live["records"].items():
         check(row["environment"] == ("demo" if operation.startswith("bingx.vst.") else "live"),
               "BingX evidence environment")

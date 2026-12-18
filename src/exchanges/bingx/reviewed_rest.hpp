@@ -2,7 +2,7 @@
 #include "catalog/catalog.hpp"
 
 namespace quaxis::gateway::bingx {
-    inline constexpr std::string_view revision="bingx-2026-12-18-r8";
+    inline constexpr std::string_view revision="bingx-2026-12-18-r9";
     struct SignedRead {const char* id; const char* path; bool currency;};
     inline constexpr SignedRead signed_reads[]{
         {"bingx.swap.account.uid","/openApi/account/v1/uid",false},
@@ -59,7 +59,7 @@ namespace quaxis::gateway::bingx {
         trust.reviewed.emplace("bingx.swap.market.klines",ReviewedOperation{Coverage::live_verified,
             "2ee2fed10fc731c65adb73ec239f75be8ac89abfca8bcf7121f9c8be3c481fba",
             "3c13fa7961842edbf9cdbe20e97909f6cf1d37e3887482da06b1dd243e847cc2",{
-                {"klines-request.json","d372a910c68d2fee78af80fc538ea4aad78351a6b4cdeb1c5d18ee60c7c7621a"},
+                {"klines-request.json","fd4d1028568bd476ccfbd9a779bbffa77041522351d49adbce63f646b1b78566"},
                 {"klines-success.json","81608ab92d488a0bbbfa022c6ed5e52596b35915c8ce218dd794d2fefc13ea23"},
                 {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
             }});
@@ -195,6 +195,76 @@ namespace quaxis::gateway::bingx {
                 {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
                 {"vst-trade-open-orders-request.json","d54ba550be72fa74a1ae80e81230c078477d021d60e3c2bffebbe148b1ff9150"},
                 {"vst-trade-open-orders-success.json","cdfb50d731f61c143e1ddef7fcd27a59d95ed0de551c39dc570275a58f896e2d"},
+            }});
+        trust.reviewed.emplace("bingx.swap.market.mark-price-klines",ReviewedOperation{Coverage::live_verified,
+            "d846486398e12e4a3009abad6570d5c7209d5179aa61559136f4544a242404b8",
+            "febcbc199253bc933ae0e5a6bdfa8ce1dbaa28cfdf01e48005cf813884e25a0d",{
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
+                {"swap-market-mark-price-klines-request.json","a44fdaa572a73c4362d83bf92d99460d3b1a94640fbb868ca81ce3a215c26190"},
+                {"swap-market-mark-price-klines-success.json","c1032b0c7258d1c32fffe96b874be3e21ca452dd5707fc3158b6ccc9f8102b48"},
+            }});
+        trust.reviewed.emplace("bingx.swap.market.trading-rules",ReviewedOperation{Coverage::live_verified,
+            "b11d9497e2fe707b60439a5f47f1fd50c064ac8e2a77560e751622b15321cd54",
+            "febcbc199253bc933ae0e5a6bdfa8ce1dbaa28cfdf01e48005cf813884e25a0d",{
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
+                {"swap-market-trading-rules-request.json","422f28ad5e78adf82004ba0403a9e343600fa9eb4e3d6901755e576f27558ec5"},
+                {"swap-market-trading-rules-success.json","80acb9eb9bb250b07b7b5cf27fcb9296dcb93095b1f846de5a9c34b6f0ca4d16"},
+            }});
+        trust.reviewed.emplace("bingx.swap.market.trading-schedule",ReviewedOperation{Coverage::live_verified,
+            "42b0458fd768f86e70b9eefcdf6aa74116e127f08e4962a136a68969762489e2",
+            "febcbc199253bc933ae0e5a6bdfa8ce1dbaa28cfdf01e48005cf813884e25a0d",{
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
+                {"swap-market-trading-schedule-request.json","905e400885578f054aadd5a7265613efa476aae52c37dfbfa8faf63f66ae2af2"},
+                {"swap-market-trading-schedule-success.json","e6168bb2aaebe7bc936be1e49d9b39020d3e1fe643103c2801d0d66c98ec501f"},
+            }});
+        trust.reviewed.emplace("bingx.swap.market.depth",ReviewedOperation{Coverage::live_verified,
+            "b69587e79cd162afe2e9ca54e73d826bb07a73ace559c5e2e022091eac31c9d0",
+            "6c0df06652235225c79922373c83fdd04b9a1277dcba041e392affcf036eb130",{
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
+                {"swap-market-depth-request.json","d36c898d3a8955868774451e6e385d204df9994fa0cfc046566b29de3f3bb993"},
+                {"swap-market-depth-success.json","6af72dffbc79b4a9c449738e999b20ea283e693ba8bd930baa371c982d4b6341"},
+            }});
+        trust.reviewed.emplace("bingx.swap.market.trades",ReviewedOperation{Coverage::live_verified,
+            "81c8c2236f28c03887710b42e685b9de6e5a1ac9160809467183e0f57808e71d",
+            "6c0df06652235225c79922373c83fdd04b9a1277dcba041e392affcf036eb130",{
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
+                {"swap-market-trades-request.json","87492de21635ed66523d4427eb5dd9e99b1dbc90634784120c615acdb82e7754"},
+                {"swap-market-trades-success.json","9e7b3c5b286f3855d21aa275b698089443a1bc3a2a9b98c777c07dd27d2fa8cf"},
+            }});
+        trust.reviewed.emplace("bingx.swap.market.funding-rate",ReviewedOperation{Coverage::live_verified,
+            "50849ef184f6a4373a38c123141a165bda858dec4fc04b750acb795abe145622",
+            "6c0df06652235225c79922373c83fdd04b9a1277dcba041e392affcf036eb130",{
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
+                {"swap-market-funding-rate-request.json","127930c682707265d6b59377ec657b7666672d25670ca6437550e318f6fd9dd3"},
+                {"swap-market-funding-rate-success.json","3d8fb3a27da92391abc749f02eeab114ce78a50d08dc62c14dc13267ddf566da"},
+            }});
+        trust.reviewed.emplace("bingx.swap.market.premium-index",ReviewedOperation{Coverage::live_verified,
+            "bdd6ec53f798445ff4d0baab96633856ce6210f363339863c33c1543f837bc1d",
+            "6c0df06652235225c79922373c83fdd04b9a1277dcba041e392affcf036eb130",{
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
+                {"swap-market-premium-index-request.json","d010ae3b3095eb26e7450452e7cc06271bc947820637f411da8a9b156f565d0e"},
+                {"swap-market-premium-index-success.json","7fb2126c09e8b50e5ac1750fca41bf9197ef4c9c4b18ad3f414dffbac06182f0"},
+            }});
+        trust.reviewed.emplace("bingx.swap.market.open-interest",ReviewedOperation{Coverage::live_verified,
+            "7b10d766ee9aa2e3fc829810aa07b2deb26c4d82eefc262daa358587d34d1f56",
+            "3c13fa7961842edbf9cdbe20e97909f6cf1d37e3887482da06b1dd243e847cc2",{
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
+                {"swap-market-open-interest-request.json","905e400885578f054aadd5a7265613efa476aae52c37dfbfa8faf63f66ae2af2"},
+                {"swap-market-open-interest-success.json","e7caf476654052a31b6e0b67f788c435c9f8bd2d9c26f6b055cc8a0655a315a9"},
+            }});
+        trust.reviewed.emplace("bingx.vst.market.book-ticker",ReviewedOperation{Coverage::live_verified,
+            "59c2a12a33ba0cc8ea5e2ba511920e97b845a9bd3797fe90a4c04668b5f2102c",
+            "a60d300ecf9c9160ecb7102881001194eb1471ab5d90ebc2b5265f7f3c532bb7",{
+                {"book-ticker-request.json","3f2f9d3594dc7c12a10acdc2c0116dbcc7407ff51332406ddce98c0ecf509dd8"},
+                {"book-ticker-success.json","8f97df7f4197dc7f0bd42edfab524b1f7553ac938d8f413d897f7e1c621be683"},
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
+            }});
+        trust.reviewed.emplace("bingx.vst.market.klines",ReviewedOperation{Coverage::live_verified,
+            "9a3b2f8d8962d002abab5e9d4a06d9b933d13560c96552bb8bb9fddf4608ca87",
+            "a60d300ecf9c9160ecb7102881001194eb1471ab5d90ebc2b5265f7f3c532bb7",{
+                {"klines-request.json","fd4d1028568bd476ccfbd9a779bbffa77041522351d49adbce63f646b1b78566"},
+                {"klines-success.json","81608ab92d488a0bbbfa022c6ed5e52596b35915c8ce218dd794d2fefc13ea23"},
+                {"rest-error.json","90fadd48716cd7f7295222388c32a01402d88076e0898a438025fce3651fe673"},
             }});
     }
 }

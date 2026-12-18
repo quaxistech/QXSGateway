@@ -166,5 +166,75 @@
     "source": "https://developers.bingx.com/openapi.json",
     "verified_at": "2026-12-18",
     "reason": "Reviewed signed account read with a same-key identity proof; fake upstream only."
+  },
+  {
+    "id": "bingx.swap.market.mark-price-klines",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Production mark-price candles; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.swap.market.trading-rules",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Production rules with a current timestamp; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.swap.market.trading-schedule",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Production TradFi schedule; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.swap.market.depth",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Production depth snapshot; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.swap.market.trades",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Production recent trades; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.swap.market.funding-rate",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Production funding history; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.swap.market.premium-index",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Production mark/index and funding data; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.swap.market.open-interest",
+    "status": "LIVE_VERIFIED",
+    "source": "https://github.com/BingX-API/api-ai-skills/blob/74472e365ab83d08734ff1e810c7e8d202687cdf/skills/swap-market/api-reference.md",
+    "verified_at": "2026-12-18",
+    "reason": "Current production V3 open interest; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.vst.market.book-ticker",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Official VST BBO; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
+  },
+  {
+    "id": "bingx.vst.market.klines",
+    "status": "LIVE_VERIFIED",
+    "source": "https://developers.bingx.com/openapi.json",
+    "verified_at": "2026-12-18",
+    "reason": "Official VST V3 candles; Gateway Unix IPC returned HTTP 200 / code 0 and matched the response schema."
   }
 ]

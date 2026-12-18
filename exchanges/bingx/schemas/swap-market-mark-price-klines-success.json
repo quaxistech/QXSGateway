@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "const": 0
+    },
+    "msg": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "string"
+          },
+          "close": {
+            "type": "string"
+          },
+          "high": {
+            "type": "string"
+          },
+          "low": {
+            "type": "string"
+          },
+          "volume": {
+            "type": "string"
+          },
+          "openTime": {
+            "type": "integer"
+          },
+          "closeTime": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "close",
+          "high",
+          "low",
+          "volume",
+          "openTime",
+          "closeTime"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "code",
+    "data"
+  ],
+  "additionalProperties": true,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

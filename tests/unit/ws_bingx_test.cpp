@@ -98,7 +98,7 @@ namespace {
         }
         bool pong(std::uint64_t id){std::lock_guard lock(mutex_);return std::ranges::any_of(writes_,[id](const auto& w){return w.first==id&&w.second=="Pong";});}
     };
-    constexpr std::string_view bingx="bingx.swap.ws.depth5",binance="binance.spot.ws.book-ticker";
+    constexpr std::string_view bingx="bingx.swap.ws.depth5",trade="bingx.swap.ws.trade",binance="binance.spot.ws.book-ticker";
     constexpr std::string_view depth=R"({"code":0,"dataType":"BTC-USDT@depth5@500ms","ts":1791849600123,"data":{"bids":[["1.00000000000000000001","2"]],"asks":[["1.2","3"]]}})";
     constexpr std::string_view ticker=R"({"stream":"btcusdt@bookTicker","data":{"u":9007199254740993,"s":"BTCUSDT","b":"1.1","B":"2","a":"1.2","A":"3"}})";
     // Повторяем envelope фактического subscribe ACK, подставляя ID
@@ -137,8 +137,8 @@ namespace {
         cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(root);check(snapshot.has_value(),"catalog");
         const auto* public_profile=(*snapshot)->exchange("bingx")->protocols().profile("swap-ws-public");
         check(public_profile!=nullptr,"public profile");capture_test(*public_profile);
-        ex::WsOptions options;options.enabled_operations={std::string(bingx),std::string(binance)};
-        options.max_sessions=2;options.ack_timeout=2s;options.unsubscribe_grace=0ms;options.idle_timeout=50ms;
+        ex::WsOptions options;options.enabled_operations={std::string(bingx),std::string(trade),std::string(binance)};
+        options.max_sessions=2;options.ack_timeout=2s;options.unsubscribe_grace=120ms;options.idle_timeout=50ms;
         options.reconnect_min=30ms;options.reconnect_max=100ms;
         auto fake=std::make_unique<Controlled>();auto* wire=fake.get();auto limiter=std::make_shared<ex::RateLimiter>();
         auto engine=ex::WsEngine::create(*snapshot,options,limiter,std::move(fake));check(engine.has_value(),"engine");auto& e=**engine;
@@ -218,6 +218,31 @@ namespace {
         check(e.state("a",*f)->status==g::Status::protocol_error&&!e.next("a",*f),"bad gzip not delivered");
         check(e.unsubscribe("a",*f),"remove malformed consumer");wire->stop(malformed);
         until([&]{return e.statistics().sessions==0&&e.statistics().channels==0;},"all leases released");
+        auto trades=e.subscribe("a",trade,R"({"symbol":"BTC-USDT"})");check(trades.has_value(),"event stream admitted");
+        until([&]{return wire->session("swap-ws-public")!=0;},"trade session");
+        const auto trade_session=wire->session("swap-ws-public");wire->open(trade_session);
+        until([&]{return wire->command(trade_session,"sub").has_value();},"trade subscribe");
+        const auto trade_sub=*wire->command(trade_session,"sub");
+        check(trade_sub.at("dataType")=="BTC-USDT@trade","trade wire topic");
+        wire->compressed(trade_session,ack(trade_sub));
+        until([&]{return e.state("a",*trades)->state==g::StreamState::syncing;},"trade ACK");
+        constexpr std::string_view first=R"({"code":0,"dataType":"BTC-USDT@trade","data":[{"t":"1800000000000000001","s":"BTC-USDT","m":false,"T":1797410000000,"q":"2","p":"0.1234567890123456789"}]})";
+        constexpr std::string_view second=R"({"code":0,"dataType":"BTC-USDT@trade","data":[{"t":"1800000000000000002","s":"BTC-USDT","m":true,"T":1797410000001,"q":"1","p":"0.1234567890123456788"}]})";
+        wire->compressed(trade_session,first);wire->compressed(trade_session,second);
+        until([&]{return e.state("a",*trades)->queued==2;},"trade events are not coalesced");
+        const auto first_packet=e.next("a",*trades),second_packet=e.next("a",*trades);
+        check(first_packet&&second_packet&&*first_packet->raw==first&&*second_packet->raw==second&&
+            second_packet->sequence==first_packet->sequence+1,"trade RAW and sequence");
+        check(e.unsubscribe("a",*trades),"remove trade consumer");
+        until([&]{
+            if(wire->command(trade_session,"unsub"))return true;
+            wire->compressed(trade_session,second);
+            return false;
+        },"continued trade pushes cannot postpone unsubscribe");
+        wire->compressed(trade_session,ack(*wire->command(trade_session,"unsub")));
+        until([&]{return wire->aborted(trade_session);},"trade session idle");
+        wire->stop(trade_session);
+        until([&]{return e.statistics().sessions==0&&e.statistics().channels==0;},"trade session drained");
         e.shutdown();check(e.statistics().queued_bytes==0&&e.statistics().overflow==0&&e.statistics().diagnostics_dropped==0,"bounded diagnostic and queue drain");
     }
 }

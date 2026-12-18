@@ -66,7 +66,41 @@ namespace {
         auto loaded=store.initialize(root);
         check(loaded.has_value(),"load complete protocol set");
         const auto snapshot=*loaded;
-        check(snapshot->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+35 && snapshot->stream_count()==36 && snapshot->protocol_profile_count()==42 && snapshot->rpc_count()==1,"counts");
+        check(snapshot->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+45 && snapshot->stream_count()==42 && snapshot->protocol_profile_count()==42 && snapshot->rpc_count()==1,"counts");
+        const auto& bingx=snapshot->exchange("bingx")->protocols();
+        struct MarketCase { const char* id; const char* topic; const char* raw; F kind; };
+        for(const auto& item:std::array{
+            MarketCase{"book-ticker","bookTicker",R"({"data":{"s":"BTC-USDT","T":1797410000000,"b":"1","B":"2","a":"3","A":"4"}})",F::snapshot},
+            MarketCase{"ticker","ticker",R"({"data":{"s":"BTC-USDT","c":"2.2","L":"1","h":"3","l":"1","v":"200","p":"0.2","P":"0.01"}})",F::snapshot},
+            MarketCase{"trade","trade",R"({"data":[{"t":"1800000000000000001","s":"BTC-USDT","m":false,"T":1797410000000,"q":"2","p":"0.1234567890123456789"}]})",F::event},
+            MarketCase{"kline","kline_1m",R"({"s":"BTC-USDT","data":[{"o":"1","h":"3","l":"1","c":"2","v":"22","T":1797410000000}]})",F::event},
+            MarketCase{"mark-price","markPrice",R"({"data":{"s":"BTC-USDT","p":"2.123","E":1797410000000}})",F::snapshot},
+            MarketCase{"last-price","lastPrice",R"({"data":{"s":"BTC-USDT","e":"lastPriceUpdate","c":"1.0","E":1797410000000}})",F::snapshot}
+        }){
+            bj::object params{{"symbol","BTC-USDT"}};
+            const auto leaf=std::string_view(item.id);
+            if(leaf=="kline")params["interval"]="1m";
+            const auto id="bingx.swap.ws."+std::string(leaf);
+            const auto sub=cat::prepare_stream(bingx,id,params,C::subscribe,{17,1700000000});
+            const auto unsub=cat::prepare_stream(bingx,id,params,C::unsubscribe,{18,1700000000});
+            const auto topic="BTC-USDT@"+std::string(item.topic);
+            check(sub&&unsub&&sub->topic==topic&&unsub->topic==topic,"BingX current topic contract");
+            auto frame=bj::parse(item.raw).as_object();
+            frame["code"]=0;frame["dataType"]=topic;
+            check(cat::classify_stream_frame(*sub,frame)==item.kind,"BingX current data shape");
+            check(cat::classify_stream_frame(*unsub,frame)==F::ignored,"BingX late push is not unsubscribe ACK");
+            check(cat::classify_stream_frame(*sub,bj::parse(R"({"id":"17","code":0,"dataType":"","data":null})"))==F::ack,"BingX ACK separate from data");
+            if(leaf=="kline"){
+                params["interval"]="1H";
+                check(!cat::prepare_stream(bingx,id,params,C::subscribe,{17,1700000000}),"BingX interval uses own case");
+                frame["data"]=bj::parse(R"({"s":"BTC-USDT","K":{"o":"1","h":"3","l":"1","c":"2","v":"22","t":1797410000000,"T":1797410000001}})");
+                check(cat::classify_stream_frame(*sub,frame)==F::event,"BingX documented nested candle");
+            }
+            frame["data"]=bj::object{{"s","ETH-USDT"}};
+            check(cat::classify_stream_frame(*sub,frame)==F::malformed,"BingX rejects mismatched payload");
+            frame["dataType"]="ETH-USDT@"+std::string(item.topic);
+            check(cat::classify_stream_frame(*sub,frame)==F::unrelated,"BingX topic isolates symbols");
+        }
         for (const auto& c:cases) {
             const auto resolved=snapshot->resolve_stream(c.id);
             check(resolved && resolved->revision->exchange()==c.exchange && resolved->descriptor->identity.catalog_revision==resolved->revision->id(),"resolve owning stream");

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "bingx-2026-12-18-r8",
+  "revision": "bingx-2026-12-18-r9",
   "exchange": "bingx",
   "profiles": "profiles.json",
   "schemas": [
@@ -48,14 +48,34 @@
     "vst-account-positions-request.json",
     "vst-account-positions-success.json",
     "vst-trade-open-orders-request.json",
-    "vst-trade-open-orders-success.json"
+    "vst-trade-open-orders-success.json",
+    "swap-market-mark-price-klines-request.json",
+    "swap-market-mark-price-klines-success.json",
+    "swap-market-trading-rules-request.json",
+    "swap-market-trading-rules-success.json",
+    "swap-market-trading-schedule-request.json",
+    "swap-market-trading-schedule-success.json",
+    "swap-market-depth-request.json",
+    "swap-market-depth-success.json",
+    "swap-market-trades-request.json",
+    "swap-market-trades-success.json",
+    "swap-market-funding-rate-request.json",
+    "swap-market-funding-rate-success.json",
+    "swap-market-premium-index-request.json",
+    "swap-market-premium-index-success.json",
+    "swap-market-open-interest-request.json",
+    "swap-market-open-interest-success.json"
   ],
   "operations": [
     "rest/swap-v2/market.json",
     "rest/swap-v3/market.json",
     "rest/swap-vst/market.json",
     "rest/swap-account/reads.json",
-    "rest/swap-account-vst/reads.json"
+    "rest/swap-account-vst/reads.json",
+    "rest/swap-v1-market/market.json",
+    "rest/swap-v2/market-depth-funding.json",
+    "rest/swap-v3/interest.json",
+    "rest/swap-vst/quotes.json"
   ],
   "coverage": "coverage.json",
   "errors": "errors.json",

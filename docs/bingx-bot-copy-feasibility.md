@@ -115,11 +115,11 @@ Copy Trade](https://bingx.com/en/support/articles/12793977464335), а его
 |---|---|---|
 | §3.1, §6 — каталог, ID/версия, параметры, owner, running days, число копировщиков, min capital и ограничения стратегии | Для Strategy Plaza, Grid/DCA — см. продуктовую таблицу. Подписанный `GET /copyTrading/v1/{PFutures,spot}/traderDetail` (Read, 10/с UID) возвращает обзор того трейдера, которому принадлежит авторизация; `daySize=7/30/90/180` не даёт equity curve и ID бота. | `NO_DOCUMENTED_API` для discovery ботов. Метрики лидера не включать в скоринг ботов. |
 | §3.1, §4.1–4.9, §4.11, §4.14 и §9 — выборка закрытых сделок, equity, история AUM и стоимость исполнения по конкретной стратегии | Trader endpoints `GET /copyTrading/v1/PFutures/{profitHistorySummarys,profitDetail}`, `/swap/trace/currentTrack` (offset ≥0, limit ≤50) и Spot `/copyTrading/v1/spot/{profitHistorySummarys,profitDetail,historyOrder}` — подписанные данные лидера, 10/с UID; у `currentTrack` право чтения Perpetual Futures. Не заменяют live историю стратегии. | `NO_DOCUMENTED_API` для необходимой истории ботов. Сверять point-in-time данные и наличие атрибуции, прежде чем строить train/OOS выборки. |
-| §3.4, §4.10 — метаданные, часы, статус и торговые ограничения | `GET /swap/v2/server/time`, `/swap/v2/quote/contracts`, `/swap/v1/tradingRules`, `/swap/v1/quote/tradingSchedule`, `/spot/v1/common/symbols`. Time — 10/с IP; правила 5/10с; schedule 20/10с IP (не-криптовалютные контракты). Точность, диапазон и status проверять по полям соответствующего продукта. | `time` и `contracts` подключены к Unix IPC; `contracts` принимает официальный необязательный `symbol`. Остальные операции остаются вне первого среза: они зависят от продукта и модели исполнения. |
-| §3.4, §4.10, §4.13 — рынок для детектора режима и оценки исполнения | `GET /swap/v2/quote/{ticker,bookTicker}` и `/swap/v3/quote/klines`. Свечи дают временной ряд для детектора, BBO — публичную цену сравнения в момент наблюдения. | `ticker`, `book-ticker` и `klines` подключены к Unix IPC с public read grant. Рыночные наблюдения не заменяют время сигнала, fills и атрибуцию к боту. |
-| §3.4, §4.10, §4.13 — реальное время рынка | Swap public `wss://open-api-swap.bingx.com/swap-market`, `{symbol}@depth{level}@{interval}`, `{symbol}@ticker`, `{symbol}@trade`, `{symbol}@kline_{interval}`; отдельные Spot profiles. Ping/Pong и bounded GZIP; не смешивать snapshot и incremental depth. | Уже есть `bingx.swap.ws.depth5` (`depth5@500ms`), тест `gateway.ws_bingx` и безопасный public probe. Остальные потоки `DOCUMENTED`, проверять ACK/NACK, match topic, recovery и exact RAW. |
+| §3.4, §4.10 — метаданные, часы, статус и торговые ограничения | `GET /swap/v2/server/time`, `/swap/v2/quote/contracts`, `/swap/v1/tradingRules`, `/swap/v1/quote/tradingSchedule`, `/spot/v1/common/symbols`. Time — 10/с IP; правила 5/10с; schedule 20/10с IP по карточке портала (не-криптовалютные контракты). | Unix IPC: `time`, `contracts`, `trading-rules`, `trading-schedule` для Swap. Spot требует отдельного продуктового scope. |
+| §3.4, §4.10, §4.13 — рынок для детектора режима и оценки исполнения | `GET /swap/v2/quote/{ticker,bookTicker,depth,trades,premiumIndex,fundingRate}`, `/swap/v3/quote/{klines,openInterest}`, `/swap/v1/market/markPriceKlines`. Свечи дают временной ряд, BBO — цену сравнения. | Unix IPC с public read grant; исходные рыночные значения сохранены. Данные не заменяют timestamp сигнала и attribution fills. |
+| §3.4, §4.10, §4.13 — реальное время рынка | Swap public `wss://open-api-swap.bingx.com/swap-market`: `depth5@500ms`, `ticker`, `trade`, `kline_{interval}`, `bookTicker`, `markPrice`, `lastPrice`. Bounded GZIP и Ping/Pong. | Семь каналов в общем WS engine. IncrDepth — отдельный контракт: после reconnect требуется `action=all` на новом соединении, REST depth не даёт sequence baseline. |
 | §3.4, §4.7–4.8, §4.13–4.14 — собственные balances, equity, leverage, режимы, PnL и ордера | `GET /swap/v3/user/balance`, `/swap/v2/user/{positions,commissionRate,income}`, `/swap/v2/trade/{allOrders,openOrders,allFillOrders,fillHistory,positionHistory,order,marginType,leverage}`, `/swap/v1/positionSide/dual`; Spot `/spot/v1/account/balance`, `/spot/v1/trade/{myTrades,historyOrders,openOrders}`. Read, UID до 30/с по методу. `income` — fund flow аккаунта. | `READY` для 14 production GET и четырёх VST GET, включая обе операции UID proof. Реальный подписанный ответ ещё не принят. Spot не входит в этот срез. |
-| §3.4, §4.8, §4.13 — операции аккаунта в реальном времени | `POST/PUT/DELETE /user/auth/userDataStream` и private WS с listenKey для соответствующего продукта. Swap: `ACCOUNT_UPDATE` (в т.ч. `FUNDING_FEE`), `ORDER_TRADE_UPDATE`. WS payload не заменяет REST-книгу или доказательство принадлежности операции боту. | `DOCUMENTED`. Нужны provisioning/renewal/revoke, изоляция credential generation, reconnect + REST reconciliation; без отправки ключа в SDK. |
+| §3.4, §4.8, §4.13 — операции аккаунта в реальном времени | `POST/PUT/DELETE /user/auth/userDataStream` и private WS с listenKey. Swap: `ACCOUNT_UPDATE` (в т.ч. `FUNDING_FEE`), `ORDER_TRADE_UPDATE`/`TRADE_UPDATE`, `ACCOUNT_CONFIG_UPDATE`. WS payload не заменяет REST-книгу или доказательство принадлежности операции боту. | `DOCUMENTED`. Нужны provisioning/renewal/revoke, изоляция credential generation, reconnect + REST reconciliation; listenKey не передаётся SDK. |
 | §3.3, §4.7–4.8, §4.12 — fixed ratio, аллокация, поддерживаемые TP/SL, пауза, стоп, restore | UI Strategy Plaza подтверждает fixed ratio. `POST /copyTrading/v1/swap/trace/{setTPSL,closeTrackOrder}` и `/copyTrading/v1/spot/trader/sellOrder` относятся к позициям лидера (10/с UID, некоторые с IP cost 2). Остановка открытия новых позиций и закрытие позиции — разные действия. | `NO_DOCUMENTED_API` для copy lifecycle бота. Контроль риска по аккаунту не является circuit breaker самой стратегии. Управление обычными ордерами нельзя выдавать за остановку копирования. |
 | §3.3, §4.8, §4.13 — защитное исполнение на собственном счёте, если оно входит в утверждённый сценарий | Swap `POST/GET/DELETE /swap/v2/trade/order`; `POST /swap/v1/trade/amend` (5/с); `POST /swap/v1/trade/closePosition` (5/с); `POST /swap/v2/trade/order/test` (5/с UID, IP cost 2). `reduceOnly` и TP/SL зависят от position mode и параметров. Чтение по `clientOrderId` поддерживает recovery LIMIT/MARKET; для условных нужен `orderId`. | В срезе только `GET` деталей ордера. Потребность в write-контракте зависит от доказанной атрибуции или отдельно утверждённого исполнения на собственном счёте. |
 
@@ -137,7 +137,10 @@ Copy Trade](https://bingx.com/en/support/articles/12793977464335), а его
 | `bingx.swap.market.contracts` | `GET /swap/v2/quote/contracts`, `symbol` необязателен. `data` — список контрактов. | Без API-ключа, локальный ACL `read`. Контракт поддерживает старый вызов без фильтра и проверяет wire для `symbol=BTC-USDT`. |
 | `bingx.swap.market.ticker` | `GET /swap/v2/quote/ticker`, `symbol` необязателен; `data` — объект или массив. | Без API-ключа, локальный ACL `read`. Раздельные схемы успеха и ошибки. |
 | `bingx.swap.market.book-ticker` | `GET /swap/v2/quote/bookTicker`, обязательный `symbol`; лучшие bid/ask и их объёмы в `data.book_ticker`, числовые лексемы доступны в `raw_json`. | Без API-ключа, локальный ACL `read`. `gateway.http_contract` проверяет точный URI и fixture с `lastUpdateId` больше `2^53`. |
-| `bingx.swap.market.klines` | `GET /swap/v3/quote/klines`, обязательны `symbol` и `interval`; окна `startTime`/`endTime` в мс, `limit ≤ 1440`, `timeZone` 0 или 8. `data[]` — OHLCV строками и время целым числом. | Без API-ключа, локальный ACL `read`. Тесты проверяют официальный пример, неверный timezone, превышение limit, перевёрнутое окно и общую квоту с V2. |
+| `bingx.swap.market.klines` | `GET /swap/v3/quote/klines`, обязательны `symbol` и `interval`; времена в мс. `limit ≤ 1440` для `1m` в production, `≤1000` для остальных интервалов и VST. `timeZone` 0 или 8, целое или соответствующая строка. | Без API-ключа, локальный ACL `read`. OHLCV — строки; время целым. Проверены timezone, limit, диапазон и общая квота с V2. |
+| `bingx.swap.market.{depth,trades,funding-rate,premium-index}` | V2 `quote`: уровни `[price,qty]`, недавние публичные trades, ставки прошедших расчётов, текущие mark/index и время следующего расчёта. | `depth` не выдаёт sequence для IncrDepth; `trades.limit` не гарантирует точный размер выдачи; следующая ставка не выводится из settlement time. |
+| `bingx.swap.market.open-interest` | V3 `/swap/v3/quote/openInterest`, массив, необязательный `symbol`. Действующий V3 указан в официальных AI Skills и проверен с фильтром и без. | Используется один V3 контракт без V2 fallback. Цена/количество не приводятся к `double`. |
+| `bingx.swap.market.{mark-price-klines,trading-rules,trading-schedule}` | У этих разных семейств текущие маршруты только `/swap/v1/…`. Mark klines содержат `openTime`/`closeTime`; Trading Rules требует текущий `timestamp` без подписи; Trading Schedule без timestamp использует окно семь календарных дней UTC+8. | Правила и расписание не подменяют реальный статус исполнения. Расписание только для доступных TradFi contracts, production only. |
 
 У всех quote-операций Gateway один IP-бюджет 500/10с, вес 1 и отдельный
 **локальный** предел 1/с на операцию. Оба production REST-профиля также
@@ -147,18 +150,40 @@ Copy Trade](https://bingx.com/en/support/articles/12793977464335), а его
 как успешный, даже при HTTP 200. Оригинальный `raw_json` возвращается без
 пересериализации денежных чисел.
 
-Все пять публичных production REST-чтений и `bingx.vst.market.time`
-подтверждены через Unix IPC на `bingx-2026-12-18-r8`: HTTP 200, `code=0`,
-статус Gateway `OK`, схема пройдена. Часы VST проверены на официальном
-Demo origin, отдельно от production.
+Шестнадцать публичных REST-чтений подтверждены через Unix IPC на
+`bingx-2026-12-18-r9`: HTTP 200, `code=0`, статус Gateway `OK`, схема пройдена.
+Семь production-операций унаследованы от r8; десять новых — depth, trades,
+funding rate, premium index, V3 open interest, mark-price klines, trading rules,
+trading schedule, а также VST BBO и V3 klines. Часы, BBO и свечи VST проверены
+на официальном Demo origin, отдельно от production.
 См. [метаданные наблюдений](../exchanges/bingx/live-market-evidence.json).
 В первой проверке BBO дробные цены дали `SCHEMA_MISMATCH`: локальная схема
 добавляла числовую нижнюю границу, для которой валидатор требует точное
 сравнение. После удаления этой недокументированной границы BBO прошёл.
 
-Публичные VST `bookTicker` и V3 `klines` для `BTC-USDT` отдельно вернули
-HTTP 200 / `code=0` с данными прямым HTTP; в IPC зарегистрированы только
-часы VST. Origin VST не используется для fallback.
+В r9 `bingx.vst.market.book-ticker` и `bingx.vst.market.klines` используют
+официальный VST origin с независимыми квотами и ACL. Production и VST
+не используются друг для друга как fallback.
+
+В WebSocket торговые записи и candles проходят как события, не как
+заменяемые агрегированные snapshots. Маршрутизация сверяет `dataType`
+и символ внутри payload. Для `kline` поддерживаются описанный `data.K`
+и наблюдаемый массив `data` с верхним `s`. Для `markPrice` поддерживаются
+документированный `data.T` и наблюдаемый `data.E`. При отписке запоздалый
+push не подтверждает ACK. Размеры GZIP/очередей и reconnect общие для Gateway.
+
+Через штатный Unix IPC на production получены ACK и данные всех семи каналов
+для `BTC-USDT`: `depth5@500ms`, `ticker`, `trade`, `kline_1m`, `bookTicker`,
+`markPrice`, `lastPrice`. Отписка получила upstream ACK; сессия закрылась
+естественно, без reconnect и overflow. Это подтверждение доставки и
+маршрутизации, а не отдельный coverage-статус каталога: REST coverage не
+описывает потоки. Изолированный `--probe-ws-bingx` также прошёл 7/7 с
+subscribe/unsubscribe ACK и общим RAW для двух потребителей.
+
+Непрерывный поток не должен откладывать отписку последнего клиента.
+`empty_since` фиксируется при уходе потребителя, а не при каждом последующем
+кадре. Регрессия проверяет, что новые сделки после unsubscribe не сбрасывают
+grace timer.
 
 ### Signed REST: собственный USDT-M perpetual account
 
@@ -203,6 +228,33 @@ hex); клиент не передаёт timestamp, ключ или signature. �
 автоматический обход всей 90-дневной истории не гарантирован. Код не считает
 PNL и не проводит сверку состояний после reconnect; только предоставляет
 источники для такой сверки.
+
+### Private WS: условия допуска
+
+[Актуальные карточки портала](https://developers.bingx.com/api-docs/?view=docs&id=swap-ws-listenkey-post)
+и [AI Skills](https://github.com/BingX-API/api-ai-skills/blob/74472e365ab83d08734ff1e810c7e8d202687cdf/skills/swap-ws-account/api-reference.md)
+публикуют `wss://open-api-swap.bingx.com/swap-market?listenKey=…` и автоматическую
+подачу account events без отправки market `sub`. ListenKey действует 60 минут;
+PUT примерно каждые 30 минут. Уведомление `listenKeyExpired` само содержит
+секрет и не должно попадать в RAW SDK. Документация расходится: карточки
+показывают HMAC, [OpenAPI](https://developers.bingx.com/openapi.json) объявляет
+`ApiKeyAuth`, curl выдачи посылает только `X-BX-APIKEY`, а curl PUT/DELETE
+содержит только `listenKey`. Portal публикует 5/с на UID, Skills — 2/с.
+PUT/DELETE заявляют HTTP 200 с пустым телом или `code=0`, 204 означает
+отсутствие параметров, 404 — отсутствие ключа. FAQ портала указывает официальный
+VST WS `wss://open-api-vst.bingx.com/swap-market`; выдача listenKey и автоматические
+private pushes по этому адресу ещё не подтверждены.
+
+Руководство портала по private WS failover уточняет: действующий listenKey
+разделяется на уровне UID; POST возвращает тот же ключ и продлевает его срок,
+DELETE отзывает его для всех соединений UID. Закрытие одной подписки IPC
+не должно отзывать токен других клиентов. Общий broker требует для
+credential-команд независимое восстановление исхода. Отдельный read-back
+для утерянного ответа POST не опубликован; повторный POST — продление срока,
+а не проверка статуса. Для активации нужны проверенная авторизация, учёт общей
+аренды UID, безопасный исход при потерянном ответе и подтверждённое право
+отзывa. После reconnect необходимы свежие balance, positions, open orders
+и overlap fill history: private pushes не имеют общей последовательности.
 
 ## История, качество и возможности расчёта
 

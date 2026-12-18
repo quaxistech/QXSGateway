@@ -142,18 +142,22 @@ namespace
         auto contracts=prepare(s,"bingx.swap.market.contracts",R"({"symbol":"BTC-USDT"})");
         check(contracts.target()=="/openApi/swap/v2/quote/contracts?symbol=BTC-USDT","BingX symbol filter");
         constexpr auto klines="bingx.swap.market.klines",book="bingx.swap.market.book-ticker";
-        const auto bars=prepare(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","timeZone":0,"limit":1440})");
+        const auto bars=prepare(s,klines,R"({"symbol":"BTC-USDT","interval":"1m","timeZone":0,"limit":1440})");
         const auto bbo=prepare(s,book,R"({"symbol":"BTC-USDT"})");
-        check(bars.target()=="/openApi/swap/v3/quote/klines?symbol=BTC-USDT&interval=1d&timeZone=0&limit=1440" &&
+        check(bars.target()=="/openApi/swap/v3/quote/klines?symbol=BTC-USDT&interval=1m&timeZone=0&limit=1440" &&
               bbo.target()=="/openApi/swap/v2/quote/bookTicker?symbol=BTC-USDT" && bars.origin==bbo.origin,"BingX REST version and exact query");
         for(const auto* request:{&bars,&bbo}){
             check(std::ranges::any_of(request->charges,[](const auto& charge){
                 return charge.group=="bingx.market-data-ip"&&charge.maximum==500&&charge.weight==1&&charge.window==std::chrono::seconds(10);
             }),"shared BingX market-data quota across versions");
         }
-        reject(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","limit":1441})");
+        reject(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","limit":1001})");
+        reject(s,klines,R"({"symbol":"BTC-USDT","interval":"1m","limit":1441})");
         reject(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","startTime":1700000000001,"endTime":1700000000000})");
-        reject(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","timeZone":"0"})");
+        reject(s,klines,R"({"symbol":"BTC-USDT","interval":"1d","timeZone":"UTC"})");
+        const auto demo_bars=prepare(s,"bingx.vst.market.klines",R"({"symbol":"BTC-USDT","interval":"1m","timeZone":"8","limit":1000})");
+        check(demo_bars.origin=="https://open-api-vst.bingx.com"&&demo_bars.query.ends_with("timeZone=8&limit=1000"),"BingX VST isolated bars");
+        reject(s,"bingx.vst.market.klines",R"({"symbol":"BTC-USDT","interval":"1m","limit":1001})");
         reject(s,book,R"({"symbol":"BTCUSDT"})");
         const auto bx=s.exchange("bingx");
         for(const auto* id:{klines,book}){
@@ -162,6 +166,18 @@ namespace
             check(fixture&&bx->validate_response(id,"success",*fixture)==cat::Verdict::valid,"BingX official response fixture");
         }
         check(bx->validate_response(book,"success",bj::parse(R"({"code":0,"msg":"","data":{"book_ticker":[]}})"))==cat::Verdict::invalid,"BingX BBO shape");
+        for(const auto* leaf:{"depth","trades","funding-rate","premium-index","open-interest","mark-price-klines","trading-rules","trading-schedule"}){
+            const auto stem="swap-market-"+std::string(leaf), id="bingx.swap.market."+std::string(leaf);
+            const auto arguments=qxs::load_json(root/"bingx"/"examples"/(stem+".request.json"));
+            const auto fixture=qxs::load_json(root/"bingx"/"examples"/(stem+".success.json"));
+            check(arguments&&fixture&&bx->validate_response(id,"success",*fixture)==cat::Verdict::valid,"BingX current market response fixture");
+            const auto call=prepare(s,id,bj::serialize(*arguments));
+            check(call.headers.empty()&&call.body.empty()&&call.origin==bars.origin,"BingX market public GET");
+        }
+        check(prepare(s,"bingx.swap.market.open-interest","{}").path=="/openApi/swap/v3/quote/openInterest","use newest open interest");
+        reject(s,"bingx.swap.market.depth",R"({"symbol":"BTC-USDT","limit":30})");
+        reject(s,"bingx.swap.market.trading-rules",R"({"symbol":"BTC-USDT"})");
+        reject(s,"bingx.swap.market.trading-schedule",R"({"startTime":1700000000000})");
         auto bitget=prepare(s,"bitget.uta.market.instruments",R"({"symbol":"BTCUSDT","category":"SPOT"})");
         check(bitget.query=="category=SPOT&symbol=BTCUSDT","descriptor order, not JSON input order");
         constexpr auto instruments="bybit.v5.market.instruments";
