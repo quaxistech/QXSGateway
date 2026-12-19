@@ -29,6 +29,7 @@ CMakeUserPresets.json
 /config/gateway.json
 /config/access.json
 /secrets/
+/Access APIKey.txt
 
 # Переменные окружения и секреты.
 .env
