@@ -30,6 +30,26 @@ namespace quaxis::gateway::catalog
         }
         // Limited depth5 — не delta и не произвольный массив объектов.
         // Проверяем форму; не преобразуем финансовые строки в double.
+        bool bybit_price_level(const bj::value& level) {
+            return level.is_array() && level.as_array().size()==2 &&
+                std::ranges::all_of(level.as_array(),[](const auto& item){return item.is_string() && !item.as_string().empty();});
+        }
+        bool bybit_book_side(const bj::value* side) {
+            return arr(side) && side->as_array().size()<=1000 &&
+                std::ranges::all_of(side->as_array(),bybit_price_level);
+        }
+        bool bybit_level1(const bj::value* data,std::string_view symbol) {
+            return obj(data) && eq(field(*data,"s"),symbol) && integer(field(*data,"u")) &&
+                bybit_book_side(field(*data,"a")) && bybit_book_side(field(*data,"b"));
+        }
+        bool bybit_trades(const bj::value* data,std::string_view symbol) {
+            return arr(data) && !data->as_array().empty() && data->as_array().size()<=1024 &&
+                std::ranges::all_of(data->as_array(),[&](const auto& row){
+                    return row.is_object() && eq(field(row,"s"),symbol) &&
+                        str(field(row,"p")) && !field(row,"p")->as_string().empty() &&
+                        str(field(row,"v")) && !field(row,"v")->as_string().empty();
+                });
+        }
         bool depth5_side(const bj::value* v) {
             return arr(v) && v->as_array().size()<=5 &&
                 std::ranges::all_of(v->as_array(),[](const auto& level){
@@ -510,6 +530,14 @@ namespace quaxis::gateway::catalog
                 return boolean(success)?(success->as_bool()?FrameKind::ack:FrameKind::nack):FrameKind::malformed;
             }
             if (!eq(field(v,"topic"),r.topic)) return FrameKind::unrelated;
+            // Глубокий orderbook delta не применяется к snapshot-only каналам.
+            // Несовпадающий type не рвёт сессию: это не подтверждённый кадр.
+            if (r.rule.channel=="publicTrade" || r.rule.channel=="orderbook.1") {
+                if (r.command==StreamCommand::unsubscribe) return FrameKind::ignored;
+                if (!eq(field(v,"type"),"snapshot")) return FrameKind::unrelated;
+                const bool valid=r.rule.channel=="publicTrade"?bybit_trades(data,r.symbol):bybit_level1(data,r.symbol);
+                return valid?data_kind(r):FrameKind::malformed;
+            }
             return eq(field(v,"type"),"snapshot") && obj(data) && eq(field(*data,"symbol"),r.symbol) &&
                 str(field(*data,"lastPrice"))?data_kind(r):FrameKind::malformed;
         case StreamWire::gate_channel:

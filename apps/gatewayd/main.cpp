@@ -423,6 +423,8 @@ namespace
             {"bingx.swap.ws.mark-price",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
             {"bingx.swap.ws.last-price",R"({"symbol":"BTC-USDT"})",0,0,{},{},false},
             {"bybit.spot.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"bybit.spot.ws.public-trade",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"bybit.spot.ws.orderbook-1",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
             {"gate.spot.ws.ticker",R"({"symbol":"BTC_USDT"})",0,0,{},{},false},
             {"bitget.uta.sbe.books50",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true},
             {"bitget.uta.sbe.books1",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true},

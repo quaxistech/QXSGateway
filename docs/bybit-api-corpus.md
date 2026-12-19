@@ -154,3 +154,10 @@ descriptor, HMAC/RSA signer, UID quota и fake same-key proof есть, live-к�
 `uta=1`) и grant на proof тем же credential. Read-write key намеренно
 отклоняется. Testnet, Demo и региональные origin не активированы.
 Формат ключа и команды — в [runbook](owner-acceptance.md).
+
+Публичный spot WS дополнительно допускает snapshot-only `publicTrade` и
+`orderbook.1`. Level 1 не применяет `delta`; книги глубже одного уровня
+остаются выключенными до отдельной сверки `u`/`seq` и восстановления.
+Общие лимиты профиля — 500 новых соединений за 5 минут и 1000 market-data
+соединений на IP. Потолок 40 каналов и 5 контрольных сообщений в секунду
+локальный, не биржевая квота.

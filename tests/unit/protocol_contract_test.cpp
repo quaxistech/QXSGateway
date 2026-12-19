@@ -66,7 +66,7 @@ namespace {
         auto loaded=store.initialize(root);
         check(loaded.has_value(),"load complete protocol set");
         const auto snapshot=*loaded;
-        check(snapshot->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+51 && snapshot->stream_count()==42 && snapshot->protocol_profile_count()==42 && snapshot->rpc_count()==1,"counts");
+        check(snapshot->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+51 && snapshot->stream_count()==44 && snapshot->protocol_profile_count()==42 && snapshot->rpc_count()==1,"counts");
         const auto& bingx=snapshot->exchange("bingx")->protocols();
         struct MarketCase { const char* id; const char* topic; const char* raw; F kind; };
         for(const auto& item:std::array{
@@ -101,6 +101,23 @@ namespace {
             frame["dataType"]="ETH-USDT@"+std::string(item.topic);
             check(cat::classify_stream_frame(*sub,frame)==F::unrelated,"BingX topic isolates symbols");
         }
+        const auto& bybit_ws=snapshot->exchange("bybit")->protocols();
+        const bj::object spot{{"symbol","BTCUSDT"}};
+        const auto book=cat::prepare_stream(bybit_ws,"bybit.spot.ws.orderbook-1",spot,C::subscribe,{17,1700000000});
+        const auto trades=cat::prepare_stream(bybit_ws,"bybit.spot.ws.public-trade",spot,C::subscribe,{17,1700000000});
+        check(book && trades && book->topic=="orderbook.1.BTCUSDT" && trades->topic=="publicTrade.BTCUSDT","Bybit spot snapshot topics");
+        const auto book_request=bj::parse(book->message).as_object();
+        check(book_request.at("op")=="subscribe" && book_request.at("req_id")=="17" &&
+              book_request.at("args")==bj::array{"orderbook.1.BTCUSDT"},"Bybit exact subscribe arguments");
+        const auto book_snapshot=bj::parse(R"({"topic":"orderbook.1.BTCUSDT","type":"snapshot","data":{"s":"BTCUSDT","b":[["1.1000000000000000001","2"]],"a":[],"u":9007199254740993},"ts":1700000000000})");
+        const auto trade_snapshot=bj::parse(R"({"topic":"publicTrade.BTCUSDT","type":"snapshot","data":[{"s":"BTCUSDT","p":"1.2300000000000000001","v":"0.001"}]})");
+        check(cat::classify_stream_frame(*book,book_snapshot)==F::snapshot &&
+              cat::classify_stream_frame(*trades,trade_snapshot)==F::snapshot,"Bybit snapshot-only market data");
+        check(cat::classify_stream_frame(*book,bj::parse(R"({"topic":"orderbook.1.BTCUSDT","type":"delta","data":{"s":"BTCUSDT","b":[],"a":[],"u":2}})"))==F::unrelated,
+              "Bybit level-1 delta is not applied");
+        check(cat::classify_stream_frame(*book,bj::parse(R"({"topic":"orderbook.1.BTCUSDT","type":"snapshot","data":{"s":"BTCUSDT","b":[[1.1,"2"]],"a":[],"u":2}})"))==F::malformed,
+              "Bybit book price must remain a string");
+        check(!snapshot->resolve_stream("bybit.spot.ws.orderbook-50"),"deeper Bybit books stay disabled");
         for (const auto& c:cases) {
             const auto resolved=snapshot->resolve_stream(c.id);
             check(resolved && resolved->revision->exchange()==c.exchange && resolved->descriptor->identity.catalog_revision==resolved->revision->id(),"resolve owning stream");

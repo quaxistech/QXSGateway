@@ -215,7 +215,12 @@ namespace quaxis::gateway::exchanges
         quota(t,"v5-ws-spot",QA::subscribe,ws,{control},{{"local.bybit.spot.ws.channels",conn,40,1}});
         quota(t,"v5-ws-spot",QA::unsubscribe,ws,{control});
         quota(t,"v5-ws-spot",QA::ping,ws,{control});
-        stream(t,"bybit.spot.ws.ticker","v5-ws-spot","tickers","https://bybit-exchange.github.io/docs/v5/websocket/public/ticker",W::bybit_args,S::upper_alnum);
+        const std::string ticker="https://bybit-exchange.github.io/docs/v5/websocket/public/ticker";
+        stream(t,"bybit.spot.ws.ticker","v5-ws-spot","tickers",ticker,W::bybit_args,S::upper_alnum);
+        // Spot publicTrade и level 1 — только snapshot. Глубокие книги
+        // используют delta и не подключаются, пока нет отдельной сверки u/seq.
+        stream(t,"bybit.spot.ws.public-trade","v5-ws-spot","publicTrade","https://bybit-exchange.github.io/docs/v5/websocket/public/trade",W::bybit_args,S::upper_alnum);
+        stream(t,"bybit.spot.ws.orderbook-1","v5-ws-spot","orderbook.1","https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook",W::bybit_args,S::upper_alnum);
         return t;
     }
     catalog::ProtocolTrust gate_protocols() {

@@ -14,8 +14,8 @@ BingX (включая подписанные чтения), Binance и Gate.io �
 регрессию.
 
 Каталог содержит 409 REST-дескрипторов (Bitget: 358, из них 14 Demo; Bybit: 9; BingX: 34)
-и 42 WS-дескриптора (Bitget: 32, включая три потока с авторизацией Reality,
-SBE и Demo; BingX public: 7). Отдельно
+и 44 WS-дескриптора (Bitget: 32, включая три потока с авторизацией Reality,
+SBE и Demo; Bybit public spot: 3; BingX public: 7). Отдельно
 зарегистрированы 14 приватных потоков и 12 торговых RPC Bitget live/demo;
 у Binance есть публичный WS RPC `time`. Наличие дескриптора или
 доверенной runtime-привязки не означает private live-верификацию.

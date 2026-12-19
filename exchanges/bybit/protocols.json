@@ -21,6 +21,16 @@
       "id": "bybit.spot.ws.ticker",
       "profile": "v5-ws-spot",
       "channel": "tickers"
+    },
+    {
+      "id": "bybit.spot.ws.public-trade",
+      "profile": "v5-ws-spot",
+      "channel": "publicTrade"
+    },
+    {
+      "id": "bybit.spot.ws.orderbook-1",
+      "profile": "v5-ws-spot",
+      "channel": "orderbook.1"
     }
   ],
   "rpcs": []
