@@ -111,7 +111,15 @@ int main(){try{
      fake.action_output={{"success",false},{"error","fixture provider reject"}};
      read_result=call(read);
      check(read_result.result.status==g::Status::exchange_rejected&&read_result.result.payload,"action failure without MCP isError");
-    fake.private_mode=true;
+     fake.private_mode=true;
+     const ac::McpInvocation identity{policy,"operator","agent-ref","",proof_id,{}};
+     auto verified=call(identity);
+     check(verified.result.status==g::Status::ok&&verified.result.payload&&fake.proof==1&&
+           verified.result.payload->raw.find(R"("uid":"123")")!=std::string::npos,"deliver the checked identity response without a second call");
+     fake.wrong_uid=true;
+     verified=call(identity);
+     check(verified.result.status==g::Status::auth_failed&&!verified.result.payload&&fake.proof==2,"no RAW for a failed identity proof");
+     fake.wrong_uid=false;
      ac::McpInvocation trade{policy,"operator","agent-ref","command-1",write_id,{{"name","fixture-order"},{"symbol","BTC"}}};
      auto invalid=trade;invalid.arguments["name"]="other";auto result=call(invalid);check(result.result.status==g::Status::invalid_request&&fake.writes==0,"selector deny");
      invalid=trade;invalid.arguments["symbol"]="elsewhere";result=call(invalid);

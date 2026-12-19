@@ -206,12 +206,18 @@ namespace quaxis::gateway::access {
         auto close=[&]{(void)client.close(ctl.deadline,ctl.stop);};
         auto init=client.initialize(ctl.deadline,ctl.stop);if(!init){close();return failure(init.error().status);}
         auto list=client.discover(ctl.deadline,ctl.stop);if(!list){close();return failure(list.error().status);}
+        std::string raw;
+        std::optional<bj::object> proven_result;
         if(priv){
             const auto* proof=contracts.find(c->proof_operation);if(!proof||!auth->account){close();return failure(Status::access_denied);}
-            auto checked=client.call_tool(proof->tool,c->proof_arguments,ctl.deadline,ctl.stop);
+            // Если вызван сам identity proof, клиент получает именно ответ,
+            // в котором проверен UID. Повторный вызов не нужен.
+            const bool return_proof=proof==c&&c->proof_arguments==call.arguments;
+            auto checked=client.call_tool(proof->tool,c->proof_arguments,ctl.deadline,ctl.stop,return_proof?&raw:nullptr);
             if(!checked||action_result(*proof,*checked)!=Status::ok||!uid_matches(*checked,*c,auth->account->uid)){
                 close();return failure(checked?Status::auth_failed:checked.error().status);
             }
+            if(return_proof)proven_result.emplace(std::move(*checked));
         }
         std::optional<CommandAdmission> intent;
         if(write){
@@ -226,8 +232,8 @@ namespace quaxis::gateway::access {
             CommandJournal* journal;std::optional<CommandAdmission>& intent;
             ~FinishOnException(){if(journal&&intent)(void)journal->finish(intent->ticket,CommandState::unknown_outcome,{});}
         } finish_on_exception{journal,intent};
-        std::string raw;
-        auto result=client.call_tool(c->tool,call.arguments,ctl.deadline,ctl.stop,&raw);
+        auto result=proven_result?ex::McpResult<bj::object>(std::move(*proven_result)):
+            client.call_tool(c->tool,call.arguments,ctl.deadline,ctl.stop,&raw);
         auto delivery=result?DeliveryState::response_received:result.error().delivery;
         std::optional<CommandState> command;
         if(intent){
