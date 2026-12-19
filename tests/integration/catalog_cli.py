@@ -32,15 +32,18 @@ def main():
     executable, root = map(Path, sys.argv[1:])
     review = json.loads((root / "bitget/research/contracts/rest-execution-review.json").read_text())
     bingx = json.loads((root / "bingx/coverage.json").read_text())
+    bybit = json.loads((root / "bybit/coverage.json").read_text())
+    deferred = [row for name in ("binance", "gate") for row in json.loads((root / name / "coverage.json").read_text())]
     bingx_live = json.loads((root / "bingx/live-market-evidence.json").read_text())
     count = len(review["records"])
     result = run(executable, "--check-catalog-set", root)
-    check(result["exchange_count"] == 5 and result["documented_operations"] == count + 11 + len(bingx),
+    check(result["exchange_count"] == 5 and result["documented_operations"] == count + len(bingx) + len(bybit) + len(deferred),
           "catalog set counts")
-    check(result["documented_streams"] == 42 and result["protocol_profiles"] == 42 and result["documented_rpc"] == 1, "protocol counts")
+    check(result["documented_streams"] == 44 and result["protocol_profiles"] == 42 and result["documented_rpc"] == 1, "protocol counts")
     check(result["executable_operations"] == 0 and result["activated"] is False,
           "inspection must not activate anything")
-    check(result["live_verified_operations"] == sum(row["status"] == "LIVE_VERIFIED" for row in [*review["records"], *bingx]), "reviewed live evidence")
+    reviewed = [*review["records"], *bingx, *bybit]
+    check(result["live_verified_operations"] == sum(row["status"] == "LIVE_VERIFIED" for row in reviewed), "reviewed live evidence")
     check(result["access_required_operations"] == sum(row["status"] == "ACCESS_REQUIRED" for row in review["records"]),
           "reviewed offline operations requiring access")
     entries = {item["exchange"]: item for item in result["exchanges"]}
