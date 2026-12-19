@@ -1,0 +1,14 @@
+{
+  "retCode": 0,
+  "retMsg": "",
+  "result": {
+    "userID": 9007199254740993,
+    "readOnly": 1,
+    "uta": 1,
+    "isMaster": true,
+    "parentUid": "0",
+    "secret": ""
+  },
+  "retExtInfo": {},
+  "time": 1700000000000
+}

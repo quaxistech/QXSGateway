@@ -1,0 +1,104 @@
+[
+  {
+    "id": "bybit.v5.user.apikey-info",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/user/query-api",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "signed-key"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "apikey-info-request.json",
+    "response_variants": {
+      "success": "apikey-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.user.apikey-info",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/user/apikey-info",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "id": "bybit.v5.account.account-info",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/account/info",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-read"
+    ],
+    "effect": "read",
+    "parameters": [],
+    "request_schema": "account-info-request.json",
+    "response_variants": {
+      "success": "account-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.account.account-info",
+        "scope": "uid",
+        "max": 50,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/account/account-info",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "id": "bybit.v5.account.wallet-balance",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/account/wallet-balance",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "accountType",
+        "in": "query"
+      },
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "wallet-balance-request.json",
+    "response_variants": {
+      "success": "wallet-balance-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.account.wallet-balance",
+        "scope": "uid",
+        "max": 50,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/account/wallet-balance",
+    "verified_at": "2026-12-19"
+  }
+]

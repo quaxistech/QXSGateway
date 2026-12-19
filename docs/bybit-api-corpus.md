@@ -134,17 +134,23 @@ category-форму; их нельзя смешивать в одной подп
 продуктами Advanced Earn. Страницы не взаимозаменяемы: параметры и примеры
 нужно брать из страницы конкретного продукта, а не из первой найденной копии.
 
-## Runtime r5: первые reviewed public reads
+## Runtime r6: public reads и первые signed UTA reads
 
 `python3 scripts/compile_bybit_rest.py` проверяет детерминированную генерацию
 runtime JSON, trust и fixtures из [review-ledger](../exchanges/bybit/research/contracts/rest-execution-review.json)
 и закреплённых страниц. `--generate` применяется после явного review.
-Все семь общих маршрутов сверяются с индексом и имеют решение об отсрочке.
+Все семь общих маршрутов сверяются с индексом и остаются вне runtime.
 
-Сохранены r4 `time`, `tickers`, `instruments` и spot WS ticker. Новые
-`kline`, `orderbook`, `recent-trade` имеют `READY` и выполняются с явным
-read-grant стандартного live профиля `v5`. Проверяются category-specific
-лимиты и поля, неизвестные поля запроса запрещены, цены и объёмы в ответе
-остаются строками. Верхний shared IP budget — 600/5 с; 10/с на операцию —
-локальный потолок. Публичный `recent-trade` читает рыночные события.
-Действующие WS и профили среды в r5 не расширены.
+Шесть публичных чтений — `LIVE_VERIFIED` только для фактически выполненных
+безопасных запросов global mainnet. Три исходных контракта сохранены.
+`kline`, `orderbook` и `recent-trade` проверяют category-specific лимиты;
+неизвестные поля запроса запрещены, цены и объёмы остаются строками.
+Общий IP budget — 600/5 с. Локальный потолок 10/с не называется биржевой квотой.
+
+Подписанные `account.info` и `wallet-balance` имеют статус `READY`:
+descriptor, HMAC/RSA signer, UID quota и fake same-key proof есть, live-ключа нет.
+`query-api` — внутренний proof, не клиентская операция: ответ может содержать
+идентификатор ключа. Для допуска нужен read-only UTA key (`readOnly=1`,
+`uta=1`) и grant на proof тем же credential. Read-write key намеренно
+отклоняется. Testnet, Demo и региональные origin не активированы.
+Формат ключа и команды — в [runbook](owner-acceptance.md).

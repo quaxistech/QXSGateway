@@ -66,7 +66,7 @@ namespace {
         auto loaded=store.initialize(root);
         check(loaded.has_value(),"load complete protocol set");
         const auto snapshot=*loaded;
-        check(snapshot->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+45 && snapshot->stream_count()==42 && snapshot->protocol_profile_count()==42 && snapshot->rpc_count()==1,"counts");
+        check(snapshot->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+51 && snapshot->stream_count()==42 && snapshot->protocol_profile_count()==42 && snapshot->rpc_count()==1,"counts");
         const auto& bingx=snapshot->exchange("bingx")->protocols();
         struct MarketCase { const char* id; const char* topic; const char* raw; F kind; };
         for(const auto& item:std::array{

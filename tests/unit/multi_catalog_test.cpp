@@ -91,7 +91,7 @@ namespace
                 op.identity.access==Access::public_data && op.identity.effect==Effect::read &&
                 op.identity.catalog_revision==resolved->revision->id(),"operation identity");
             auto expected_coverage=cat::Coverage::documented;
-            if(c.exchange=="bitget"||c.exchange=="bingx")expected_coverage=cat::Coverage::live_verified;
+            if(c.exchange=="bitget"||c.exchange=="bingx"||c.exchange=="bybit")expected_coverage=cat::Coverage::live_verified;
             check(op.path==c.path && op.method==cat::Method::get && op.auth=="none" &&
                 op.permissions.empty() && op.coverage==expected_coverage && !op.cache_ttl,
                 "public time descriptor");
@@ -157,6 +157,8 @@ namespace
             check(adapter,"adapter available");
             if(name=="bitget"||name=="bingx")
                 check(adapter->trust.signed_auth==std::set<std::string,std::less<>>{std::string(name)+"-rest-v1"},"exact private auth contract");
+            else if(name=="bybit")
+                check(adapter->trust.signed_auth==std::set<std::string,std::less<>>{"bybit-rest-v5"},"exact Bybit private auth contract");
             else check(adapter->trust.signed_auth.empty(),"no private auth for deferred adapters");
         }
         Temp tmp;
@@ -164,7 +166,7 @@ namespace
         check(!store.snapshot() && !store.initialize(tmp.path) && !store.snapshot(),"missing catalog set not published");
         for (const auto name : names) copy_fixture(source/std::string(name),tmp.path/std::string(name));
         auto loaded=store.initialize(tmp.path);
-        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+45,"all five loaded atomically");
+        check(loaded && (*loaded)->exchange_count()==5 && (*loaded)->operation_count()==quaxis::gateway::bitget::reviewed::descriptor_count+51,"all five loaded atomically");
         const auto first=store.snapshot();
         check(first==*loaded && !store.initialize(tmp.path),"initial publication once");
         check_contracts(source,*first);

@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "profile": "v5",
+    "code": "10002",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://bybit-exchange.github.io/docs/v5/error",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "profile": "v5",
+    "code": "10003",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://bybit-exchange.github.io/docs/v5/error",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "profile": "v5",
+    "code": "10004",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://bybit-exchange.github.io/docs/v5/error",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "profile": "v5",
+    "code": "10005",
+    "status": "ACCESS_DENIED",
+    "retryable_read": false,
+    "source": "https://bybit-exchange.github.io/docs/v5/error",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "profile": "v5",
+    "code": "10007",
+    "status": "AUTH_FAILED",
+    "retryable_read": false,
+    "source": "https://bybit-exchange.github.io/docs/v5/error",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "profile": "v5",
+    "code": "10010",
+    "status": "ACCESS_DENIED",
+    "retryable_read": false,
+    "source": "https://bybit-exchange.github.io/docs/v5/error",
+    "verified_at": "2026-12-19"
+  }
+]

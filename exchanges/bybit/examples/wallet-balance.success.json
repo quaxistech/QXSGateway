@@ -1,0 +1,20 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "list": [
+      {
+        "accountType": "UNIFIED",
+        "totalWalletBalance": "1.230000000000000000001",
+        "coin": [
+          {
+            "coin": "USDT",
+            "walletBalance": "1.230000000000000000001"
+          }
+        ]
+      }
+    ]
+  },
+  "retExtInfo": {},
+  "time": 1700000000000
+}

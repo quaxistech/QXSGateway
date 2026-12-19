@@ -1,0 +1,66 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "userID": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "readOnly": {
+          "type": "integer",
+          "const": 1
+        },
+        "uta": {
+          "type": "integer",
+          "const": 1
+        },
+        "isMaster": {
+          "type": "boolean"
+        },
+        "parentUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "secret": {
+          "type": "string",
+          "const": ""
+        },
+        "permissions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "userID",
+        "readOnly",
+        "uta",
+        "isMaster",
+        "parentUid"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

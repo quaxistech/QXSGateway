@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "unifiedMarginStatus": {
+          "type": "integer"
+        },
+        "marginMode": {
+          "type": "string"
+        },
+        "updatedTime": {
+          "type": "string"
+        },
+        "spotHedgingStatus": {
+          "type": "string"
+        },
+        "isMasterTrader": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "unifiedMarginStatus",
+        "marginMode",
+        "updatedTime"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

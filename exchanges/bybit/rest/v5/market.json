@@ -26,7 +26,7 @@
     "retry": "safe_read",
     "pagination": "none",
     "source": "https://bybit-exchange.github.io/docs/v5/market/time",
-    "verified_at": "2026-12-10"
+    "verified_at": "2026-12-19"
   },
   {
     "id": "bybit.v5.market.tickers",
@@ -72,7 +72,7 @@
     "retry": "safe_read",
     "pagination": "none",
     "source": "https://bybit-exchange.github.io/docs/v5/market/tickers",
-    "verified_at": "2026-12-10"
+    "verified_at": "2026-12-19"
   },
   {
     "id": "bybit.v5.market.instruments",
@@ -141,6 +141,6 @@
       }
     },
     "source": "https://bybit-exchange.github.io/docs/v5/market/instrument",
-    "verified_at": "2026-12-10"
+    "verified_at": "2026-12-19"
   }
 ]

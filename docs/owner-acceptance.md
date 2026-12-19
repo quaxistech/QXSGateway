@@ -208,6 +208,39 @@ Demo среды OAuth официально не найдено. Этот lifecyc
 проверенные private selectors и способ подтвердить Agentic UID; preview,
 confirmation и reconciliation для write также не готовы.
 
+## Bybit signed reads
+
+Использовать существующий ключ **Read-Only** основного или subaccount UTA
+на global mainnet. Read-write ключ этот срез отклоняет, даже если биржа
+разрешила бы чтение. Testnet, Demo и региональные hostname пока не
+активированы: не подменять ими `api.bybit.com`.
+
+Файл credential, права `0600`, четыре LF-строки для HMAC:
+
+```text
+QXG-BYBIT-V5-LIVE-1
+HMAC-SHA256
+<API key>
+<API secret>
+```
+
+Для RSA вторая строка — `RSA-SHA256`, после ключа — unencrypted RSA PEM.
+Не передавать материал через argv, чат, Git или логи. В policy: `exchange`
+`bybit`, профиль `v5`, окружение `live`, `uid` равен Bybit `userID`.
+Для subaccount `master` — внутренний id основного аккаунта. Одному
+credential нужны read grants на `bybit.v5.account.account-info`,
+`bybit.v5.account.wallet-balance` и guard `bybit.v5.user.apikey-info`.
+Последний ID не вызывается клиентом и не возвращает payload: Gateway
+сверяет `userID`, `readOnly=1`, `uta=1`, `isMaster` и `parentUid`.
+
+```bash
+read_api bybit.v5.account.account-info bybit-live '{}'
+read_api bybit.v5.account.wallet-balance bybit-live '{"accountType":"UNIFIED","coin":"USDT"}'
+```
+
+До предоставления ключа эти операции остаются `READY`. Успешный ответ
+через IPC нужен для `LIVE_VERIFIED`; synthetic fixtures его не заменяют.
+
 ## BingX signed reads
 
 Использовать существующий ключ с правом **Read**:

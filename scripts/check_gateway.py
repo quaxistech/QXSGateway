@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASE_TESTS = {"gateway.dependencies", "gateway.domain", "gateway.application", "gateway.rate_limiter", "gateway.command_journal", "gateway.ws_upgrade", "gateway.admission"}
 FULL_TESTS = BASE_TESTS | {"gateway.config", "gateway.lifecycle", "gateway.schema", "gateway.catalog", "gateway.bingx_private",
-                            "gateway.bitget_agent_inventory", "gateway.bybit_compile",
+                            "gateway.bitget_agent_inventory", "gateway.bybit_compile", "gateway.bybit_private",
                            "gateway.source_contracts", "gateway.source_inventory", "gateway.bitget_review", "gateway.bitget_public",
                            "gateway.bitget_rest_inventory", "gateway.bitget_rest_reads", "gateway.bitget_rest_commands",
                            "gateway.bitget_private", "gateway.multi_catalog",

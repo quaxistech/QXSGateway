@@ -1,44 +1,65 @@
 [
   {
     "id": "bybit.v5.market.time",
-    "status": "DOCUMENTED",
+    "status": "LIVE_VERIFIED",
     "source": "https://bybit-exchange.github.io/docs/v5/market/time",
-    "verified_at": "2026-12-10",
-    "reason": "Existing public server time contract; legacy allowlist/probe retained."
+    "verified_at": "2026-12-19",
+    "reason": "Public server time. Probe and Unix IPC on global mainnet returned HTTP 200 / retCode 0 on 2026-12-19."
   },
   {
     "id": "bybit.v5.market.tickers",
-    "status": "DOCUMENTED",
+    "status": "LIVE_VERIFIED",
     "source": "https://bybit-exchange.github.io/docs/v5/market/tickers",
-    "verified_at": "2026-12-10",
-    "reason": "Existing public contract; options require symbol or baseCoin. Legacy allowlist/probe retained."
+    "verified_at": "2026-12-19",
+    "reason": "Existing public contract; options require symbol or baseCoin. Spot BTCUSDT probe and Unix IPC returned HTTP 200 / retCode 0 on 2026-12-19."
   },
   {
     "id": "bybit.v5.market.instruments",
-    "status": "DOCUMENTED",
+    "status": "LIVE_VERIFIED",
     "source": "https://bybit-exchange.github.io/docs/v5/market/instrument",
-    "verified_at": "2026-12-10",
-    "reason": "Existing public contract; cursor only for non-spot profiles. Legacy allowlist/probe retained."
+    "verified_at": "2026-12-19",
+    "reason": "Existing public contract; cursor only for non-spot profiles. Spot BTCUSDT probe and Unix IPC returned HTTP 200 / retCode 0 on 2026-12-19."
   },
   {
     "id": "bybit.v5.market.kline",
     "source": "https://bybit-exchange.github.io/docs/v5/market/kline",
     "verified_at": "2026-12-19",
-    "status": "READY",
+    "status": "LIVE_VERIFIED",
     "reason": "Public price history; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19."
   },
   {
     "id": "bybit.v5.market.orderbook",
     "source": "https://bybit-exchange.github.io/docs/v5/market/orderbook",
     "verified_at": "2026-12-19",
-    "status": "READY",
+    "status": "LIVE_VERIFIED",
     "reason": "Public orderbook snapshot; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19."
   },
   {
     "id": "bybit.v5.market.recent-trade",
     "source": "https://bybit-exchange.github.io/docs/v5/market/recent-trade",
     "verified_at": "2026-12-19",
-    "status": "READY",
+    "status": "LIVE_VERIFIED",
     "reason": "Public market trade prints; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19."
+  },
+  {
+    "id": "bybit.v5.user.apikey-info",
+    "source": "https://bybit-exchange.github.io/docs/v5/user/apikey-info",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Any-permission signed key proof. Internal only: validates documented readOnly, userID, isMaster and parentUid; never publishes the proof response over IPC."
+  },
+  {
+    "id": "bybit.v5.account.account-info",
+    "source": "https://bybit-exchange.github.io/docs/v5/account/account-info",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Signed UTA state read with a same-key identity proof; fake upstream only so far."
+  },
+  {
+    "id": "bybit.v5.account.wallet-balance",
+    "source": "https://bybit-exchange.github.io/docs/v5/account/wallet-balance",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Signed own-account balance read for accountType=UNIFIED; fake upstream only so far."
   }
 ]

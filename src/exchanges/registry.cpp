@@ -82,9 +82,18 @@ namespace quaxis::gateway::exchanges
         }
         AdapterDefinition bybit_definition() {
             Trust trust{"bybit",{{"v5",{"https://api.bybit.com","/v5/",Environment::live}}},
-                {},{"https://bybit-exchange.github.io/docs/"},bybit_protocols()};
+                {"bybit-rest-v5"},{"https://bybit-exchange.github.io/docs/"},bybit_protocols()};
             bybit::apply_rest_review(trust);
             trust.request_check=[](const catalog::Operation& op,const boost::json::object& params) noexcept {
+                if (op.identity.id=="bybit.v5.account.wallet-balance") {
+                    if (const auto* coin=params.if_contains("coin")) {
+                        const std::string_view codes=coin->as_string();
+                        const auto valid=[](char c){return (c>='A'&&c<='Z')||(c>='0'&&c<='9')||c==',';};
+                        return !codes.starts_with(',')&&!codes.ends_with(',')&&codes.find(",,")==codes.npos&&
+                            std::ranges::all_of(codes,valid);
+                    }
+                    return true;
+                }
                 if (std::ranges::find(bybit::public_reads,op.identity.id)==std::end(bybit::public_reads)) return true;
                 for (const auto* key:{"symbol","baseCoin"}) {
                     if (const auto* value=params.if_contains(key);

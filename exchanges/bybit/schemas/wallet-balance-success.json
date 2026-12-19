@@ -1,0 +1,168 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "accountType": {
+                "type": "string",
+                "const": "UNIFIED"
+              },
+              "accountIMRate": {
+                "type": "string"
+              },
+              "accountMMRate": {
+                "type": "string"
+              },
+              "totalEquity": {
+                "type": "string"
+              },
+              "totalWalletBalance": {
+                "type": "string"
+              },
+              "totalMarginBalance": {
+                "type": "string"
+              },
+              "totalAvailableBalance": {
+                "type": "string"
+              },
+              "totalPerpUPL": {
+                "type": "string"
+              },
+              "totalInitialMargin": {
+                "type": "string"
+              },
+              "totalMaintenanceMargin": {
+                "type": "string"
+              },
+              "accountIMRateByMp": {
+                "type": "string"
+              },
+              "accountMMRateByMp": {
+                "type": "string"
+              },
+              "totalInitialMarginByMp": {
+                "type": "string"
+              },
+              "totalMaintenanceMarginByMp": {
+                "type": "string"
+              },
+              "accountLTV": {
+                "type": "string"
+              },
+              "coin": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "coin": {
+                      "type": "string"
+                    },
+                    "equity": {
+                      "type": "string"
+                    },
+                    "usdValue": {
+                      "type": "string"
+                    },
+                    "walletBalance": {
+                      "type": "string"
+                    },
+                    "locked": {
+                      "type": "string"
+                    },
+                    "spotHedgingQty": {
+                      "type": "string"
+                    },
+                    "borrowAmount": {
+                      "type": "string"
+                    },
+                    "accruedInterest": {
+                      "type": "string"
+                    },
+                    "totalOrderIM": {
+                      "type": "string"
+                    },
+                    "totalPositionIM": {
+                      "type": "string"
+                    },
+                    "totalPositionMM": {
+                      "type": "string"
+                    },
+                    "unrealisedPnl": {
+                      "type": "string"
+                    },
+                    "cumRealisedPnl": {
+                      "type": "string"
+                    },
+                    "bonus": {
+                      "type": "string"
+                    },
+                    "marginCollateral": {
+                      "type": "boolean"
+                    },
+                    "collateralSwitch": {
+                      "type": "boolean"
+                    },
+                    "colRes": {
+                      "type": "string"
+                    },
+                    "spotBorrow": {
+                      "type": "string"
+                    },
+                    "free": {
+                      "type": "string"
+                    },
+                    "availableToWithdraw": {
+                      "type": "string"
+                    },
+                    "availableToBorrow": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "coin",
+                    "walletBalance"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "accountType",
+              "coin"
+            ]
+          }
+        }
+      },
+      "required": [
+        "list"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

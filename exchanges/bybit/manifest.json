@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "bybit-2026-12-19-r5",
+  "revision": "bybit-2026-12-19-r6",
   "exchange": "bybit",
   "profiles": "profiles.json",
   "schemas": [
@@ -16,11 +16,18 @@
     "orderbook-request.json",
     "orderbook-success.json",
     "recent-trade-request.json",
-    "recent-trade-success.json"
+    "recent-trade-success.json",
+    "apikey-info-request.json",
+    "apikey-info-success.json",
+    "account-info-request.json",
+    "account-info-success.json",
+    "wallet-balance-request.json",
+    "wallet-balance-success.json"
   ],
   "operations": [
     "rest/v5/market.json",
-    "rest/v5/reviewed-market.json"
+    "rest/v5/reviewed-market.json",
+    "rest/v5/reviewed-account.json"
   ],
   "coverage": "coverage.json",
   "errors": "errors.json",

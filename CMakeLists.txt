@@ -102,7 +102,7 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     add_library(QXSGateway::websocket ALIAS gateway_ws_execution)
     # QXS::server/journal остаются владельцами сетевых и DB протоколов.
     find_package(OpenSSL 3.0 REQUIRED)
-    add_library(gateway_access STATIC src/access/policy.cpp src/access/private_execution.cpp src/access/private_ws.cpp src/access/private_ws_command.cpp src/access/mcp_access.cpp src/access/service.cpp src/exchanges/bitget/private_rest.cpp src/exchanges/bitget/private_ws.cpp src/exchanges/bitget/trading_ws.cpp src/exchanges/bingx/private_rest.cpp)
+    add_library(gateway_access STATIC src/access/policy.cpp src/access/private_execution.cpp src/access/private_ws.cpp src/access/private_ws_command.cpp src/access/mcp_access.cpp src/access/service.cpp src/exchanges/bitget/private_rest.cpp src/exchanges/bitget/private_ws.cpp src/exchanges/bitget/trading_ws.cpp src/exchanges/bingx/private_rest.cpp src/exchanges/bybit/private_rest.cpp src/exchanges/bybit/rest_signing.cpp)
     target_link_libraries(gateway_access PUBLIC gateway_config gateway_http_execution gateway_ws_execution
         QXS::server gateway_journal QXS::crypto QXS::concurrency gateway_runtime PRIVATE OpenSSL::Crypto gateway_build_options)
     add_library(QXSGateway::access ALIAS gateway_access)
@@ -236,6 +236,12 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
         set_tests_properties(gateway.bitget_compile PROPERTIES TIMEOUT 120)
         add_test(NAME gateway.bybit_compile COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/scripts/compile_bybit_rest.py")
         set_tests_properties(gateway.bybit_compile PROPERTIES TIMEOUT 30)
+        add_executable(gateway_bybit_private_test tests/unit/bybit_private_test.cpp)
+        target_link_libraries(gateway_bybit_private_test PRIVATE gateway_access gateway_build_options)
+        add_test(NAME gateway.bybit_private COMMAND gateway_bybit_private_test
+            "${CMAKE_CURRENT_SOURCE_DIR}/exchanges"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/fixtures/bitget/synthetic-rsa-test-only.txt")
+        set_tests_properties(gateway.bybit_private PROPERTIES TIMEOUT 60)
         add_executable(gateway_ws_transport_test tests/integration/ws_transport_test.cpp)
         target_link_libraries(gateway_ws_transport_test PRIVATE QXSGateway::websocket gateway_build_options)
         add_test(NAME gateway.ws_transport COMMAND ${Python3_EXECUTABLE}

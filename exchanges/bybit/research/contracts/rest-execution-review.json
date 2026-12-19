@@ -1,11 +1,12 @@
 {
   "format": 1,
   "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
-  "revision": "bybit-2026-12-19-r5",
+  "revision": "bybit-2026-12-19-r6",
   "reviewed_at": "2026-12-19",
   "profile_sha256": "23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",
-  "errors_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "errors_sha256": "779510dfa809f61cfe7070d932122d02450db0da2f15e246dfc000323602a81b",
   "error_schema_sha256": "06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e",
+  "rate_limit_source_sha256": "64ad9335ac3bba9448677d8216b6a4561432c96617490ed64f8edf2983e0cc7b",
   "deferred_shared_routes": {
     "GET /v5/asset/transfer/query-account-coins-balance": "One route; choose an explicit UTA or P2P identity and schema before registration.",
     "GET /v5/earn/advance/get-redeem-est-amount-list": "Double Win and Smart Leverage require product-specific review.",
@@ -18,24 +19,42 @@
   "existing_coverage": [
     {
       "id": "bybit.v5.market.time",
-      "status": "DOCUMENTED",
+      "status": "LIVE_VERIFIED",
       "source": "https://bybit-exchange.github.io/docs/v5/market/time",
-      "verified_at": "2026-12-10",
-      "reason": "Existing public server time contract; legacy allowlist/probe retained."
+      "verified_at": "2026-12-19",
+      "reason": "Public server time. Probe and Unix IPC on global mainnet returned HTTP 200 / retCode 0 on 2026-12-19.",
+      "descriptor_sha256": "b397ddf376ae78b333de9a2bbb0eba76333e01aee342eba3efd165e3b3f544ee",
+      "schema_sha256": {
+        "empty-request.json": "7cce9970b1299f7789482edd63b456ed5edd6cb79dd6d9be98e076866db957e5",
+        "rest-error.json": "06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e",
+        "time-success.json": "ca6bf547f95163e301393d03e47c58fdd96830742cefdc2ed4d34262644ddbc4"
+      }
     },
     {
       "id": "bybit.v5.market.tickers",
-      "status": "DOCUMENTED",
+      "status": "LIVE_VERIFIED",
       "source": "https://bybit-exchange.github.io/docs/v5/market/tickers",
-      "verified_at": "2026-12-10",
-      "reason": "Existing public contract; options require symbol or baseCoin. Legacy allowlist/probe retained."
+      "verified_at": "2026-12-19",
+      "reason": "Existing public contract; options require symbol or baseCoin. Spot BTCUSDT probe and Unix IPC returned HTTP 200 / retCode 0 on 2026-12-19.",
+      "descriptor_sha256": "835da7321ca1f5103f2f88698c7714c4366d366fc27eed671e0ac5c370d8ecef",
+      "schema_sha256": {
+        "rest-error.json": "06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e",
+        "tickers-request.json": "189b346c399e11ad605727a3ef90297005d88aea311c7cf447a226aa9fe9ba89",
+        "tickers-success.json": "630861e2b9eb548eb01dfd3cbf27ba55e0b5334ff46781d2ba9977abaf44a96f"
+      }
     },
     {
       "id": "bybit.v5.market.instruments",
-      "status": "DOCUMENTED",
+      "status": "LIVE_VERIFIED",
       "source": "https://bybit-exchange.github.io/docs/v5/market/instrument",
-      "verified_at": "2026-12-10",
-      "reason": "Existing public contract; cursor only for non-spot profiles. Legacy allowlist/probe retained."
+      "verified_at": "2026-12-19",
+      "reason": "Existing public contract; cursor only for non-spot profiles. Spot BTCUSDT probe and Unix IPC returned HTTP 200 / retCode 0 on 2026-12-19.",
+      "descriptor_sha256": "087965e5bbc471313c56d81139dfe4f941915c8d8bc705213d028407fe2eaae1",
+      "schema_sha256": {
+        "instruments-request.json": "197c67197632809530ca988956e9d54d8efcee1ecada8af24de64854709a48c6",
+        "instruments-success.json": "6c32ae4b98f505a3ce1d969a965172a15416ca69e29fecfbfe65776e236c926f",
+        "rest-error.json": "06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"
+      }
     }
   ],
   "operations": [
@@ -44,6 +63,7 @@
       "route": "GET /v5/market/kline",
       "source_sha256": "dc9766202f41355aa804b992491c756f5b246f76fb8b41829bddc36f2237d9c4",
       "access": "public_read",
+      "status": "LIVE_VERIFIED",
       "access_evidence": "Public price history; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19.",
       "pagination": "time_range",
       "request": {
@@ -74,6 +94,7 @@
       "route": "GET /v5/market/orderbook",
       "source_sha256": "060916f69ce3be09f0b54ca555922ddf3d5610b1fa506f2683f7a843bd2fac7a",
       "access": "public_read",
+      "status": "LIVE_VERIFIED",
       "access_evidence": "Public orderbook snapshot; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19.",
       "pagination": "none",
       "request": {
@@ -109,6 +130,7 @@
       "route": "GET /v5/market/recent-trade",
       "source_sha256": "22eca580431d4b0726b7f2212aa029a5f7e19ecc7d81cc6bef5ed209c0ad4fb4",
       "access": "public_read",
+      "status": "LIVE_VERIFIED",
       "access_evidence": "Public market trade prints; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19.",
       "pagination": "none",
       "request": {
@@ -164,6 +186,146 @@
           }
         },
         "required": ["category", "list"]
+      }
+    },
+    {
+      "page": "v5.user.apikey-info",
+      "route": "GET /v5/user/query-api",
+      "source_sha256": "23c34fccdb4be79cb4c1c9d36ee585ca62d87085368db6f644e5eb98cbd7d64b",
+      "access": "signed_read",
+      "status": "READY",
+      "access_evidence": "Any-permission signed key proof. Internal only: validates documented readOnly, userID, isMaster and parentUid; never publishes the proof response over IPC.",
+      "permission": "signed-key",
+      "uid_limit": 10,
+      "pagination": "none",
+      "request": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+      "result": {
+        "type": "object",
+        "properties": {
+          "userID": {"type": "integer", "minimum": 1},
+          "readOnly": {"type": "integer", "const": 1},
+          "uta": {"type": "integer", "const": 1},
+          "isMaster": {"type": "boolean"},
+          "parentUid": {"type": "string", "minLength": 1, "maxLength": 64},
+          "secret": {"type": "string", "const": ""},
+          "permissions": {"type": "object"}
+        },
+        "required": ["userID", "readOnly", "uta", "isMaster", "parentUid"]
+      },
+      "synthetic_fixture": {
+        "params": {},
+        "response": {"retCode": 0, "retMsg": "", "result": {"userID": 9007199254740993, "readOnly": 1, "uta": 1, "isMaster": true, "parentUid": "0", "secret": ""}, "retExtInfo": {}, "time": 1700000000000}
+      }
+    },
+    {
+      "page": "v5.account.account-info",
+      "route": "GET /v5/account/info",
+      "source_sha256": "58f6e002e42e05d46618b13fea7b42ed743b6a6b6f705db015d4e89a0f05c947",
+      "access": "signed_read",
+      "status": "READY",
+      "access_evidence": "Signed UTA state read with a same-key identity proof; fake upstream only so far.",
+      "permission": "uta-read",
+      "uid_limit": 50,
+      "pagination": "none",
+      "request": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+      "result": {
+        "type": "object",
+        "properties": {
+          "unifiedMarginStatus": {"type": "integer"},
+          "marginMode": {"type": "string"},
+          "updatedTime": {"type": "string"},
+          "spotHedgingStatus": {"type": "string"},
+          "isMasterTrader": {"type": "boolean"}
+        },
+        "required": ["unifiedMarginStatus", "marginMode", "updatedTime"]
+      },
+      "synthetic_fixture": {
+        "params": {},
+        "response": {"retCode": 0, "retMsg": "OK", "result": {"unifiedMarginStatus": 6, "marginMode": "REGULAR_MARGIN", "updatedTime": "1700000000000"}, "retExtInfo": {}, "time": 1700000000000}
+      }
+    },
+    {
+      "page": "v5.account.wallet-balance",
+      "route": "GET /v5/account/wallet-balance",
+      "source_sha256": "5ba0f5c5c30e22d722481c2c9b3d7b3e00d5547e613d639c11292c02e3d4b353",
+      "access": "signed_read",
+      "status": "READY",
+      "access_evidence": "Signed own-account balance read for accountType=UNIFIED; fake upstream only so far.",
+      "permission": "uta-read",
+      "uid_limit": 50,
+      "pagination": "none",
+      "request": {
+        "type": "object",
+        "properties": {
+          "accountType": {"type": "string", "const": "UNIFIED"},
+          "coin": {"type": "string", "minLength": 1, "maxLength": 4096}
+        },
+        "required": ["accountType"],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountType": {"type": "string", "const": "UNIFIED"},
+                "accountIMRate": {"type": "string"},
+                "accountMMRate": {"type": "string"},
+                "totalEquity": {"type": "string"},
+                "totalWalletBalance": {"type": "string"},
+                "totalMarginBalance": {"type": "string"},
+                "totalAvailableBalance": {"type": "string"},
+                "totalPerpUPL": {"type": "string"},
+                "totalInitialMargin": {"type": "string"},
+                "totalMaintenanceMargin": {"type": "string"},
+                "accountIMRateByMp": {"type": "string"},
+                "accountMMRateByMp": {"type": "string"},
+                "totalInitialMarginByMp": {"type": "string"},
+                "totalMaintenanceMarginByMp": {"type": "string"},
+                "accountLTV": {"type": "string"},
+                "coin": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "coin": {"type": "string"},
+                      "equity": {"type": "string"},
+                      "usdValue": {"type": "string"},
+                      "walletBalance": {"type": "string"},
+                      "locked": {"type": "string"},
+                      "spotHedgingQty": {"type": "string"},
+                      "borrowAmount": {"type": "string"},
+                      "accruedInterest": {"type": "string"},
+                      "totalOrderIM": {"type": "string"},
+                      "totalPositionIM": {"type": "string"},
+                      "totalPositionMM": {"type": "string"},
+                      "unrealisedPnl": {"type": "string"},
+                      "cumRealisedPnl": {"type": "string"},
+                      "bonus": {"type": "string"},
+                      "marginCollateral": {"type": "boolean"},
+                      "collateralSwitch": {"type": "boolean"},
+                      "colRes": {"type": "string"},
+                      "spotBorrow": {"type": "string"},
+                      "free": {"type": "string"},
+                      "availableToWithdraw": {"type": "string"},
+                      "availableToBorrow": {"type": "string"}
+                    },
+                    "required": ["coin", "walletBalance"]
+                  }
+                }
+              },
+              "required": ["accountType", "coin"]
+            }
+          }
+        },
+        "required": ["list"]
+      },
+      "synthetic_fixture": {
+        "params": {"accountType": "UNIFIED", "coin": "USDT,USDC"},
+        "response": {"retCode": 0, "retMsg": "OK", "result": {"list": [{"accountType": "UNIFIED", "totalWalletBalance": "1.230000000000000000001", "coin": [{"coin": "USDT", "walletBalance": "1.230000000000000000001"}]}]}, "retExtInfo": {}, "time": 1700000000000}
       }
     }
   ]

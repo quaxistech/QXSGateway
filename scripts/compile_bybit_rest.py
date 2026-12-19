@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile only explicitly reviewed Bybit V5 public reads from the pinned corpus."""
+"""Compile only explicitly reviewed Bybit V5 reads from the pinned corpus."""
 import argparse
 from collections import defaultdict
 from hashlib import sha256
@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PIN = "521b73510c16d4ae8ab4d3405514e9076109cbfd"
 LEDGER = "research/contracts/rest-execution-review.json"
 OPERATIONS = "rest/v5/reviewed-market.json"
+ACCOUNT_OPERATIONS = "rest/v5/reviewed-account.json"
 HEADER = "src/exchanges/bybit/reviewed_rest.hpp"
 
 
@@ -80,29 +81,36 @@ def source_fixture(page, properties, method, path):
     return params, response.rstrip() + "\n"
 
 
-def compile_operation(row, pages, routes, date):
+def compile_operation(row, pages, routes, date, limits):
     page_id = row["page"]
     page = pages[page_id]
     method, path = row["route"].split()
     check(page["endpoints"] == [{"method": method, "path": path}] and routes[row["route"]] == [page_id]
           and digest(page) == row["source_sha256"], f"unreviewed page or route change: {page_id}")
-    check(method == "GET" and row["access"] == "public_read" and row["access_evidence"],
-          f"no approved public read decision: {page_id}")
+    private = row["access"] == "signed_read"
+    check(method == "GET" and row["access"] in ("public_read", "signed_read") and row["access_evidence"],
+          f"no approved read decision: {page_id}")
+    if private:
+        check(page["auth_evidence"] == "signed-header-in-example" and path in limits and
+              row["uid_limit"] == limits[path], f"unreviewed signing or UID limit: {page_id}")
     request = row["request"]
-    table, = page["request_parameters"]
     documented = {}
-    for name, required, kind, _ in table["rows"]:
-        field = re.match(r"\[([^]]+)]", name)
-        name = field[1] if field else name
-        documented[name] = (kind, "true" in required)
+    for table in page["request_parameters"]:
+        for name, required, kind, _ in table["rows"]:
+            field = re.match(r"\[([^]]+)]", name)
+            name = field[1] if field else name
+            documented[name] = (kind, "true" in required)
     properties = request["properties"]
     required = request["required"]
     check(request["type"] == "object" and request["additionalProperties"] is False and
           documented == {key: (schema["type"], key in required) for key, schema in properties.items()},
           f"reviewed request fields differ from the source: {page_id}")
-    params, response = source_fixture(page, properties, method, path)
+    if private:
+        params, response = row["synthetic_fixture"]["params"], render(row["synthetic_fixture"]["response"])
+    else:
+        params, response = source_fixture(page, properties, method, path)
+    op_id = f"bybit.{page_id}"
     name = page_id.rsplit(".", 1)[-1]
-    op_id = f"bybit.v5.market.{name}"
     request_name, response_name = f"{name}-request.json", f"{name}-success.json"
     success = {
         "type": "object",
@@ -118,15 +126,22 @@ def compile_operation(row, pages, routes, date):
     }
     descriptor = {
         "id": op_id, "profile": "v5", "kind": "rest", "method": method, "path": path,
-        "auth": "none", "permissions": [], "effect": "read",
+        "auth": "bybit-rest-v5" if private else "none",
+        "permissions": [row["permission"]] if private else [], "effect": "read",
         "parameters": [{"name": key, "in": "query"} for key in documented],
         "request_schema": request_name,
         "response_variants": {"success": response_name, "exchange_error": "rest-error.json"},
-        "rate_limits": [{"group": f"local.{op_id}", "scope": "ip", "max": 10, "weight": 1, "window_ms": 1000}],
+        "rate_limits": [{
+            "group": op_id if private else f"local.{op_id}",
+            "scope": "uid" if private else "ip",
+            "max": row["uid_limit"] if private else 10, "weight": 1, "window_ms": 1000,
+        }],
         "retry": "safe_read", "pagination": row["pagination"], "source": page["source_url"], "verified_at": date,
     }
+    status = row["status"]
+    check(status == ("READY" if private else "LIVE_VERIFIED"), f"status does not match evidence: {page_id}")
     coverage = {key: descriptor[key] for key in ("id", "source", "verified_at")}
-    coverage.update(status="READY", reason=row["access_evidence"])
+    coverage.update(status=status, reason=row["access_evidence"])
     return descriptor, coverage, {request_name: request, response_name: success}, {
         f"{name}.request.json": render(params), f"{name}.success.json": response,
     }
@@ -138,13 +153,33 @@ def compile_catalog(root=ROOT, generate=False):
     review = load(bybit / LEDGER)
     manifest = load(bybit / "manifest.json")
     routes = source_index(corpus, review)
-    market = load(corpus / "groups/v5-market.json")
-    check(market["source_commit"] == PIN and review["revision"] == manifest["revision"]
-          and review["format"] == 1, "Bybit review revision mismatch")
-    pages = {p["id"]: p for p in market["pages"]}
+    check(review["revision"] == manifest["revision"] and review["format"] == 1,
+          "Bybit review revision mismatch")
+    pages = {}
+    for group in ("v5-market", "v5-account", "v5-user", "v5-rate-limit"):
+        source = load(corpus / f"groups/{group}.json")
+        check(source["source_commit"] == PIN, "source group revision mismatch")
+        pages.update({p["id"]: p for p in source["pages"]})
+    policy = pages["v5.rate-limit.rate-limit"]
+    check(digest(policy) == review["rate_limit_source_sha256"], "Bybit rate-limit source changed without review")
+    limits = {}
+    for table in policy["other_tables"]:
+        for row in table["rows"]:
+            path = next((cell for cell in row if re.fullmatch(r"/v5/(user|account)/[a-z-]+", cell)), None)
+            frequency = next((m for cell in row if (m := re.fullmatch(r"(\d+)(?: req)?/s", cell))), None)
+            if path and frequency:
+                limits[path] = int(frequency[1])
     legacy = load(bybit / "rest/v5/market.json")
     check([op["id"] for op in legacy] == [r["id"] for r in review["existing_coverage"]],
           "existing Bybit contracts changed without review")
+    for op, row in zip(legacy, review["existing_coverage"], strict=True):
+        names = [op["request_schema"], *op["response_variants"].values()]
+        schemas = {name: load(bybit / "schemas" / name) for name in sorted(set(names))}
+        check(op["source"] == row["source"] and op["verified_at"] == row["verified_at"] and
+              row["status"] == "LIVE_VERIFIED" and digest(op) == row["descriptor_sha256"] and
+              {name: digest(schema) for name, schema in schemas.items()} == row["schema_sha256"],
+              "existing Bybit contract changed without review: " + op["id"])
+        row["_schemas"] = schemas
     used = {route(op) for op in legacy}
     profile, = load(bybit / manifest["profiles"])
     check(digest(profile) == review["profile_sha256"], "Bybit profile changed without review")
@@ -153,19 +188,26 @@ def compile_catalog(root=ROOT, generate=False):
     error_schema = load(bybit / "schemas/rest-error.json")
     check(digest(error_schema) == review["error_schema_sha256"], "Bybit error schema changed without review")
 
-    operations, coverage, output = [], list(review["existing_coverage"]), {}
+    coverage_fields = ("id", "status", "source", "verified_at", "reason")
+    public, signed, output = [], [], {}
+    coverage = [{key: row[key] for key in coverage_fields} for row in review["existing_coverage"]]
     header = [
         "// Generated by scripts/compile_bybit_rest.py. DO NOT EDIT.",
         "#pragma once", '#include "catalog/catalog.hpp"', "#include <string_view>",
         "namespace quaxis::gateway::bybit {",
+        f'    inline constexpr std::string_view revision="{review["revision"]}";',
         "    inline void apply_rest_review(catalog::Trust& trust) {",
         f'        trust.reviewed_errors_sha256="{digest(error_doc)}";',
     ]
+    for op, row in zip(legacy, review["existing_coverage"], strict=True):
+        hashes = ",".join(f'{{"{name}","{digest(schema)}"}}' for name, schema in sorted(row["_schemas"].items()))
+        header.append(f'        trust.reviewed.emplace("{op["id"]}",catalog::ReviewedOperation'
+                      f'{{catalog::Coverage::live_verified,"{digest(op)}","{digest(profile)}",{{{hashes}}}}});')
     for row in review["operations"]:
         check(row["route"] in routes and row["route"] not in used, "duplicate or unknown runtime route")
         used.add(row["route"])
-        op, status, schemas, fixtures = compile_operation(row, pages, routes, review["reviewed_at"])
-        operations.append(op)
+        op, status, schemas, fixtures = compile_operation(row, pages, routes, review["reviewed_at"], limits)
+        (public if op["auth"] == "none" else signed).append(op)
         coverage.append(status)
         for name, schema in schemas.items():
             check(name in manifest["schemas"] and bybit / "schemas" / name not in output, "unregistered or duplicate schema")
@@ -174,13 +216,19 @@ def compile_catalog(root=ROOT, generate=False):
             output[bybit / "examples" / name] = raw
         schema_trust = {**schemas, "rest-error.json": error_schema}
         hashes = ",".join(f'{{"{n}","{digest(s)}"}}' for n, s in sorted(schema_trust.items()))
+        enum_status = "live_verified" if status["status"] == "LIVE_VERIFIED" else "ready"
         header.append(f'        trust.reviewed.emplace("{op["id"]}",catalog::ReviewedOperation'
-                      f'{{catalog::Coverage::ready,"{digest(op)}","{digest(profile)}",{{{hashes}}}}});')
+                      f'{{catalog::Coverage::{enum_status},"{digest(op)}","{digest(profile)}",{{{hashes}}}}});')
     header.extend(["    }", "    inline constexpr std::string_view public_reads[]{"])
-    header.extend(f'        "{op["id"]}",' for op in operations)
+    header.extend(f'        "{op["id"]}",' for op in public)
+    header.extend(["    };", "    struct SignedRead {const char* id;const char* path;const char* permission;};",
+                   "    inline constexpr SignedRead signed_reads[]{"])
+    header.extend(f'        {{"{op["id"]}","{op["path"]}","{op["permissions"][0]}"}},' for op in signed)
     header.extend(["    };", "}"])
-    check(manifest["operations"] == ["rest/v5/market.json", OPERATIONS], "unreviewed operation manifest")
-    output[bybit / OPERATIONS] = render(operations)
+    check(manifest["operations"] == ["rest/v5/market.json", OPERATIONS, ACCOUNT_OPERATIONS],
+          "unreviewed operation manifest")
+    output[bybit / OPERATIONS] = render(public)
+    output[bybit / ACCOUNT_OPERATIONS] = render(signed)
     output[bybit / manifest["coverage"]] = render(coverage)
     output[root / HEADER] = "\n".join(header) + "\n"
     for path, content in output.items():
@@ -190,7 +238,7 @@ def compile_catalog(root=ROOT, generate=False):
         else:
             check(path.is_file() and path.read_text(encoding="utf-8") == content,
                   f"generated artifact differs: {path.relative_to(root)}")
-    return len(routes), len(operations)
+    return len(routes), len(public), len(signed)
 
 
 def main():
@@ -198,8 +246,9 @@ def main():
     parser.add_argument("--generate", action="store_true")
     args = parser.parse_args()
     try:
-        routes, reviewed = compile_catalog(generate=args.generate)
-        print(f"Bybit V5: {routes} indexed REST routes, {reviewed} reviewed public reads; 7 shared routes deferred")
+        routes, public, signed = compile_catalog(generate=args.generate)
+        print(f"Bybit V5: {routes} indexed REST routes, {public} reviewed public and {signed} signed contracts; "
+              "7 shared routes deferred")
         return 0
     except (OSError, KeyError, TypeError, ValueError) as error:
         parser.exit(1, f"Bybit review compiler: {error}\n")

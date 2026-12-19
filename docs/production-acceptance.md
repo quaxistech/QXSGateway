@@ -22,7 +22,9 @@
 
 Эксплуатационные действия для уже выданного доступа — в
 [runbook](owner-acceptance.md). Ни один production T01–T25 не засчитывается
-по этой исходной инвентаризации.
+по этой исходной инвентаризации. После неё Bybit r6 добавил review/compiler,
+шесть публичных чтений и offline-контракт двух signed UTA reads; это не
+закрывает матрицу целиком.
 
 ## Выполненные сверки
 
@@ -33,3 +35,5 @@
 | 2026-12-19 / официальный Agent Hub, публичные metadata | `bitget_agent_oauth.py metadata --issuer https://agent.bitget.com/oauth` | Подтверждены resource, issuer, authorization code/PKCE S256, public client, refresh и revoke metadata. Consent, tokens и private tools не вызывались |
 | 2026-12-19 / опубликованная Bybit V5 документация | Pre-upgrade order history и trade history | Обе страницы всё ещё указывают окончание поддержки `category=spot` в августе 2026. Наличие страниц не подтверждает доступность; spot остаётся выключенным |
 | 2026-12-19 01:54 UTC / Ubuntu 26.04.1 LTS, публичные live origins пяти бирж | `gatewayd --probe-http exchanges`, Bybit r5 | 68/68, 0 retries, 0 pending/active после прогона. Все шесть Bybit запросов: `OK`, `RESPONSE_RECEIVED`, HTTP 200 / `retCode=0`; три новых проверены для `spot/BTCUSDT` |
+| 2026-12-19 01:56 UTC / Ubuntu 26.04.1 LTS, временный Unix IPC | `gatewayctl call` шести публичных Bybit operations, global `api.bybit.com` | Все шесть: `OK`, `RESPONSE_RECEIVED`, HTTP 200 / `retCode=0`. Приватных payload нет |
+| 2026-12-19 / локальный fake upstream | `gateway.bybit_private` | Независимые HMAC-SHA256 hex и RSA-SHA256 Base64 vectors, exact GET query и POST JSON bytes, отказ testnet/write/неопределённого времени, same-key UID proof, изоляция credential и отсутствие RAW при ошибке proof. Live signed read не выполнялся: ключ не предоставлен |
