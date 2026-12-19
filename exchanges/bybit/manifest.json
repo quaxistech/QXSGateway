@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "bybit-2026-12-11-r4",
+  "revision": "bybit-2026-12-19-r5",
   "exchange": "bybit",
   "profiles": "profiles.json",
   "schemas": [
@@ -10,10 +10,17 @@
     "tickers-request.json",
     "tickers-success.json",
     "instruments-request.json",
-    "instruments-success.json"
+    "instruments-success.json",
+    "kline-request.json",
+    "kline-success.json",
+    "orderbook-request.json",
+    "orderbook-success.json",
+    "recent-trade-request.json",
+    "recent-trade-success.json"
   ],
   "operations": [
-    "rest/v5/market.json"
+    "rest/v5/market.json",
+    "rest/v5/reviewed-market.json"
   ],
   "coverage": "coverage.json",
   "errors": "errors.json",

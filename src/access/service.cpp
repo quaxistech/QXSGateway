@@ -5,6 +5,7 @@
 #include "exchanges/bitget/private_rest.hpp"
 #include "exchanges/bitget/private_ws.hpp"
 #include "exchanges/bitget/trading_ws.hpp"
+#include "exchanges/bybit/reviewed_rest.hpp"
 #include "core/stream_wire.hpp"
 #include <qxs/net/unix.hpp>
 #include "access/policy.hpp"
@@ -78,6 +79,7 @@ namespace quaxis::gateway::access {
                 "gate.v4.spot.currency-pair",
                 "gate.v4.spot.tickers"};
             for (const auto& entry:bitget::reviewed::public_reads) ids.emplace(entry.id);
+            for (const auto id:bybit::public_reads) ids.emplace(id);
             return ids;
         }();
         const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","bitget.uta.ws.books","bitget.uta.ws.books1","bitget.uta.ws.books5","bitget.uta.ws.books50","bitget.uta.ws.rpi-books","bitget.uta.ws.rpi-books1","bitget.uta.ws.rpi-books5","bitget.uta.ws.rpi-books50","bitget.uta.ws.kline","bitget.uta.ws.public-trade","bitget.uta.ws.funding-rate","bitget.uta.ws.instruments","bitget.uta.ws.liquidation","bitget.uta.ws.margin-coins","bitget.uta.ws.margin-loan","bitget.uta.ws.open-interest-limit","bitget.uta.ws.position-tier","bitget.uta.ws.reality-fills","bitget.uta.ws.reality-orderbook","bitget.uta.ws.reality-orderbook-segmented","bitget.uta.demo.ws.ticker","bitget.uta.demo.ws.books","bitget.uta.demo.ws.books1","bitget.uta.demo.ws.books5","bitget.uta.demo.ws.books50","bitget.uta.demo.ws.kline","bitget.uta.demo.ws.public-trade","bitget.uta.demo.ws.funding-rate","bitget.uta.sbe.books50","bitget.uta.sbe.books1","bitget.uta.sbe.public-trade",

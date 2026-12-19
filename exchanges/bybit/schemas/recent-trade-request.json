@@ -1,0 +1,103 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "spot",
+        "linear",
+        "inverse",
+        "option"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "baseCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "optionType": {
+      "type": "string",
+      "enum": [
+        "Call",
+        "Put"
+      ]
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "properties": {
+        "category": {
+          "const": "option"
+        }
+      }
+    },
+    {
+      "properties": {
+        "category": {
+          "const": "spot"
+        },
+        "limit": {
+          "maximum": 60
+        }
+      },
+      "required": [
+        "symbol"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "baseCoin"
+            ]
+          },
+          {
+            "required": [
+              "optionType"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "category": {
+          "enum": [
+            "linear",
+            "inverse"
+          ]
+        }
+      },
+      "required": [
+        "symbol"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "baseCoin"
+            ]
+          },
+          {
+            "required": [
+              "optionType"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

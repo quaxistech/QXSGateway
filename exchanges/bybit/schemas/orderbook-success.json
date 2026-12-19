@@ -1,0 +1,77 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "type": "string"
+        },
+        "a": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "b": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "ts": {
+          "type": "integer"
+        },
+        "u": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "cts": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "s",
+        "a",
+        "b",
+        "ts",
+        "u",
+        "seq"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,170 @@
+{
+  "format": 1,
+  "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
+  "revision": "bybit-2026-12-19-r5",
+  "reviewed_at": "2026-12-19",
+  "profile_sha256": "23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",
+  "errors_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "error_schema_sha256": "06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e",
+  "deferred_shared_routes": {
+    "GET /v5/asset/transfer/query-account-coins-balance": "One route; choose an explicit UTA or P2P identity and schema before registration.",
+    "GET /v5/earn/advance/get-redeem-est-amount-list": "Double Win and Smart Leverage require product-specific review.",
+    "GET /v5/earn/advance/order": "Product-specific Earn order queries; no shared request schema reviewed.",
+    "GET /v5/earn/advance/position": "Product-specific Earn position queries; no shared request schema reviewed.",
+    "GET /v5/earn/advance/product": "Product-specific Earn product queries; no shared request schema reviewed.",
+    "GET /v5/earn/advance/product-extra-info": "Product-specific Earn quotes; no shared request schema reviewed.",
+    "POST /v5/earn/advance/place-order": "Product-specific write; deferred and disabled."
+  },
+  "existing_coverage": [
+    {
+      "id": "bybit.v5.market.time",
+      "status": "DOCUMENTED",
+      "source": "https://bybit-exchange.github.io/docs/v5/market/time",
+      "verified_at": "2026-12-10",
+      "reason": "Existing public server time contract; legacy allowlist/probe retained."
+    },
+    {
+      "id": "bybit.v5.market.tickers",
+      "status": "DOCUMENTED",
+      "source": "https://bybit-exchange.github.io/docs/v5/market/tickers",
+      "verified_at": "2026-12-10",
+      "reason": "Existing public contract; options require symbol or baseCoin. Legacy allowlist/probe retained."
+    },
+    {
+      "id": "bybit.v5.market.instruments",
+      "status": "DOCUMENTED",
+      "source": "https://bybit-exchange.github.io/docs/v5/market/instrument",
+      "verified_at": "2026-12-10",
+      "reason": "Existing public contract; cursor only for non-spot profiles. Legacy allowlist/probe retained."
+    }
+  ],
+  "operations": [
+    {
+      "page": "v5.market.kline",
+      "route": "GET /v5/market/kline",
+      "source_sha256": "dc9766202f41355aa804b992491c756f5b246f76fb8b41829bddc36f2237d9c4",
+      "access": "public_read",
+      "access_evidence": "Public price history; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19.",
+      "pagination": "time_range",
+      "request": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string", "enum": ["spot", "linear", "inverse"]},
+          "symbol": {"type": "string", "minLength": 1, "maxLength": 256},
+          "interval": {"type": "string", "enum": ["1", "3", "5", "15", "30", "60", "120", "240", "360", "720", "D", "W", "M"]},
+          "start": {"type": "integer", "minimum": 0},
+          "end": {"type": "integer", "minimum": 0},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 1000}
+        },
+        "required": ["symbol", "interval"],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string"},
+          "symbol": {"type": "string"},
+          "list": {"type": "array", "items": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"type": "string"}}}
+        },
+        "required": ["category", "symbol", "list"]
+      }
+    },
+    {
+      "page": "v5.market.orderbook",
+      "route": "GET /v5/market/orderbook",
+      "source_sha256": "060916f69ce3be09f0b54ca555922ddf3d5610b1fa506f2683f7a843bd2fac7a",
+      "access": "public_read",
+      "access_evidence": "Public orderbook snapshot; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19.",
+      "pagination": "none",
+      "request": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string", "enum": ["spot", "linear", "inverse", "option"]},
+          "symbol": {"type": "string", "minLength": 1, "maxLength": 256},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 1000}
+        },
+        "required": ["category", "symbol"],
+        "additionalProperties": false,
+        "anyOf": [
+          {"properties": {"category": {"const": "option"}, "limit": {"maximum": 25}}},
+          {"properties": {"category": {"enum": ["spot", "linear", "inverse"]}}}
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "s": {"type": "string"},
+          "a": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}},
+          "b": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}},
+          "ts": {"type": "integer"},
+          "u": {"type": "integer"},
+          "seq": {"type": "integer"},
+          "cts": {"type": "integer"}
+        },
+        "required": ["s", "a", "b", "ts", "u", "seq"]
+      }
+    },
+    {
+      "page": "v5.market.recent-trade",
+      "route": "GET /v5/market/recent-trade",
+      "source_sha256": "22eca580431d4b0726b7f2212aa029a5f7e19ecc7d81cc6bef5ed209c0ad4fb4",
+      "access": "public_read",
+      "access_evidence": "Public market trade prints; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19.",
+      "pagination": "none",
+      "request": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string", "enum": ["spot", "linear", "inverse", "option"]},
+          "symbol": {"type": "string", "minLength": 1, "maxLength": 256},
+          "baseCoin": {"type": "string", "minLength": 1, "maxLength": 256},
+          "optionType": {"type": "string", "enum": ["Call", "Put"]},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 1000}
+        },
+        "required": ["category"],
+        "additionalProperties": false,
+        "anyOf": [
+          {"properties": {"category": {"const": "option"}}},
+          {
+            "properties": {"category": {"const": "spot"}, "limit": {"maximum": 60}},
+            "required": ["symbol"],
+            "not": {"anyOf": [{"required": ["baseCoin"]}, {"required": ["optionType"]}]}
+          },
+          {
+            "properties": {"category": {"enum": ["linear", "inverse"]}},
+            "required": ["symbol"],
+            "not": {"anyOf": [{"required": ["baseCoin"]}, {"required": ["optionType"]}]}
+          }
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string"},
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "execId": {"type": "string"},
+                "symbol": {"type": "string"},
+                "price": {"type": "string"},
+                "size": {"type": "string"},
+                "side": {"type": "string"},
+                "time": {"type": "string"},
+                "isBlockTrade": {"type": "boolean"},
+                "isRPITrade": {"type": "boolean"},
+                "mP": {"type": "string"},
+                "iP": {"type": "string"},
+                "mIv": {"type": "string"},
+                "iv": {"type": "string"},
+                "seq": {"type": "string"}
+              },
+              "required": ["execId", "symbol", "price", "size", "side", "time"]
+            }
+          }
+        },
+        "required": ["category", "list"]
+      }
+    }
+  ]
+}

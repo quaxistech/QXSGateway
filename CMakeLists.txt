@@ -234,6 +234,8 @@ if(QXSGATEWAY_BUILD_TESTS AND BUILD_TESTING)
         set_tests_properties(gateway.bitget_ws_json PROPERTIES TIMEOUT 90)
         add_test(NAME gateway.bitget_compile COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/bitget_compile_test.py")
         set_tests_properties(gateway.bitget_compile PROPERTIES TIMEOUT 120)
+        add_test(NAME gateway.bybit_compile COMMAND ${Python3_EXECUTABLE} -B "${CMAKE_CURRENT_SOURCE_DIR}/scripts/compile_bybit_rest.py")
+        set_tests_properties(gateway.bybit_compile PROPERTIES TIMEOUT 30)
         add_executable(gateway_ws_transport_test tests/integration/ws_transport_test.cpp)
         target_link_libraries(gateway_ws_transport_test PRIVATE QXSGateway::websocket gateway_build_options)
         add_test(NAME gateway.ws_transport COMMAND ${Python3_EXECUTABLE}

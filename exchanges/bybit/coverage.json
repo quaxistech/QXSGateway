@@ -4,20 +4,41 @@
     "status": "DOCUMENTED",
     "source": "https://bybit-exchange.github.io/docs/v5/market/time",
     "verified_at": "2026-12-10",
-    "reason": "Public server time; offline contract candidate, not executable or live verified."
+    "reason": "Existing public server time contract; legacy allowlist/probe retained."
   },
   {
     "id": "bybit.v5.market.tickers",
     "status": "DOCUMENTED",
     "source": "https://bybit-exchange.github.io/docs/v5/market/tickers",
     "verified_at": "2026-12-10",
-    "reason": "Options require symbol or baseCoin; baseCoin and expDate only apply to options. Product-dependent response fields remain optional. Offline candidate; execution and live verification are not implemented."
+    "reason": "Existing public contract; options require symbol or baseCoin. Legacy allowlist/probe retained."
   },
   {
     "id": "bybit.v5.market.instruments",
     "status": "DOCUMENTED",
     "source": "https://bybit-exchange.github.io/docs/v5/market/instrument",
     "verified_at": "2026-12-10",
-    "reason": "Cursor pagination for non-spot categories; spot explicitly disables it. Dynamic status/symbolType values and product semantics remain upstream-controlled. Offline candidate; execution and live verification are not implemented."
+    "reason": "Existing public contract; cursor only for non-spot profiles. Legacy allowlist/probe retained."
+  },
+  {
+    "id": "bybit.v5.market.kline",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/kline",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Public price history; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19."
+  },
+  {
+    "id": "bybit.v5.market.orderbook",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/orderbook",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Public orderbook snapshot; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19."
+  },
+  {
+    "id": "bybit.v5.market.recent-trade",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/recent-trade",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Public market trade prints; unsigned global mainnet spot request returned HTTP 200 / retCode 0 on 2026-12-19."
   }
 ]

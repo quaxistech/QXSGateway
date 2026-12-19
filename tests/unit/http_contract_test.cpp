@@ -193,6 +193,33 @@ namespace
         check(!spot.cursor && !cat::read_next_cursor(spot,bj::object{}),"spot has no cursor pagination");
         reject(s,instruments,R"({"category":"spot","cursor":"abc"})");
         reject(s,instruments,R"({"category":"spot","limit":100})");
+        constexpr auto by_kline="bybit.v5.market.kline",by_book="bybit.v5.market.orderbook",by_trades="bybit.v5.market.recent-trade";
+        const auto by_candle=prepare(s,by_kline,R"({"end":1670608800000,"interval":"60","symbol":"BTCUSD","start":1670601600000})");
+        check(by_candle.origin=="https://api.bybit.com"&&by_candle.headers.empty()&&by_candle.body.empty()&&
+              by_candle.target()=="/v5/market/kline?symbol=BTCUSD&interval=60&start=1670601600000&end=1670608800000",
+              "Bybit public GET, exact query and server-side category default");
+        const auto ob=prepare(s,by_book,R"({"category":"option","symbol":"BTC-25DEC26-90000-C-USDT","limit":25})");
+        const auto trades=prepare(s,by_trades,R"({"category":"option","baseCoin":"BTC","optionType":"Call","limit":1000})");
+        for(const auto* req:{&by_candle,&ob,&trades}){
+            check(std::ranges::any_of(req->charges,[](const auto& charge){
+                return charge.group=="bybit.common-ip"&&charge.maximum==600&&charge.window==5s;
+            }),"Bybit shared IP budget");
+            check(std::ranges::any_of(req->charges,[](const auto& charge){
+                return charge.group.starts_with("local.bybit.v5.market.")&&charge.maximum==10&&charge.window==1s;
+            }),"Bybit local endpoint ceiling");
+        }
+        reject(s,by_book,R"({"category":"option","symbol":"BTC-25DEC26-90000-C-USDT","limit":26})");
+        reject(s,by_trades,R"({"category":"spot","symbol":"BTCUSDT","limit":61})");
+        reject(s,by_trades,R"({"category":"linear","baseCoin":"BTC"})");
+        reject(s,by_trades,R"({"category":"spot"})");
+        reject(s,by_trades,R"({"category":"spot","symbol":"BTCUSDT","cursor":"x"})");
+        reject(s,by_trades,R"({"category":"spot","symbol":"btcusdt"})");
+        reject(s,by_kline,R"({"symbol":"BTCUSDT","interval":"1","start":9007199254740993,"end":9007199254740992})");
+        const auto by=s.exchange("bybit");
+        check(!s.resolve("bybit.v5.order.create")&&!s.resolve("bybit.v5.asset.balance.all-balance"),
+              "Bybit writes and unresolved shared routes are absent");
+        const auto invalid_money=bj::parse(R"({"retCode":0,"retMsg":"OK","retExtInfo":{},"time":1,"result":{"category":"spot","symbol":"BTCUSDT","list":[["1","0.1","0.2","0.1",0.15,"0.003","0.04"]]}})");
+        check(by->validate_response(by_kline,"success",invalid_money)==cat::Verdict::invalid,"numeric price is not a decimal string");
         // Все десять рассмотренных контрактов — проверка wire и общих квот.
         struct StatsCase {const char* id; const char* raw; const char* query; std::uint64_t maximum;};
         const StatsCase stats_cases[]{

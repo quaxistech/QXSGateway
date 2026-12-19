@@ -70,7 +70,8 @@ int main(int argc,char** argv){
     auto registry=g::exchanges::builtin_registry();check(registry.has_value(),"registry");
     cat::MultiStore store(std::move(*registry));auto snapshot=store.initialize(argv[1]);check(snapshot.has_value(),"catalog");
     ex::HttpOptions options;options.max_pending=8;options.max_per_principal=4;options.max_active=2;options.max_per_origin=2;
-    for(auto id:{binance,bitget,bybit,gate,bingx,demo_clock})options.enabled_operations.emplace(id);
+    constexpr std::string_view bybit_orderbook="bybit.v5.market.orderbook";
+    for(auto id:{binance,bitget,bybit,gate,bingx,demo_clock,bybit_orderbook})options.enabled_operations.emplace(id);
     options.enabled_operations.emplace("bitget.uta.market.futures-account-long-short");
     options.enabled_operations.emplace("bitget.uta.market.futures-active-buy-sell");
     options.enabled_operations.emplace("bitget.uta.market.futures-long-short");
@@ -170,6 +171,17 @@ int main(int argc,char** argv){
     check(limit_result.status==g::Status::rate_limited&&limit_result.payload->retry_after==120s,"Retry-After");
     const auto count=shared->calls();auto blocked=engine.submit(binance,"{}",{"two",deadline()});
     check(get(blocked).status==g::Status::rate_limited&&shared->calls()==count,"cooldown across principals");
+    const auto book_params=R"({"category":"spot","symbol":"BTCUSDT","limit":1})";
+    auto depth=engine.submit(bybit_orderbook,book_params,{"two",deadline()});
+    check(depth.has_value(),"Bybit orderbook admission");
+    auto depth_wire=shared->take();
+    check(depth_wire->target=="/v5/market/orderbook?category=spot&symbol=BTCUSDT&limit=1"&&depth_wire->headers.empty(),
+          "Bybit orderbook public GET");
+    const std::string depth_raw=R"({"retCode":0,"retMsg":"OK","result":{"s":"BTCUSDT","a":[["1.130000000000000000001","8.00"]],"b":[],"u":9007199254740993,"ts":1700000000000,"seq":1},"retExtInfo":{},"time":1700000000000,"future":999999999999999999999999999})";
+    depth_wire->finish(response(200,depth_raw));
+    const auto delivered_depth=get(depth);
+    check(delivered_depth.status==g::Status::ok&&delivered_depth.payload&&delivered_depth.payload->raw==depth_raw,
+          "Bybit exact orderbook RAW");
     auto separate=engine.submit(bybit,"{}",{"two",deadline()});check(separate.has_value(),"other exchange admission");
     shared->take()->finish(response(200,R"({"retCode":10006,"retMsg":"Too many visits!"})"));
     check(get(separate).status==g::Status::rate_limited,"Bybit business limit");

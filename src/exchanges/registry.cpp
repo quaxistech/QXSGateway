@@ -1,6 +1,7 @@
 #include "exchanges/registry.hpp"
 #include "exchanges/bingx/reviewed_rest.hpp"
 #include "exchanges/bitget/catalog_policy.hpp"
+#include "exchanges/bybit/reviewed_rest.hpp"
 #include "exchanges/protocol_policy.hpp"
 #include <algorithm>
 #include <charconv>
@@ -80,8 +81,22 @@ namespace quaxis::gateway::exchanges
                 {"swap-account-vst",{"code",CodeType::integer,"0"}}}};
         }
         AdapterDefinition bybit_definition() {
-            return {Trust{"bybit",{{"v5",{"https://api.bybit.com","/v5/",Environment::live}}},
-                {},{"https://bybit-exchange.github.io/docs/"},bybit_protocols()},{{"v5",{"retCode",CodeType::integer,"0"}}}};
+            Trust trust{"bybit",{{"v5",{"https://api.bybit.com","/v5/",Environment::live}}},
+                {},{"https://bybit-exchange.github.io/docs/"},bybit_protocols()};
+            bybit::apply_rest_review(trust);
+            trust.request_check=[](const catalog::Operation& op,const boost::json::object& params) noexcept {
+                if (std::ranges::find(bybit::public_reads,op.identity.id)==std::end(bybit::public_reads)) return true;
+                for (const auto* key:{"symbol","baseCoin"}) {
+                    if (const auto* value=params.if_contains(key);
+                        value&&!std::ranges::all_of(value->as_string(),[](char c) {
+                            return (c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c=='.';
+                        })) return false;
+                }
+                const auto* start=params.if_contains("start");
+                const auto* end=params.if_contains("end");
+                return !start||!end||start->to_number<std::uint64_t>()<=end->to_number<std::uint64_t>();
+            };
+            return {std::move(trust),{{"v5",{"retCode",CodeType::integer,"0"}}}};
         }
         AdapterDefinition gate_definition() {
             return {Trust{"gate",{{"v4",{"https://api.gateio.ws","/api/v4/",Environment::live}}},

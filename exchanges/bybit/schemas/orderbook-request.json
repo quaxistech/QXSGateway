@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "spot",
+        "linear",
+        "inverse",
+        "option"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    }
+  },
+  "required": [
+    "category",
+    "symbol"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "properties": {
+        "category": {
+          "const": "option"
+        },
+        "limit": {
+          "maximum": 25
+        }
+      }
+    },
+    {
+      "properties": {
+        "category": {
+          "enum": [
+            "spot",
+            "linear",
+            "inverse"
+          ]
+        }
+      }
+    }
+  ]
+}

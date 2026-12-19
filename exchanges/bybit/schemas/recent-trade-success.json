@@ -1,0 +1,94 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "execId": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "size": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "isBlockTrade": {
+                "type": "boolean"
+              },
+              "isRPITrade": {
+                "type": "boolean"
+              },
+              "mP": {
+                "type": "string"
+              },
+              "iP": {
+                "type": "string"
+              },
+              "mIv": {
+                "type": "string"
+              },
+              "iv": {
+                "type": "string"
+              },
+              "seq": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "execId",
+              "symbol",
+              "price",
+              "size",
+              "side",
+              "time"
+            ]
+          }
+        }
+      },
+      "required": [
+        "category",
+        "list"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

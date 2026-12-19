@@ -1,8 +1,7 @@
 # Локальный корпус актуального Bybit API
 
-Это исходная карта для будущей реализации, не runtime-каталог и не
-production-приёмка. Исполняемый адаптер Bybit по-прежнему содержит только
-ранее зарегистрированные публичные чтения. BingX этим срезом не изменялся.
+Это исходная карта для review, отдельно от runtime-каталога и
+[production-приёмки](production-acceptance.md).
 
 ## Источник
 
@@ -40,7 +39,8 @@ python3 scripts/extract_bybit_docs.py --docs /path/to/bybit-docs
    же группы, а не выводить из соседнего endpoint.
 
 Снимок содержит 511 контрактных страниц, 24 справочные страницы, 457 REST
-method+path, 55 WebSocket topic и 4 FIX-сообщения. 149 страниц исключены и
+записей в индексе (440 уникальных method+path), 55 WebSocket topic и
+4 FIX-сообщения. 149 страниц исключены и
 перечислены в
 [`exclusions.json`](../exchanges/bybit/research/contracts/exclusions.json).
 `activated` остаётся `false`.
@@ -77,7 +77,9 @@ V3. Дублирующая боковая панель `docs/v3` исключе�
 Pre-upgrade остаётся в опубликованной панели, поэтому страницы сохранены.
 Документация заранее указывала, что `category=spot` для части pre-upgrade
 чтений прекращается в конце августа 2026. На 2026-12-19 этот срок уже прошёл;
-перед реализацией этих чтений нужно сверить, не исчезли ли они из панели.
+перед реализацией этих чтений нужно повторное официальное подтверждение.
+Сверка 2026-12-19: страницы order history и trade history ещё опубликованы,
+предупреждение об августе 2026 не снято. Spot pre-upgrade не допускается.
 
 ## Общие правила, которые нельзя выводить заново
 
@@ -110,8 +112,9 @@ Pre-upgrade остаётся в опубликованной панели, по�
 | Testnet | `https://api-testnet.bybit.com` | `wss://stream-testnet.bybit.com/v5/...` |
 | Demo | `https://api-demo.bybit.com` | `wss://stream-demo.bybit.com` только для private; public берётся с production, trade WS в Demo не поддерживается |
 
-Региональные hostname не взаимозаменяемы: `.tr`, `.kz`, `.ge`, `.ae`, `.eu`,
-`.id`, `api.manepa.jp`, `api.spark-fintech.com`. EEA API ограничен функцией
+Региональные hostname не взаимозаменяемы: `api.bybit.tr`, `api.bybit.kz`,
+`api.bybitgeorgia.ge`, `api.bybit.ae`, `api.bybit.eu`, `api.bybit.id`,
+`api.manepa.jp`, `api.spark-fintech.com`. EEA API ограничен функцией
 подключения сторонних приложений для API broker. Список доступных Demo
 endpoint находится на странице Demo Trading Service и не равен production.
 
@@ -130,3 +133,18 @@ category-форму; их нельзя смешивать в одной подп
 и в P2P: это один путь. Пять `/v5/earn/advance/...` используются разными
 продуктами Advanced Earn. Страницы не взаимозаменяемы: параметры и примеры
 нужно брать из страницы конкретного продукта, а не из первой найденной копии.
+
+## Runtime r5: первые reviewed public reads
+
+`python3 scripts/compile_bybit_rest.py` проверяет детерминированную генерацию
+runtime JSON, trust и fixtures из [review-ledger](../exchanges/bybit/research/contracts/rest-execution-review.json)
+и закреплённых страниц. `--generate` применяется после явного review.
+Все семь общих маршрутов сверяются с индексом и имеют решение об отсрочке.
+
+Сохранены r4 `time`, `tickers`, `instruments` и spot WS ticker. Новые
+`kline`, `orderbook`, `recent-trade` имеют `READY` и выполняются с явным
+read-grant стандартного live профиля `v5`. Проверяются category-specific
+лимиты и поля, неизвестные поля запроса запрещены, цены и объёмы в ответе
+остаются строками. Верхний shared IP budget — 600/5 с; 10/с на операцию —
+локальный потолок. Публичный `recent-trade` читает рыночные события.
+Действующие WS и профили среды в r5 не расширены.
