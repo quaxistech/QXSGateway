@@ -1,7 +1,7 @@
 {
   "format": 1,
   "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
-  "revision": "bybit-2026-12-19-r6",
+  "revision": "bybit-2026-12-19-r7",
   "reviewed_at": "2026-12-19",
   "profile_sha256": "23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",
   "errors_sha256": "779510dfa809f61cfe7070d932122d02450db0da2f15e246dfc000323602a81b",
@@ -57,6 +57,148 @@
       }
     }
   ],
+  "market_review": {
+    "group_sha256": "97bbb456b094e9fa993e9ce8da5bd0526f92db8828bc9cea564675dc0924f783",
+    "reviewed_at": "2026-12-20",
+    "access": "public_read",
+    "status": "READY",
+    "quota": "Shared bybit.common-ip 600/5s plus local 10/s/IP per read; no signed UID budget.",
+    "pages": {
+      "adl-alert": {
+        "mdx_sha256": "bebe8e830408f19061163c978d9e4214213a7f61baa8a5503f2f6b646341ac19",
+        "path": "adlAlert",
+        "evidence": "Unsigned insurance pool ADL metrics. Use the symbol table, not the malformed & delimiter. Table updateTime and example updatedTime are both documented.",
+        "fields": ["symbol"], "required": []
+      },
+      "corporate-action": {
+        "mdx_sha256": "65fd13083cb4b781379020ab559ee9a696345213319f3927fa0a9c0ec65a7db5",
+        "path": "corporate-action",
+        "evidence": "Unsigned option corporate actions. Split fixture first; dividend example omits category. No published upper limit.",
+        "fields": ["category", "baseCoin", "actionType", "limit", "cursor"], "required": [],
+        "categories": ["option"]
+      },
+      "delivery-price": {
+        "mdx_sha256": "3c54dbe56ae5fd76f86b65b186592d1473c99091a35f6e8e7526d6cad7671486",
+        "path": "delivery-price",
+        "evidence": "Unsigned delivery history. baseCoin only for options; an empty delivery window is valid.",
+        "fields": ["category", "symbol", "baseCoin", "settleCoin", "limit", "cursor"],
+        "required": ["category"], "categories": ["linear", "inverse", "option"], "max_limit": 200
+      },
+      "fee-group-info": {
+        "mdx_sha256": "bcc8b58e555a4d039d16dddd83083beebf3c4f7a6989d242f02fd3cab1a5ca7b",
+        "path": "fee-group-info",
+        "evidence": "Unsigned contract fee schedule, not account fees. Applicability to Pro/MM is not proof of client entitlement.",
+        "fields": ["productType", "groupId"], "required": ["productType"]
+      },
+      "full-ob": {
+        "mdx_sha256": "4a06e6d87cd8c19b6a08f46d9c0d54eb554b3f36c2194459b1fa1b1359461445",
+        "path": "full_orderbook",
+        "evidence": "Unsigned full snapshot excluding RPI. Fixture removes editorial ellipses, not a complete live book.",
+        "fields": ["category", "symbol"], "required": ["category", "symbol"],
+        "categories": ["spot", "linear", "inverse"]
+      },
+      "history-fund-rate": {
+        "mdx_sha256": "9c7c6b83e00bfac7b2df058ff0df35869e9475415fd94b9aa726dd4f8d289526",
+        "path": "funding/history",
+        "evidence": "Unsigned historical funding rates, not personal funding payments. startTime requires endTime.",
+        "fields": ["category", "symbol", "startTime", "endTime", "limit"],
+        "required": ["category", "symbol"], "categories": ["linear", "inverse"], "max_limit": 200
+      },
+      "index-components": {
+        "mdx_sha256": "17c22a1ca5cd19ca643e8b0951877f7c4a97c7041265867fe95c9d0fb0149d6f",
+        "path": "index-price-components",
+        "evidence": "Unsigned index composition and weights by index name.",
+        "fields": ["indexName"], "required": ["indexName"]
+      },
+      "index-kline": {
+        "mdx_sha256": "d09ab2e786f2e059acbba93f37f4c07cd3f55da49c3766441d947fc5c264b736",
+        "path": "index-price-kline",
+        "evidence": "Unsigned five-column index candles; defaults to linear.",
+        "fields": ["category", "symbol", "interval", "start", "end", "limit"],
+        "required": ["symbol", "interval"], "categories": ["linear", "inverse"], "max_limit": 1000
+      },
+      "instrument-summary": {
+        "mdx_sha256": "d42b1a712284638db07088cbc55faa6a16f0df2c044f54f8c70789d929e06929",
+        "path": "instrument-summary",
+        "evidence": "Unsigned linear and option instrument summaries; distinct from instruments-info.",
+        "fields": ["category", "symbol", "symbolType", "marketRegion", "baseCoin", "limit", "cursor"],
+        "required": ["category"], "categories": ["linear", "option"], "max_limit": 1000
+      },
+      "insurance": {
+        "mdx_sha256": "86eba66f0e2b807703025724eb3980de22e937b8b47e46de97419e8fb63b9bf2",
+        "path": "insurance",
+        "evidence": "Unsigned exchange insurance pools, not wallet balances.",
+        "fields": ["coin"], "required": []
+      },
+      "iv": {
+        "mdx_sha256": "7fb3c0696e91d2675df99d740ad54c48f305864f90bfd9b4792954b6ba9ca659",
+        "path": "historical-volatility",
+        "evidence": "Unsigned option volatility. Official array result with top-level category and no retExtInfo/time. Paired timestamps up to 30 days.",
+        "fields": ["category", "baseCoin", "quoteCoin", "period", "startTime", "endTime"],
+        "required": ["category"], "categories": ["option"]
+      },
+      "long-short-ratio": {
+        "mdx_sha256": "71084304b715aaba5839e60f6dee2097e8b7e84a878ad8c3f1fea09626bc9394",
+        "path": "account-ratio",
+        "evidence": "Unsigned aggregate long/short ratios, not account positions.",
+        "fields": ["category", "symbol", "period", "startTime", "endTime", "limit", "cursor"],
+        "required": ["category", "symbol", "period"], "categories": ["linear", "inverse"], "max_limit": 500
+      },
+      "mark-kline": {
+        "mdx_sha256": "75aa84bbe136dfc008774df3ccc795b01b6f3c3eefce7fd963b04740c135f2d2",
+        "path": "mark-price-kline",
+        "evidence": "Unsigned five-column mark candles. Options capped at 500, futures at 1000.",
+        "fields": ["category", "symbol", "interval", "start", "end", "limit"],
+        "required": ["symbol", "interval"], "categories": ["linear", "inverse", "option"], "max_limit": 1000
+      },
+      "new-delivery-price": {
+        "mdx_sha256": "21ac9d2ec7d5c175d6fc7b39cbb726e9bfb701292e8a99d4ebedceffc2a92ec1",
+        "path": "new-delivery-price",
+        "evidence": "Unsigned option settlements per base coin; no cursor or symbol selector.",
+        "fields": ["category", "baseCoin", "settleCoin"], "required": ["category", "baseCoin"],
+        "categories": ["option"]
+      },
+      "open-interest": {
+        "mdx_sha256": "f193f4e28cdc379e3247e639531451dfc7dce19706ef33001fd4e1d03272c219",
+        "path": "open-interest",
+        "evidence": "Unsigned aggregate open interest over recorded intervals.",
+        "fields": ["category", "symbol", "intervalTime", "startTime", "endTime", "limit", "cursor"],
+        "required": ["category", "symbol", "intervalTime"], "categories": ["linear", "inverse"], "max_limit": 200
+      },
+      "option-base-coins": {
+        "mdx_sha256": "753edb4d559b0358c681191c4f7ee07061d0d5f020009d71c09f3af55d55e425",
+        "path": "option-base-coins",
+        "evidence": "Unsigned option underlyings. Comma-separated type codes 0 through 4.",
+        "fields": ["underlyingType"], "required": []
+      },
+      "order-price-limit": {
+        "mdx_sha256": "fb48a6fd846f4cd7cb5a78625927a199be82a90132f8f21f7e2c95ce5c438b5c",
+        "path": "price-limit",
+        "evidence": "Unsigned public price bands, not an order action.",
+        "fields": ["category", "symbol"], "required": ["symbol"], "categories": ["spot", "linear", "inverse"]
+      },
+      "premium-index-kline": {
+        "mdx_sha256": "3b6335280769c7bfdfd26648f7c5ad6b28ec7e677ce5a6e5fbc4567a5a6f6b66",
+        "path": "premium-index-price-kline",
+        "evidence": "Unsigned five-column premium candles for linear contracts only.",
+        "fields": ["category", "symbol", "interval", "start", "end", "limit"],
+        "required": ["symbol", "interval"], "categories": ["linear"], "max_limit": 1000
+      },
+      "risk-limit": {
+        "mdx_sha256": "e8bf2b936fa2fa94c9e5a67abef336524b0a6fadc9229969666f8ea15232b564",
+        "path": "risk-limit",
+        "evidence": "Unsigned published risk tiers. Linear cursor; inverse fixture omits cursor and is excerpted at the editorial ellipsis.",
+        "fields": ["category", "symbol", "cursor"], "required": ["category"], "categories": ["linear", "inverse"]
+      },
+      "rpi-orderbook": {
+        "mdx_sha256": "c40937c3faf0b49fc132e6a00823b9d2cbc09874b4a0f5f90551e2f3ec704954",
+        "path": "rpi_orderbook",
+        "evidence": "Unsigned three-column RPI snapshot. Supply required limit=1 per table despite omission in HTTP example.",
+        "fields": ["category", "symbol", "limit"], "required": ["symbol", "limit"],
+        "categories": ["spot", "linear", "inverse"], "max_limit": 50
+      }
+    }
+  },
   "operations": [
     {
       "page": "v5.market.kline",
@@ -194,7 +336,7 @@
       "source_sha256": "23c34fccdb4be79cb4c1c9d36ee585ca62d87085368db6f644e5eb98cbd7d64b",
       "access": "signed_read",
       "status": "READY",
-      "access_evidence": "Any-permission signed key proof. Internal only: validates documented readOnly, userID, isMaster and parentUid; never publishes the proof response over IPC.",
+      "access_evidence": "Internal key proof. Accepts read-only and read-write keys (readOnly 0 or 1); no write operation is registered. Validates userID, uta, isMaster and parentUid. The proof response is never returned to the client.",
       "permission": "signed-key",
       "uid_limit": 10,
       "pagination": "none",
@@ -203,7 +345,7 @@
         "type": "object",
         "properties": {
           "userID": {"type": "integer", "minimum": 1},
-          "readOnly": {"type": "integer", "const": 1},
+          "readOnly": {"type": "integer", "enum": [0, 1]},
           "uta": {"type": "integer", "const": 1},
           "isMaster": {"type": "boolean"},
           "parentUid": {"type": "string", "minLength": 1, "maxLength": 64},
@@ -326,6 +468,446 @@
       "synthetic_fixture": {
         "params": {"accountType": "UNIFIED", "coin": "USDT,USDC"},
         "response": {"retCode": 0, "retMsg": "OK", "result": {"list": [{"accountType": "UNIFIED", "totalWalletBalance": "1.230000000000000000001", "coin": [{"coin": "USDT", "walletBalance": "1.230000000000000000001"}]}]}, "retExtInfo": {}, "time": 1700000000000}
+      }
+    },
+    {
+      "page": "v5.position.position",
+      "route": "GET /v5/position/list",
+      "source_sha256": "8ef5c5ec67487ef90c830a45a43038046d90ce5a35358d29b3b17db567f54869",
+      "access": "signed_read",
+      "status": "READY",
+      "access_evidence": "Signed own-account position read with same-key identity proof and cursor pagination; fake upstream only so far.",
+      "permission": "uta-read",
+      "uid_limit": 50,
+      "pagination": {
+        "kind": "cursor",
+        "request_parameter": "cursor",
+        "response_path": ["result", "nextPageCursor"]
+      },
+      "request": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string", "enum": ["linear", "inverse", "option"]},
+          "symbol": {"type": "string", "minLength": 1, "maxLength": 256},
+          "baseCoin": {"type": "string", "minLength": 1, "maxLength": 64},
+          "settleCoin": {"type": "string", "minLength": 1, "maxLength": 64},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 200},
+          "cursor": {"type": "string", "minLength": 1, "maxLength": 512}
+        },
+        "required": ["category"],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "properties": {"category": {"const": "linear"}},
+            "anyOf": [{"required": ["symbol"]}, {"required": ["settleCoin"]}],
+            "not": {"required": ["baseCoin"]}
+          },
+          {
+            "properties": {"category": {"const": "inverse"}},
+            "not": {"required": ["baseCoin"]}
+          },
+          {
+            "properties": {"category": {"const": "option"}}
+          }
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string"},
+          "nextPageCursor": {"type": "string"},
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "positionIdx": {"type": "integer"},
+                "riskId": {"type": "integer"},
+                "riskLimitValue": {"type": "string"},
+                "symbol": {"type": "string"},
+                "side": {"type": "string"},
+                "size": {"type": "string"},
+                "avgPrice": {"type": "string"},
+                "positionValue": {"type": "string"},
+                "autoAddMargin": {"type": "integer"},
+                "positionStatus": {"type": "string"},
+                "leverage": {"type": "string"},
+                "breakEvenPrice": {"type": "string"},
+                "markPrice": {"type": "string"},
+                "liqPrice": {"type": "string"},
+                "positionIM": {"type": "string"},
+                "positionIMByMp": {"type": "string"},
+                "positionMM": {"type": "string"},
+                "positionMMByMp": {"type": "string"},
+                "takeProfit": {"type": "string"},
+                "stopLoss": {"type": "string"},
+                "trailingStop": {"type": "string"},
+                "sessionAvgPrice": {"type": "string"},
+                "unrealisedPnl": {"type": "string"},
+                "cumRealisedPnl": {"type": "string"},
+                "createdTime": {"type": "string"},
+                "updatedTime": {"type": "string"},
+                "seq": {"type": "integer"}
+              },
+              "required": ["symbol", "side", "size"]
+            }
+          }
+        },
+        "required": ["category", "list", "nextPageCursor"]
+      },
+      "synthetic_fixture": {
+        "params": {"category": "linear", "symbol": "BTCUSDT"},
+        "response": {
+          "retCode": 0,
+          "retMsg": "OK",
+          "result": {
+            "category": "linear",
+            "nextPageCursor": "",
+            "list": [{
+              "positionIdx": 0,
+              "symbol": "BTCUSDT",
+              "side": "Buy",
+              "size": "0.100000000000000001",
+              "avgPrice": "50000.1",
+              "positionValue": "5000.01",
+              "markPrice": "50100.0",
+              "unrealisedPnl": "10.0",
+              "cumRealisedPnl": "0",
+              "positionStatus": "Normal",
+              "leverage": "10",
+              "createdTime": "1700000000000",
+              "updatedTime": "1700000000000",
+              "seq": 42
+            }]
+          },
+          "retExtInfo": {},
+          "time": 1700000000000
+        }
+      }
+    },
+    {
+      "page": "v5.order.open-order",
+      "route": "GET /v5/order/realtime",
+      "source_sha256": "583b378a4f88122bd39d219f5ee81f2496bf9f02018e56255da8e1bf0f33494d",
+      "access": "signed_read",
+      "status": "READY",
+      "access_evidence": "Signed own-account realtime open/recent-closed order read with same-key identity proof and cursor pagination; fake upstream only so far.",
+      "permission": "uta-read",
+      "uid_limit": 50,
+      "pagination": {
+        "kind": "cursor",
+        "request_parameter": "cursor",
+        "response_path": ["result", "nextPageCursor"]
+      },
+      "request": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string", "enum": ["linear", "inverse", "spot", "option"]},
+          "symbol": {"type": "string", "minLength": 1, "maxLength": 256},
+          "baseCoin": {"type": "string", "minLength": 1, "maxLength": 64},
+          "settleCoin": {"type": "string", "minLength": 1, "maxLength": 64},
+          "orderId": {"type": "string", "minLength": 1, "maxLength": 128},
+          "orderLinkId": {"type": "string", "minLength": 1, "maxLength": 128},
+          "openOnly": {"type": "integer", "enum": [0, 1]},
+          "orderFilter": {"type": "string", "enum": ["Order", "StopOrder", "tpslOrder", "OcoOrder", "BidirectionalTpslOrder"]},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+          "cursor": {"type": "string", "minLength": 1, "maxLength": 512}
+        },
+        "required": ["category"],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "properties": {"category": {"const": "spot"}},
+            "not": {"anyOf": [{"required": ["settleCoin"]}, {"required": ["baseCoin"]}]}
+          },
+          {
+            "properties": {"category": {"const": "linear"}},
+            "anyOf": [{"required": ["symbol"]}, {"required": ["baseCoin"]}, {"required": ["settleCoin"]}]
+          },
+          {
+            "properties": {"category": {"enum": ["inverse", "option"]}}
+          }
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string"},
+          "nextPageCursor": {"type": "string"},
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderId": {"type": "string"},
+                "orderLinkId": {"type": "string"},
+                "symbol": {"type": "string"},
+                "price": {"type": "string"},
+                "qty": {"type": "string"},
+                "side": {"type": "string"},
+                "positionIdx": {"type": "integer"},
+                "orderStatus": {"type": "string"},
+                "avgPrice": {"type": "string"},
+                "leavesQty": {"type": "string"},
+                "leavesValue": {"type": "string"},
+                "cumExecQty": {"type": "string"},
+                "cumExecValue": {"type": "string"},
+                "cumExecFee": {"type": "string"},
+                "timeInForce": {"type": "string"},
+                "orderType": {"type": "string"},
+                "stopOrderType": {"type": "string"},
+                "reduceOnly": {"type": "boolean"},
+                "createdTime": {"type": "string"},
+                "updatedTime": {"type": "string"},
+                "cumFeeDetail": {"type": "object"}
+              },
+              "required": ["orderId", "symbol", "price", "qty", "side", "orderStatus"]
+            }
+          }
+        },
+        "required": ["category", "list", "nextPageCursor"]
+      },
+      "synthetic_fixture": {
+        "params": {"category": "linear", "symbol": "BTCUSDT", "openOnly": 0, "limit": 20},
+        "response": {
+          "retCode": 0,
+          "retMsg": "OK",
+          "result": {
+            "category": "linear",
+            "nextPageCursor": "page-2",
+            "list": [{
+              "orderId": "fd4300ae-7847-404e-b947-b46980a4d140",
+              "orderLinkId": "synth-001",
+              "symbol": "BTCUSDT",
+              "price": "50000.00000001",
+              "qty": "0.10",
+              "side": "Buy",
+              "positionIdx": 0,
+              "orderStatus": "New",
+              "leavesQty": "0.10",
+              "cumExecQty": "0.00",
+              "orderType": "Limit",
+              "timeInForce": "GTC",
+              "createdTime": "1700000000000",
+              "updatedTime": "1700000000000"
+            }]
+          },
+          "retExtInfo": {},
+          "time": 1700000000000
+        }
+      }
+    },
+    {
+      "page": "v5.order.order-list",
+      "route": "GET /v5/order/history",
+      "source_sha256": "383e0fd7e2392cd2a4f3eb47e5b6c21a98a4a1922df6cd4a9ab237607da27a89",
+      "access": "signed_read",
+      "status": "READY",
+      "access_evidence": "Signed own-account order history read (7-day window) with same-key identity proof and cursor pagination; fake upstream only so far.",
+      "permission": "uta-read",
+      "uid_limit": 50,
+      "pagination": {
+        "kind": "cursor",
+        "request_parameter": "cursor",
+        "response_path": ["result", "nextPageCursor"]
+      },
+      "request": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string", "enum": ["linear", "inverse", "spot", "option"]},
+          "symbol": {"type": "string", "minLength": 1, "maxLength": 256},
+          "baseCoin": {"type": "string", "minLength": 1, "maxLength": 64},
+          "settleCoin": {"type": "string", "minLength": 1, "maxLength": 64},
+          "orderId": {"type": "string", "minLength": 1, "maxLength": 128},
+          "orderLinkId": {"type": "string", "minLength": 1, "maxLength": 128},
+          "orderFilter": {"type": "string", "enum": ["Order", "StopOrder", "tpslOrder", "OcoOrder", "BidirectionalTpslOrder"]},
+          "orderStatus": {"type": "string", "minLength": 1, "maxLength": 256},
+          "startTime": {"type": "integer", "minimum": 0},
+          "endTime": {"type": "integer", "minimum": 0},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+          "cursor": {"type": "string", "minLength": 1, "maxLength": 512}
+        },
+        "required": ["category"],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string"},
+          "nextPageCursor": {"type": "string"},
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderId": {"type": "string"},
+                "orderLinkId": {"type": "string"},
+                "symbol": {"type": "string"},
+                "price": {"type": "string"},
+                "qty": {"type": "string"},
+                "side": {"type": "string"},
+                "positionIdx": {"type": "integer"},
+                "orderStatus": {"type": "string"},
+                "avgPrice": {"type": "string"},
+                "leavesQty": {"type": "string"},
+                "leavesValue": {"type": "string"},
+                "cumExecQty": {"type": "string"},
+                "cumExecValue": {"type": "string"},
+                "cumExecFee": {"type": "string"},
+                "timeInForce": {"type": "string"},
+                "orderType": {"type": "string"},
+                "stopOrderType": {"type": "string"},
+                "reduceOnly": {"type": "boolean"},
+                "createdTime": {"type": "string"},
+                "updatedTime": {"type": "string"},
+                "cumFeeDetail": {"type": "object"},
+                "rpiTakerAccess": {"type": "boolean"},
+                "rpiMatchedQty": {"type": "string"}
+              },
+              "required": ["orderId", "symbol", "price", "qty", "side", "orderStatus"]
+            }
+          }
+        },
+        "required": ["category", "list", "nextPageCursor"]
+      },
+      "synthetic_fixture": {
+        "params": {"category": "linear", "symbol": "BTCUSDT", "orderStatus": "Filled,Cancelled", "limit": 20},
+        "response": {
+          "retCode": 0,
+          "retMsg": "OK",
+          "result": {
+            "category": "linear",
+            "nextPageCursor": "",
+            "list": [{
+              "orderId": "14bad3a1-6454-43d8-bcf2-5345896cf74d",
+              "orderLinkId": "synth-002",
+              "symbol": "BTCUSDT",
+              "price": "50000.00",
+              "qty": "0.003",
+              "side": "Buy",
+              "positionIdx": 0,
+              "orderStatus": "Filled",
+              "avgPrice": "49999.50",
+              "leavesQty": "0.000",
+              "cumExecQty": "0.003",
+              "orderType": "Limit",
+              "timeInForce": "GTC",
+              "createdTime": "1700000000000",
+              "updatedTime": "1700000001000"
+            }]
+          },
+          "retExtInfo": {},
+          "time": 1700000000000
+        }
+      }
+    },
+    {
+      "page": "v5.order.execution",
+      "route": "GET /v5/execution/list",
+      "source_sha256": "f4cfa5d160f7f0eb4914aab08cda91387b9f172bb277070645d5ff4c722b15fe",
+      "access": "signed_read",
+      "status": "READY",
+      "access_evidence": "Signed own-account execution/fill history read (7-day window) with same-key identity proof and cursor pagination; fake upstream only so far.",
+      "permission": "uta-read",
+      "uid_limit": 50,
+      "pagination": {
+        "kind": "cursor",
+        "request_parameter": "cursor",
+        "response_path": ["result", "nextPageCursor"]
+      },
+      "request": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string", "enum": ["linear", "inverse", "spot", "option"]},
+          "symbol": {"type": "string", "minLength": 1, "maxLength": 256},
+          "orderId": {"type": "string", "minLength": 1, "maxLength": 128},
+          "orderLinkId": {"type": "string", "minLength": 1, "maxLength": 128},
+          "baseCoin": {"type": "string", "minLength": 1, "maxLength": 64},
+          "settleCoin": {"type": "string", "minLength": 1, "maxLength": 64},
+          "startTime": {"type": "integer", "minimum": 0},
+          "endTime": {"type": "integer", "minimum": 0},
+          "execType": {"type": "string", "minLength": 1, "maxLength": 64},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+          "cursor": {"type": "string", "minLength": 1, "maxLength": 512}
+        },
+        "required": ["category"],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string"},
+          "nextPageCursor": {"type": "string"},
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "symbol": {"type": "string"},
+                "orderId": {"type": "string"},
+                "orderLinkId": {"type": "string"},
+                "side": {"type": "string"},
+                "orderPrice": {"type": "string"},
+                "orderQty": {"type": "string"},
+                "leavesQty": {"type": "string"},
+                "orderType": {"type": "string"},
+                "stopOrderType": {"type": "string"},
+                "execFee": {"type": "string"},
+                "execFeeV2": {"type": "string"},
+                "execId": {"type": "string"},
+                "execPrice": {"type": "string"},
+                "execQty": {"type": "string"},
+                "execType": {"type": "string"},
+                "execValue": {"type": "string"},
+                "execTime": {"type": "string"},
+                "feeCurrency": {"type": "string"},
+                "isMaker": {"type": "boolean"},
+                "feeRate": {"type": "string"},
+                "markPrice": {"type": "string"},
+                "indexPrice": {"type": "string"},
+                "underlyingPrice": {"type": "string"},
+                "closedSize": {"type": "string"},
+                "seq": {"type": "integer"}
+              },
+              "required": ["symbol", "orderId", "side", "execId", "execPrice", "execQty", "execTime"]
+            }
+          }
+        },
+        "required": ["category", "list", "nextPageCursor"]
+      },
+      "synthetic_fixture": {
+        "params": {"category": "linear", "symbol": "BTCUSDT", "limit": 50},
+        "response": {
+          "retCode": 0,
+          "retMsg": "OK",
+          "result": {
+            "category": "linear",
+            "nextPageCursor": "132766%3A2%2C132766%3A2",
+            "list": [{
+              "symbol": "BTCUSDT",
+              "orderId": "8c065341-7b52-4ca9-ac2c-37e31ac55c94",
+              "orderLinkId": "synth-003",
+              "side": "Buy",
+              "orderPrice": "50000.00",
+              "orderQty": "0.003",
+              "leavesQty": "0",
+              "orderType": "Limit",
+              "execFee": "0.071409",
+              "execId": "e0cbe81d-0f18-5866-9415-cf319b5dab3b",
+              "execPrice": "49999.50000001",
+              "execQty": "0.003",
+              "execType": "Trade",
+              "execValue": "149.9985",
+              "execTime": "1700000001000",
+              "feeCurrency": "USDT",
+              "isMaker": false,
+              "feeRate": "0.0006",
+              "seq": 100
+            }]
+          },
+          "retExtInfo": {},
+          "time": 1700000002000
+        }
       }
     }
   ]

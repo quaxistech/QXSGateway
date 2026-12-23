@@ -1,0 +1,6 @@
+{
+  "limit": 5,
+  "category": "inverse",
+  "intervalTime": "1d",
+  "symbol": "BTCUSD"
+}

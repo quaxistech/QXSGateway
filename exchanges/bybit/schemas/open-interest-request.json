@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "inverse"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "intervalTime": {
+      "type": "string",
+      "enum": [
+        "5min",
+        "15min",
+        "30min",
+        "1h",
+        "4h",
+        "1d"
+      ]
+    },
+    "startTime": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "endTime": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "required": [
+    "category",
+    "symbol",
+    "intervalTime"
+  ],
+  "additionalProperties": false
+}

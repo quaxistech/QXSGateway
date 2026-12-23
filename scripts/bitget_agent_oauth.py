@@ -161,6 +161,15 @@ def server_metadata(http, prm, issuer):
     require(not p.query, 'issuer contains query')
     doc = fetch_metadata(http, issuer_locations(issuer))
     require(doc.get('issuer') == issuer, 'issuer metadata mismatch')
+    if issuer == BITGET_ISSUER:
+        # Pin the reviewed endpoints even when extra metadata origins are allowed.
+        require(doc.get('authorization_endpoint') == BITGET_CONSENT
+                and doc.get('authorization_response_iss_parameter_supported') is True,
+                'unexpected Bitget authorization profile')
+        for field, suffix in (('token_endpoint', '/token'), ('registration_endpoint', '/register'),
+                              ('revocation_endpoint', '/revoke')):
+            if field in doc:
+                require(doc[field] == issuer + suffix, 'unexpected Bitget OAuth endpoint')
     # Bitget размещает UI согласия на сайте, а OAuth API — на issuer.
     # Этот адрес разрешён только для перехода браузера. Https по умолчанию
     # по-прежнему не отправляет token/registration/revocation на www.
@@ -244,7 +253,7 @@ def token_bundle(result, client_id, issuer, scope, uid, previous_refresh=None, n
     require(isinstance(result.get('token_type'), str) and result['token_type'].lower() == 'bearer', 'unsupported token type')
     access = token_value(result.get('access_token'))
     refresh = result.get('refresh_token', previous_refresh)
-    if refresh is not None:
+    if 'refresh_token' in result or refresh is not None:
         refresh = token_value(refresh)
     expires = result.get('expires_in')
     require(type(expires) is int and 1 <= expires <= 366 * 86400, 'invalid or missing expires_in')
@@ -327,7 +336,11 @@ def checked_bundle(path, issuer):
     require(doc.get('format') == VERSION and doc.get('resource') == RESOURCE and doc.get('issuer') == issuer,
             'token bundle binding mismatch')
     token_value(doc.get('access_token'))
-    require(isinstance(doc.get('client_id'), str) and isinstance(doc.get('account_uid'), str), 'invalid bundle identity')
+    token_value(doc.get('client_id'))
+    require(isinstance(doc.get('account_uid'), str)
+            and re.fullmatch(r'[0-9]{1,64}', doc['account_uid']), 'invalid bundle identity')
+    if doc.get('refresh_token') is not None:
+        token_value(doc['refresh_token'])
     scope_list(doc.get('scope'))
     return doc
 
@@ -347,7 +360,8 @@ def callback_listener(state, issuer, port, require_issuer=False):
                         and p.path == '/oauth/callback' and not p.scheme and not p.netloc
                         and len(self.path) <= 16384, 'invalid callback')
                 values = unique_object(url.parse_qsl(p.query, keep_blank_values=True, strict_parsing=True, max_num_fields=16))
-                require(hmac.compare_digest(values.get('state', ''), state), 'state mismatch')
+                received = values.get('state', '')
+                require(received.isascii() and hmac.compare_digest(received, state), 'state mismatch')
                 require((not require_issuer and 'iss' not in values) or values.get('iss') == issuer, 'callback issuer mismatch')
                 require(not result, 'duplicate callback')
                 if 'error' in values:
@@ -428,12 +442,20 @@ def revoke(http, metadata, path):
     old = checked_bundle(path, metadata['issuer'])
     endpoint = metadata.get('revocation_endpoint')
     require(endpoint is not None, 'revocation endpoint not advertised; disconnect Agent on Bitget website')
-    require('none' in metadata.get('revocation_endpoint_auth_methods_supported', metadata.get('token_endpoint_auth_methods_supported', [])), 'public client revocation not advertised')
-    for key, hint in (('refresh_token', 'refresh_token'), ('access_token', 'access_token')):
+    methods = metadata.get('revocation_endpoint_auth_methods_supported',
+                           metadata.get('token_endpoint_auth_methods_supported', []))
+    require(isinstance(methods, list) and all(isinstance(m, str) for m in methods)
+            and 'none' in methods, 'public client revocation not advertised')
+    for key in ('refresh_token', 'access_token'):
         if old.get(key):
-            fields = {'token': token_value(old[key]), 'token_type_hint': hint, 'client_id': old['client_id']}
+            fields = {'token': old[key], 'token_type_hint': key, 'client_id': old['client_id']}
             status, _, _ = http('POST', endpoint, url.urlencode(fields).encode('ascii'), {'Content-Type': 'application/x-www-form-urlencoded'})
             require(status == 200, f'revocation HTTP {status}; disconnect Agent on Bitget website')
+            if key == 'refresh_token':
+                # Preserve the remaining revocation target across a second-leg failure.
+                old[key] = None
+                old['expires_at'] = 0
+                secure_write(path, old)
     path.unlink()
     sync_directory(path.parent)
     print('Provider accepted revocation requests; local token bundle removed. Revoke daemon grants/reload.')
@@ -466,6 +488,8 @@ def main():
             print(json.dumps({'resource_metadata': prm}, ensure_ascii=False, indent=2))
             return 0
         require(bool(args.issuer), 'explicit advertised --issuer required')
+        if args.action != 'metadata':
+            require(args.issuer == BITGET_ISSUER, 'unexpected Bitget issuer')
         metadata = server_metadata(http, prm, args.issuer)
         if args.action == 'metadata':
             print(json.dumps({'resource_metadata': prm, 'authorization_server_metadata': metadata}, ensure_ascii=False, indent=2))

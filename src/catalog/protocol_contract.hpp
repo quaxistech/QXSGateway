@@ -20,7 +20,7 @@ namespace quaxis::gateway::catalog
     enum class SessionAuth { none, api_key, signed_login, listen_key, oauth, fix_logon, unreviewed };
     enum class Heartbeat { websocket_control, client_text, server_text, client_json, fix_session, unreviewed };
     enum class StreamWire { bitget_args, binance_stream, bingx_data_type, bybit_args, gate_channel };
-    enum class SymbolFormat { upper_alnum, upper_dash_pair, upper_underscore_pair };
+    enum class SymbolFormat { upper_alnum, upper_dash_pair, upper_underscore_pair, upper_alnum_dash };
     enum class StreamData { snapshot, event, delta }; // event нельзя coalesce как snapshot
     struct ProtocolProfile;
     enum class BinaryData { snapshot,delta,event };
@@ -137,6 +137,7 @@ namespace quaxis::gateway::catalog
     // официальный суффикс _CM, сам wire-символ не изменяется.
     [[nodiscard]] bool bitget_ws_symbol(std::string_view symbol,std::string_view instrument_type);
     // Only for reviewed Bitget JSON depth frames; exact uint64, never double.
+    [[nodiscard]] bool bybit_full_snapshot(const boost::json::value&);
     [[nodiscard]] std::optional<std::pair<std::uint64_t,std::uint64_t>> bitget_depth_sequence(const boost::json::value&);
     [[nodiscard]] FrameKind classify_stream_frame(const PreparedStream&,const boost::json::value&);
 }

@@ -4,8 +4,10 @@
 #include <qxs/net/tls.hpp>
 
 namespace quaxis::gateway::execution {
-    // Транспорт владеет одним QXS::http::Client и его connection cache.
+    // Один QXS::http::Client на границу остановки пула (Bybit отдельно).
     // Не создаёт клиент на operation_id, account_id или credential_id.
+    // total_connections >= 2 и cached_connections >= 2: соединения делятся
+    // между общим и Bybit-клиентами, суммарно не превышая PoolOptions.
     struct PoolOptions {
         std::size_t active=4;
         std::size_t request_bytes=2U*1024U*1024U, response_bytes=16U*1024U*1024U;

@@ -1,0 +1,23 @@
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "symbol": "BTCUSDT",
+                "buyRatio": "0.49",
+                "sellRatio": "0.51",
+                "timestamp": "1696262400000"
+            },
+            {
+                "symbol": "BTCUSDT",
+                "buyRatio": "0.4927",
+                "sellRatio": "0.5073",
+                "timestamp": "1696258800000"
+            }
+        ],
+        "nextPageCursor": "lastid%3D0%26lasttime%3D1696258800"
+    },
+    "retExtInfo": {},
+    "time": 1731567491688
+}

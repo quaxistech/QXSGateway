@@ -28,13 +28,14 @@ namespace quaxis::gateway::bybit {
             const auto* is_master=row->if_contains("isMaster");
             const auto* parent=row->if_contains("parentUid");
             if (!uid||(!uid->is_uint64()&&(!uid->is_int64()||uid->as_int64()<=0))||
-                !read_only||!read_only->is_int64()||read_only->as_int64()!=1||
+                !read_only||!read_only->is_int64()||(read_only->as_int64()!=0&&read_only->as_int64()!=1)||
                 !uta||!uta->is_int64()||uta->as_int64()!=1||
                 !is_master||!is_master->is_bool()||!parent||!parent->is_string())
                 return std::unexpected(Status::auth_failed);
             const auto expected_uid=std::to_string(uid->to_number<std::uint64_t>());
             const bool master_key=account.id==master.id;
-            if (expected_uid!=account.uid||is_master->as_bool()!=master_key||
+            if (expected_uid!=account.uid||read_only->as_int64()!=1||
+                is_master->as_bool()!=master_key||
                 std::string_view(parent->as_string())!=(master_key?"0":std::string_view(master.uid)))
                 return std::unexpected(Status::access_denied);
             return Claims{"uta-read"};
@@ -58,7 +59,9 @@ namespace quaxis::gateway::bybit {
             contract.time_profile="v5";
             contract.time_operation="bybit.v5.market.time";
             contract.max_sample_age=20s;
-            contract.max_uncertainty=500ms;
+            // Локальный допуск медленного образца /v5/market/time. Окно Bybit
+            // остаётся авторитетом: timestamp вне server_time+1000 даёт 10002.
+            contract.max_uncertainty=5s;
             contract.sign=sign_rest;
             contract.binding=access::AccountProofRule{std::string(proof_id),std::string(proof_path),
                 operation.permission,prove_account};

@@ -1,9 +1,6 @@
-# Этап 4 — общий HTTP Execution Engine (кандидат)
+# Общий HTTP Execution Engine
 
-База: принятый этап 3, 51/51 на целевой Ubuntu; GitHub HEAD
-`29370a6bbebe665e175fc8a4592bbc0462543f3a` и четыре ранее применённых
-локальных пакета. QXSLib v0.1.0 не меняется. CMake подключает принятые
-модули `QXS::net` и `QXS::http`; повторная приёмка всей QXSLib не нужна.
+CMake подключает `QXS::net` и `QXS::http` из закреплённой QXSLib v0.2.1 (`d25e677e8cef78e8b44e9b5658808e13611fd334`).
 
 ## Реализация
 
@@ -14,14 +11,14 @@
   History не сбрасывается при новом ключе; несовпадающий maximum в том же
   scope/group/window отклоняется. Лимиты количества buckets/events, no eviction
   unexpired. `acquire` для синхронного события; `reserve`/`complete` для I/O.
-  CapacityClaim leases относятся к WS manager, не реализованы в rate limiter.
+  Для Bybit общий limiter удерживает WS connection leases до физической остановки.
 - `execution/http_engine`: immutable snapshot, explicit allowlist, strict
   public GET/HEAD compilation. Round-robin между principals, per-origin/global
   active limit, bounded pending/request/cache, event-driven wake, независимые
   stop/deadline и shared RAW для single-flight. Future завершится ровно один раз
   при успешном admission. Не вызывает пользовательские handlers в scheduler.
-- `execution/qxs_http_transport`: один долговечный QXS::http Client, никаких
-  отдельных easy/multi HTTP клиентов, никаких credentials. DNS/IP/TLS policy
+- `execution/qxs_http_transport`: долговечный QXS::http Client на каждую
+  границу остановки, без отдельного клиента на ключ. DNS/IP/TLS policy
   и actual peer check в QXSLib, no redirect, no decompression, exact target.
   `make_scoped_transport` только доверенный embedding / локальная TLS fixture;
   daemon probe использует исключительно `make_public_transport`.
@@ -29,13 +26,22 @@
   пересериализации, documented code and response validation, status/diagnostic
   category, header allowlist, Retry-After seconds/IMF-fixdate, safe retry jitter.
   Binance 418/429, Bybit 403/10006, BingX frequency code 100410; unknown business
-  code не retryable. Cooldown общий для exchange/environment/egress. При
+  code не retryable. IP cooldown общий для exchange/environment/egress;
+  Bybit 10006 ограничивает только соответствующие UID-группы. При
   Binance 418 без Retry-After консервативный fallback 72 h (максимальная
   документированная длительность текущей шкалы ban); Bybit 403 >=10 min.
   При 403 нельзя утверждать, что причина именно rate limit.
+  Предел тела у транспорта включает резерв 64 KiB сверх прикладного лимита
+  для обработки HTTP-статуса и Retry-After. При превышении жёсткого предела
+  заголовков или тела QXSLib v0.2.1 передаёт опциональный достоверный
+  `Failure::http_status` (если финальная статусная строка `200..599` уже
+  разобрана и совпадает с `CURLINFO_RESPONSE_CODE`). Для Bybit защитная
+  пауза 10 минут с закрытием соединений включается при HTTP `403` либо при
+  неопределённом статусе (fail closed); при достоверном `200` или `429`
+  пул Bybit не отправляется в карантин.
 - `server_time_ms` использует конкретное поле и единицу endpoint, midpoint
   offset/uncertainty. Не изменяет OS clock и не разрешает signed operations.
-  Cache никогда не сохраняет time; в текущих 18 descriptors cache TTL не включён.
+  Cache никогда не сохраняет time; в текущих каталогах cache TTL не включён.
 
 ## Account / credential boundary
 
@@ -57,34 +63,28 @@ python3 scripts/check_gateway.py --phase all --jobs 1
 ./build/debug/gatewayd --probe-http exchanges
 ```
 
-19 Debug + 19 Release + 19 ASan/UBSan + 4 TSan = 61 ожидаемый offline test.
-Новые `gateway.rate_limiter` (включая TSan), `gateway.http_engine` (controlled
-fake transport), `gateway.http_pool` (реальные два TLS GET на один TCP,
-строгий target, exact origin, SSRF rejection; временный CA). Остальные 51 тест
-сохраняются. Fake test не проверяет QXS/libcurl runtime; loopback проверяет.
-Live probe выполняет 15 public GET: time, metadata, ticker по одной серии на
-каждую биржу, один process/pool. Метаданные HTTP/status/attempts/new_connections/
-raw_bytes, offset/uncertainty, pending и active. Успех требует probe_passed=15,
-probe_total=15, pending=0, active=0, exit 0. Не печатает full RAW в терминал.
+`gateway.rate_limiter` входит в TSan. `gateway.http_engine` использует fake
+transport; `gateway.http_pool` — реальные TLS GET, переиспользование TCP,
+изоляцию Bybit 403, строгий target, exact origin и SSRF rejection с временным CA.
+Успешный public probe требует `probe_passed == probe_total`, `pending=0`,
+`active=0` и exit 0. Полный RAW в терминал не выводится.
 Реальный HTTP отказ, geographic restriction, TLS/DNS, schema mismatch не
 маскируются. Offline catalog inspection не активирует сеть.
 
 ## Границы и решения
 
-- На текущем этапе нет inbound listener, полномасштабного daemon dispatch,
-  ACL/secrets/signing/private, production config activation, WS/FIX/MCP.
-- `HttpEngine` принимает один закреплённый snapshot; совместное переключение
-  активной ревизии и limiter across engines, перенос quota namespace и
-  ResourceBudget integration обязательны при реализации runtime/server.
+- `HttpEngine` принимает один закреплённый snapshot. Общий limiter и
+  admission описаны в [secure execution](secure-execution.md).
   TSan проверяет limiter, но не весь HTTP execution/JSON/QXS transport.
 - Header allowlist сохраняет Binance/Gate/Bybit quota metadata. Точное
   reconciliation динамического server usage/remaining/reset и negotiated
   elevated quotas требуется на соответствующих адаптерах. Не утверждаем,
   что локальный limiter видит запросы других процессов с тем же external IP.
-- QXS v0.1.0 не предоставляет selective origin teardown в общем Multi cache.
-  При Bybit IP ban текущий cooldown запрещает дальнейшие запросы, idle cache
-  закрывается по policy; немедленный close именно Bybit sessions требуется
-  до полной приёмки адаптера. Не останавливаем остальные биржи из-за 403.
+- Bybit mainnet имеет отдельный Multi cache для запросов Bybit (общий для
+  публичных и подписанных чтений). При HTTP 403 callback вызывает `request_stop`
+  только на этом клиенте; его worker завершает запросы и закрывает cache.
+  Повторное создание допускается после cooldown. Внешний admission сервиса
+  остаётся общим.
 - Бюджеты retained queue 32 MiB / QXS transport 88 MiB / cache 8 MiB —
   логические, не RSS cap. Переданные future payloads принадлежат consumers,
   будут учитываться incoming server delivery queues; JSON DOM/allocator overhead
@@ -101,12 +101,7 @@ probe_total=15, pending=0, active=0, exit 0. Не печатает full RAW в �
 - BingX swap reference (официальный английский JSON corpus внутри bundle): https://github.com/BingX-API/docs/blob/main/static/js/app.e395a71d01c8ea1b13f6.js
 - Bybit V5: https://bybit-exchange.github.io/docs/v5/market/time ; https://bybit-exchange.github.io/docs/v5/market/tickers ; https://bybit-exchange.github.io/docs/v5/market/instrument ; https://bybit-exchange.github.io/docs/v5/rate-limit ; https://bybit-exchange.github.io/docs/v5/error
 - Gate V4: https://www.gate.com/docs/developers/apiv4/en/spot/ ; https://www.gate.com/docs/developers/apiv4/en/
-- QXSLib accepted commit: https://github.com/quaxistech/QXSLib/tree/1f0703d459774571bc2e94d3539dd73ed07e4f70 (docs/http.md, include/qxs/http/client.hpp, include/qxs/net/endpoint.hpp).
-
-Предыдущий этап принят по журналу владельца. Эта поставка проверена локально
-на уровне C++23 syntax с декларациями принятой зависимости и isolated rate
-limiter tests; полная целевая сборка и реальные запросы не выполнялись в
-изолированном окружении. Не объявлять этап 4 закрытым до получения отчёта.
+- QXSLib accepted commit: https://github.com/quaxistech/QXSLib/tree/d25e677e8cef78e8b44e9b5658808e13611fd334 (docs/http.md, include/qxs/http/client.hpp, include/qxs/net/endpoint.hpp).
 
 ## Подтверждённая приёмка этапа 4
 

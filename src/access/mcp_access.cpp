@@ -18,12 +18,25 @@ namespace quaxis::gateway::access {
         void fields(const bj::object& o,std::initializer_list<std::string_view> names){
             for(const auto& item:o)require(std::ranges::find(names,std::string_view(item.key()))!=names.end());
         }
-        bool issuer_valid(std::string_view s){return s.starts_with("https://")&&s.size()<=2048&&s.find_first_of("?#@\\ \t\r\n")==s.npos&&s.size()>8;}
+        bool issuer_valid(std::string_view s){return s=="https://agent.bitget.com/oauth";}
         bool exact(const bj::object& values,const bj::object& fixed){
             for(const auto& item:fixed){const auto* v=values.if_contains(item.key());if(!v||*v!=item.value())return false;}return true;
         }
         bool args_valid(const McpContract& c,const bj::object& args){
             if(!exact(args,c.fixed_arguments))return false;
+            if(c.proof_operation==c.identity.id&&args!=c.proof_arguments)return false;
+            if(c.identity.effect==Effect::write){
+                const auto& input=c.tool.descriptor.at("inputSchema").as_object();
+                const auto* properties=input.if_contains("properties");
+                // The hosted write tool defaults to a real operation. Without a
+                // reviewed confirmation binding, only an explicit preview is safe.
+                if(properties&&properties->is_object()&&properties->as_object().contains("dry_run")){
+                    const auto* preview=args.if_contains("dry_run");
+                    const auto* confirm=args.if_contains("confirm");
+                    if(!preview||!preview->is_bool()||!preview->as_bool()||
+                        (confirm&&(!confirm->is_bool()||confirm->as_bool())))return false;
+                }
+            }
             if(c.action_schemas&&c.action_schemas->contains("action-request.json")&&
                 c.action_schemas->validate("action-request.json",args)!=catalog::Verdict::valid)return false;
             if(str(c.fixed_arguments.if_contains("name"))=="getOrderbook"){
@@ -52,9 +65,15 @@ namespace quaxis::gateway::access {
             return c.action_schemas->validate("action-success.json",*payload)==catalog::Verdict::valid
                 ?Status::ok:Status::schema_mismatch;
         }
-        // Порядок object keys не определяет идентичность команды. Дробные
-        // DOM numbers не используются для write fingerprint (exact decimal
-        // strings допускаются). Это fail-closed, не округление wire value.
+        // Reject IEEE-754 double values fail-closed on all MCP calls (SPEC §5.2);
+        // exact decimal strings remain allowed. Key-sorted canonicalization runs
+        // only for write fingerprints.
+        bool has_double(const bj::value& v) noexcept{
+            if(v.is_double())return true;
+            if(v.is_array()){for(const auto& x:v.as_array())if(has_double(x))return true;}
+            if(v.is_object()){for(const auto& x:v.as_object())if(has_double(x.value()))return true;}
+            return false;
+        }
         bool canonicalize(bj::value& v){
             if(v.is_double())return false;
             if(v.is_array()){for(auto& x:v.as_array())if(!canonicalize(x))return false;}
@@ -74,8 +93,16 @@ namespace quaxis::gateway::access {
             auto material=p.secret(*a.credential);if(!material)return std::unexpected(material.error());
             return agent_bearer(material->view(),issuer,a.account->uid,deadline);
         }
-        PrivateResult failure(Status status,DeliveryState delivery=DeliveryState::not_sent,std::optional<CommandState> command={}){
-            PrivateResult r{};r.result.status=status;r.result.delivery=delivery;r.command_state=command;return r;
+        PrivateResult failure(Status status,DeliveryState delivery=DeliveryState::not_sent,
+            std::optional<CommandState> command={},unsigned http_status=0){
+            PrivateResult r{};r.result.status=status;r.result.delivery=delivery;
+            r.result.http_status=http_status;r.command_state=command;return r;
+        }
+        PrivateResult previous(CommandState state){
+            if(state==CommandState::not_sent)return failure(Status::unavailable,DeliveryState::not_sent,state);
+            return failure(state==CommandState::confirmed?Status::ok:
+                state==CommandState::rejected?Status::exchange_rejected:Status::unknown_outcome,
+                DeliveryState::possibly_sent,state);
         }
         bool uid_matches(const bj::object& result,const McpContract& c,std::string_view uid){
             // Только проверенный путь внутри structuredContent; произвольный
@@ -116,7 +143,12 @@ namespace quaxis::gateway::access {
             qxs::JsonLimits limits;limits.max_bytes=4U*1024U*1024U;auto value=qxs::parse_json(raw,limits);
             require(value&&value->is_object()&&valid_identifier(revision));const auto& root=value->as_object();fields(root,{"catalog_revision","issuer","operations"});
             require(str(root.if_contains("catalog_revision"))==revision);
-            McpContracts out;out.issuer=str(root.if_contains("issuer"));require(out.issuer.empty()||issuer_valid(out.issuer));
+            McpContracts out;
+            if(const auto* issuer=root.if_contains("issuer")){
+                require(issuer->is_string());
+                out.issuer=str(issuer);
+                require(out.issuer.empty()||issuer_valid(out.issuer));
+            }
             const auto& entries=root.at("operations").as_array();require(entries.size()<=1024);
             for(const auto& v:entries){
                 const auto& o=v.as_object();fields(o,{"id","access","effect","descriptor","fixed_arguments",
@@ -129,8 +161,8 @@ namespace quaxis::gateway::access {
                 const auto name=str(c.tool.descriptor.if_contains("name"));require(valid_identifier(name,256));
                 // Generic read/write требуют точного selector и обеих схем.
                 // Search уже имеет отдельную входную схему в tools/list.
-                require(name!="raw"&&name!="guide"&&name!="do_query"&&name!="do_request_open_api"); // только текущий hosted API.
                 const bool selector=name=="read"||name=="write";
+                require(selector||name=="search");
                 const auto* request=o.if_contains("action_request_schema");
                 const auto* success=o.if_contains("action_success_schema");
                 catalog::Documents action_docs;
@@ -140,9 +172,11 @@ namespace quaxis::gateway::access {
                     const auto* extras=request->as_object().if_contains("additionalProperties");
                     require(extras&&extras->is_bool()&&!extras->as_bool());
                     action_docs.emplace("action-request.json",*request);
-                }else require(!request&&(!success||name=="search"));
+                }else require(!request&&success);
                 if(success){
                     require(success->is_object()&&str(success->as_object().if_contains("type"))=="object");
+                    c.request_schema=request?request->as_object():c.tool.descriptor.at("inputSchema").as_object();
+                    c.success_schema=success->as_object();
                     action_docs.emplace("action-success.json",*success);
                     auto action=catalog::Schemas::compile(std::move(action_docs));
                     require(action.has_value());c.action_schemas=std::move(*action);
@@ -164,7 +198,8 @@ namespace quaxis::gateway::access {
             }
             for(const auto& [id,c]:out.operations){(void)id;if(c.identity.access==Access::private_account){
                 const auto* proof=out.find(c.proof_operation);require(proof&&proof->identity.access==Access::private_account&&proof->identity.effect==Effect::read&&
-                    (proof->action_schemas||proof->tool.descriptor.contains("outputSchema"))&&args_valid(*proof,c.proof_arguments));
+                    proof->proof_operation==proof->identity.id&&proof->uid_path==c.uid_path&&
+                    proof->action_schemas&&args_valid(*proof,c.proof_arguments));
             }}
             return out;
         }catch(...){return std::unexpected(Status::config_error);}
@@ -181,19 +216,20 @@ namespace quaxis::gateway::access {
         ex::Transport& transport,std::shared_ptr<ex::RateLimiter> limiter,CommandJournal* journal,qxs::ops::Control ctl,std::size_t response_limit){
         const auto* c=contracts.find(call.operation);if(!c||!call.admitted||!limiter)return failure(Status::unsupported_operation);
         const bool write=c->identity.effect!=Effect::read,priv=c->identity.access==Access::private_account;
-        bj::value normalized_args=call.arguments;
-        if(!canonicalize(normalized_args))return failure(Status::invalid_request);
-        if(write!=!call.command_id.empty()||priv!=!call.account_ref.empty()||!args_valid(*c,call.arguments))return failure(Status::invalid_request);
+        if(write!=!call.command_id.empty()||priv!=!call.account_ref.empty()||
+            has_double(call.arguments)||!args_valid(*c,call.arguments))return failure(Status::invalid_request);
         if(!mcp_authorized(contracts,*c,policies,*call.admitted,call.principal,call.account_ref))return failure(Status::access_denied);
         auto auth=call.admitted->authorize(call.principal,c->identity,call.account_ref);if(!auth)return failure(auth.error());
         std::string canonical;CommandScope scope;const qxs::db::Control db{ctl.deadline,ctl.stop};
         if(write){
             if(!journal||!auth->account)return failure(Status::unavailable);
-            bj::value normalized=call.arguments;bj::value descriptor=c->tool.descriptor;
-            if(!canonicalize(normalized)||!canonicalize(descriptor))return failure(Status::invalid_request);
-            canonical=bj::serialize(bj::array{c->identity.id,c->identity.catalog_revision,descriptor,normalized});
+            bj::value normalized_args=call.arguments;
+            if(!canonicalize(normalized_args))return failure(Status::invalid_request);
+            bj::value descriptor=c->tool.descriptor;
+            if(!canonicalize(descriptor))return failure(Status::invalid_request);
+            canonical=bj::serialize(bj::array{c->identity.id,c->identity.catalog_revision,descriptor,normalized_args});
             scope={call.principal,"bitget","uta-agent-hub",auth->account->id,"live",call.command_id};
-            auto old=journal->lookup(scope,canonical,db);if(!old)return failure(old.error());if(*old)return failure(Status::unknown_outcome,DeliveryState::not_sent,(**old).state);
+            auto old=journal->lookup(scope,canonical,db);if(!old)return failure(old.error());if(*old)return previous((**old).state);
         }
         const auto guards=proof_guards(contracts,*c);
         auto guard=[&](const std::function<bool()>& dispatch){
@@ -204,8 +240,10 @@ namespace quaxis::gateway::access {
         ex::McpClient client(std::move(profile),transport,limiter,"default-egress",guard);
         if(priv){auto secret=bearer(*call.admitted,*auth,contracts.issuer,ctl.deadline);if(!secret)return failure(secret.error());auto set=client.set_bearer(std::move(*secret));if(!set)return failure(set.error().status);}
         auto close=[&]{(void)client.close(ctl.deadline,ctl.stop);};
-        auto init=client.initialize(ctl.deadline,ctl.stop);if(!init){close();return failure(init.error().status);}
-        auto list=client.discover(ctl.deadline,ctl.stop);if(!list){close();return failure(list.error().status);}
+        auto init=client.initialize(ctl.deadline,ctl.stop);
+        if(!init){close();return failure(init.error().status,DeliveryState::not_sent,{},init.error().http_status);}
+        auto list=client.discover(ctl.deadline,ctl.stop);
+        if(!list){close();return failure(list.error().status,DeliveryState::not_sent,{},list.error().http_status);}
         std::string raw;
         std::optional<bj::object> proven_result;
         if(priv){
@@ -215,7 +253,9 @@ namespace quaxis::gateway::access {
             const bool return_proof=proof==c&&c->proof_arguments==call.arguments;
             auto checked=client.call_tool(proof->tool,c->proof_arguments,ctl.deadline,ctl.stop,return_proof?&raw:nullptr);
             if(!checked||action_result(*proof,*checked)!=Status::ok||!uid_matches(*checked,*c,auth->account->uid)){
-                close();return failure(checked?Status::auth_failed:checked.error().status);
+                close();return failure(checked?Status::auth_failed:checked.error().status,
+                    !return_proof?DeliveryState::not_sent:checked?DeliveryState::response_received:checked.error().delivery,
+                    {},checked?200U:checked.error().http_status);
             }
             if(return_proof)proven_result.emplace(std::move(*checked));
         }
@@ -224,7 +264,7 @@ namespace quaxis::gateway::access {
             if(!mcp_authorized(contracts,*c,policies,*call.admitted,call.principal,call.account_ref)){close();return failure(Status::access_denied);}
             auto ref=digest(canonical);if(!ref){close();return failure(ref.error());}
             auto started=journal->begin(scope,canonical,db,c->identity.id,*ref,c->identity.catalog_revision,auth->account->uid,auth->account->master);
-            if(!started){close();return failure(started.error());}if(!started->dispatch){close();return failure(Status::unknown_outcome,DeliveryState::not_sent,started->state);}intent=std::move(*started);
+            if(!started){close();return failure(started.error());}if(!started->dispatch){close();return previous(started->state);}intent=std::move(*started);
         }
         // Даже exception после COMMIT снимает in-process active flag,
         // оставляя durable UNKNOWN_OUTCOME (никогда retry).
@@ -243,16 +283,18 @@ namespace quaxis::gateway::access {
             auto finished=journal->finish(intent->ticket,state,{});command=finished?*finished:CommandState::unknown_outcome;intent.reset();
         }
         close();
-        if(!mcp_authorized(contracts,*c,policies,*call.admitted,call.principal,call.account_ref))return failure(Status::access_denied,delivery,command);
+        const unsigned http_code=result?200U:result.error().http_status;
+        if(!mcp_authorized(contracts,*c,policies,*call.admitted,call.principal,call.account_ref))
+            return failure(Status::access_denied,delivery,command,http_code);
         const auto status=result?(write?Status::unknown_outcome:action_result(*c,*result)):
             (command&&*command==CommandState::unknown_outcome?Status::unknown_outcome:result.error().status);
         // Никогда не сериализуем DOM для ответа: сохраняем точные числа,
         // escape sequences и все поля коррелированного upstream JSON-RPC.
         // При schema mismatch/JSON-RPC error RAW также доступен авторизованному
         // клиенту, но не меняет классификацию и durable command state.
-        if(raw.empty())return failure(result?Status::protocol_error:status,delivery,command);
-        if(raw.size()>response_limit)return failure(Status::overloaded,delivery,command);
-        auto payload=std::make_shared<ex::Payload>();payload->http_status=result?200:result.error().http_status;payload->json_valid=true;payload->content_type="application/json";payload->raw=std::move(raw);
-        PrivateResult out{};out.result.status=status;out.result.delivery=delivery;out.result.payload=std::move(payload);out.result.attempts=1;out.command_state=command;return out;
+        if(raw.empty())return failure(result?Status::protocol_error:status,delivery,command,http_code);
+        if(raw.size()>response_limit)return failure(Status::overloaded,delivery,command,http_code);
+        auto payload=std::make_shared<ex::Payload>();payload->http_status=http_code;payload->json_valid=true;payload->content_type="application/json";payload->raw=std::move(raw);
+        PrivateResult out{};out.result.status=status;out.result.delivery=delivery;out.result.http_status=http_code;out.result.payload=std::move(payload);out.result.attempts=1;out.command_state=command;return out;
     }
 }

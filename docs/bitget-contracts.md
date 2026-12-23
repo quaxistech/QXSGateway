@@ -335,6 +335,15 @@ ACL и срок запроса. Для четырёх `read` также пров
 схема `structuredContent`. Для `search` проверяется локальная схема
 `structuredContent` по сохранённым вариантам discovery: список групп либо
 результаты запроса. Сервер не публикует `outputSchema` для `search`.
+Реестр принимает только `search`, `read` и `write` с обязательной локальной
+схемой успешного ответа. Для `read` и `write` также обязательны фиксированный
+selector и схема запроса. Для приватных операций и OAuth bundle требуется
+точный issuer `https://agent.bitget.com/oauth`; публичные операции не требуют OAuth.
+Клиент принимает SSE с LF, CRLF или CR и проверяет обязательные поля блоков
+`content` (`text`, `image`, `audio`, `resource`, `resource_link`).
+Пустой массив `content` допустим и не отменяет проверку `structuredContent`.
+HTTP 429 ограничивает группу Agent Hub на данном egress, включая закрытие
+сессии. Используется `Retry-After` с локальным минимумом 60 с.
 `success:false` классифицируется как `exchange_rejected`. Несовпадение схемы возвращает
 `schema_mismatch` вместе с RAW. `raw_json` — исходный коррелированный JSON-RPC envelope,
 включая ошибки и неизвестные поля. 2026-12-18 `search` и четыре публичных
@@ -381,7 +390,7 @@ Fake upstream покрывает один вызов на успешную пр�
 
 ## VIP Line, Lo-La и Institutional
 
-Официальные домены опубликованы в
+Домены сверены 2026-12-20 по
 [UTA Quick Start](https://www.bitget.com/docs/uta/quick-start#vip-line-domain-name);
 REST использует `/api/v3/`, WebSocket — указанные хосты и пути:
 
@@ -481,7 +490,7 @@ OAuth login/refresh/revoke, preview/confirmation и reconciliation по
 `clientOid`. Для доступных только по entitlement профилей нужны точные
 привязки продуктов, квоты и разрешённые ключи; для OAuth — отдельное
 согласие владельца на Agentic account. Этап 7 не принят; дальше следует
-целевой этап BingX по [ROADMAP.md](../ROADMAP.md).
+этап 8 — Bybit V5 по [ROADMAP.md](../ROADMAP.md).
 Никакая production сделка, перевод, withdrawal или изменение ключей не
 выполняется без отдельного разрешения владельца.
 

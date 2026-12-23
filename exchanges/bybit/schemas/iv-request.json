@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "option"
+      ]
+    },
+    "baseCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "quoteCoin": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "USDT"
+      ]
+    },
+    "period": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "startTime": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "endTime": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "additionalProperties": false
+}

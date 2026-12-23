@@ -1,4 +1,5 @@
 #include "access/policy.hpp"
+#include "access/private_execution.hpp"
 #include <iostream>
 #include <unistd.h>
 #include <boost/json.hpp>
@@ -27,6 +28,61 @@ int main(){
     read.effect=Effect::withdraw;check(!p->authorize("radar",read,"sub-ref"),"withdraw not implied by trade");
     auto changed=fixture;changed.at("credentials").as_array()[0].as_object()["generation"]=2;auto rotated=ac::Policy::parse(bj::serialize(changed));check(rotated&&p->reload_compatible(*rotated),"rotation supported");if(rotated)check(!rotated->reload_compatible(*p),"rollback generation denied");
     changed=fixture;changed.at("principals").as_array()[1].as_object()["admin"]=true;auto expanded=ac::Policy::parse(bj::serialize(changed));check(expanded&&!p->reload_compatible(*expanded),"admin escalation denied");
+    changed=fixture;changed.at("principals").as_array()[1].as_object()["observe"]=true;
+    expanded=ac::Policy::parse(bj::serialize(changed));
+    check(expanded&&!p->reload_compatible(*expanded),"observer escalation denied");
+    changed=fixture;changed.at("principals").as_array().pop_back();
+    changed.at("principals").as_array()[0].as_object().erase("token_sha256");
+    expanded=ac::Policy::parse(bj::serialize(changed));
+    check(expanded&&!p->reload_compatible(*expanded),"no bearer downgrade to UID-only admin");
+    changed.at("principals").as_array()[0].as_object()["token_sha256"]=*token;
+    expanded=ac::Policy::parse(bj::serialize(changed));
+    check(expanded&&!p->reload_compatible(*expanded),"no remapping observer bearer to admin");
+    {
+        auto initial=std::make_shared<const ac::Policy>(*p);
+        ac::PolicySlot slot(initial);
+        auto candidate=[&](const bj::object& config)->std::shared_ptr<const ac::Policy>{
+            auto parsed=ac::Policy::parse(bj::serialize(config));
+            if(!parsed)return {};
+            return std::make_shared<const ac::Policy>(std::move(*parsed));
+        };
+        auto stolen=candidate(changed);
+        auto& owner=changed.at("principals").as_array()[0].as_object();
+        owner["token_sha256"]=*owner_token;
+        auto alone=candidate(changed);
+        if(!alone||!stolen||!slot.publish(initial,alone))return 1;
+        check(!slot.can_publish(alone,*stolen)&&!slot.publish(alone,stolen)&&slot.snapshot()==alone,
+            "deleted principal retains bearer ownership across reloads");
+        owner["token_sha256"]=std::string(64,'b');
+        auto fresh=candidate(changed);
+        check(fresh&&slot.can_publish(alone,*fresh)&&slot.publish(alone,fresh)&&slot.publish(fresh,alone),
+            "rotation and reuse by original owner");
+
+        constexpr std::size_t batch=64;
+        static_assert(ac::PolicySlot::kMaxTokenBindings%batch==0);
+        auto generation=[&](std::size_t offset){
+            bj::array principals;
+            for(std::size_t i=0;i<batch;++i){
+                auto hash=std::to_string(offset+i);
+                hash.insert(0,64-hash.size(),'0');
+                principals.emplace_back(bj::object{{"id","user-"+std::to_string(i)},{"uid",uid},
+                    {"token_sha256",hash},{"grants",bj::array{}}});
+            }
+            changed["principals"]=std::move(principals);
+            return candidate(changed);
+        };
+        auto first=generation(0);
+        ac::PolicySlot full(first);
+        auto current=first;
+        for(std::size_t offset=batch;offset<ac::PolicySlot::kMaxTokenBindings;offset+=batch){
+            auto next=generation(offset);
+            if(!full.publish(current,next)){std::cerr<<"rotation below history limit\n";return 1;}
+            current=std::move(next);
+        }
+        auto overflow=generation(ac::PolicySlot::kMaxTokenBindings);
+        check(overflow&&!full.can_publish(current,*overflow)&&!full.publish(current,overflow)&&
+            full.snapshot()==current&&full.publish(current,first),"history full refuses new hashes without eviction");
+    }
     changed=fixture;changed.at("principals").as_array()[1].as_object()["grants"]=bj::array{};auto revoked=ac::Policy::parse(bj::serialize(changed));check(revoked&&p->reload_compatible(*revoked)&&!revoked->authorize("radar",read,"sub-ref"),"revoke");
     changed=fixture;changed.at("credentials").as_array().pop_back();auto removed=ac::Policy::parse(bj::serialize(changed));
     check(removed&&p->reload_compatible(*removed)&&!removed->reload_compatible(*p),"deleted credential cannot be reintroduced by reload");

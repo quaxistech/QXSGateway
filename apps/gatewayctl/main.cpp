@@ -3,6 +3,7 @@
 #include "core/config.hpp"
 #include "access/policy.hpp"
 #include "exchanges/registry.hpp"
+#include <qxs/json.hpp>
 #include <charconv>
 #include <chrono>
 #include <cstdlib>
@@ -50,7 +51,8 @@ namespace {
             " [--token-file PATH] [--server-uid UID] [--server-gid GID] [--allow-ip IP]...\n"
             " health|status|diagnostics|capabilities|call|reload|subscribe|subscribe-frames|recovery|reconcile\n"
             " gatewayctl config validate [--settings PATH] [--access PATH] [--catalog PATH]\n"
-            "Call/subscribe/recovery/reconcile JSON from stdin.\n";
+            " snapshot|reload-checked|reconcile-checked\n"
+            "Call/subscribe/recovery/reconcile and checked commands read JSON from stdin.\n";
     }
 }
 int main(int argc, char** argv) {
@@ -84,7 +86,8 @@ int main(int argc, char** argv) {
         const std::string_view cmd = argv[i++];
         if (i != argc) return 2;
         std::string input;
-        if (cmd == "call" || cmd == "subscribe" || cmd == "subscribe-frames" || cmd == "recovery" || cmd == "reconcile") {
+        if (cmd == "call" || cmd == "subscribe" || cmd == "subscribe-frames" || cmd == "recovery" ||
+            cmd == "reconcile" || cmd == "reload-checked" || cmd == "reconcile-checked") {
             char ch;
             while (std::cin.get(ch)) {
                 if (input.size() >= 2U*1024U*1024U) return 2;
@@ -101,6 +104,12 @@ int main(int argc, char** argv) {
                 if (!message) {
                     if (message.error().kind == c::FailureKind::timeout) continue;
                     std::cerr << "Stream closed\n"; return 1;
+                }
+                bool terminal=false;
+                if(!message->binary&&message->json.size()<=4096){
+                    auto frame=qxs::parse_json(message->json);
+                    terminal=frame&&frame->is_object()&&frame->as_object().contains("type")&&
+                        frame->as_object().at("type")=="error";
                 }
                 if(cmd=="subscribe"){
                     if(message->binary){std::cerr<<"Binary stream requires subscribe-frames\n";return 1;}
@@ -119,13 +128,16 @@ int main(int argc, char** argv) {
                     for(const unsigned shift:{24U,16U,8U,0U})std::cout.put(static_cast<char>(static_cast<unsigned char>((n>>shift)&0xffU)));
                     std::cout.write(bytes.data(),static_cast<std::streamsize>(bytes.size()));std::cout.flush();
                 }
-                if (!std::cout) return 1;
+                if (!std::cout||terminal) return 1;
             }
         }
         c::Route route;
         if (cmd == "health") route = c::Route::health;
         else if (cmd == "status" || cmd == "diagnostics") route = c::Route::status;
         else if (cmd == "capabilities") route = c::Route::capabilities;
+        else if (cmd == "snapshot") route = c::Route::snapshot;
+        else if (cmd == "reload-checked") route = c::Route::reload_checked;
+        else if (cmd == "reconcile-checked") route = c::Route::reconcile_checked;
         else if (cmd == "call") route = c::Route::call;
         else if (cmd == "reload") { route = c::Route::reload; input = "{}"; }
         else if (cmd == "recovery") route = c::Route::recovery;
@@ -136,7 +148,10 @@ int main(int argc, char** argv) {
         auto submitted = (*client)->request(route, std::move(input), 70s);
         if (!submitted) { std::cerr << "Request admission failed\n"; return 1; }
         auto outcome = submitted->get();
-        if (!outcome) { std::cerr << "IPC request failed\n"; return 1; }
+        if (!outcome) {
+            std::cerr << (outcome.error().possibly_sent?"IPC_POSSIBLY_SENT\n":"IPC_NOT_SENT\n");
+            return 1;
+        }
         std::cout << outcome->json << '\n';
         return outcome->http_status >= 200 && outcome->http_status < 300 ? 0 : 1;
     } catch (...) { std::cerr << "Gateway client failed\n"; return 1; }

@@ -21,6 +21,8 @@ namespace quaxis::gateway::execution {
         DeliveryState delivery=DeliveryState::not_sent;
         std::error_code cause{};
         bool transient=false;
+        bool response_limit=false;
+        unsigned http_status=0;
     };
     using WireOutcome=std::expected<WireResponse,WireFailure>;
     class Transport {
@@ -35,6 +37,7 @@ namespace quaxis::gateway::execution {
         // Internal control lane; same physical transport, no extra pool.
         virtual std::expected<void,WireFailure> send_control(const catalog::PreparedHttp& p,
             Clock::time_point deadline,std::stop_token stop,Completion done){return send(p,deadline,stop,std::move(done));}
+        virtual void quarantine_exchange(std::string_view /*exchange*/,Clock::time_point /*until*/) noexcept{}
         virtual void request_stop() noexcept=0;
     };
     struct HttpOptions {
@@ -58,8 +61,16 @@ namespace quaxis::gateway::execution {
         Clock::time_point observed;
     };
     struct Payload {
+        struct BookVersion {
+            std::string symbol;
+            std::uint64_t update,sequence;
+            Clock::time_point received;
+            std::int64_t utc_ms;
+        };
+        std::optional<BookVersion> book;
         unsigned http_status=0;
         std::optional<std::string> exchange_code;
+        std::optional<std::string> exchange_message;
         std::string raw;
         bool json_valid=false;
         std::string content_type;
@@ -73,6 +84,7 @@ namespace quaxis::gateway::execution {
     struct HttpResult {
         Status status=Status::internal_error;
         DeliveryState delivery=DeliveryState::not_sent;
+        unsigned http_status=0;
         std::shared_ptr<const Payload> payload;
         std::size_t attempts=0;
         bool cached=false;
@@ -105,6 +117,7 @@ namespace quaxis::gateway::execution {
         [[nodiscard]] std::expected<std::future<HttpResult>,Status> submit(
             std::string_view operation,std::string_view params,Caller);
         [[nodiscard]] HttpStats statistics() const;
+        [[nodiscard]] std::chrono::milliseconds max_timeout() const noexcept;
         void request_stop() noexcept;
         void shutdown() noexcept; // только снаружи; producer lifetime внешний
     private:

@@ -40,33 +40,56 @@ namespace quaxis::gateway::client::detail {
         struct Subscription{std::string operation,params,remote,account_ref;};
         const AsyncStreamOptions options;const WireFactory factory;
         std::mutex mutex;std::condition_variable_any cv;std::deque<Job> incoming;std::size_t outstanding=0;bool accepting=true;
-        // Всё ниже (кроме worker) принадлежит исключительно worker thread.
-        std::deque<Job> commands,readers;std::deque<StreamEvent> events;std::size_t event_bytes=0;
+        std::condition_variable_any deadlines;
+        // Only the wire worker touches subscriptions and event queues.
+        std::deque<StreamEvent> events;std::size_t event_bytes=0;
         std::map<std::uint64_t,Subscription> subscriptions;
+        // A terminal notice owns its logical slot until next() consumes it.
+        std::deque<StreamEvent> terminals;
         std::unique_ptr<StreamWire> wire;std::uint64_t next_id=1,next_request=1,epoch=0;
         bool gap=false;std::uint64_t gap_epoch=0;Clock::time_point reconnect_due{};std::chrono::milliseconds delay;
-        std::jthread worker;
+        std::jthread timer,worker;
         Impl(AsyncStreamOptions o,WireFactory f):options(std::move(o)),factory(std::move(f)),delay(options.reconnect_min){
             if(!stream_options_ok(options)||!factory)throw std::invalid_argument("stream options");
+            timer=std::jthread([this](std::stop_token stop){expire_pending(stop);});
             worker=std::jthread([this](std::stop_token stop){run(stop);});
         }
         ~Impl(){stop();if(worker.joinable())worker.join();}
-        void stop()noexcept{{std::lock_guard lock(mutex);accepting=false;}worker.request_stop();cv.notify_all();}
+        void stop()noexcept{{std::lock_guard lock(mutex);accepting=false;}timer.request_stop();worker.request_stop();cv.notify_all();}
         StreamFuture submit(Kind kind,std::uint64_t id,std::string op,std::string params,std::chrono::milliseconds timeout,std::stop_token token,std::string ref={}){
             if(!ref.empty()&&!identifier(ref))return std::unexpected(fail(FailureKind::invalid_request));
             if(timeout<=0ms||timeout>120s||(kind==Kind::subscribe&&(!identifier(op)||params.empty()||params.size()>max_params))||(kind==Kind::unsubscribe&&!id))return std::unexpected(fail(FailureKind::invalid_request));
             if(token.stop_requested())return std::unexpected(fail(FailureKind::canceled));
             try{std::lock_guard lock(mutex);if(!accepting)return std::unexpected(fail(FailureKind::canceled));if(outstanding>=options.endpoint.queue_limit)return std::unexpected(fail(FailureKind::overloaded));
-                Job job{kind,id,std::move(op),std::move(params),Clock::now()+timeout,token,{},std::move(ref)};auto result=job.result.get_future();incoming.push_back(std::move(job));++outstanding;cv.notify_one();return result;
+                Job job{kind,id,std::move(op),std::move(params),Clock::now()+timeout,token,{},std::move(ref)};auto result=job.result.get_future();incoming.push_back(std::move(job));++outstanding;cv.notify_one();deadlines.notify_one();return result;
             }catch(...){return std::unexpected(fail(FailureKind::overloaded));}
         }
         void finish(Job& j,StreamOutcome result)noexcept{
             {std::lock_guard lock(mutex);--outstanding;}
             try{j.result.set_value(std::move(result));}catch(...){}
         }
-        void take(){std::lock_guard lock(mutex);while(!incoming.empty()){
-            auto& target=incoming.front().kind==Kind::next?readers:commands;
-            target.push_back(std::move(incoming.front()));incoming.pop_front();}}
+        std::optional<Job> take(bool reader){
+            std::lock_guard lock(mutex);
+            auto it=std::ranges::find_if(incoming,[reader](const Job& j){return (j.kind==Kind::next)==reader;});
+            if(it==incoming.end())return {};
+            auto job=std::move(*it);incoming.erase(it);return job;
+        }
+        // Blocking connect/send/ACK must not own the deadlines of queued requests.
+        void expire_pending(std::stop_token stop){
+            std::unique_lock lock(mutex);
+            while(!stop.stop_requested()){
+                deadlines.wait(lock,stop,[&]{return !incoming.empty();});
+                auto wake=Clock::now()+10ms;
+                for(auto it=incoming.begin();it!=incoming.end();){
+                    if(auto reason=expired(*it,stop)){
+                        --outstanding;
+                        it->result.set_value(std::unexpected(*reason));
+                        it=incoming.erase(it);
+                    }else{wake=std::min(wake,it->deadline);++it;}
+                }
+                if(!incoming.empty())deadlines.wait_until(lock,stop,wake,[]{return false;});
+            }
+        }
         static std::optional<Failure> expired(const Job& j,std::stop_token owner){if(owner.stop_requested()||j.stop.stop_requested())return fail(FailureKind::canceled);if(Clock::now()>=j.deadline)return fail(FailureKind::timeout);return {};}
         void clear_events()noexcept{events.clear();event_bytes=0;}
         void forget_events(std::uint64_t id)noexcept{
@@ -81,12 +104,22 @@ namespace quaxis::gateway::client::detail {
             // Sticky gap доставляется даже при заполненной очереди.
             clear_events();gap=true;gap_epoch=epoch;reconnect_due=Clock::now()+delay;delay=std::min(delay*2,options.reconnect_max);
         }
-        bool emit(StreamEvent e){const auto n=size(e);if(events.size()>=options.events||n>options.event_bytes-event_bytes){lost();return false;}events.push_back(std::move(e));event_bytes+=n;return true;}
+        bool emit(StreamEvent e){
+            if(e.kind==StreamEventKind::error){
+                if(size(e)>4096)e.frame={R"({"type":"error","status":"PROTOCOL_ERROR"})",{},false};
+                terminals.push_back(std::move(e));return true;
+            }
+            const auto n=size(e);if(events.size()>=options.events||n>options.event_bytes-event_bytes){lost();return false;}events.push_back(std::move(e));event_bytes+=n;return true;
+        }
+        bool readable()const noexcept{return gap||!events.empty()||!terminals.empty();}
         void readers_ready(std::stop_token owner){
-            for(auto it=readers.begin();it!=readers.end();){if(auto f=expired(*it,owner)){finish(*it,std::unexpected(*f));it=readers.erase(it);}else ++it;}
-            while(!readers.empty()&&(gap||!events.empty())){
-                auto& j=readers.front();if(gap){gap=false;finish(j,StreamEvent{StreamEventKind::disconnected,0,gap_epoch,{}});}
-                else{auto e=std::move(events.front());event_bytes-=size(e);events.pop_front();finish(j,std::move(e));}readers.pop_front();}
+            while(readable()){
+                auto reader=take(true);if(!reader)return;
+                auto& j=*reader;
+                if(auto f=expired(j,owner)){finish(j,std::unexpected(*f));continue;}
+                if(!terminals.empty()){finish(j,std::move(terminals.front()));terminals.pop_front();}
+                else if(gap){gap=false;finish(j,StreamEvent{StreamEventKind::disconnected,0,gap_epoch,{}});}
+                else{auto e=std::move(events.front());event_bytes-=size(e);events.pop_front();finish(j,std::move(e));}}
         }
         std::optional<std::uint64_t> find_remote(std::string_view id)const{if(id.empty())return {};for(const auto& [key,sub]:subscriptions)if(sub.remote==id)return key;return {};}
         bool route(StreamFrame frame,const bj::object& o,std::string_view retiring={}){
@@ -117,7 +150,7 @@ namespace quaxis::gateway::client::detail {
             auto sent=wire->send(message,std::min(left,60000ms),token);
             if(!sent){auto error=sent.error();lost();return std::unexpected(error);}
             while(!token.stop_requested()&&(left=remaining(deadline))>0ms){
-                take();readers_ready(owner);auto frame=wire->next(std::min(left,50ms),token);
+                readers_ready(owner);auto frame=wire->next(std::min(left,50ms),token);
                 if(!frame){if(frame.error().kind==FailureKind::timeout)continue;auto error=frame.error();lost();return std::unexpected(error);}
                 auto parsed=bj::parse(frame->json);if(!parsed.is_object()){lost();return std::unexpected(fail(FailureKind::protocol,true));}
                 const auto& o=parsed.as_object();auto type=str(o,"type");
@@ -167,7 +200,7 @@ namespace quaxis::gateway::client::detail {
                 if(!wire||sub.remote.empty()){finish(j,StreamEvent{StreamEventKind::unsubscribed,j.id,epoch,{}});return;}
                 auto result=command(false,j.id,sub,j.deadline,j.stop,owner);if(wire&&(!result||result->kind==StreamEventKind::error))lost();finish(j,std::move(result));return;
             }
-            if(subscriptions.size()>=options.subscriptions||next_id==std::numeric_limits<std::uint64_t>::max()){finish(j,std::unexpected(fail(FailureKind::overloaded)));return;}
+            if(subscriptions.size()+terminals.size()>=options.subscriptions||next_id==std::numeric_limits<std::uint64_t>::max()){finish(j,std::unexpected(fail(FailureKind::overloaded)));return;}
             boost::system::error_code parse_error;const auto params=bj::parse(j.params,parse_error);
             if(parse_error||!params.is_object()){finish(j,std::unexpected(fail(FailureKind::invalid_request)));return;}
             if(!connect(j.deadline,j.stop,owner)||!restore(j.deadline,j.stop,owner)){finish(j,std::unexpected(expired(j,owner).value_or(fail(FailureKind::transport))));return;}
@@ -181,17 +214,21 @@ namespace quaxis::gateway::client::detail {
         void run(std::stop_token owner)noexcept{
             std::optional<Job> active;
             try{while(!owner.stop_requested()){
-                take();readers_ready(owner);
-                if(!commands.empty()){active.emplace(std::move(commands.front()));commands.pop_front();process(*active,owner);active.reset();continue;}
+                readers_ready(owner);
+                active=take(false);
+                if(active){process(*active,owner);active.reset();continue;}
                 if(!wire&&!gap&&!subscriptions.empty()&&Clock::now()>=reconnect_due){if(connect(Clock::now()+10s,{},owner))(void)restore(Clock::now()+options.restore_timeout,{},owner);continue;}
                 if(wire){auto frame=wire->next(25ms,owner);if(frame){auto parsed=bj::parse(frame->json);if(!parsed.is_object()||!route(std::move(*frame),parsed.as_object())){if(wire)lost();}}
                     else if(frame.error().kind!=FailureKind::timeout)lost();
                     continue;}
-                std::unique_lock lock(mutex);cv.wait_for(lock,owner,25ms,[&]{return !incoming.empty();});
+                std::unique_lock lock(mutex);cv.wait_for(lock,owner,25ms,[&]{
+                    if(readable())return !incoming.empty();
+                    return std::ranges::any_of(incoming,[](const Job& j){return j.kind!=Kind::next;});
+                });
             }}catch(...){if(active)finish(*active,std::unexpected(fail(FailureKind::transport,true)));}
             // Закрываем admission и все futures. Никаких callbacks после join.
             wire.reset();std::deque<Job> last;{std::lock_guard lock(mutex);accepting=false;last.swap(incoming);}
-            for(auto* q:{&last,&commands,&readers})for(auto& j:*q)finish(j,std::unexpected(fail(FailureKind::canceled)));
+            for(auto& j:last)finish(j,std::unexpected(fail(FailureKind::canceled)));
         }
     };
     StreamWorker::StreamWorker(AsyncStreamOptions options,WireFactory factory):impl_(std::make_unique<Impl>(std::move(options),std::move(factory))){}

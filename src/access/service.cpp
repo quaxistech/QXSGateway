@@ -22,6 +22,7 @@
 #include <qxs/concurrency.hpp>
 #include <qxs/json.hpp>
 #include <qxs/encoding.hpp>
+#include <qxs/crypto.hpp>
 #include <qxs/secrets.hpp>
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/signal_set.hpp>
@@ -86,7 +87,18 @@ namespace quaxis::gateway::access {
         const std::set<std::string,std::less<>> stream_ids{"bitget.uta.ws.ticker","bitget.uta.ws.books","bitget.uta.ws.books1","bitget.uta.ws.books5","bitget.uta.ws.books50","bitget.uta.ws.rpi-books","bitget.uta.ws.rpi-books1","bitget.uta.ws.rpi-books5","bitget.uta.ws.rpi-books50","bitget.uta.ws.kline","bitget.uta.ws.public-trade","bitget.uta.ws.funding-rate","bitget.uta.ws.instruments","bitget.uta.ws.liquidation","bitget.uta.ws.margin-coins","bitget.uta.ws.margin-loan","bitget.uta.ws.open-interest-limit","bitget.uta.ws.position-tier","bitget.uta.ws.reality-fills","bitget.uta.ws.reality-orderbook","bitget.uta.ws.reality-orderbook-segmented","bitget.uta.demo.ws.ticker","bitget.uta.demo.ws.books","bitget.uta.demo.ws.books1","bitget.uta.demo.ws.books5","bitget.uta.demo.ws.books50","bitget.uta.demo.ws.kline","bitget.uta.demo.ws.public-trade","bitget.uta.demo.ws.funding-rate","bitget.uta.sbe.books50","bitget.uta.sbe.books1","bitget.uta.sbe.public-trade",
             "bingx.swap.ws.depth5","bingx.swap.ws.book-ticker","bingx.swap.ws.ticker","bingx.swap.ws.trade",
             "bingx.swap.ws.kline","bingx.swap.ws.mark-price","bingx.swap.ws.last-price",
-            "binance.spot.ws.book-ticker","bybit.spot.ws.ticker","bybit.spot.ws.public-trade","bybit.spot.ws.orderbook-1","gate.spot.ws.ticker","binance.spot.ws.time"};
+            "binance.spot.ws.book-ticker","bybit.spot.ws.ticker","bybit.spot.ws.public-trade","bybit.spot.ws.orderbook-1","bybit.spot.ws.kline",
+            "bybit.linear.ws.ticker","bybit.linear.ws.public-trade","bybit.linear.ws.orderbook-1","bybit.linear.ws.kline","bybit.linear.ws.all-liquidation",
+            "bybit.inverse.ws.ticker","bybit.inverse.ws.public-trade","bybit.inverse.ws.orderbook-1","bybit.inverse.ws.kline","bybit.inverse.ws.all-liquidation",
+            "bybit.spot.ws.orderbook-50","bybit.spot.ws.orderbook-200","bybit.spot.ws.orderbook-1000",
+            "bybit.linear.ws.orderbook-50","bybit.linear.ws.orderbook-200","bybit.linear.ws.orderbook-1000",
+            "bybit.inverse.ws.orderbook-50","bybit.inverse.ws.orderbook-200","bybit.inverse.ws.orderbook-1000",
+            "bybit.option.ws.ticker","bybit.option.ws.orderbook-25","bybit.option.ws.orderbook-100",
+            "bybit.spot.ws.orderbook-full","bybit.linear.ws.orderbook-full","bybit.inverse.ws.orderbook-full",
+            "bybit.spot.ws.orderbook-rpi","bybit.linear.ws.orderbook-rpi","bybit.inverse.ws.orderbook-rpi",
+            "bybit.spot.ws.price-limit","bybit.linear.ws.price-limit","bybit.inverse.ws.price-limit",
+            "bybit.linear.ws.adl-alert","bybit.inverse.ws.adl-alert","bybit.linear.ws.insurance","bybit.inverse.ws.insurance",
+            "bybit.option.ws.public-trade","gate.spot.ws.ticker","binance.spot.ws.time"};
         constexpr std::size_t max_pending=64,max_subscriptions=256,max_per_client=32,max_http_body=2U*1024U*1024U;
         constexpr std::size_t max_response=32U*1024U*1024U,max_stream_frame=8U*1024U*1024U;
         std::size_t response_limit(const Limits& l){return std::min(l.response_bytes,std::size_t{16U*1024U*1024U});}
@@ -117,6 +129,8 @@ namespace quaxis::gateway::access {
             }
             std::expected<void,ex::WireFailure> send_control(const catalog::PreparedHttp& p,ex::Clock::time_point end,std::stop_token stop,Completion done)override{
                 return owner_->send_control(p,end,stop,std::move(done));}
+            void quarantine_exchange(std::string_view ex,ex::Clock::time_point until)noexcept override{
+                owner_->quarantine_exchange(ex,until);}
             void request_stop()noexcept override{owner_->request_stop();}
         private:std::shared_ptr<ex::Transport> owner_;
         };
@@ -150,12 +164,14 @@ namespace quaxis::gateway::access {
                 return dispatch(p,end,stop,std::move(done),false);}
             std::expected<void,ex::WireFailure> send_control(const catalog::PreparedHttp& p,ex::Clock::time_point end,std::stop_token stop,Completion done)override{
                 return dispatch(p,end,stop,std::move(done),true);}
+            void quarantine_exchange(std::string_view ex,ex::Clock::time_point until)noexcept override{
+                owner_->quarantine_exchange(ex,until);}
             void request_stop()noexcept override{owner_->request_stop();}
         };
         struct Bundle {
             catalog::MultiRevision::Ptr snapshot;
             std::shared_ptr<ex::Transport> transport;
-            std::unique_ptr<ex::HttpEngine> http;
+            std::shared_ptr<ex::HttpEngine> http;
             std::unique_ptr<ex::WsEngine> ws;
         };
         std::expected<catalog::MultiRevision::Ptr,Status> load_snapshot(const std::filesystem::path& root,
@@ -184,9 +200,12 @@ namespace quaxis::gateway::access {
             auto ht=factories.http();auto wt=factories.websocket();
             if(!ht||!wt)return std::unexpected(Status::unavailable);
             auto transport=std::make_shared<ReservedTransport>(std::shared_ptr<ex::Transport>(std::move(*ht)));
-            auto h=ex::HttpEngine::create(snapshot,ho,limiter,std::make_unique<SharedTransport>(transport));auto w=ex::WsEngine::create(snapshot,wo,limiter,std::move(*wt));
-            if(!h||!w)return std::unexpected(Status::config_error);
-            return Bundle{std::move(snapshot),std::move(transport),std::move(*h),std::move(*w)};
+            auto h=ex::HttpEngine::create(snapshot,ho,limiter,std::make_unique<SharedTransport>(transport));
+            if(!h)return std::unexpected(Status::config_error);
+            wo.snapshot_engine=std::move(*h);
+            auto w=ex::WsEngine::create(snapshot,wo,limiter,std::move(*wt));
+            if(!w)return std::unexpected(Status::config_error);
+            return Bundle{std::move(snapshot),std::move(transport),std::move(wo.snapshot_engine),std::move(*w)};
         }
         struct Resolved {OperationIdentity identity;bool enabled=false;};
         std::optional<Resolved> resolve_catalog(const catalog::MultiRevision& s,std::string_view id){
@@ -226,10 +245,16 @@ namespace quaxis::gateway::access {
             std::optional<ResourceBudget::Lease> budget{};bool abandoned=false;
             qxs::concurrency::Task private_task{};
             std::optional<qxs::concurrency::Ticket> private_ticket{};
+            ex::Clock::time_point started=ex::Clock::now();
         };
         struct Subscription {std::uint64_t upstream;std::string request_id,operation,revision;bool confirmed=false;std::optional<StreamState> last;std::uint64_t epoch=0;std::optional<ResourceBudget::Lease> budget{};std::string account_ref{};std::shared_ptr<const Policy> admitted{};};
         struct Client {srv::WebSocket ws;std::string principal;std::map<std::uint64_t,Subscription> subscriptions;ResourceBudget::Lease budget;};
         using ClientKey=std::pair<bool,std::uint64_t>; // id QXS уникален только внутри listener.
+        std::string new_boot_id(){
+            auto bytes=qxs::crypto::random_bytes(16);
+            if(!bytes)throw std::runtime_error("boot entropy");
+            return qxs::encoding::hex_encode(*bytes).value();
+        }
         class Service {
         public:
             Service(Policy p,Bundle b,std::shared_ptr<ex::RateLimiter> l,std::filesystem::path root,std::filesystem::path policy,ServiceTransports factories)
@@ -274,9 +299,11 @@ namespace quaxis::gateway::access {
             void tick(){
                 poll_maintenance();
                 if(reload_&&reload_->wait_for(0ms)==std::future_status::ready){
-                    auto candidate=reload_->get();reload_.reset();reloading_=false;
-                    if(!candidate){reply_error(reload_reply_,candidate.error());}
-                    else if(stopping_){reply_error(reload_reply_,Status::unavailable);}
+                    ReloadResult candidate=std::unexpected(Status::config_error);
+                    try{candidate=reload_->get();}catch(...){}
+                    reload_.reset();reloading_=false;
+                    if(!candidate){finish_reload(candidate.error());}
+                    else if(stopping_){finish_reload(Status::unavailable);}
                     else{
                         auto& next=candidate->first;auto& replacement=candidate->second;
                         // Смена revision разрешена только после quiesce.
@@ -285,11 +312,11 @@ namespace quaxis::gateway::access {
                         const auto h=bundle_.http->statistics();const auto w=bundle_.ws->statistics();
                         const auto private_stats=private_pool_?private_pool_->statistics():qxs::concurrency::PoolStatistics{};
                         if(replacement&&(!pending_.empty()||h.pending||h.active||w.consumers||w.sessions||private_stats.running||private_stats.queued)){
-                            reply_error(reload_reply_,Status::overloaded);
+                            finish_reload(Status::overloaded);
                         }else{
                             auto next_policy=std::make_shared<const Policy>(std::move(next));
                             auto next_clock=replacement?std::make_shared<SigningClock>():clock_;
-                            if(!policies_->publish(policy_,next_policy)){reply_error(reload_reply_,Status::config_error);return;}
+                            if(!policies_->publish(policy_,next_policy)){finish_reload(Status::config_error);return;}
                             for(auto it=pending_.begin();it!=pending_.end();){auto& p=*it;
                                 if(p.private_call?!policies_->still_authorized(*p.admitted,p.principal,p.identity,p.account_ref):
                                     (!policy_->same_authentication(p.principal,*next_policy)||!next_policy->authorize(p.principal,p.identity,{}))){
@@ -306,7 +333,8 @@ namespace quaxis::gateway::access {
                                 if(revoke){for(const auto& [id,sub]:c.subscriptions){(void)id;(void)bundle_.ws->unsubscribe(c.principal,sub.upstream);}(void)c.ws.close();it=clients_.erase(it);}else ++it;
                             }
                             policy_=std::move(next_policy);if(replacement){bundle_=std::move(*replacement);clock_=std::move(next_clock);}
-                            reply(reload_reply_,200,{{"status","OK"}});
+                            ++config_revision_;
+                            finish_reload(Status::ok);
                         }
                     }
                 }
@@ -342,6 +370,7 @@ namespace quaxis::gateway::access {
                             not_dispatched ? DeliveryState::not_sent : DeliveryState::possibly_sent);
                         if (p.write && !not_dispatched) {
                             o["command_state"] = "UNKNOWN_OUTCOME";
+                            ++unknown_replies_;
                         }
                         reply(p.reply, stopping_ ? 503U : 504U, std::move(o));
                         if (p.rpc || not_dispatched) {
@@ -356,7 +385,7 @@ namespace quaxis::gateway::access {
                     if(p.private_call&&p.private_call->wait_for(0ms)==std::future_status::ready){
                         try{auto result=p.private_call->get();deliver_private(p,result);}catch(...){
                             auto o=base(p,p.write?Status::unknown_outcome:Status::unavailable,DeliveryState::possibly_sent);
-                            if(p.write)o["command_state"]="UNKNOWN_OUTCOME";
+                            if(p.write){o["command_state"]="UNKNOWN_OUTCOME";++unknown_replies_;}
                             reply(p.reply,503,std::move(o));
                         }
                         it=pending_.erase(it);continue;
@@ -374,14 +403,18 @@ namespace quaxis::gateway::access {
                     if(!resolved||!resolved->enabled||!policy_->authorize(c.principal,resolved->identity,sub.account_ref)||!state||
                         (sub.admitted&&!policies_->still_authorized(*sub.admitted,c.principal,resolved->identity,sub.account_ref))){(void)bundle_.ws->unsubscribe(c.principal,sub.upstream);(void)c.ws.close();it=c.subscriptions.erase(it);continue;}
                     if(state->terminal){bj::object terminal{{"type","error"},{"subscription_id",id},{"status",std::string(wire_name(state->status))},{"state",std::string(wire_name(state->state))}};if(!sub.confirmed)terminal["request_id"]=sub.request_id;(void)send(c,std::move(terminal));(void)bundle_.ws->unsubscribe(c.principal,sub.upstream);it=c.subscriptions.erase(it);continue;}
-                    if(!sub.confirmed&&(state->state==StreamState::syncing||state->state==StreamState::live)){
+                    // STALE is also post-ACK: freshness is independent of admission.
+                    if(!sub.confirmed&&(state->state==StreamState::syncing||state->state==StreamState::live||
+                                        state->state==StreamState::stale)){
                         sub.confirmed=true;if(!send(c,{{"type","subscribed"},{"request_id",sub.request_id},{"subscription_id",id},{"state",std::string(wire_name(state->state))}}))break;}
+                    if(!sub.confirmed){++it;continue;}
                     if(!sub.last||*sub.last!=state->state||sub.epoch!=state->epoch){sub.last=state->state;sub.epoch=state->epoch;if(!send(c,{{"type","status"},{"subscription_id",id},{"epoch",state->epoch},{"state",std::string(wire_name(state->state))},{"status",std::string(wire_name(state->status))}}))break;}
                     // Ограничиваем число packets за tick. Backpressure QXS
                     // server закрывает медленного клиента, не общий upstream.
-                    for(int count=0;count<4;++count){auto packet=bundle_.ws->next(c.principal,sub.upstream);if(!packet)break;if(packet->epoch!=state->epoch)continue;if(packet->raw){
+                    for(int count=0;count<4;++count){auto packet=bundle_.ws->next_in_epoch(c.principal,sub.upstream,state->epoch);if(!packet)break;if(packet->raw){
                         bj::object metadata{{"type","data"},{"subscription_id",id},{"epoch",packet->epoch},{"sequence",packet->sequence},
                             {"received_at_ms",packet->received_at_ms},{"catalog_revision",sub.revision},{"format",packet->binary?"binary":"json"}};
+                        if(packet->rest_snapshot)metadata["source"]="rest_snapshot";
                         if(packet->binary){if(!send_binary(c,std::move(metadata),*packet->raw))break;}
                         else{metadata["payload"]=*packet->raw;if(!send(c,std::move(metadata)))break;}
                     }}
@@ -484,7 +517,9 @@ namespace quaxis::gateway::access {
                         MaintenanceResult result;
                         try{result=job.future.get();}catch(...){result.status=Status::unavailable;result.body=error(result.status);}
                         if(job.response){const auto* p=policy_->principal(job.principal);
-                            if(!p||!p->admin||!job.admitted->same_authentication(job.principal,*policy_))reply_error(*job.response,Status::access_denied);
+                            const bool allowed=p&&p->admin&&job.admitted->same_authentication(job.principal,*policy_);
+                            audit(job.principal,maintenance_action_,allowed?result.status:Status::access_denied);
+                            if(!allowed)reply_error(*job.response,Status::access_denied);
                             else reply(*job.response,http_status(result.status),std::move(result.body));
                         }else{
                             if(result.status==Status::ok)recovery_cursor_=std::move(result.cursor);
@@ -525,18 +560,23 @@ namespace quaxis::gateway::access {
             void recovery_request(const srv::Request& r,const Identity& p,const srv::Reply& response){
                 // Local admin only. No caller-supplied outcome or external URL.
                 if(!r.peer.local||!p.admin){reply_error(response,Status::access_denied);return;}
-                if(!journal_){reply_error(response,Status::unavailable);return;}
                 qxs::JsonLimits limits;limits.max_bytes=4096;auto parsed=qxs::parse_json(r.body,limits);
                 if(!parsed||!parsed->is_object()){reply_error(response,Status::invalid_request);return;}
                 const auto& o=parsed->as_object();
                 if(r.target=="/v1/admin/reconcile"){
-                    auto id=text(o.if_contains("id"));if(o.size()!=1||!valid_identifier(id)){reply_error(response,Status::invalid_request);return;}
+                    auto id=text(o.if_contains("id"));
+                    if(o.size()!=(o.contains("if_match")?2U:1U)||!valid_identifier(id)){reply_error(response,Status::invalid_request);return;}
+                    if(!matches(o,p,response))return;
+                    if(reloading_||!journal_){reply_error(response,Status::unavailable);return;}
                     if(!start_maintenance(MaintenanceKind::reconcile,std::string(id),1,response,p.id))reply_error(response,Status::overloaded);
+                    else{++control_revision_;maintenance_action_="reconcile";}
                     return;
                 }
+                if(reloading_||!journal_){reply_error(response,Status::unavailable);return;}
                 auto after=text(o.if_contains("after"));const auto* lim=o.if_contains("limit");
                 if(o.size()!=2||!o.if_contains("after")||!o.at("after").is_string()||(!after.empty()&&!valid_identifier(after))||!lim||!lim->is_int64()||lim->as_int64()<1||lim->as_int64()>100){reply_error(response,Status::invalid_request);return;}
                 if(!start_maintenance(MaintenanceKind::list,std::string(after),static_cast<std::size_t>(lim->as_int64()),response,p.id))reply_error(response,Status::overloaded);
+                else maintenance_action_="recovery";
             }
             const Identity* authenticate(const srv::Request& r)const{
                 if(r.find_header("Origin"))return nullptr; // Никакого browser IPC/CSRF.
@@ -545,14 +585,42 @@ namespace quaxis::gateway::access {
                 if(r.peer.tls&&!r.peer.certificate_sha256.empty()&&auth.empty())return policy_->identify({},r.peer.certificate_sha256,{});
                 return nullptr;
             }
-            bj::object base(const Pending& p,Status status,DeliveryState delivery){return {{"request_id",p.request_id},{"operation",p.identity.id},{"profile",p.identity.profile},{"catalog_revision",p.identity.catalog_revision},{"status",std::string(wire_name(status))},{"delivery",std::string(wire_name(delivery))},{"received_at_ms",now_ms()}};}
+            bj::object base(const Pending& p,Status status,DeliveryState delivery){
+                const auto now=ex::Clock::now();
+                const auto second=std::chrono::floor<std::chrono::seconds>(now);
+                if(second!=rate_window_){
+                    previous_rate_=second-rate_window_==1s?current_rate_:0;
+                    rate_window_=second;current_rate_=0;
+                }
+                ++current_rate_;++completed_calls_;
+                if(status!=Status::ok)++call_errors_;
+                last_latency_us_=std::chrono::duration_cast<std::chrono::microseconds>(now-p.started).count();
+                return {{"request_id",p.request_id},{"operation",p.identity.id},{"profile",p.identity.profile},
+                    {"catalog_revision",p.identity.catalog_revision},{"status",std::string(wire_name(status))},
+                    {"delivery",std::string(wire_name(delivery))},{"received_at_ms",now_ms()}};
+            }
+            void add_payload(bj::object& o,const ex::Payload& data){
+                if(data.http_status)o["upstream_http_status"]=data.http_status;
+                if(data.exchange_code)o["exchange_code"]=*data.exchange_code;
+                if(data.exchange_message)o["exchange_message"]=*data.exchange_message;
+                if(data.retry_after)o["retry_after_ms"]=data.retry_after->count();
+                bj::object headers;
+                for(const auto& [name,value]:data.allowed_headers)headers[name]=value;
+                o["upstream_headers"]=std::move(headers);
+                if(data.json_valid)o["raw_json"]=data.raw;
+                else if(auto encoded=qxs::encoding::base64_encode(qxs::encoding::bytes(data.raw));encoded){
+                    o["raw_base64"]=std::move(*encoded);o["content_type"]=data.content_type;
+                }
+            }
             void deliver_http(const Pending& p,const ex::HttpResult& result){
-                if(!policy_->authorize(p.principal,p.identity,{})){reply_error(p.reply,Status::access_denied);return;}
+                if(result.http_status==429)++http_429_;
+                if(!policy_->authorize(p.principal,p.identity,{})){
+                    reply(p.reply,403,base(p,Status::access_denied,result.delivery));return;
+                }
                 if(result.status==Status::ok&&result.payload&&result.payload->server_time)(void)clock_->publish(p.identity,*result.payload->server_time);
                 auto o=base(p,result.status,result.delivery);o["cached"]=result.cached;o["attempts"]=result.attempts;
-                if(result.payload){const auto& data=*result.payload;o["upstream_http_status"]=data.http_status;if(data.exchange_code)o["exchange_code"]=*data.exchange_code;if(data.retry_after)o["retry_after_ms"]=data.retry_after->count();
-                    bj::object headers;for(const auto& [name,value]:data.allowed_headers)headers[name]=value;o["upstream_headers"]=std::move(headers);
-                    if(data.json_valid)o["raw_json"]=data.raw;else if(auto encoded=qxs::encoding::base64_encode(qxs::encoding::bytes(data.raw));encoded){o["raw_base64"]=std::move(*encoded);o["content_type"]=data.content_type;}}
+                if(result.payload)add_payload(o,*result.payload);
+                else if(result.http_status!=0)o["upstream_http_status"]=result.http_status;
                 reply(p.reply,result.delivery==DeliveryState::response_received?200:http_status(result.status),std::move(o));
             }
             const PrivateContract* private_contract(const catalog::ResolvedOperation& op)const{
@@ -582,27 +650,33 @@ namespace quaxis::gateway::access {
                     return policies_->authorize_session_dispatch(*p.admitted,p.principal,p.identity,guards,p.account_ref,[]{return true;});
                 }
                 if(p.identity.kind!=OperationKind::rest||!factories_.private_contracts)return true;
-                const auto it=factories_.private_contracts->find(p.identity.id);
+                return rest_authorized(*p.admitted,p.principal,p.identity,p.account_ref);
+            }
+            bool rest_authorized(const Policy& admitted,const std::string& principal,
+                                 const OperationIdentity& identity,const std::string& account_ref)const{
+                const auto it=factories_.private_contracts->find(identity.id);
                 if(it==factories_.private_contracts->end()||!it->second.binding)return true;
                 const auto proof=bundle_.snapshot->resolve(it->second.binding->read_operation);
-                if(!proof||proof->operation->identity.catalog_revision!=p.identity.catalog_revision)return false;
+                if(!proof||proof->operation->identity.catalog_revision!=identity.catalog_revision)return false;
                 std::vector<OperationIdentity> guards{proof->operation->identity};
                 if(it->second.bind_write&&!it->second.external_reconciliation){
                     if(!it->second.reconciliation)return false;
                     const auto recovery=bundle_.snapshot->resolve(it->second.reconciliation->read_operation);
-                    if(!recovery||recovery->operation->identity.catalog_revision!=p.identity.catalog_revision)return false;
+                    if(!recovery||recovery->operation->identity.catalog_revision!=identity.catalog_revision)return false;
                     guards.push_back(recovery->operation->identity);
                 }
-                return policies_->authorize_session_dispatch(*p.admitted,p.principal,p.identity,guards,p.account_ref,[]{return true;});
+                return policies_->authorize_session_dispatch(admitted,principal,identity,guards,account_ref,[]{return true;});
             }
             void deliver_private(const Pending& p,const PrivateResult& result){
+                if(result.result.http_status==429)++http_429_;
                 if(!private_reply_authorized(p)){
                     reply(p.reply,403,base(p,Status::access_denied,result.result.delivery));return;
                 }
                 const auto& r=result.result;auto o=base(p,r.status,r.delivery);o["attempts"]=r.attempts;o["cached"]=false;
                 if(result.command_state)o["command_state"]=std::string(wire_name(*result.command_state));
-                if(r.payload){const auto& data=*r.payload;o["upstream_http_status"]=data.http_status;if(data.exchange_code)o["exchange_code"]=*data.exchange_code;
-                    if(data.json_valid)o["raw_json"]=data.raw;else if(auto encoded=qxs::encoding::base64_encode(qxs::encoding::bytes(data.raw));encoded){o["raw_base64"]=std::move(*encoded);o["content_type"]=data.content_type;}}
+                if(result.command_state==CommandState::unknown_outcome)++unknown_replies_;
+                if(r.payload)add_payload(o,*r.payload);
+                else if(r.http_status!=0)o["upstream_http_status"]=r.http_status;
                 reply(p.reply,r.delivery==DeliveryState::response_received?200:http_status(r.status),std::move(o));
             }
             const ex::WsOperationContract* trusted_ws(const catalog::MultiRevision& snapshot,std::string_view op)const{
@@ -686,46 +760,213 @@ namespace quaxis::gateway::access {
                 };
                 pending_.push_back(std::move(entry));
             }
+            struct Observation {
+                ex::Clock::time_point next{},expires{};
+                std::string token;
+                std::uint64_t revision=0;
+            };
+            bool matches(const bj::object& o,const Identity& p,const srv::Reply& response)const{
+                if(!o.contains("if_match"))return true; // legacy v1
+                const auto* value=o.if_contains("if_match");
+                if(!value||!value->is_string()||value->as_string().empty()){
+                    reply_error(response,Status::invalid_request);return false;
+                }
+                const auto it=observations_.find(p.id);
+                if(it!=observations_.end()&&it->second.revision==control_revision_&&
+                   ex::Clock::now()<it->second.expires&&
+                   std::string_view(value->as_string())==it->second.token)return true;
+                reply_error(response,Status::command_conflict);return false;
+            }
+            void audit(std::string_view principal,std::string_view action,Status result)const{
+                std::clog<<"admin time_ms="<<now_ms()<<" boot="<<boot_id_<<" principal="<<principal
+                         <<" action="<<action<<" result="<<wire_name(result)
+                         <<" config_revision="<<config_revision_<<'\n';
+            }
+            void finish_reload(Status status){
+                last_reload_=status;
+                audit(reload_principal_,"reload",status);
+                if(status!=Status::ok){reply_error(reload_reply_,status);return;}
+                reply(reload_reply_,200,{{"status","OK"},{"boot_id",boot_id_},{"config_revision",config_revision_}});
+            }
+            void status_snapshot(const Identity& p,const srv::Reply& response,bool extended){
+                const auto now=ex::Clock::now();
+                if(extended){
+                    auto& next=observations_[p.id].next;
+                    if(now<next){reply_error(response,Status::rate_limited);return;}
+                    next=now+500ms;
+                }
+                const auto state=application_->snapshot();
+                const bool live=state&&state->health.live&&!stopping_;
+                const bool ready=live&&state->health.ready&&!reloading_;
+                const auto h=bundle_.http->statistics();
+                ex::WsProfiles streams;
+                const auto w=bundle_.ws->statistics(streams);
+                const auto budget=application_->resources().snapshot();
+                bj::object rev;
+                for(const auto* name:{"bitget","binance","bingx","bybit","gate"})
+                    if(auto current=bundle_.snapshot->exchange(name))rev[name]=current->id();
+                bj::object out{{"status","OK"},{"ready",ready},{"catalog_revisions",std::move(rev)},
+                    {"http_pending",h.pending},{"http_active",h.active},{"http_dispatches",h.dispatches},
+                    {"http_coalesced",h.coalesced},{"ws_sessions",w.sessions},{"ws_channels",w.channels},
+                    {"ws_consumers",w.consumers},{"ws_connects",w.connects},{"ws_reconnects",w.reconnects},
+                    {"ws_overflow",w.overflow},{"budget_clients",budget.used.clients},
+                    {"budget_pending",budget.used.pending},{"budget_bytes",budget.used.bytes},
+                    {"budget_capacity_bytes",budget.capacity.bytes},{"budget_control_bytes",budget.control_reserve.bytes},
+                    {"budget_control_pending",budget.control_reserve.pending}};
+                out["api_version"]=1;out["service_version"]=QXS_GATEWAY_VERSION;
+                if(state)out["uptime_ms"]=state->uptime.count();
+                out["ws_heartbeat_received"]=w.heartbeat_received;out["ws_nacks"]=w.nacks;
+                if(p.admin||p.observe){
+                    const auto elapsed=std::chrono::floor<std::chrono::seconds>(now)-rate_window_;
+                    out["calls_per_second"]=elapsed==0s?previous_rate_:elapsed==1s?current_rate_:0;
+                    out["calls_completed"]=completed_calls_;out["call_errors"]=call_errors_;
+                    out["http_429_responses"]=http_429_;
+                    if(completed_calls_)out["last_call_latency_us"]=last_latency_us_;
+                    out["pending_writes"]=std::ranges::count_if(pending_,[](const Pending& job){return job.write;});
+                    out["unknown_outcome_replies"]=unknown_replies_;
+                    if(!last_quota_||now>=quota_due_){
+                        last_quota_=limiter_->statistics();quota_due_=now+500ms;
+                    }
+                    const auto& quota=*last_quota_;
+                    out["connection_leases"]=quota.connection_leases;
+                    out["active_quota_buckets"]=quota.active_buckets;
+                    out["exhausted_quota_buckets"]=quota.exhausted;
+                    out["blocked_domains"]=quota.blocked_domains;
+                    bj::object remaining;
+                    for(const auto& [key,value]:quota.remaining)remaining[key]=value;
+                    out["quota_remaining_min"]=std::move(remaining);
+                    out["quota_truncated"]=quota.truncated;
+                }
+                bool degraded=bool(private_pool_&&!journal_);
+                if(extended){
+                    if(policy_->instance_id().empty())out["instance_id"]=nullptr;
+                    else out["instance_id"]=policy_->instance_id();
+                    out["boot_id"]=boot_id_;out["config_revision"]=config_revision_;
+                    out["sampled_at_ms"]=now_ms();out["valid_for_ms"]=2000;
+                    out["fresh"]=bool(state);out["live"]=live;out["reloading"]=reloading_;
+                    out["journal"]=!private_pool_?"DISABLED":journal_?"OPEN":"UNAVAILABLE";
+                    out["recovery"]=!journal_?"UNAVAILABLE":maintenance_?"BUSY":"IDLE";
+                    out["http_queue_bytes"]=h.queue_bytes;out["http_rejected"]=h.rejected;
+                    out["ws_queue_bytes"]=w.queued_bytes;out["ws_quota_denials"]=w.quota_denials;
+                    out["can_reload"]=p.admin&&ready;out["can_reconcile"]=p.admin&&ready&&journal_&&!maintenance_;
+                    if(p.admin&&ready){
+                        auto& issued=observations_.at(p.id);
+                        issued.token=boot_id_+"."+std::to_string(++sample_id_);
+                        issued.revision=control_revision_;issued.expires=now+2s;
+                        out["if_match"]=issued.token;
+                    }
+                    if(p.admin&&last_reload_)out["last_reload_status"]=std::string(wire_name(*last_reload_));
+                }
+                {
+                    bj::object profiles;
+                    for(const auto& g:p.grants){
+                        auto op=resolve(*bundle_.snapshot,g.operation);
+                        if(!op||!policy_->authorize(p.id,op->identity,g.account_ref))continue;
+                        const auto key=op->identity.exchange+"."+op->identity.profile;
+                        const auto it=streams.find(key);
+                        if(it!=streams.end()&&it->second.live<it->second.channels)degraded=true;
+                        if(profiles.size()>=64&&!profiles.contains(key)){out["profiles_truncated"]=true;continue;}
+                        bj::object view{{"acl","AUTHORIZED"}};
+                        if(it!=streams.end()){
+                            const auto& s=it->second;
+                            view["sessions"]=s.sessions;view["open"]=s.open;
+                            view["channels"]=s.channels;view["live_channels"]=s.live;
+                            view["consumers"]=s.consumers;
+                            if(s.last_data_age)view["last_data_age_ms"]=s.last_data_age->count();
+                        }
+                        profiles[key]=std::move(view);
+                    }
+                    out["degraded"]=degraded;
+                    out["profiles"]=std::move(profiles);
+                }
+                reply(response,200,std::move(out));
+            }
             void on_http(srv::Request r,srv::Reply response){
                 const auto* p=authenticate(r);if(!p){reply_error(response,Status::access_denied);return;}
                 if(r.method=="GET"&&r.target=="/v1/health"&&r.body.empty()){
                     auto state=application_->snapshot();const bool live=state&&state->health.live&&!stopping_;const bool ready=state&&state->health.ready&&!stopping_&&!reloading_;
-                    reply(response,live?200U:503U,{{"status",live?"OK":"UNAVAILABLE"},{"live",live},{"ready",ready},{"listener_active",true}});return;}
+                    reply(response,live?200U:503U,{{"status",live?"OK":"UNAVAILABLE"},{"live",live},{"ready",ready},{"listener_active",true},{"api_version",1},{"service_version",QXS_GATEWAY_VERSION},{"boot_id",boot_id_}});return;}
+                if(r.method=="GET"&&r.target=="/v1/status?snapshot=1"&&r.body.empty()){
+                    if(!r.peer.local||(!p->observe&&!p->admin)){reply_error(response,Status::access_denied);return;}
+                    status_snapshot(*p,response,true);return;}
                 if(r.method=="GET"&&r.target=="/v1/status"&&r.body.empty()){
-                    const auto h=bundle_.http->statistics();const auto w=bundle_.ws->statistics();const auto budget=application_->resources().snapshot();bj::object rev;for(const auto* name:{"bitget","binance","bingx","bybit","gate"})rev[name]=bundle_.snapshot->exchange(name)->id();
-                    reply(response,200,{{"status","OK"},{"ready",!stopping_&&!reloading_},{"catalog_revisions",std::move(rev)},{"http_pending",h.pending},{"http_active",h.active},{"http_dispatches",h.dispatches},{"http_coalesced",h.coalesced},{"ws_sessions",w.sessions},{"ws_channels",w.channels},{"ws_consumers",w.consumers},{"ws_connects",w.connects},{"ws_reconnects",w.reconnects},{"ws_overflow",w.overflow},{"budget_clients",budget.used.clients},{"budget_pending",budget.used.pending},{"budget_bytes",budget.used.bytes},{"budget_capacity_bytes",budget.capacity.bytes},{"budget_control_bytes",budget.control_reserve.bytes},{"budget_control_pending",budget.control_reserve.pending}});return;}
+                    status_snapshot(*p,response,false);return;}
                 if(r.method=="GET"&&r.target=="/v1/capabilities"&&r.body.empty()){
-                    bj::array ops;bool private_enabled=false,writes=false;
+                    bj::array ops,details;bool private_enabled=false,writes=false;
                     for(const auto& g:p->grants){auto op=resolve(*bundle_.snapshot,g.operation);if(!op||!policy_->authorize(p->id,op->identity,g.account_ref))continue;
+                        const auto append=[&]{
+                            const auto& id=op->identity;
+                            const char* effect="unspecified";
+                            switch(id.effect){
+                            case Effect::read:effect="read";break;
+                            case Effect::write:effect="trade";break;
+                            case Effect::transfer:effect="transfer";break;
+                            case Effect::withdraw:effect="withdraw";break;
+                            case Effect::credential:effect="credential";break;
+                            case Effect::admin:effect="admin";break;
+                            case Effect::unspecified:break;
+                            }
+                            bj::object schemas{{"revision",id.catalog_revision},{"operation",id.id}};
+                            if(auto rest=bundle_.snapshot->resolve(id.id)){
+                                schemas["request"]=rest->operation->request_schema;
+                                bj::object variants;
+                                for(const auto& [variant,name]:rest->operation->response_variants)
+                                    variants[variant]=name;
+                                schemas["responses"]=std::move(variants);
+                            }else if(id.kind==OperationKind::mcp&&mcp_){
+                                const auto* reviewed=mcp_->find(id.id);
+                                if(!reviewed)return;
+                                schemas["request"]=reviewed->request_schema;
+                                schemas["responses"]=bj::object{{"success",reviewed->success_schema}};
+                            }
+                            bj::object detail{{"operation",id.id},{"profile",id.profile},{"effect",effect},
+                                {"available",!stopping_&&!reloading_},{"schemas",std::move(schemas)}};
+                            if(!g.account_ref.empty())detail["account_ref"]=g.account_ref;
+                            details.emplace_back(std::move(detail));
+                            ops.emplace_back(g.operation);
+                        };
                         if(op->enabled){
                             if(op->identity.kind==OperationKind::mcp){
                                 const auto* c=mcp_?mcp_->find(g.operation):nullptr;
                                 if(!c||!mcp_authorized(*mcp_,*c,*policies_,*policy_,p->id,g.account_ref)||(c->identity.effect!=Effect::read&&!journal_))continue;
                                 private_enabled|=c->identity.access==Access::private_account;writes|=c->identity.effect!=Effect::read;
-                                ops.emplace_back(g.operation);continue;
+                                append();continue;
                             }
                             if(op->identity.access==Access::private_account){const auto* contract=trusted_ws(*bundle_.snapshot,g.operation);
                                  if((contract&&!ws_write_supported(*contract))||!ws_binding(op->identity,p->id,g.account_ref))continue;
                                 private_enabled=true;writes|=op->identity.effect!=Effect::read;}
-                            ops.emplace_back(g.operation);
+                            append();
                         }
-                        else if(auto private_op=bundle_.snapshot->resolve(g.operation);private_op&&private_contract(*private_op)&&(private_op->operation->identity.effect==Effect::read||journal_)){ops.emplace_back(g.operation);private_enabled=true;writes|=op->identity.effect!=Effect::read;}}
-                    reply(response,200,{{"status","OK"},{"operations",std::move(ops)},{"private_execution",private_enabled},{"writes_enabled",writes}});return;}
-                if(stopping_||reloading_){reply_error(response,Status::unavailable);return;}
+                        else if(auto private_op=bundle_.snapshot->resolve(g.operation);
+                                private_op&&private_contract(*private_op)&&
+                                (private_op->operation->identity.effect==Effect::read||journal_)&&
+                                rest_authorized(*policy_,p->id,op->identity,g.account_ref)){
+                            append();private_enabled=true;writes|=op->identity.effect!=Effect::read;
+                        }}
+                    reply(response,200,{{"status","OK"},{"operations",std::move(ops)},{"details",std::move(details)},{"private_execution",private_enabled},{"writes_enabled",writes}});return;}
+                if(stopping_){reply_error(response,Status::unavailable);return;}
                 if(r.method=="POST"&&(r.target=="/v1/admin/recovery"||r.target=="/v1/admin/reconcile")){recovery_request(r,*p,response);return;}
-                if(r.method=="POST"&&r.target=="/v1/admin/reload"&&r.body=="{}"){
+                if(r.method=="POST"&&r.target=="/v1/admin/reload"){
                     if(!r.peer.local||!p->admin){reply_error(response,Status::access_denied);return;}
+                    qxs::JsonLimits limits;limits.max_bytes=4096;
+                    auto parsed=qxs::parse_json(r.body,limits);
+                    if(!parsed||!parsed->is_object()||(!parsed->as_object().empty()&&
+                        (parsed->as_object().size()!=1||!parsed->as_object().contains("if_match")))){
+                        reply_error(response,Status::invalid_request);return;}
+                    if(!matches(parsed->as_object(),*p,response))return;
+                    if(reloading_){reply_error(response,Status::unavailable);return;}
                     // Загрузка файлов/подготовка нового engine вне callback.
                     // Пока кандидат готовится, новые операции не принимаются;
                     // принятые публичные reads и subscriptions не блокируются.
-                    auto old=*policy_;auto snapshot=bundle_.snapshot;auto root=root_;auto path=policy_path_;auto limiter=limiter_;auto factories=factories_;
-                    reload_reply_=response;reloading_=true;
-                    try{reload_.emplace(std::async(std::launch::async,[old=std::move(old),snapshot=std::move(snapshot),root=std::move(root),path=std::move(path),limiter=std::move(limiter),factories=std::move(factories)]()mutable->ReloadResult{
-                        auto policy=Policy::load(path);if(!policy||!old.reload_compatible(*policy))return std::unexpected(Status::config_error);
+                    auto old=policy_;auto policies=policies_;auto snapshot=bundle_.snapshot;auto root=root_;auto path=policy_path_;auto limiter=limiter_;auto factories=factories_;
+                    reload_principal_=p->id;++control_revision_;reload_reply_=response;reloading_=true;
+                    try{reload_.emplace(std::async(std::launch::async,[old=std::move(old),policies=std::move(policies),snapshot=std::move(snapshot),root=std::move(root),path=std::move(path),limiter=std::move(limiter),factories=std::move(factories)]()mutable->ReloadResult{
+                        auto policy=Policy::load(path);if(!policy||!policies->can_publish(old,*policy))return std::unexpected(Status::config_error);
                         auto next=load_snapshot(root,snapshot,&factories);if(!next)return std::unexpected(next.error());
                         std::optional<Bundle> replacement;if(*next!=snapshot){auto b=build(*next,limiter,factories);if(!b)return std::unexpected(b.error());replacement.emplace(std::move(*b));}
                         return std::pair<Policy,std::optional<Bundle>>{std::move(*policy),std::move(replacement)};}));}
-                    catch(...){reloading_=false;reply_error(response,Status::overloaded);}return;}
+                    catch(...){reloading_=false;finish_reload(Status::overloaded);}return;}
+                if(reloading_){reply_error(response,Status::unavailable);return;}
                 if(r.method!="POST"||r.target!="/v1/call"){reply_error(response,Status::unsupported_operation);return;}
                 if(pending_.size()>=std::min(max_pending,factories_.settings.limits.pending_requests)||std::count_if(pending_.begin(),pending_.end(),[&](const Pending& a){return a.principal==p->id;})>=16){reply_error(response,Status::overloaded);return;}
                 Limits limits=factories_.settings.limits;limits.request_bytes=std::min(limits.request_bytes,max_http_body);limits.max_timeout=std::min(limits.max_timeout,60000ms);limits.total_timeout=std::min(limits.total_timeout,limits.max_timeout);auto doc=parse_call(r.body,limits);if(!doc){reply_error(response,doc.error().status);return;}
@@ -782,9 +1023,14 @@ namespace quaxis::gateway::access {
             void on_message(ClientKey key,srv::Message msg){
                 auto found=clients_.find(key);if(found==clients_.end())return;auto& c=found->second;
                 auto fail=[&](Status s,std::string_view request={}){(void)send(c,{{"type","error"},{"request_id",std::string(request)},{"status",std::string(wire_name(s))}});};
-                if(stopping_||reloading_||!policy_->principal(c.principal)){fail(Status::unavailable);return;}
                 if(msg.kind!=srv::MessageKind::text||msg.data.size()>max_http_body){fail(Status::invalid_request);return;}
-                auto v=qxs::parse_json(msg.data);if(!v||!v->is_object()){fail(Status::invalid_request);return;}const auto& o=v->as_object();auto type=text(o.if_contains("type")),request=text(o.if_contains("request_id"));if(!valid_identifier(request)){fail(Status::invalid_request);return;}
+                if(stopping_||!policy_->principal(c.principal)){fail(Status::unavailable);return;}
+                qxs::JsonLimits limits;limits.max_bytes=max_http_body;
+                auto v=qxs::parse_json(msg.data,limits);
+                if(!v||!v->is_object()){fail(reloading_?Status::unavailable:Status::invalid_request);return;}
+                const auto& o=v->as_object();auto type=text(o.if_contains("type")),request=text(o.if_contains("request_id"));
+                if(!valid_identifier(request)){fail(reloading_?Status::unavailable:Status::invalid_request);return;}
+                if(reloading_){fail(Status::unavailable,request);return;}
                 if(type=="ping"&&o.size()==2){(void)send(c,{{"type","pong"},{"request_id",std::string(request)}});return;}
                 if(type=="unsubscribe"&&o.size()==3){auto id=text(o.if_contains("subscription_id"));auto it=std::find_if(c.subscriptions.begin(),c.subscriptions.end(),[&](const auto& x){return std::to_string(x.first)==id;});if(it==c.subscriptions.end()){fail(Status::invalid_request,request);return;}(void)bundle_.ws->unsubscribe(c.principal,it->second.upstream);c.subscriptions.erase(it);(void)send(c,{{"type","unsubscribed"},{"request_id",std::string(request)},{"subscription_id",std::string(id)}});return;}
                 const bool has_ref=o.if_contains("account_ref")!=nullptr;
@@ -813,6 +1059,16 @@ namespace quaxis::gateway::access {
             std::shared_ptr<std::atomic<bool>> control_worker_busy_=std::make_shared<std::atomic<bool>>(false);
             std::vector<Pending> pending_;std::map<ClientKey,Client> clients_;bool stopping_=false,reloading_=false;
             std::optional<std::future<ReloadResult>> reload_;srv::Reply reload_reply_;
+            const std::string boot_id_=new_boot_id();
+            std::uint64_t config_revision_=1,control_revision_=1,sample_id_=0;
+            std::uint64_t current_rate_=0,previous_rate_=0,completed_calls_=0,call_errors_=0,http_429_=0,unknown_replies_=0;
+            std::int64_t last_latency_us_=0;
+            ex::Clock::time_point rate_window_{},quota_due_{};
+            std::optional<ex::QuotaSnapshot> last_quota_;
+            std::string reload_principal_;
+            std::optional<Status> last_reload_;
+            std::string_view maintenance_action_;
+            std::map<std::string,Observation> observations_;
             std::optional<Maintenance> maintenance_;std::string recovery_cursor_;
             ex::Clock::time_point next_maintenance_=ex::Clock::now()+30s;
         };

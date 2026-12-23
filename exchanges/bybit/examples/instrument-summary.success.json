@@ -1,0 +1,26 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "category": "linear",
+    "list": [
+      {
+        "symbol": "0GUSDT",
+        "symbolType": "",
+        "displayName": "0GUSDT",
+        "baseCoin": "0G",
+        "settleCoin": "USDT",
+        "fullName": "0G",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "qtyStep": "0.1",
+        "tickSize": "0.0001",
+        "priceIndex": "",
+        "deliveryTime": "0"
+      }
+    ],
+    "nextPageCursor": "first%3D0GUSDT%26last%3DMYXUSDT"
+  },
+  "retExtInfo": {},
+  "time": 1791944863432
+}

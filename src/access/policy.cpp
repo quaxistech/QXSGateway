@@ -68,7 +68,8 @@ namespace quaxis::gateway::access {
         try {
             qxs::JsonLimits limits;limits.max_bytes=2U*1024U*1024U;
             auto root=qxs::parse_json(text,limits);require(root&&root->is_object());const auto& o=root->as_object();
-            fields(o,{"accounts","account_refs","credentials","principals","local_group","remote"});Policy p;
+            fields(o,{"accounts","account_refs","credentials","principals","local_group","remote","instance_id"});Policy p;
+            if(o.contains("instance_id"))p.instance_id_=identifier(o,"instance_id");
             for(const auto& item:array(o,"accounts",4096)){
                 const auto& a=item.as_object();fields(a,{"id","master","exchange","uid","profile","environment","additional_profiles"});
                 Account v{identifier(a,"id"),identifier(a,"master"),identifier(a,"exchange"),identifier(a,"uid"),identifier(a,"profile"),env(get(a,"environment"))};
@@ -98,7 +99,7 @@ namespace quaxis::gateway::access {
             }
             std::set<std::string> tokens,certificates;std::set<std::uint32_t> default_uids,token_uids;
             for(const auto& item:array(o,"principals",256)){
-                const auto& a=item.as_object();fields(a,{"id","uid","token_sha256","certificate_sha256","admin","grants"});
+                const auto& a=item.as_object();fields(a,{"id","uid","token_sha256","certificate_sha256","admin","observe","grants"});
                 Identity id;id.id=identifier(a,"id");id.token_hash=optional(a,"token_sha256");id.certificate=optional(a,"certificate_sha256");
                 if(const auto* v=a.if_contains("uid"))id.uid=static_cast<std::uint32_t>(number(*v,UINT32_MAX-1));
                 require(id.uid.has_value()!=!id.certificate.empty());
@@ -106,6 +107,7 @@ namespace quaxis::gateway::access {
                 if(!id.token_hash.empty()){require(id.uid&&hex(id.token_hash)&&tokens.insert(id.token_hash).second&&!default_uids.contains(*id.uid));token_uids.insert(*id.uid);}
                 else if(id.uid)require(!token_uids.contains(*id.uid)&&default_uids.insert(*id.uid).second);
                 if(const auto* v=a.if_contains("admin")){require(v->is_bool());id.admin=v->as_bool();}
+                if(const auto* v=a.if_contains("observe"))id.observe=v->as_bool();
                 for(const auto& g:array(a,"grants",4096)){
                     const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs","target_uids","withdrawal_destinations","target_key_hashes"});
                     Grant v{identifier(go,"operation"),optional(go,"account_ref"),optional(go,"credential"),effect(get(go,"effect"))};
@@ -239,11 +241,17 @@ namespace quaxis::gateway::access {
         const auto* a=principal(id);const auto* b=next.principal(id);return a&&b&&a->uid==b->uid&&a->token_hash==b->token_hash&&a->certificate==b->certificate;
     }
     bool Policy::reload_compatible(const Policy& next)const{
-        if(remote_!=next.remote_||local_group_!=next.local_group_)return false;
+        if(remote_!=next.remote_||local_group_!=next.local_group_||instance_id_!=next.instance_id_)return false;
         // Reload не повышает права. Новые grants/principals вводятся через
         // явный контролируемый restart, отзыв и rotation — через reload.
         for(const auto& [id,p]:next.principals_){
             const auto* old=principal(id);if(!old||p.uid!=old->uid||p.certificate!=old->certificate||(!old->admin&&p.admin))return false;
+            if(p.observe&&!old->observe&&!old->admin)return false;
+            if(!old->token_hash.empty()&&p.token_hash.empty())return false;
+            if(!p.token_hash.empty()&&p.token_hash!=old->token_hash){
+                for(const auto& [other_id,other]:principals_)
+                    if(other_id!=id&&equal_secret(other.token_hash,p.token_hash))return false;
+            }
             for(const auto& g:p.grants){
                 const auto before=std::find_if(old->grants.begin(),old->grants.end(),[&](const Grant& entry){return entry.operation==g.operation&&entry.account_ref==g.account_ref&&entry.credential==g.credential&&entry.effect==g.effect;});
                 if(before==old->grants.end()||!std::includes(before->transfer_pairs.begin(),before->transfer_pairs.end(),g.transfer_pairs.begin(),g.transfer_pairs.end())||!std::includes(before->target_uids.begin(),before->target_uids.end(),g.target_uids.begin(),g.target_uids.end())||

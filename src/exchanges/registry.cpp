@@ -94,16 +94,93 @@ namespace quaxis::gateway::exchanges
                     }
                     return true;
                 }
-                if (std::ranges::find(bybit::public_reads,op.identity.id)==std::end(bybit::public_reads)) return true;
-                for (const auto* key:{"symbol","baseCoin"}) {
-                    if (const auto* value=params.if_contains(key);
-                        value&&!std::ranges::all_of(value->as_string(),[](char c) {
+                const bool account_list=op.identity.id=="bybit.v5.position.position"||
+                    op.identity.id=="bybit.v5.order.open-order"||
+                    op.identity.id=="bybit.v5.order.order-list"||
+                    op.identity.id=="bybit.v5.order.execution";
+                const bool instruments=op.identity.id=="bybit.v5.market.instruments";
+                if(instruments&&params.at("category")=="spot"&&params.contains("status")&&
+                   params.at("status")!="Trading")return false;
+                if (!account_list&&!instruments&&op.identity.id!="bybit.v5.market.tickers"&&
+                    std::ranges::find(bybit::public_reads,op.identity.id)==std::end(bybit::public_reads)) return true;
+                for (const auto* key:{"symbol","baseCoin","settleCoin","coin","indexName"}) {
+                    const auto* value=params.if_contains(key);
+                    if (!value) continue;
+                    if (instruments&&std::string_view(key)=="baseCoin"&&*value=="All"&&
+                        params.at("category")=="option") continue;
+                    if (!std::ranges::all_of(value->as_string(),[](char c) {
                             return (c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c=='.';
                         })) return false;
                 }
-                const auto* start=params.if_contains("start");
-                const auto* end=params.if_contains("end");
-                return !start||!end||start->to_number<std::uint64_t>()<=end->to_number<std::uint64_t>();
+                if (account_list) {
+                    if (const auto* filter=params.if_contains("orderFilter")) {
+                        const auto& category=params.at("category");
+                        if (category!="spot"&&*filter!="Order"&&
+                            !(*filter=="StopOrder"&&(category=="linear"||category=="inverse")))
+                            return false;
+                    }
+                    if (const auto* settle=params.if_contains("settleCoin")) {
+                        const auto& category=params.at("category");
+                        if (op.identity.id=="bybit.v5.order.execution"&&category=="spot") return false;
+                        if (op.identity.id=="bybit.v5.order.open-order"&&category=="option"&&
+                            *settle!="USDT"&&*settle!="USDC") return false;
+                    }
+                    for (const auto* key:{"orderId","orderLinkId"}) {
+                        if (const auto* value=params.if_contains(key);
+                            value&&!std::ranges::all_of(value->as_string(),[](char c) {
+                                return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c=='.';
+                            })) return false;
+                    }
+                    if (const auto* status=params.if_contains("orderStatus")) {
+                        const std::string_view statuses=status->as_string();
+                        const auto valid=[](char c){return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c==',';};
+                        if (statuses.starts_with(',')||statuses.ends_with(',')||statuses.find(",,")!=statuses.npos||
+                            !std::ranges::all_of(statuses,valid)) return false;
+                    }
+                    if (op.identity.id=="bybit.v5.order.order-list"||op.identity.id=="bybit.v5.order.execution") {
+                        const auto* start=params.if_contains("startTime");
+                        const auto* end=params.if_contains("endTime");
+                        if (start&&end) {
+                            const auto first=start->to_number<std::uint64_t>(), last=end->to_number<std::uint64_t>();
+                            constexpr auto day=86400000ULL;
+                            if (last<first||last-first>7*day) return false;
+                        }
+                    }
+                    return true;
+                }
+                if (const auto* types=params.if_contains("underlyingType")) {
+                    const std::string_view list=types->as_string();
+                    if (list.size()%2==0) return false;
+                    for (std::size_t i=0;i<list.size();++i) {
+                        if (i%2 ? list[i]!=',' : list[i]<'0'||list[i]>'4') return false;
+                    }
+                }
+                const bool ratio=op.identity.id=="bybit.v5.market.long-short-ratio";
+                const bool volatility=op.identity.id=="bybit.v5.market.iv";
+                const auto* start=params.if_contains("startTime");
+                const auto* end=params.if_contains("endTime");
+                if (volatility&&bool(start)!=bool(end)) return false;
+                if (op.identity.id=="bybit.v5.market.history-fund-rate"&&start&&!end) return false;
+                if (!start&&!end) {
+                    start=params.if_contains("start");
+                    end=params.if_contains("end");
+                }
+                const auto timestamp=[ratio](const boost::json::value* input,std::uint64_t& out) {
+                    if (!input) return true;
+                    if (!ratio) {
+                        out=input->to_number<std::uint64_t>();
+                        return true;
+                    }
+                    const std::string_view text=input->as_string();
+                    const auto last=text.data()+text.size();
+                    const auto parsed=std::from_chars(text.data(),last,out);
+                    return parsed.ec==std::errc{}&&parsed.ptr==last;
+                };
+                std::uint64_t first{},last{};
+                if (!timestamp(start,first)||!timestamp(end,last)) return false;
+                // The aggregate ratio series begins on 2020-07-20 UTC.
+                if (ratio&&start&&first<1595203200000ULL) return false;
+                return !start||!end||(first<=last&&(!volatility||last-first<=30ULL*86400000));
             };
             return {std::move(trust),{{"v5",{"retCode",CodeType::integer,"0"}}}};
         }

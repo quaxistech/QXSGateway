@@ -144,5 +144,971 @@
     "pagination": "none",
     "source": "https://bybit-exchange.github.io/docs/v5/market/recent-trade",
     "verified_at": "2026-12-19"
+  },
+  {
+    "id": "bybit.v5.market.adl-alert",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/adlAlert",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "adl-alert-request.json",
+    "response_variants": {
+      "success": "adl-alert-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.adl-alert",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/adl-alert",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.corporate-action",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/corporate-action",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "actionType",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "corporate-action-request.json",
+    "response_variants": {
+      "success": "corporate-action-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.corporate-action",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/market/corporate-action",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.delivery-price",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/delivery-price",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "settleCoin",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "delivery-price-request.json",
+    "response_variants": {
+      "success": "delivery-price-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.delivery-price",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/market/delivery-price",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.fee-group-info",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/fee-group-info",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "productType",
+        "in": "query"
+      },
+      {
+        "name": "groupId",
+        "in": "query"
+      }
+    ],
+    "request_schema": "fee-group-info-request.json",
+    "response_variants": {
+      "success": "fee-group-info-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.fee-group-info",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/fee-group-info",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.full-ob",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/full_orderbook",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "full-ob-request.json",
+    "response_variants": {
+      "success": "full-ob-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.full-ob",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/full-ob",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.history-fund-rate",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/funding/history",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      }
+    ],
+    "request_schema": "history-fund-rate-request.json",
+    "response_variants": {
+      "success": "history-fund-rate-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.history-fund-rate",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "time_range",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/history-fund-rate",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.index-components",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/index-price-components",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "indexName",
+        "in": "query"
+      }
+    ],
+    "request_schema": "index-components-request.json",
+    "response_variants": {
+      "success": "index-components-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.index-components",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/index-components",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.index-kline",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/index-price-kline",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "interval",
+        "in": "query"
+      },
+      {
+        "name": "start",
+        "in": "query"
+      },
+      {
+        "name": "end",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      }
+    ],
+    "request_schema": "index-kline-request.json",
+    "response_variants": {
+      "success": "index-kline-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.index-kline",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "time_range",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/index-kline",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.instrument-summary",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/instrument-summary",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "symbolType",
+        "in": "query"
+      },
+      {
+        "name": "marketRegion",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "instrument-summary-request.json",
+    "response_variants": {
+      "success": "instrument-summary-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.instrument-summary",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/market/instrument-summary",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.insurance",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/insurance",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "coin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "insurance-request.json",
+    "response_variants": {
+      "success": "insurance-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.insurance",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/insurance",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.iv",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/historical-volatility",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "quoteCoin",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      }
+    ],
+    "request_schema": "iv-request.json",
+    "response_variants": {
+      "success": "iv-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.iv",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "time_range",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/iv",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.long-short-ratio",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/account-ratio",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "period",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "long-short-ratio-request.json",
+    "response_variants": {
+      "success": "long-short-ratio-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.long-short-ratio",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/market/long-short-ratio",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.mark-kline",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/mark-price-kline",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "interval",
+        "in": "query"
+      },
+      {
+        "name": "start",
+        "in": "query"
+      },
+      {
+        "name": "end",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      }
+    ],
+    "request_schema": "mark-kline-request.json",
+    "response_variants": {
+      "success": "mark-kline-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.mark-kline",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "time_range",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/mark-kline",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.new-delivery-price",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/new-delivery-price",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "settleCoin",
+        "in": "query"
+      }
+    ],
+    "request_schema": "new-delivery-price-request.json",
+    "response_variants": {
+      "success": "new-delivery-price-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.new-delivery-price",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/new-delivery-price",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.open-interest",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/open-interest",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "intervalTime",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "open-interest-request.json",
+    "response_variants": {
+      "success": "open-interest-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.open-interest",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/market/open-interest",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.option-base-coins",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/option-base-coins",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "underlyingType",
+        "in": "query"
+      }
+    ],
+    "request_schema": "option-base-coins-request.json",
+    "response_variants": {
+      "success": "option-base-coins-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.option-base-coins",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/option-base-coins",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.order-price-limit",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/price-limit",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      }
+    ],
+    "request_schema": "order-price-limit-request.json",
+    "response_variants": {
+      "success": "order-price-limit-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.order-price-limit",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/order-price-limit",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.premium-index-kline",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/premium-index-price-kline",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "interval",
+        "in": "query"
+      },
+      {
+        "name": "start",
+        "in": "query"
+      },
+      {
+        "name": "end",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      }
+    ],
+    "request_schema": "premium-index-kline-request.json",
+    "response_variants": {
+      "success": "premium-index-kline-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.premium-index-kline",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "time_range",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/premium-index-kline",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.risk-limit",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/risk-limit",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "risk-limit-request.json",
+    "response_variants": {
+      "success": "risk-limit-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.risk-limit",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ],
+      "disabled_when": {
+        "parameter": "category",
+        "value": "inverse"
+      }
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/market/risk-limit",
+    "verified_at": "2026-12-20"
+  },
+  {
+    "id": "bybit.v5.market.rpi-orderbook",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/market/rpi_orderbook",
+    "auth": "none",
+    "permissions": [],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      }
+    ],
+    "request_schema": "rpi-orderbook-request.json",
+    "response_variants": {
+      "success": "rpi-orderbook-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "local.bybit.v5.market.rpi-orderbook",
+        "scope": "ip",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/rpi-orderbook",
+    "verified_at": "2026-12-20"
   }
 ]

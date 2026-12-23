@@ -97,7 +97,7 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     add_library(QXSGateway::http ALIAS gateway_http_execution)
     add_library(gateway_ws_execution STATIC src/execution/ws_engine.cpp
         src/execution/ws_codec.cpp src/execution/qxs_ws_transport.cpp)
-    target_link_libraries(gateway_ws_execution PUBLIC gateway_catalog gateway_rate QXS::websocket
+    target_link_libraries(gateway_ws_execution PUBLIC gateway_catalog gateway_rate QXS::websocket gateway_http_execution
         PRIVATE ZLIB::ZLIB gateway_build_options)
     add_library(QXSGateway::websocket ALIAS gateway_ws_execution)
     # QXS::server/journal остаются владельцами сетевых и DB протоколов.
@@ -106,6 +106,8 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     target_link_libraries(gateway_access PUBLIC gateway_config gateway_http_execution gateway_ws_execution
         QXS::server gateway_journal QXS::crypto QXS::concurrency gateway_runtime PRIVATE OpenSSL::Crypto gateway_build_options)
     add_library(QXSGateway::access ALIAS gateway_access)
+    set_source_files_properties(src/access/service.cpp PROPERTIES COMPILE_DEFINITIONS
+        "QXS_GATEWAY_VERSION=\"${PROJECT_VERSION}\"")
     add_library(quaxis-gateway-client STATIC src/client/client.cpp src/client/async_stream.cpp src/client/stream_frame.cpp)
     target_include_directories(quaxis-gateway-client PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include" PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
     target_link_libraries(quaxis-gateway-client PRIVATE QXS::json QXS::core QXS::http QXS::websocket OpenSSL::Crypto Threads::Threads gateway_build_options)

@@ -1,0 +1,122 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "groupName": {
+                "type": "string"
+              },
+              "updateTime": {
+                "type": "string"
+              },
+              "weightingFactor": {
+                "type": "integer"
+              },
+              "symbolsNumbers": {
+                "type": "integer"
+              },
+              "symbols": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "feeRates": {
+                "type": "object",
+                "properties": {
+                  "pro": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "level": {
+                          "type": "string"
+                        },
+                        "takerFeeRate": {
+                          "type": "string"
+                        },
+                        "makerFeeRate": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "level",
+                        "takerFeeRate",
+                        "makerFeeRate"
+                      ]
+                    }
+                  },
+                  "marketMaker": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "level": {
+                          "type": "string"
+                        },
+                        "makerRebate": {
+                          "type": "string"
+                        },
+                        "rpiMakerRebate": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "level",
+                        "makerRebate",
+                        "rpiMakerRebate"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "pro",
+                  "marketMaker"
+                ]
+              }
+            },
+            "required": [
+              "groupName",
+              "updateTime",
+              "weightingFactor",
+              "symbolsNumbers",
+              "symbols",
+              "feeRates"
+            ]
+          }
+        }
+      },
+      "required": [
+        "list"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

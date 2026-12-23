@@ -1,0 +1,137 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "nextPageCursor": {
+          "type": "string"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "positionIdx": {
+                "type": "integer"
+              },
+              "riskId": {
+                "type": "integer"
+              },
+              "riskLimitValue": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string"
+              },
+              "size": {
+                "type": "string"
+              },
+              "avgPrice": {
+                "type": "string"
+              },
+              "positionValue": {
+                "type": "string"
+              },
+              "autoAddMargin": {
+                "type": "integer"
+              },
+              "positionStatus": {
+                "type": "string"
+              },
+              "leverage": {
+                "type": "string"
+              },
+              "breakEvenPrice": {
+                "type": "string"
+              },
+              "markPrice": {
+                "type": "string"
+              },
+              "liqPrice": {
+                "type": "string"
+              },
+              "positionIM": {
+                "type": "string"
+              },
+              "positionIMByMp": {
+                "type": "string"
+              },
+              "positionMM": {
+                "type": "string"
+              },
+              "positionMMByMp": {
+                "type": "string"
+              },
+              "takeProfit": {
+                "type": "string"
+              },
+              "stopLoss": {
+                "type": "string"
+              },
+              "trailingStop": {
+                "type": "string"
+              },
+              "sessionAvgPrice": {
+                "type": "string"
+              },
+              "unrealisedPnl": {
+                "type": "string"
+              },
+              "cumRealisedPnl": {
+                "type": "string"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "updatedTime": {
+                "type": "string"
+              },
+              "seq": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "symbol",
+              "side",
+              "size"
+            ]
+          }
+        }
+      },
+      "required": [
+        "category",
+        "list",
+        "nextPageCursor"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

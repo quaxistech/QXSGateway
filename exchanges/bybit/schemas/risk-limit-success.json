@@ -1,0 +1,119 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "riskLimitValue": {
+                "type": "string"
+              },
+              "maxLeverage": {
+                "type": "string"
+              },
+              "mmDeduction": {
+                "type": "string"
+              },
+              "id": {
+                "type": "integer"
+              },
+              "maintenanceMargin": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "initialMargin": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "isLowestRisk": {
+                "enum": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "required": [
+              "symbol",
+              "riskLimitValue",
+              "maxLeverage",
+              "mmDeduction",
+              "id",
+              "maintenanceMargin",
+              "initialMargin",
+              "isLowestRisk"
+            ]
+          }
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "inverse"
+          ]
+        },
+        "nextPageCursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "list",
+        "category"
+      ],
+      "anyOf": [
+        {
+          "properties": {
+            "category": {
+              "const": "inverse"
+            }
+          }
+        },
+        {
+          "required": [
+            "nextPageCursor"
+          ]
+        }
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

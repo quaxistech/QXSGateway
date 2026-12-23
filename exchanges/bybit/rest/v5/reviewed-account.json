@@ -100,5 +100,317 @@
     "pagination": "none",
     "source": "https://bybit-exchange.github.io/docs/v5/account/wallet-balance",
     "verified_at": "2026-12-19"
+  },
+  {
+    "id": "bybit.v5.position.position",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/position/list",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "settleCoin",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "position-request.json",
+    "response_variants": {
+      "success": "position-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.position.position",
+        "scope": "uid",
+        "max": 50,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/position/position",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "id": "bybit.v5.order.open-order",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/order/realtime",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "settleCoin",
+        "in": "query"
+      },
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "orderLinkId",
+        "in": "query"
+      },
+      {
+        "name": "openOnly",
+        "in": "query"
+      },
+      {
+        "name": "orderFilter",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "open-order-request.json",
+    "response_variants": {
+      "success": "open-order-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.order.open-order",
+        "scope": "uid",
+        "max": 50,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/order/open-order",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "id": "bybit.v5.order.order-list",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/order/history",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "settleCoin",
+        "in": "query"
+      },
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "orderLinkId",
+        "in": "query"
+      },
+      {
+        "name": "orderFilter",
+        "in": "query"
+      },
+      {
+        "name": "orderStatus",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "order-list-request.json",
+    "response_variants": {
+      "success": "order-list-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.order.order-list",
+        "scope": "uid",
+        "max": 50,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/order/order-list",
+    "verified_at": "2026-12-19"
+  },
+  {
+    "id": "bybit.v5.order.execution",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/execution/list",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "category",
+        "in": "query"
+      },
+      {
+        "name": "symbol",
+        "in": "query"
+      },
+      {
+        "name": "orderId",
+        "in": "query"
+      },
+      {
+        "name": "orderLinkId",
+        "in": "query"
+      },
+      {
+        "name": "baseCoin",
+        "in": "query"
+      },
+      {
+        "name": "settleCoin",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "execType",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "execution-request.json",
+    "response_variants": {
+      "success": "execution-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.order.execution",
+        "scope": "uid",
+        "max": 50,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/order/execution",
+    "verified_at": "2026-12-19"
   }
 ]

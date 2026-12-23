@@ -86,10 +86,42 @@ namespace quaxis::gateway::access {
             case cat::PrepareIssue::memory_limit:case cat::PrepareIssue::resource_limit:return Status::overloaded;default:return Status::invalid_request;}}
         struct QuotaLease {ex::RateLimiter& limiter;std::uint64_t ticket;~QuotaLease(){if(ticket)(void)limiter.complete_live(ticket);}};
     }
+    PolicySlot::PolicySlot(std::shared_ptr<const Policy> initial):current_(std::move(initial)){
+        // Parser limits the initial snapshot to 256 principals.
+        if(current_)for(const auto& [id,p]:current_->principals())
+            if(!p.token_hash.empty())token_owners_.emplace(p.token_hash,id);
+    }
     std::shared_ptr<const Policy> PolicySlot::snapshot()const{std::shared_lock lock(mutex_);return current_;}
+    bool PolicySlot::check_bindings(const Policy& next,TokenBindings* additions)const{
+        auto count=token_owners_.size();
+        for(const auto& [id,p]:next.principals()){
+            if(p.token_hash.empty())continue;
+            if(auto it=token_owners_.find(p.token_hash);it!=token_owners_.end()){
+                if(it->second!=id)return false;
+                continue;
+            }
+            // Policy::parse guarantees unique nonempty hashes within a snapshot.
+            if(++count>kMaxTokenBindings)return false;
+            if(additions)additions->emplace(p.token_hash,id);
+        }
+        return true;
+    }
+    bool PolicySlot::can_publish(const std::shared_ptr<const Policy>& expected,const Policy& next)const{
+        if(!expected||!expected->reload_compatible(next))return false;
+        std::shared_lock lock(mutex_);
+        return current_==expected&&check_bindings(next,nullptr);
+    }
     bool PolicySlot::publish(const std::shared_ptr<const Policy>& expected,std::shared_ptr<const Policy> next){
         if(!expected||!next||!expected->reload_compatible(*next))return false;
-        std::unique_lock lock(mutex_);if(current_!=expected)return false;current_=std::move(next);proofs_.clear();return true;
+        TokenBindings additions;
+        std::unique_lock lock(mutex_);
+        if(current_!=expected)return false;
+        try{
+            if(!check_bindings(*next,&additions))return false;
+        }catch(const std::bad_alloc&){return false;}
+        // Commit only complete candidates. Revocation never frees a binding.
+        token_owners_.merge(additions);
+        current_=std::move(next);proofs_.clear();return true;
     }
     bool PolicySlot::still_authorized(const Policy& admitted,std::string_view principal,const OperationIdentity& identity,std::string_view ref)const{
         std::shared_lock lock(mutex_);return current_&&same_access(admitted,*current_,principal,identity,ref);
@@ -114,8 +146,9 @@ namespace quaxis::gateway::access {
         const OperationIdentity& identity,std::string_view ref,std::string_view permission)const{
         std::shared_lock lock(mutex_);
         if(!current_||!same_access(admitted,*current_,principal,identity,ref))return false;
-        if(current_.get()!=&admitted)return false;
-        const auto a=admitted.authorize(principal,identity,ref);
+        // publish clears proofs. A compatible long-lived binding can use
+        // only a proof populated under the current policy.
+        const auto a=current_->authorize(principal,identity,ref);
         if(!a||!a->account||!a->credential)return false;
         const auto i=proofs_.find({a->account->id,a->credential->id,a->credential->generation});
         if(i==proofs_.end()||i->second.expires<=ex::Clock::now())return {};
@@ -175,6 +208,12 @@ namespace quaxis::gateway::access {
             if(!read||read->identity.access!=Access::private_account||read->identity.effect!=Effect::read||
                 read->auth!=contract.auth||read->permissions.size()!=1||read->permissions.front()!="signed-key")return failure(Status::config_error);
             const auto& guard=read->identity;
+            // Validate the internal Bybit route even on a cached proof, where
+            // execute_unchecked will not run the proof contract's matches().
+            if(id.exchange=="bybit"&&(guard.kind!=OperationKind::rest||read->method!=cat::Method::get||
+                read->path!=rule.read_path||guard.exchange!=id.exchange||guard.profile!=id.profile||
+                guard.environment!=id.environment||guard.catalog_revision!=id.catalog_revision))
+                return failure(Status::config_error);
             const auto proof_auth=call.admitted->authorize(call.principal,guard,call.account_ref);
             if(!proof_auth||!same_binding(*auth,*proof_auth))return failure(Status::access_denied);
             // Проверяем команду и обе ACL до первого upstream вызова.
@@ -234,7 +273,7 @@ namespace quaxis::gateway::access {
                     }
                 }
             }
-            if(!cached){
+            const auto prove=[&]()->ProofOutcome{
                 // No new transport, pool, key, time domain or quota engine.
                 // Proof is itself a trusted private read on the same account.
                 auto proof_contract=contract;proof_contract.operation=rule.read_operation;proof_contract.path=rule.read_path;
@@ -243,12 +282,24 @@ namespace quaxis::gateway::access {
                 PrivateInvocation proof{{call.resolved.revision,read,call.resolved.envelope},call.admitted,call.principal,call.account_ref,{},"{}",checked.session_guards};
                 proof.session_guards.push_back(id);
                 auto result=execute_unchecked(proof,proof_contract,control);
-                if(result.result.status!=Status::ok)return failure(result.result.status);
+                if(result.result.status!=Status::ok)return {result.result.status,result.result.http_status};
                 auto claims=rule.validate(*auth->account,*master,result.result);
-                if(!claims)return failure(claims.error());
+                if(!claims)return {claims.error(),result.result.http_status};
                 const bool permitted=claims->contains(rule.permission);
                 cache_claims(std::move(*claims));
-                if(!permitted)return failure(Status::access_denied);
+                return {permitted?Status::ok:Status::access_denied,result.result.http_status};
+            };
+            if(write){
+                // A journal replay needs local ACL checks but no upstream I/O.
+                Retry retry;
+                return execute_once(checked,contract,control,retry,prove);
+            }
+            if(!cached){
+                if(const auto proved=prove();proved.status!=Status::ok){
+                    auto denied=failure(proved.status);
+                    denied.result.http_status=proved.http_status;
+                    return denied;
+                }
             }
             // ACL/session guards are rechecked under lock immediately before
             // signing/send and after completion by the existing executor.
@@ -281,7 +332,8 @@ namespace quaxis::gateway::access {
             if(!qxs::ops::check(control)){result.result.status=stopped(control);result.result.payload.reset();return result;}
         }
     }
-    PrivateResult PrivateExecutor::execute_once(const PrivateInvocation& call,const PrivateContract& contract,qxs::ops::Control control,Retry& retry){
+    PrivateResult PrivateExecutor::execute_once(const PrivateInvocation& call,const PrivateContract& contract,
+        qxs::ops::Control control,Retry& retry,const std::function<ProofOutcome()>& prove_write){
         std::optional<CommandTicket> intent;bool may_have_sent=false;
         // Journal completion deliberately has independent DB deadline: client
         // disconnect/timeout never cancels recording of a possibly sent write.
@@ -343,6 +395,13 @@ namespace quaxis::gateway::access {
                 }
                 if(!old)return failure(old.error());
                 if(*old)return previous((**old).state);
+                if(prove_write){
+                    if(const auto proved=prove_write();proved.status!=Status::ok){
+                        auto denied=failure(proved.status);
+                        denied.result.http_status=proved.http_status;
+                        return denied;
+                    }
+                }
             }
             // Check clock prior to consuming quota/journal. Recheck again just
             // before send, because durable SQLite commit may be slow.
@@ -408,7 +467,14 @@ namespace quaxis::gateway::access {
                 inspected.result.status=Status::schema_mismatch;inspected.result.payload.reset();
             }
             bool quota_ok=true;
-            if(inspected.cooldown){quota_ok=limiter_.block_live(quota,received+*inspected.cooldown).has_value();retry.cooldown=*inspected.cooldown;}
+            if(inspected.cooldown){
+                const auto until=received+*inspected.cooldown;
+                if(inspected.banned)quota_ok=limiter_.ban_live(quota,until).has_value();
+                else if(inspected.uid_only)
+                    quota_ok=limiter_.block_uid_live(reserved->ticket,until).has_value();
+                else quota_ok=limiter_.block_live(quota,until).has_value();
+                retry.cooldown=*inspected.cooldown;
+            }
             // Ошибка публикации cooldown не разрешает повтор. Terminal
             // evidence уже полученного write оценивается независимо.
             retry.allowed=!write&&quota_ok&&inspected.retry;

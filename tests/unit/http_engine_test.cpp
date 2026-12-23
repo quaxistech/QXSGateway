@@ -1,6 +1,8 @@
 #include <quaxis/gateway/http.hpp>
+#include "execution/http_response.hpp"
 #include "exchanges/registry.hpp"
 #include "exchanges/http_policy.hpp"
+#include <atomic>
 #include <condition_variable>
 #include <cstdlib>
 #include <deque>
@@ -8,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <thread>
 
 namespace g=quaxis::gateway;
 namespace ex=g::execution;
@@ -144,6 +147,13 @@ int main(int argc,char** argv){
     auto retry=engine.submit(bitget,"{}",{"one",deadline()});check(retry.has_value(),"retry admission");
     shared->take()->finish(response(503,"{}"));shared->take()->finish(response(200,bitget_raw));
     auto retried=get(retry);check(retried.status==g::Status::ok&&retried.attempts==2,"safe read retry");
+    check(retried.payload&&retried.payload->exchange_message=="success","separate Bitget message");
+    auto unknown=engine.submit(bitget,"{}",{"one",deadline()});
+    const std::string rejected=R"({"code":"99999","msg":"unknown"})";
+    shared->take()->finish(response(503,rejected));
+    auto denied=get(unknown);
+    check(denied.attempts==1&&denied.payload&&denied.payload->raw==rejected&&
+          denied.payload->exchange_message=="unknown","unknown exchange error never retried");
     {
         const auto params=g::exchanges::server_time_parameters(demo_clock);
         const std::string raw=R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":[]})";
@@ -183,8 +193,78 @@ int main(int argc,char** argv){
     check(delivered_depth.status==g::Status::ok&&delivered_depth.payload&&delivered_depth.payload->raw==depth_raw,
           "Bybit exact orderbook RAW");
     auto separate=engine.submit(bybit,"{}",{"two",deadline()});check(separate.has_value(),"other exchange admission");
-    shared->take()->finish(response(200,R"({"retCode":10006,"retMsg":"Too many visits!"})"));
-    check(get(separate).status==g::Status::rate_limited,"Bybit business limit");
+    auto separate_wire=shared->take();
+    const auto bybit_calls=shared->calls();
+    separate_wire->finish(response(200,R"({"retCode":10006,"retMsg":"Too many visits!"})"));
+    const auto bybit_uid=get(separate);
+    check(bybit_uid.status==g::Status::rate_limited&&bybit_uid.attempts==1&&shared->calls()==bybit_calls,"Bybit 10006 does not retry");
+    // Public read has no UID bucket; a subsequent public Bybit read must not be blocked by 10006.
+    auto after_uid=engine.submit(bybit,"{}",{"two",deadline()});
+    check(after_uid.has_value(),"Bybit public after 10006 admission");
+    shared->take()->finish(response(200,R"({"retCode":0,"retMsg":"OK","result":{"timeSecond":"1700000000","timeNano":"1700000000000000000"},"retExtInfo":{},"time":1700000000000})"));
+    check(get(after_uid).status==g::Status::ok,"Bybit public read not blocked by UID-only 10006");
+    // inspect_response must reject malformed full-ob payload without throwing.
+    {
+        auto full_op=(*snapshot)->resolve("bybit.v5.market.full-ob");
+        check(full_op.has_value(),"resolve full-ob");
+        const auto now_m=ex::Clock::now();
+        const auto now_w=std::chrono::system_clock::now();
+        for(const auto* bad:{
+            R"({"retCode":0,"retMsg":"OK","result":{},"retExtInfo":{},"time":1700000000000})",
+            R"({"retCode":0,"retMsg":"OK","result":{"s":"","u":1,"seq":1,"b":[["1","1"]],"a":[]},"retExtInfo":{},"time":1700000000000})",
+            R"({"retCode":0,"retMsg":"OK","result":{"s":"BTCUSDT","u":1,"b":[["1","1"]],"a":[]},"retExtInfo":{},"time":1700000000000})"}){
+            auto insp=ex::inspect_response(*full_op,ex::WireResponse{200,{},bad,{}},65536,now_m,now_m,now_w,now_w);
+            check(insp.result.status==g::Status::schema_mismatch,"malformed full-ob yields schema_mismatch without throw");
+        }
+        // Oversized/response_limit on Bybit quarantines without retry.
+        ex::WireFailure lim_fail{g::Status::overloaded,g::DeliveryState::possibly_sent,{},true,true};
+        auto lim_insp=ex::inspect_response(*full_op,std::unexpected(lim_fail),65536,now_m,now_m,now_w,now_w);
+        check(!lim_insp.retry&&lim_insp.banned&&lim_insp.cooldown==10min,"Bybit response_limit triggers 10m ban without retry");
+        // Oversized HTTP 429 preserves http_status=429 even when payload is dropped.
+        auto ov429=ex::inspect_response(*full_op,ex::WireResponse{429,{},std::string(128,'x'),{}},32,now_m,now_m,now_w,now_w);
+        check(ov429.result.status==g::Status::overloaded&&ov429.result.http_status==429&&!ov429.result.payload,
+              "oversized 429 retains http_status without payload");
+    }
+    // Demo Bybit hard ban propagates to Transport::quarantine_exchange.
+    {
+        struct QFake final:ex::Transport {
+            std::atomic<int> quarantined{0};
+            std::expected<void,ex::WireFailure> send(const cat::PreparedHttp&,ex::Clock::time_point,std::stop_token,Completion done)override{
+                done(ex::WireResponse{200,{},"{}",{}});return {};
+            }
+            void quarantine_exchange(std::string_view exchange,ex::Clock::time_point)noexcept override{
+                if(exchange=="bybit")++quarantined;
+            }
+            void request_stop()noexcept override{}
+        };
+        auto q_lim=std::make_shared<ex::RateLimiter>();
+        auto q_fake=std::make_unique<QFake>();auto* q_ptr=q_fake.get();
+        ex::HttpOptions q_opts;q_opts.enabled_operations.emplace(bybit);
+        auto q_eng=ex::HttpEngine::create(*snapshot,q_opts,q_lim,std::move(q_fake));
+        check(q_eng.has_value(),"demo ban engine");
+        check(q_lim->ban_live(ex::QuotaContext{"bybit","demo",q_opts.egress,{},{},{},{}},ex::Clock::now()+5s).has_value(),"demo ban set");
+        const auto end_q=ex::Clock::now()+2s;
+        while(q_ptr->quarantined.load()==0&&ex::Clock::now()<end_q)std::this_thread::sleep_for(10ms);
+        check(q_ptr->quarantined.load()>=1,"demo Bybit ban propagated to quarantine_exchange");
+        (*q_eng)->shutdown();
+    }
+    // HTTP 403 on Bybit triggers hard IP ban in RateLimiter.
+    {
+        auto ban_limiter=std::make_shared<ex::RateLimiter>();
+        auto ban_shared=std::make_shared<Shared>();
+        ex::HttpOptions ban_opts;ban_opts.enabled_operations.emplace(bybit);ban_opts.retries=2;
+        auto ban_engine=ex::HttpEngine::create(*snapshot,ban_opts,ban_limiter,std::make_unique<Fake>(ban_shared));
+        check(ban_engine.has_value(),"ban test engine");
+        auto req403=(*ban_engine)->submit(bybit,"{}",{"one",deadline()});check(req403.has_value(),"403 admission");
+        auto wire403=ban_shared->take();
+        const auto c403=ban_shared->calls();
+        wire403->finish(response(403,R"({"retCode":10006,"retMsg":"forbidden"})"));
+        const auto res403=get(req403);
+        check(res403.status==g::Status::upstream_error&&res403.attempts==1&&ban_shared->calls()==c403,"403 does not retry");
+        const auto banned=ban_limiter->banned_until_live(ex::QuotaContext{"bybit","live",ban_opts.egress,{},{},{},{}});
+        check(banned&&*banned,"Bybit 403 records hard ban");
+        (*ban_engine)->shutdown();
+    }
     auto tls=engine.submit(gate,"{}",{"one",deadline()});check(tls.has_value(),"TLS admission");
     shared->take()->finish(std::unexpected(ex::WireFailure{g::Status::tls_error,g::DeliveryState::not_sent,{},false}));
     check(get(tls).status==g::Status::tls_error,"no TLS retry");

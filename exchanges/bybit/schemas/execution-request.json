@@ -1,0 +1,66 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "inverse",
+        "spot",
+        "option"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "orderLinkId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "baseCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "settleCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "startTime": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "endTime": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "execType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "additionalProperties": false
+}

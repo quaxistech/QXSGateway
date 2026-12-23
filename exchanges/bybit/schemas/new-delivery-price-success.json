@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "deliveryPrice": {
+                "type": "string"
+              },
+              "deliveryTime": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "deliveryPrice",
+              "deliveryTime"
+            ]
+          }
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "option"
+          ]
+        }
+      },
+      "required": [
+        "list",
+        "category"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

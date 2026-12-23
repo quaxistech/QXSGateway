@@ -14,6 +14,20 @@ namespace {
 int main(int argc,char** argv){
     // Native SDK client, actual Unix/WSS transport, not fake StreamWire.
     try{
+        if(argc==3){
+            c::Options endpoint;endpoint.unix_socket=argv[1];endpoint.token_file=argv[2];
+            auto client=c::Client::create(endpoint);if(!client)return 1;
+            std::stop_source source;source.request_stop();
+            auto canceled=(*client)->request(c::Route::snapshot,{},1s,source.get_token());
+            if(canceled||canceled.error().kind!=c::FailureKind::canceled||canceled.error().possibly_sent)return 1;
+            auto pending=(*client)->request(c::Route::reload_checked,R"({"if_match":"synthetic"})",500ms);
+            if(!pending||pending->wait_for(3s)!=std::future_status::ready)return 1;
+            const auto outcome=pending->get();
+            if(outcome||outcome.error().kind!=c::FailureKind::timeout||!outcome.error().possibly_sent)return 1;
+            // Stream::open() to a silent Unix socket must classify timeout as timeout, not transport.
+            auto ws=c::Stream::open(std::move(endpoint),300ms);
+            return !ws&&ws.error().kind==c::FailureKind::timeout?0:1;
+        }
         c::AsyncStreamOptions options;std::string ref,expected;
         if(argc==5){options.endpoint.unix_socket=argv[1];options.endpoint.token_file=argv[2];ref=argv[3];expected=argv[4];}
         else if(argc==7){options.endpoint.https_origin=argv[1];options.endpoint.ca_file=argv[2];options.endpoint.certificate_file=argv[3];options.endpoint.key_file=argv[4];ref=argv[5];expected=argv[6];}

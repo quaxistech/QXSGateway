@@ -1,0 +1,28 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "category": "linear",
+    "nextPageCursor": "page-2",
+    "list": [
+      {
+        "orderId": "fd4300ae-7847-404e-b947-b46980a4d140",
+        "orderLinkId": "synth-001",
+        "symbol": "BTCUSDT",
+        "price": "50000.00000001",
+        "qty": "0.10",
+        "side": "Buy",
+        "positionIdx": 0,
+        "orderStatus": "New",
+        "leavesQty": "0.10",
+        "cumExecQty": "0.00",
+        "orderType": "Limit",
+        "timeInForce": "GTC",
+        "createdTime": "1700000000000",
+        "updatedTime": "1700000000000"
+      }
+    ]
+  },
+  "retExtInfo": {},
+  "time": 1700000000000
+}

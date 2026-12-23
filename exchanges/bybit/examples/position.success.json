@@ -1,0 +1,28 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "category": "linear",
+    "nextPageCursor": "",
+    "list": [
+      {
+        "positionIdx": 0,
+        "symbol": "BTCUSDT",
+        "side": "Buy",
+        "size": "0.100000000000000001",
+        "avgPrice": "50000.1",
+        "positionValue": "5000.01",
+        "markPrice": "50100.0",
+        "unrealisedPnl": "10.0",
+        "cumRealisedPnl": "0",
+        "positionStatus": "Normal",
+        "leverage": "10",
+        "createdTime": "1700000000000",
+        "updatedTime": "1700000000000",
+        "seq": 42
+      }
+    ]
+  },
+  "retExtInfo": {},
+  "time": 1700000000000
+}

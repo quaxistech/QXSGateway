@@ -210,17 +210,46 @@ namespace quaxis::gateway::exchanges
         for (const char* id:{"spot-fix-oe","spot-fix-oe-testnet"})
             t.profiles.at(id).fix_session=FixSessionRule{FixRole::order_entry,fix,"FIX.4.4",false,FixRecovery::reset_without_resume,10s,10s};
         const std::string limits="https://bybit-exchange.github.io/docs/v5/rate-limit";
-        quota(t,"v5-ws-spot",QA::connect,limits,{{"bybit.ws.connect",ip,500,1,5min}},{{"bybit.ws.spot.connections",ip,1000,1}});
-        const Q control{"local.bybit.spot.ws.messages",conn,5,1,1s};
-        quota(t,"v5-ws-spot",QA::subscribe,ws,{control},{{"local.bybit.spot.ws.channels",conn,40,1}});
-        quota(t,"v5-ws-spot",QA::unsubscribe,ws,{control});
-        quota(t,"v5-ws-spot",QA::ping,ws,{control});
-        const std::string ticker="https://bybit-exchange.github.io/docs/v5/websocket/public/ticker";
-        stream(t,"bybit.spot.ws.ticker","v5-ws-spot","tickers",ticker,W::bybit_args,S::upper_alnum);
-        // Spot publicTrade и level 1 — только snapshot. Глубокие книги
-        // используют delta и не подключаются, пока нет отдельной сверки u/seq.
-        stream(t,"bybit.spot.ws.public-trade","v5-ws-spot","publicTrade","https://bybit-exchange.github.io/docs/v5/websocket/public/trade",W::bybit_args,S::upper_alnum);
-        stream(t,"bybit.spot.ws.orderbook-1","v5-ws-spot","orderbook.1","https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook",W::bybit_args,S::upper_alnum);
+        const std::string docs="https://bybit-exchange.github.io/docs/v5/websocket/public/";
+        for (const std::string_view cat:{"spot","linear","inverse","option"}) {
+            const auto pid="v5-ws-"+std::string(cat);
+            const auto prefix="bybit.ws."+std::string(cat);
+            const auto local="local.bybit."+std::string(cat)+".ws.";
+            quota(t,pid,QA::connect,limits,{{"bybit.ws.connect",ip,500,1,5min}},{{prefix+".connections",ip,1000,1}});
+            const Q control{local+"messages",conn,5,1,1s};
+            quota(t,pid,QA::subscribe,ws,{control},{{local+"channels",conn,40,1}});
+            quota(t,pid,QA::unsubscribe,ws,{control});
+            quota(t,pid,QA::ping,ws,{control});
+
+            const auto base="bybit."+std::string(cat)+".ws.";
+            const bool futures=cat=="linear"||cat=="inverse";
+            const auto market=[&](std::string id,std::string topic,std::string page,D mode){
+                const bool contract=futures?id!="adl-alert"&&id!="insurance":
+                    cat=="option"&&id!="public-trade";
+                stream(t,base+id,pid,std::move(topic),docs+page,W::bybit_args,
+                    contract?S::upper_alnum_dash:S::upper_alnum,mode);
+            };
+            const auto book=[&](int depth){
+                const auto level=std::to_string(depth);
+                market("orderbook-"+level,"orderbook."+level,"orderbook",depth==1?D::snapshot:D::delta);
+            };
+            market("ticker","tickers","ticker",futures?D::delta:D::snapshot);
+            market("public-trade","publicTrade","trade",D::event);
+            if(cat=="option"){
+                for(int depth:{25,100})book(depth);
+                continue;
+            }
+            for(int depth:{1,50,200,1000})book(depth);
+            market("orderbook-rpi","orderbook.rpi","orderbook-rpi",D::delta);
+            market("orderbook-full","orderbook.full","full-ob",D::delta);
+            market("price-limit","priceLimit","order-price-limit",D::snapshot);
+            market("kline","kline","kline",D::event);
+            if(futures){
+                market("all-liquidation","allLiquidation","all-liquidation",D::event);
+                market("adl-alert","adlAlert","adl-alert",D::event);
+                market("insurance","insurance","insurance-pool",D::event);
+            }
+        }
         return t;
     }
     catalog::ProtocolTrust gate_protocols() {

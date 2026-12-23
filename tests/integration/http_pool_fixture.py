@@ -19,6 +19,8 @@ class Server(http.server.ThreadingHTTPServer):
         self.lock = threading.Lock()
         self.connections = 0
         self.requests = 0
+        self.ban_closed = threading.Event()
+        self.ban_connection = None
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -33,15 +35,43 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         with self.server.lock:
             self.server.requests += 1
+            if self.path == "/ban":
+                self.server.ban_connection = self.connection_id
+            ban_connection = self.server.ban_connection
         valid = self.path == "/exact?symbol=BTC%2FUSDT"
         body = b'{"ok":true}' if valid else b'{"error":"target"}'
-        self.send_response(200 if valid else 400)
+        banned = self.path == "/ban"
+        status = 403 if banned else 200 if valid else 400
+        if self.path == "/ban-closed":
+            # Do not let client destruction satisfy the EOF assertion.
+            if (ban_connection is not None and ban_connection != self.connection_id
+                    and self.server.ban_closed.wait(timeout=3)):
+                status, body = 200, b'{"closed":true}'
+        hard_oversized = self.path in ("/hard-large-200", "/hard-large-429", "/hard-large-403")
+        oversized = self.path in ("/large-200", "/large-429")
+        if hard_oversized:
+            status = 429 if self.path == "/hard-large-429" else 403 if self.path == "/hard-large-403" else 200
+            body = b'"' + b'x' * 70000 + b'"'
+        if oversized:
+            status = 429 if self.path == "/large-429" else 200
+        if oversized or banned:
+            body = b'"' + b'x' * 4095 + b'"'
+        self.send_response(status)
+        if status == 429:
+            self.send_header("Retry-After", "90")
+        if oversized or hard_oversized:
+            self.send_header("Connection", "close")
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Connection-Id", str(self.connection_id))
         self.end_headers()
         self.wfile.write(body)
         self.wfile.flush()
+        if banned:
+            self.connection.settimeout(8)
+            if not self.connection.recv(1):
+                self.server.ban_closed.set()
+            self.close_connection = True
 
     def log_message(self, *_):
         pass
@@ -81,8 +111,8 @@ def main():
                 origin = f"https://127.0.0.1:{server.server_port}"
                 subprocess.run([str(binary), origin, str(ca)], check=True, timeout=30)
                 with server.lock:
-                    if server.requests != 2 or server.connections != 1:
-                        raise RuntimeError(f"expected 2 requests/1 TCP, got {server.requests}/{server.connections}")
+                    if server.requests != 19 or server.connections != 10 or not server.ban_closed.is_set():
+                        raise RuntimeError(f"expected 19 requests/10 TCP and isolated close, got {server.requests}/{server.connections}")
             finally:
                 server.shutdown()
                 worker.join(timeout=5)

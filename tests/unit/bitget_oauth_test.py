@@ -32,7 +32,9 @@ class Fake:
             if endpoint==o.resource_locations()[1]:return 200,[],json.dumps(self.prm).encode()
             if endpoint==o.issuer_locations(ISS)[0]:return 200,[],json.dumps(self.as_doc).encode()
         if method=='POST' and endpoint==AS['token_endpoint']:return 200,[],json.dumps(self.token).encode()
-        if method=='POST' and endpoint==AS['revocation_endpoint']:return self.revocation_status,[],b''
+        if method=='POST' and endpoint==AS['revocation_endpoint']:
+            hint = url.parse_qs(body.decode())['token_type_hint'][0]
+            return getattr(self, hint + '_status', self.revocation_status), [], b''
         if method=='POST' and endpoint==AS['registration_endpoint']:
             request=json.loads(body);return 201,[],json.dumps({'client_id':'registered-client','redirect_uris':request['redirect_uris'],'token_endpoint_auth_method':'none'}).encode()
         raise AssertionError('unexpected request')
@@ -73,6 +75,15 @@ class OAuthTest(unittest.TestCase):
                 with self.assertRaises(o.OAuthError):
                     o.server_metadata(http, prm, o.BITGET_ISSUER)
                 metadata[field] = original
+        http.origins.add(ORIGIN)
+        for field, value in (('token_endpoint', ORIGIN + '/token'),
+                             ('revocation_endpoint', o.BITGET_ISSUER + '/token'),
+                             ('authorization_response_iss_parameter_supported', False)):
+            original = metadata[field]
+            metadata[field] = value
+            with self.assertRaises(o.OAuthError):
+                o.server_metadata(http, prm, o.BITGET_ISSUER)
+            metadata[field] = original
         metadata['authorization_endpoint'] = o.BITGET_CONSENT + '?state=other'
         with self.assertRaises(o.OAuthError):
             o.server_metadata(http, prm, o.BITGET_ISSUER)
@@ -91,6 +102,7 @@ class OAuthTest(unittest.TestCase):
                 conn.request('GET','/oauth/callback?'+url.urlencode(params),headers={'Host':host or f'127.0.0.1:{port}'})
                 r=conn.getresponse();r.read();conn.close();thread.join(3);self.assertFalse(thread.is_alive());return r.status
             self.assertEqual(request({'state':'bad','code':'fixture-code','iss':ISS}),400)
+            self.assertEqual(request({'state':'é','code':'fixture-code','iss':ISS}),400)
             self.assertEqual(request({'state':'fixture-state','code':'fixture-code'}),400)
             self.assertEqual(request({'state':'fixture-state','code':'fixture-code','iss':ISS},'evil.invalid'),400)
             self.assertEqual(result,{})
@@ -114,6 +126,29 @@ class OAuthTest(unittest.TestCase):
             http.revocation_status=500
             with self.assertRaises(o.OAuthError):o.revoke(http,AS,path)
             self.assertTrue(path.exists());http.revocation_status=200;o.revoke(http,AS,path);self.assertFalse(path.exists())
+    def test_partial_revoke_no_refresh_or_automatic_retry(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / 'agent.json'
+            http = Fake()
+            o.secure_write(path, o.token_bundle(http.token, 'client', ISS, 'market', '123'))
+            with self.assertRaises(o.OAuthError):
+                o.revoke(http, {**AS, 'revocation_endpoint_auth_methods_supported': 'none'}, path)
+            self.assertFalse(http.calls)
+            http.access_token_status = 429
+            with self.assertRaisesRegex(o.OAuthError, 'HTTP 429'):
+                o.revoke(http, AS, path)
+            remaining = o.secure_read(path)
+            self.assertIsNone(remaining['refresh_token'])
+            self.assertEqual(remaining['expires_at'], 0)
+            with self.assertRaises(o.OAuthError):
+                o.refresh(http, AS, path)
+            self.assertEqual(len(http.calls), 2)
+            http.access_token_status = 200
+            o.revoke(http, AS, path)
+            self.assertFalse(path.exists())
+            self.assertEqual([url.parse_qs(c[2].decode())['token'][0] for c in http.calls],
+                             ['fixture-R', 'fixture-A', 'fixture-A'])
+
     def test_registration_and_file_security(self):
         http=Fake();self.assertEqual(o.register(http,AS,'http://127.0.0.1:12345/oauth/callback'),'registered-client')
         with tempfile.TemporaryDirectory() as td:

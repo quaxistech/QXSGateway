@@ -14,6 +14,7 @@ namespace {
     struct Shared {
         std::atomic<unsigned> connections{0},subscribes{0},unsubscribes{0};
         std::atomic<bool> disconnect{false},deny{false},silent{false};
+        std::atomic<bool> terminal{false},dropped{false};
         std::mutex mutex;std::string exact_params;
     };
     class Wire final:public d::StreamWire {
@@ -46,7 +47,11 @@ namespace {
         }
         std::expected<c::StreamFrame,c::Failure> next(std::chrono::milliseconds timeout,std::stop_token stop)override{
             if(stop.stop_requested())return std::unexpected(c::Failure{c::FailureKind::canceled});
-            if(shared_.disconnect.exchange(false))return std::unexpected(c::Failure{c::FailureKind::transport});
+            if(shared_.terminal.exchange(false)){
+                shared_.disconnect=true;
+                return c::StreamFrame{R"({"type":"error","subscription_id":"1-1","status":"ACCESS_DENIED"})",{},false};
+            }
+            if(shared_.disconnect.exchange(false)){shared_.dropped=true;return std::unexpected(c::Failure{c::FailureKind::transport});}
             if(!frames_.empty()){auto f=std::move(frames_.front());frames_.pop_front();return f;}
             std::this_thread::sleep_for(std::min(timeout,5ms));return std::unexpected(c::Failure{c::FailureKind::timeout});
         }
@@ -68,6 +73,24 @@ int main(){
         auto split=d::split_frame(frame,true,64);check(split&&split->json==meta&&split->payload==raw&&split->binary,"binary framing");
         check(!d::split_frame(std::string("\0\0\0\2{}",6)+raw,true,64),"invalid binary metadata");
         check(!d::split_frame(frame,true,4)&&!d::split_frame(std::string("\0\0\0\x7f{}",6),true,64)&&!d::split_frame(std::string(4,'\0'),true,64),"binary bounds");
+        {
+            Shared pair;auto opts=options();opts.events=4;
+            d::StreamWorker stream(opts,factory(pair));
+            auto first=result(stream.subscribe("first","{}",2s,{}));
+            auto second=result(stream.subscribe("second","{}",2s,{}));
+            if(!first||!second)return 1;
+            pair.terminal=true;
+            for(int i=0;i<200&&!pair.dropped;++i)std::this_thread::sleep_for(5ms);
+            check(pair.dropped,"disconnect before consuming error");
+            // Both notices must wake the idle worker before its 25 ms poll.
+            auto error=result(stream.next(15ms,{}));
+            check(error&&error->kind==c::StreamEventKind::error&&error->subscription==first->subscription&&
+                  error->frame.json.contains("ACCESS_DENIED"),"sticky logical terminal");
+            auto gap=result(stream.next(15ms,{}));
+            auto restored=result(stream.next(1s,{}));
+            check(gap&&gap->kind==c::StreamEventKind::disconnected&&restored&&
+                  restored->subscription==second->subscription&&pair.subscribes==3,"restore only surviving subscription");
+        }
         Shared state;d::StreamWorker worker(options(),factory(state));
         const std::string params=R"({ "symbol":"BTCUSDT", "amount":0.00000000000000000001 })";
         auto sub=result(worker.subscribe_private("binance.spot.ws.book-ticker","account-a",params,2s,{}));
@@ -87,6 +110,8 @@ int main(){
         state.deny=true;auto refused=result(worker.subscribe("operation","{}",2s,{}));check(refused&&refused->kind==c::StreamEventKind::error,"ACL rejection not replayed");
         state.deny=false;state.silent=true;auto timed=result(worker.subscribe("operation","{}",150ms,{}));check(!timed&&timed.error().kind==c::FailureKind::timeout,"unconfirmed subscribe timeout");
         auto gap2=result(worker.next(2s,{}));check(gap2&&gap2->kind==c::StreamEventKind::disconnected,"timeout tears down connection");auto sends=state.subscribes.load();std::this_thread::sleep_for(80ms);check(state.subscribes==sends,"unconfirmed subscribe not replayed");
+        auto empty=result(worker.next(15ms,{}));
+        check(!empty&&empty.error().kind==c::FailureKind::timeout,"consumed gap is not replayed");
         auto waiting=worker.next(5s,{});worker.stop();auto canceled=result(std::move(waiting));check(!canceled&&canceled.error().kind==c::FailureKind::canceled,"stop fulfills waiter");
         // Overflow cannot appear as a continuous stream. Recovery waits
         // for the client to observe the gap, preventing reconnect spin.
@@ -94,6 +119,25 @@ int main(){
         auto first=result(slow.subscribe("operation","{}",1s,{}));check(first.has_value(),"pressure subscription");
         std::this_thread::sleep_for(100ms);check(pressure.connections==1,"no reconnect spin while slow consumer");auto overflow=result(slow.next(1s,{}));check(overflow&&overflow->kind==c::StreamEventKind::disconnected,"overflow explicit gap");slow.stop();
         Shared queued;auto cap=options();cap.endpoint.queue_limit=1;d::StreamWorker limited(cap,factory(queued));
+        {
+            Shared delayed;delayed.silent=true;
+            d::StreamWorker stalled(options(),[&](auto timeout,auto stop){
+                std::this_thread::sleep_for(350ms);return factory(delayed)(timeout,stop);
+            });
+            auto active=stalled.subscribe("active","{}",2s,{});
+            for(int phase=0;phase<2;++phase){
+                std::stop_source cancel;
+                auto short_job=stalled.subscribe("queued","{}",60ms,{});
+                auto reader=stalled.next(2s,cancel.get_token());cancel.request_stop();
+                check(short_job&&short_job->wait_for(200ms)==std::future_status::ready&&
+                      reader&&reader->wait_for(50ms)==std::future_status::ready,"queued deadlines independent of wire");
+                auto timed_out=result(std::move(short_job)),stopped=result(std::move(reader));
+                check(!timed_out&&timed_out.error().kind==c::FailureKind::timeout&&!stopped&&
+                      stopped.error().kind==c::FailureKind::canceled,"independent queue cancellation");
+                if(!phase)std::this_thread::sleep_for(400ms);
+            }
+            stalled.stop();(void)result(std::move(active));check(delayed.subscribes==1,"expired requests never sent");
+        }
         auto wait=limited.next(2s,{});auto full=limited.next(2s,{});check(wait&&!full&&full.error().kind==c::FailureKind::overloaded,"bounded pending next");limited.stop();(void)result(std::move(wait));
     }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
     return failures?1:0;

@@ -1,5 +1,7 @@
 #include "access/service.hpp"
 #include "exchanges/bingx/private_rest.hpp"
+#include "exchanges/bitget/private_rest.hpp"
+#include "exchanges/bybit/private_rest.hpp"
 #include <boost/json.hpp>
 #include "exchanges/registry.hpp"
 #include <qxs/encoding.hpp>
@@ -195,6 +197,10 @@ namespace {
                 if(!mac)return std::unexpected(ex::WireFailure{g::Status::auth_failed});
                 auto hex=qxs::encoding::hex_encode(*mac);
                 if(!hex||prefix.substr(split+11)!=*hex)return std::unexpected(ex::WireFailure{g::Status::auth_failed});
+                if(std::filesystem::exists(clock_disabled_.parent_path()/"signed-throttle")){
+                    done(ex::WireResponse{429,{{"Retry-After","120"},{"Set-Cookie","fixture-private"}},
+                        R"({"code":100410,"msg":"slow down"})",0L});return {};
+                }
                 auto fixture=p.identity.id.substr(6);
                 std::ranges::replace(fixture,'.','-');
                 std::ifstream input(bingx_examples_/(fixture+".success.json"),std::ios::binary);
@@ -216,12 +222,16 @@ namespace {
                     headers.emplace_back("Mcp-Session-Id","fixture-mcp-session");
                 }else if(method=="notifications/initialized"){done(ex::WireResponse{202,{},"",0L});return {};}
                 else if(method=="tools/list"){
-                    auto tool=bj::parse(R"({"name":"fixture.market","inputSchema":{"type":"object","properties":{"symbol":{"type":"string"}},"required":["symbol"],"additionalProperties":false}})");
+                    auto tool=bj::parse(R"({"name":"search","inputSchema":{"type":"object","properties":{"symbol":{"type":"string"}},"required":["symbol"],"additionalProperties":false}})");
                     value={{"tools",bj::array{std::move(tool)}}};
                 }else if(method=="tools/call"){
+                    if(std::filesystem::exists(clock_disabled_.parent_path()/"mcp-throttle")){
+                        done(ex::WireResponse{429,{{"Retry-After","60"}},"",0L});return {};
+                    }
                     const auto& params=obj.at("params").as_object();
-                    if(get_text(params,"name")!="fixture.market"||get_text(params.at("arguments").as_object(),"symbol")!="BTC")return std::unexpected(ex::WireFailure{g::Status::invalid_request});
+                    if(get_text(params,"name")!="search"||get_text(params.at("arguments").as_object(),"symbol")!="BTC")return std::unexpected(ex::WireFailure{g::Status::invalid_request});
                     value={{"content",bj::array{bj::object{{"type","text"},{"text","fixture-mcp-response"}}}}};
+                    value["structuredContent"]=bj::object{{"symbol","BTC"}};
                 }else return std::unexpected(ex::WireFailure{g::Status::unsupported_operation});
                 done(ex::WireResponse{200,std::move(headers),bj::serialize(bj::object{{"jsonrpc","2.0"},{"id",obj.at("id")},{"result",value}}),0L});return {};
             }
@@ -352,7 +362,21 @@ namespace {
         }
         bool send(std::uint64_t id,std::uint64_t token,std::string bytes,ex::Clock::time_point)override{
             std::lock_guard lock(mutex_);auto session=sessions_.find(id);if(session==sessions_.end())return false;
-            const auto v=bj::parse(bytes);const auto& o=v.as_object();auto method=o.at("method").as_string();push({ex::WsEventKind::sent,id,token});
+            const auto v=bj::parse(bytes);const auto& o=v.as_object();push({ex::WsEventKind::sent,id,token});
+            if(o.contains("op")){
+                const auto op=get_text(o,"op");
+                if(op!="subscribe"&&op!="unsubscribe")return false;
+                const auto& arg=o.at("args").as_array().at(0);
+                bj::object ack;
+                if(session->second.profile=="v5-ws-spot"&&arg=="tickers.BTCUSDT")
+                    ack={{"req_id",o.at("req_id")},{"op",op},{"success",true}};
+                else if(session->second.profile=="uta-ws-public"&&arg.at("topic")=="ticker")
+                    ack={{"event",op},{"arg",arg}};
+                else return false;
+                session->second.subscribed=op=="subscribe";
+                push({ex::WsEventKind::message,id,1,bj::serialize(ack)});return true;
+            }
+            auto method=o.at("method").as_string();
             if(session->second.profile==ws_rpc_profile||session->second.profile==ws_stream_profile){
                 auto& state=session->second;const auto request_id=get_text(o,"id");
                 if(method=="LOGIN"){
@@ -392,7 +416,15 @@ namespace {
             const auto now=ex::Clock::now();
             if(now<next_data_)return;
             next_data_=now+25ms;
-            if(events_.empty())for(const auto& [id,s]:sessions_)if(s.subscribed){if(s.profile==ws_stream_profile){push({ex::WsEventKind::message,id,1,std::string("\0\xff",2)+s.key,false});continue;}push({ex::WsEventKind::message,id,1,R"({"stream":"btcusdt@bookTicker","data":{"u":9007199254740993,"s":"BTCUSDT","b":"1.00000000000000000001","B":"2","a":"1.2","A":"3"}})"});}
+            if(events_.empty())for(const auto& [id,s]:sessions_)if(s.subscribed){
+                if(s.profile==ws_stream_profile)
+                    push({ex::WsEventKind::message,id,1,std::string("\0\xff",2)+s.key,false});
+                else if(s.profile=="v5-ws-spot")
+                    push({ex::WsEventKind::message,id,1,R"({"topic":"tickers.BTCUSDT","type":"snapshot","data":{"symbol":"BTCUSDT","lastPrice":"1.23"}})"});
+                else if(s.profile=="uta-ws-public")
+                    push({ex::WsEventKind::message,id,1,R"({"action":"snapshot","arg":{"instType":"spot","topic":"ticker","symbol":"BTCUSDT"},"data":[{"lastPrice":"1.24"}]})"});
+                else push({ex::WsEventKind::message,id,1,R"({"stream":"btcusdt@bookTicker","data":{"u":9007199254740993,"s":"BTCUSDT","b":"1.00000000000000000001","B":"2","a":"1.2","A":"3"}})"});
+            }
         }
         void shutdown()noexcept override{std::lock_guard lock(mutex_);sessions_.clear();}
     };
@@ -438,7 +470,16 @@ int main(int argc,char** argv){
     session_issue.effect=g::Effect::credential;session_issue.session_only=true;
     auto contracts=std::make_shared<ac::PrivateContracts>(ac::PrivateContracts{{fixture_operation,std::move(contract)},{fixture_reconcile,std::move(reader)},{"binance.fixture.session.issue",std::move(session_issue)}});
     g::bingx::register_private_rest(*contracts);
-    auto registry=[root=std::filesystem::path(argv[1])]()->std::expected<cat::Registry,cat::LoadError>{
+    g::bybit::register_private_rest(*contracts);
+    const auto bitget=g::bitget::private_rest_contracts();
+    contracts->insert(bitget->begin(),bitget->end());
+    auto registry=[root=std::filesystem::path(argv[1]),markers=std::filesystem::path(argv[2]).parent_path()]()->std::expected<cat::Registry,cat::LoadError>{
+        if(std::filesystem::exists(markers/"hold-reload")){
+            std::ofstream(markers/"reload-started").put('1');
+            const auto deadline=ex::Clock::now()+std::chrono::seconds(8);
+            while(std::filesystem::exists(markers/"hold-reload")&&ex::Clock::now()<deadline)
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
         auto builtin=g::exchanges::builtin_registry();if(!builtin)return std::unexpected(builtin.error());
         std::vector<cat::AdapterDefinition> definitions;for(const auto& [name,definition]:builtin->entries()){
             auto d=definition;if(name=="binance"){

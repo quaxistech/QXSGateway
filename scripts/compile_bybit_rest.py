@@ -64,11 +64,164 @@ def source_index(corpus, decisions):
     return routes
 
 
+def market_result(name, categories):
+    text = {"type": "string"}
+    integer = {"type": "integer"}
+    category = {"type": "string", "enum": categories}
+
+    def array(items):
+        return {"type": "array", "items": items}
+
+    def record(strings="", **typed):
+        properties = {**{key: text for key in strings.split()}, **typed}
+        return {"type": "object", "properties": properties, "required": list(properties)}
+
+    def listing(item, **fields):
+        return record(list=array(item), **fields)
+
+    if name in ("index-kline", "mark-kline", "premium-index-kline"):
+        candle = {**array(text), "minItems": 5, "maxItems": 5}
+        return listing(candle, symbol=text, category=category)
+    if name in ("full-ob", "rpi-orderbook"):
+        width = 2 if name == "full-ob" else 3
+        levels = array({**array(text), "minItems": width, "maxItems": width})
+        return record("s", a=levels, b=levels, ts=integer, u=integer, seq=integer, cts=integer)
+    if name == "adl-alert":
+        result = listing(record("coin symbol balance maxBalance insurancePnlRatio pnlRatio "
+                                "adlTriggerThreshold adlStopRatio"))
+        result["properties"].update(updateTime=text, updatedTime=text)
+        result["anyOf"] = [{"required": [key]} for key in ("updateTime", "updatedTime")]
+        return result
+    if name == "corporate-action":
+        def split(direction):
+            return {"properties": {"actionType": {"const": direction + "Split"},
+                                   "details": record("splitFactor", splitType={"const": direction.upper()})}}
+        installment = record("status", installmentNo=integer, settlementTimeUtc=integer)
+        dividend = record("dividendAmountPerShare dividendCurrency installmentAmountPerShare "
+                          "installmentCoin", installmentCount=integer, firstSettlementTimeUtc=integer,
+                          installments=array(installment))
+        item = record("symbol baseCoin status actionType", effectiveTime=integer, details={"type": "object"})
+        item["properties"]["category"] = category
+        item["anyOf"] = [
+            split("Forward"), split("Reverse"),
+            {"properties": {"actionType": {"const": "Dividend"}, "details": dividend}},
+        ]
+        return listing(item, nextPageCursor=text)
+    if name == "delivery-price":
+        return listing(record("symbol deliveryPrice deliveryTime"), category=category, nextPageCursor=text)
+    if name == "new-delivery-price":
+        return listing(record("deliveryPrice deliveryTime"), category=category)
+    if name == "fee-group-info":
+        rates = record(pro=array(record("level takerFeeRate makerFeeRate")),
+                       marketMaker=array(record("level makerRebate rpiMakerRebate")))
+        return listing(record("groupName updateTime", weightingFactor=integer, symbolsNumbers=integer,
+                              symbols=array(text), feeRates=rates))
+    if name == "history-fund-rate":
+        return listing(record("symbol fundingRate fundingRateTimestamp"), category=category)
+    if name == "index-components":
+        component = record("exchange spotPair equivalentPrice multiplier price weight")
+        return record("indexName lastPrice updateTime", components=array(component))
+    if name == "instrument-summary":
+        item = record("symbol symbolType displayName baseCoin settleCoin fullName marketRegion "
+                      "underlyingTicker qtyStep tickSize priceIndex deliveryTime")
+        return listing(item, category=category, nextPageCursor=text)
+    if name == "insurance":
+        return listing(record("coin symbols balance value"), updatedTime=text)
+    if name == "iv":
+        return array(record("value time", period=integer))
+    if name == "long-short-ratio":
+        return listing(record("symbol buyRatio sellRatio timestamp"), nextPageCursor=text)
+    if name == "open-interest":
+        return listing(record("openInterest singleOpenInterest timestamp"), symbol=text,
+                       category=category, nextPageCursor=text)
+    if name == "option-base-coins":
+        return listing(record("baseCoin quoteCoin settleCoin optionShowName", optionOnlineTime=integer,
+                              hasSymbol={"enum": [0, 1]}, underlyingType={"enum": [0, 1, 2, 3, 4]}))
+    if name == "order-price-limit":
+        return record("symbol buyLmt sellLmt ts")
+    if name == "risk-limit":
+        # Official table uses numbers, the inverse example uses decimal strings.
+        margin = {"anyOf": [text, {"type": "number"}]}
+        item = record("symbol riskLimitValue maxLeverage mmDeduction", id=integer,
+                      maintenanceMargin=margin, initialMargin=margin, isLowestRisk={"enum": [0, 1]})
+        result = listing(item, category=category)
+        result["properties"]["nextPageCursor"] = text
+        result["anyOf"] = [{"properties": {"category": {"const": "inverse"}}},
+                           {"required": ["nextPageCursor"]}]
+        return result
+    raise ValueError(f"unreviewed market result: {name}")
+
+
+def market_operation(name, decision, review, kline):
+    fields = decision["fields"]
+    categories = decision.get("categories", [])
+    period = {"type": "string", "enum": ["5min", "15min", "30min", "1h", "4h", "1d"]}
+    timestamp = ({"type": "string", "minLength": 1, "maxLength": 20}
+                 if name == "long-short-ratio" else {"type": "integer", "minimum": 0})
+    limit = {"type": "integer", "minimum": 1}
+    if "max_limit" in decision:
+        limit["maximum"] = decision["max_limit"]
+    definitions = {
+        "category": {"type": "string", "enum": categories},
+        "interval": kline["request"]["properties"]["interval"],
+        "period": {"type": "integer", "minimum": 1} if name == "iv" else period,
+        "intervalTime": period, "limit": limit,
+        "cursor": {"type": "string", "minLength": 1, "maxLength": 512},
+        "actionType": {"type": "string", "enum": ["ForwardSplit", "ReverseSplit", "Dividend"]},
+        "productType": {"type": "string", "const": "contract"},
+        "groupId": {"type": "string", "enum": ["1", "5", "6", "7", "9"]},
+        "quoteCoin": {"type": "string", "enum": ["USD", "USDT"]},
+        **{key: timestamp for key in ("start", "end", "startTime", "endTime")},
+        **{key: {"type": "string", "minLength": 1, "maxLength": 256}
+           for key in ("symbol", "coin", "baseCoin", "settleCoin", "symbolType", "marketRegion",
+                       "indexName", "underlyingType")},
+    }
+    request = {"type": "object", "properties": {key: definitions[key] for key in fields},
+               "required": decision["required"], "additionalProperties": False}
+    pagination = "none"
+    if "cursor" in fields:
+        pagination = {"kind": "cursor", "request_parameter": "cursor",
+                      "response_path": ["result", "nextPageCursor"]}
+        if name == "risk-limit":
+            pagination["disabled_when"] = {"parameter": "category", "value": "inverse"}
+            request["not"] = {"required": ["cursor"], "properties": {"category": {"const": "inverse"}}}
+    elif "start" in fields or "startTime" in fields:
+        pagination = "time_range"
+    if name == "delivery-price":
+        request["anyOf"] = [{"not": {"required": ["baseCoin"]}},
+                            {"properties": {"category": {"const": "option"}}}]
+    if name == "mark-kline":
+        request["anyOf"] = [{"properties": {"category": {"enum": ["linear", "inverse"]}}},
+                            {"properties": {"limit": {"maximum": 500}}}]
+    return {
+        "page": f"v5.market.{name}", "route": f'GET /v5/market/{decision["path"]}',
+        "mdx_sha256": decision["mdx_sha256"], "access": review["access"],
+        "status": review["status"], "access_evidence": decision["evidence"],
+        "pagination": pagination, "request": request, "result": market_result(name, categories),
+    }
+
+
 def source_fixture(page, properties, method, path):
-    # These three reviewed pages have one HTTP and one JSON example each.
-    # Refuse to silently choose between variants if the pinned page changes.
-    query, = [e["body"].splitlines()[0] for e in page["examples"] if e["language"] == "http"]
-    response, = [e["body"] for e in page["examples"] if e["language"] == "json"]
+    page_id = page["id"]
+    http, = [e["body"].splitlines() for e in page["examples"] if e["language"] == "http"]
+    check(len(http) == 2 and http[1] in ("Host: api.bybit.com", "Host: api-testnet.bybit.com"),
+          f"unexpected public fixture headers: {page_id}")
+    query = http[0]
+    responses = [e["body"] for e in page["examples"] if e["language"] == "json"]
+    if page_id == "v5.market.corporate-action":
+        response, dividend = responses
+        check(json.loads(dividend, object_pairs_hook=unique_object)["result"]["list"][0]["actionType"] == "Dividend",
+              "unexpected second corporate action example")
+    else:
+        response, = responses
+    if page_id == "v5.market.adl-alert":
+        query = query.replace("/adlAlert&symbol=", "/adlAlert?symbol=")
+    elif page_id == "v5.market.rpi-orderbook":
+        query = query.replace("BTCUSDT HTTP/", "BTCUSDT&limit=1 HTTP/")
+    elif page_id == "v5.market.full-ob":
+        response = response.replace("],...", "],")
+    elif page_id == "v5.market.risk-limit":
+        response = response.replace("},\n        ....", "}")
     verb, target, version = query.split()
     parsed = urlsplit(target)
     check(verb == method and parsed.path == path and version == "HTTP/1.1", "fixture request identity")
@@ -77,7 +230,9 @@ def source_fixture(page, properties, method, path):
         check(key in properties and key not in params, "unreviewed fixture parameter")
         params[key] = int(value) if properties[key]["type"] == "integer" else value
     envelope = json.loads(response, object_pairs_hook=unique_object)
-    check(envelope["retCode"] == 0, "source example is not a success")
+    check(type(envelope["retCode"]) is int and envelope["retCode"] == 0 and
+          isinstance(envelope["retMsg"], str) and "result" in envelope,
+          f"source example is not a success: {page_id}")
     return params, response.rstrip() + "\n"
 
 
@@ -85,8 +240,15 @@ def compile_operation(row, pages, routes, date, limits):
     page_id = row["page"]
     page = pages[page_id]
     method, path = row["route"].split()
-    check(page["endpoints"] == [{"method": method, "path": path}] and routes[row["route"]] == [page_id]
-          and digest(page) == row["source_sha256"], f"unreviewed page or route change: {page_id}")
+    check(page["endpoints"] == [{"method": method, "path": path}] and routes[row["route"]] == [page_id],
+          f"unreviewed route change: {page_id}")
+    if "mdx_sha256" in row:
+        url = "https://bybit-exchange.github.io/docs/" + page_id.replace(".", "/")
+        check(page["sha256"] == row["mdx_sha256"] and page["source_url"] == url and
+              page["auth_evidence"] == "not-observed" and row["access"] == "public_read" and
+              path.startswith("/v5/market/"), f"unreviewed market page: {page_id}")
+    else:
+        check(digest(page) == row["source_sha256"], f"unreviewed page change: {page_id}")
     private = row["access"] == "signed_read"
     check(method == "GET" and row["access"] in ("public_read", "signed_read") and row["access_evidence"],
           f"no approved read decision: {page_id}")
@@ -109,6 +271,7 @@ def compile_operation(row, pages, routes, date, limits):
         params, response = row["synthetic_fixture"]["params"], render(row["synthetic_fixture"]["response"])
     else:
         params, response = source_fixture(page, properties, method, path)
+        check(set(required) <= params.keys(), f"incomplete public fixture: {page_id}")
     op_id = f"bybit.{page_id}"
     name = page_id.rsplit(".", 1)[-1]
     request_name, response_name = f"{name}-request.json", f"{name}-success.json"
@@ -124,6 +287,9 @@ def compile_operation(row, pages, routes, date, limits):
         "required": ["retCode", "retMsg", "result", "retExtInfo", "time"],
         "additionalProperties": True,
     }
+    if page_id == "v5.market.iv":
+        success["properties"]["category"] = {"type": "string", "const": "option"}
+        success["required"] = ["retCode", "retMsg", "category", "result"]
     descriptor = {
         "id": op_id, "profile": "v5", "kind": "rest", "method": method, "path": path,
         "auth": "bybit-rest-v5" if private else "none",
@@ -139,7 +305,8 @@ def compile_operation(row, pages, routes, date, limits):
         "retry": "safe_read", "pagination": row["pagination"], "source": page["source_url"], "verified_at": date,
     }
     status = row["status"]
-    check(status == ("READY" if private else "LIVE_VERIFIED"), f"status does not match evidence: {page_id}")
+    expected = "READY" if private or "mdx_sha256" in row else "LIVE_VERIFIED"
+    check(status == expected, f"status does not match evidence: {page_id}")
     coverage = {key: descriptor[key] for key in ("id", "source", "verified_at")}
     coverage.update(status=status, reason=row["access_evidence"])
     return descriptor, coverage, {request_name: request, response_name: success}, {
@@ -152,12 +319,16 @@ def compile_catalog(root=ROOT, generate=False):
     corpus = bybit / "research/contracts"
     review = load(bybit / LEDGER)
     manifest = load(bybit / "manifest.json")
+    check(manifest["coverage"] == "coverage.json", "unreviewed coverage output")
     routes = source_index(corpus, review)
     check(review["revision"] == manifest["revision"] and review["format"] == 1,
           "Bybit review revision mismatch")
     pages = {}
-    for group in ("v5-market", "v5-account", "v5-user", "v5-rate-limit"):
+    for group in ("v5-market", "v5-account", "v5-user", "v5-position", "v5-order", "v5-rate-limit"):
         source = load(corpus / f"groups/{group}.json")
+        if group == "v5-market":
+            check(digest(source) == review["market_review"]["group_sha256"],
+                  "Bybit market corpus changed without review")
         check(source["source_commit"] == PIN, "source group revision mismatch")
         pages.update({p["id"]: p for p in source["pages"]})
     policy = pages["v5.rate-limit.rate-limit"]
@@ -165,7 +336,7 @@ def compile_catalog(root=ROOT, generate=False):
     limits = {}
     for table in policy["other_tables"]:
         for row in table["rows"]:
-            path = next((cell for cell in row if re.fullmatch(r"/v5/(user|account)/[a-z-]+", cell)), None)
+            path = next((cell for cell in row if re.fullmatch(r"/v5/(user|account|position|order|execution)/[a-z-]+", cell)), None)
             frequency = next((m for cell in row if (m := re.fullmatch(r"(\d+)(?: req)?/s", cell))), None)
             if path and frequency:
                 limits[path] = int(frequency[1])
@@ -203,14 +374,29 @@ def compile_catalog(root=ROOT, generate=False):
         hashes = ",".join(f'{{"{name}","{digest(schema)}"}}' for name, schema in sorted(row["_schemas"].items()))
         header.append(f'        trust.reviewed.emplace("{op["id"]}",catalog::ReviewedOperation'
                       f'{{catalog::Coverage::live_verified,"{digest(op)}","{digest(profile)}",{{{hashes}}}}});')
-    for row in review["operations"]:
+    market = review["market_review"]
+    rows = [(row, review["reviewed_at"]) for row in review["operations"]]
+    check(all("source_sha256" in row and "mdx_sha256" not in row for row, _ in rows),
+          "missing original review digest")
+    kline, = [row for row, _ in rows if row["page"] == "v5.market.kline"]
+    rows.extend((market_operation(name, decision, market, kline), market["reviewed_at"])
+                for name, decision in market["pages"].items())
+    market_pages = {key for key in pages if key.startswith("v5.market.")}
+    reviewed = {row["page"] for row, _ in rows if row["access"] == "public_read"}
+    for op in legacy:
+        page_id, = routes[route(op)]
+        check(pages[page_id]["source_url"] == op["source"], "legacy market source mismatch")
+        reviewed.add(page_id)
+    check(len(market_pages) == 26 and reviewed == market_pages, "incomplete market review")
+    for row, date in rows:
         check(row["route"] in routes and row["route"] not in used, "duplicate or unknown runtime route")
         used.add(row["route"])
-        op, status, schemas, fixtures = compile_operation(row, pages, routes, review["reviewed_at"], limits)
+        op, status, schemas, fixtures = compile_operation(row, pages, routes, date, limits)
         (public if op["auth"] == "none" else signed).append(op)
         coverage.append(status)
         for name, schema in schemas.items():
-            check(name in manifest["schemas"] and bybit / "schemas" / name not in output, "unregistered or duplicate schema")
+            check(name in manifest["schemas"] and bybit / "schemas" / name not in output,
+                  f"unregistered or duplicate schema: {name}")
             output[bybit / "schemas" / name] = render(schema)
         for name, raw in fixtures.items():
             output[bybit / "examples" / name] = raw
@@ -231,8 +417,19 @@ def compile_catalog(root=ROOT, generate=False):
     output[bybit / ACCOUNT_OPERATIONS] = render(signed)
     output[bybit / manifest["coverage"]] = render(coverage)
     output[root / HEADER] = "\n".join(header) + "\n"
+    if generate:
+        root_resolved = root.resolve()
+        for path in output:
+            rel = path.relative_to(root)
+            current = root
+            for part in rel.parts:
+                current = current / part
+                check(not current.is_symlink(), f"unsafe symlink REST output path: {rel}")
+            check(path.resolve().is_relative_to(root_resolved), "unsafe REST output path")
     for path, content in output.items():
         if generate:
+            if path.is_file() and path.read_bytes() == content.encode():
+                continue
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
         else:

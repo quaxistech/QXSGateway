@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "indexName": {
+          "type": "string"
+        },
+        "lastPrice": {
+          "type": "string"
+        },
+        "updateTime": {
+          "type": "string"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "exchange": {
+                "type": "string"
+              },
+              "spotPair": {
+                "type": "string"
+              },
+              "equivalentPrice": {
+                "type": "string"
+              },
+              "multiplier": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "exchange",
+              "spotPair",
+              "equivalentPrice",
+              "multiplier",
+              "price",
+              "weight"
+            ]
+          }
+        }
+      },
+      "required": [
+        "indexName",
+        "lastPrice",
+        "updateTime",
+        "components"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

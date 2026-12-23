@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "inverse"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "additionalProperties": false,
+  "not": {
+    "required": [
+      "cursor"
+    ],
+    "properties": {
+      "category": {
+        "const": "inverse"
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "option"
+      ]
+    },
+    "baseCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "actionType": {
+      "type": "string",
+      "enum": [
+        "ForwardSplit",
+        "ReverseSplit",
+        "Dividend"
+      ]
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

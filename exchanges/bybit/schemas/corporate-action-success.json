@@ -1,0 +1,186 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "baseCoin": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "actionType": {
+                "type": "string"
+              },
+              "effectiveTime": {
+                "type": "integer"
+              },
+              "details": {
+                "type": "object"
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "option"
+                ]
+              }
+            },
+            "required": [
+              "symbol",
+              "baseCoin",
+              "status",
+              "actionType",
+              "effectiveTime",
+              "details"
+            ],
+            "anyOf": [
+              {
+                "properties": {
+                  "actionType": {
+                    "const": "ForwardSplit"
+                  },
+                  "details": {
+                    "type": "object",
+                    "properties": {
+                      "splitFactor": {
+                        "type": "string"
+                      },
+                      "splitType": {
+                        "const": "FORWARD"
+                      }
+                    },
+                    "required": [
+                      "splitFactor",
+                      "splitType"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "actionType": {
+                    "const": "ReverseSplit"
+                  },
+                  "details": {
+                    "type": "object",
+                    "properties": {
+                      "splitFactor": {
+                        "type": "string"
+                      },
+                      "splitType": {
+                        "const": "REVERSE"
+                      }
+                    },
+                    "required": [
+                      "splitFactor",
+                      "splitType"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "actionType": {
+                    "const": "Dividend"
+                  },
+                  "details": {
+                    "type": "object",
+                    "properties": {
+                      "dividendAmountPerShare": {
+                        "type": "string"
+                      },
+                      "dividendCurrency": {
+                        "type": "string"
+                      },
+                      "installmentAmountPerShare": {
+                        "type": "string"
+                      },
+                      "installmentCoin": {
+                        "type": "string"
+                      },
+                      "installmentCount": {
+                        "type": "integer"
+                      },
+                      "firstSettlementTimeUtc": {
+                        "type": "integer"
+                      },
+                      "installments": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string"
+                            },
+                            "installmentNo": {
+                              "type": "integer"
+                            },
+                            "settlementTimeUtc": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "installmentNo",
+                            "settlementTimeUtc"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "dividendAmountPerShare",
+                      "dividendCurrency",
+                      "installmentAmountPerShare",
+                      "installmentCoin",
+                      "installmentCount",
+                      "firstSettlementTimeUtc",
+                      "installments"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "nextPageCursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "list",
+        "nextPageCursor"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

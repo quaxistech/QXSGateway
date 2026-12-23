@@ -56,7 +56,7 @@ namespace quaxis::gateway::execution {
         std::string version_,session_;
         std::optional<qxs::crypto::Secret> bearer_;
         std::uint64_t next_=1;
-        bool initialized_=false, invalidated_=true;
+        bool initialized_=false, invalidated_=true, bearer_required_=false;
         std::map<std::string,boost::json::object,std::less<>> tools_;
     };
 }

@@ -181,6 +181,14 @@ class PrivateWsFake final:public ex::WsTransport {
 public:
     std::atomic<unsigned> trades=0;
     std::atomic<bool> lose_trade=false;
+    void account(std::string_view action){
+        std::lock_guard lock(m_);
+        for(const auto& [id,logged]:sessions_)if(logged){
+            bj::object msg{{"arg",bj::object{{"instType","UTA"},{"topic","account"}}},
+                           {"action",action},{"data",bj::array{}}};
+            push({ex::WsEventKind::message,id,1,bj::serialize(msg)});
+        }
+    }
     bool connect(std::uint64_t,const cat::ProtocolProfile&)override{return false;}
     bool connect_authenticated(std::uint64_t id,const cat::ProtocolProfile& p,const ex::WsUpgradeGrant*)override{
         std::lock_guard lock(m_);check(p.id=="uta-ws-private","private transport only");sessions_[id]=false;push({ex::WsEventKind::opened,id,1});return true;
@@ -214,7 +222,8 @@ void private_ws_scheduler(const cat::MultiRevision::Ptr& snapshot){
     const auto contracts=bg::private_ws_contracts();const auto sessions=bg::private_ws_sessions();
     const auto session=sessions->at(ac::ws_session_key("bitget","uta-ws-private"));
     ex::WsOptions o;o.trusted_operations=contracts;o.unsubscribe_grace=0ms;o.idle_timeout=100ms;o.snapshot_timeout=100ms;
-    auto made=ex::WsEngine::create(snapshot,o,std::make_shared<ex::RateLimiter>(),std::make_unique<PrivateWsFake>());check(made.has_value(),"private scheduler create");auto& engine=**made;
+    auto fake=std::make_unique<PrivateWsFake>();auto* wire=fake.get();
+    auto made=ex::WsEngine::create(snapshot,o,std::make_shared<ex::RateLimiter>(),std::move(fake));check(made.has_value(),"private scheduler create");auto& engine=**made;
     std::atomic<bool> ready=false;std::atomic<int> polls=0;
     const auto binding=[&](std::string ref,std::string uid,std::string op,bool deny){
         auto b=std::make_shared<ex::WsBinding>();b->principal="reader";b->account_ref=ref;b->generation=1;b->auth_identity=session;b->operation=contracts->at(op).identity;
@@ -235,8 +244,38 @@ void private_ws_scheduler(const cat::MultiRevision::Ptr& snapshot){
     check(engine.statistics().connects==0,"no connect before proof");ready=true;
     until([&]{return engine.state("reader",*a)->state==g::StreamState::live&&engine.state("reader",*b)->state==g::StreamState::live&&engine.state("reader",*c)->state==g::StreamState::live;},"login and event ACK");
     std::this_thread::sleep_for(300ms);check(engine.state("reader",*a)->state==g::StreamState::live&&engine.statistics().connects==2&&engine.statistics().subscribes==3,"quiet stream and per-UID session isolation");
+    auto quiet=engine.trusted("reader",order,"{}",{},binding("sub","101",order,false));
+    check(quiet&&engine.state("reader",*quiet)->state==g::StreamState::live&&
+          engine.statistics().subscribes==3&&!engine.next("reader",*quiet),"late quiet ACK without fictitious event");
+    check(engine.unsubscribe("reader",*quiet),"detach late quiet client");
     check(engine.unsubscribe("reader",*a)&&engine.unsubscribe("reader",*b)&&engine.unsubscribe("reader",*c),"private unsubscribe");
     until([&]{return engine.statistics().unsubscribe_acks==3;},"private unsubscribe ACKs");
+    const std::string account="bitget.uta.ws.account";
+    auto active=binding("sub","101",account,false);
+    auto first=engine.trusted("reader",account,"{}",{},active);
+    check(first.has_value(),"account admission");
+    until([&]{return engine.state("reader",*first)->state==g::StreamState::syncing;},"account ACK");
+    wire->account("snapshot");
+    until([&]{return engine.state("reader",*first)->queued==1;},"account baseline");
+    const auto epoch=engine.state("reader",*first)->epoch;
+    ready=false;
+    auto late=engine.trusted("reader",account,"{}",{},active);
+    check(late.has_value(),"late account admission");
+    until([&]{return engine.state("reader",*late)->epoch>epoch;},"account rebootstrap");
+    check(engine.state("reader",*late)->state==g::StreamState::connecting,"unsubscribe ACK cannot confirm new subscription");
+    ready=true;
+    until([&]{return engine.state("reader",*late)->state==g::StreamState::syncing;},"fresh account ACK");
+    wire->account("update");wire->account("snapshot");
+    until([&]{return engine.state("reader",*late)->queued!=0;},"late account baseline");
+    const auto packet=engine.next("reader",*late);
+    check(packet&&packet->sequence==1&&packet->raw->contains("snapshot"),"no private update before baseline");
+    until([&]{return engine.state("reader",*first)->epoch>packet->epoch&&
+                    engine.state("reader",*first)->state==g::StreamState::syncing;},"stale baseline resync");
+    check(!engine.next("reader",*first),"unread stale baseline discarded");
+    wire->account("update");wire->account("snapshot");
+    until([&]{return engine.state("reader",*first)->queued!=0;},"restored account baseline");
+    const auto restored=engine.next("reader",*first);
+    check(restored&&restored->sequence==1&&restored->raw->contains("snapshot"),"no update after stale");
 }
 // Реальный общий WS scheduler + durable SQLite, не отдельный mock executor.
 void trading_rpc_cases(const cat::MultiRevision::Ptr& snapshot,const fs::path& examples,const ac::PrivateContracts& rest){
@@ -331,6 +370,15 @@ void private_ws_cases(const cat::MultiRevision& snapshot,const fs::path& root,co
     auto proof=executor.execute(ac::PrivateInvocation{*op,admitted,"reader","sub-ref",{},"{}",{id}},contracts.at(info_id),{ex::Clock::now()+5s,{}});
     check(proof.result.status==g::Status::ok&&slot.cached_claim(*admitted,"reader",id,"sub-ref","uta_mgt")==true,"same-key WS UID proof");
     check(slot.cached_claim(*admitted,"reader",id,"sub-ref","uta_trade")==false,"missing provider permission");
+    const auto compatible=std::make_shared<const ac::Policy>(*admitted);
+    check(slot.publish(admitted,compatible),"publish compatible policy");
+    check(!slot.cached_claim(*admitted,"reader",id,"sub-ref","uta_mgt").has_value(),
+          "existing WS binding must re-prove after reload");
+    auto renewed=executor.execute(ac::PrivateInvocation{*op,slot.snapshot(),"reader","sub-ref",{},"{}",{id}},
+                                  contracts.at(info_id),{ex::Clock::now()+5s,{}});
+    check(renewed.result.status==g::Status::ok&&
+          slot.cached_claim(*admitted,"reader",id,"sub-ref","uta_mgt")==true,
+          "compatible old binding consumes proof from current generation");
 }
 void executor_case(const cat::MultiRevision& snapshot,const fs::path& examples,const ac::PrivateContracts& contracts,int scenario){
     Temp tmp;auto admitted=policy(tmp,scenario!=4);ac::PolicySlot slot(admitted);ac::SigningClock clock;ex::RateLimiter limiter;Fake transport(examples);
@@ -530,7 +578,8 @@ void write_cases(const cat::MultiRevision& snapshot,const fs::path& examples,con
         const auto recover=[&](const ac::RecoveryCommand& item){return executor.reconcile(item,snapshot,contracts,{ex::Clock::now()+5s,{}});};
         transport.wrong_echo=true;auto mismatch=recover(pending->front());check(mismatch&&*mismatch==g::CommandState::unknown_outcome,"mismatched order not terminal");
         transport.wrong_echo=false;auto confirmed=recover(pending->front());check(confirmed&&*confirmed==g::CommandState::confirmed,"exact order confirmed by read");
-        auto repeated=invoke(place,"place-command",params);check(repeated.command_state==g::CommandState::confirmed&&transport.posted==1U,"same command never replays POST");
+        const auto dispatched=transport.paths.size();
+        auto repeated=invoke(place,"place-command",params);check(repeated.command_state==g::CommandState::confirmed&&transport.paths.size()==dispatched,"same command never replays proof or POST");
         if(scenario==1){
             // Включая восстановленный после timeout ордер: явно переданный
             // стабильный идентификатор не создаёт новый fingerprint/POST.
@@ -541,6 +590,7 @@ void write_cases(const cat::MultiRevision& snapshot,const fs::path& examples,con
         }
         if(scenario==0){
             auto conflict=invoke(place,"place-command",R"({"category":"SPOT","symbol":"BTCUSDT","qty":"0.0002","side":"buy","orderType":"limit","price":"10000"})");check(conflict.result.status==g::Status::command_conflict&&transport.posted==1U,"different payload conflicts");
+            check(transport.paths.size()==dispatched,"conflict requires no proof");
             auto cancelled=invoke(cancel,"cancel-command",R"({"category":"SPOT","orderId":"111111111111111111"})");check(cancelled.command_state==g::CommandState::unknown_outcome&&transport.posted==2U,"cancel ACK uncertain");
             auto cancellation=(*journal)->recovery_page("",100);check(cancellation&&cancellation->size()==1U,"durable cancel");
             auto live=recover(cancellation->front());check(live&&*live==g::CommandState::unknown_outcome,"live order not cancelled");

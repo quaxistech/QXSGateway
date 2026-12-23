@@ -134,30 +134,82 @@ category-форму; их нельзя смешивать в одной подп
 продуктами Advanced Earn. Страницы не взаимозаменяемы: параметры и примеры
 нужно брать из страницы конкретного продукта, а не из первой найденной копии.
 
-## Runtime r6: public reads и первые signed UTA reads
+## Runtime r7: public reads и signed UTA reads
 
 `python3 scripts/compile_bybit_rest.py` проверяет детерминированную генерацию
 runtime JSON, trust и fixtures из [review-ledger](../exchanges/bybit/research/contracts/rest-execution-review.json)
 и закреплённых страниц. `--generate` применяется после явного review.
 Все семь общих маршрутов сверяются с индексом и остаются вне runtime.
 
+Доверенный валидатор до account proof дополнительно проверяет `settleCoin`:
+для [executions](https://bybit-exchange.github.io/docs/v5/order/execution) он
+недопустим в spot, для [open orders](https://bybit-exchange.github.io/docs/v5/order/open-order)
+в option разрешены USDT и USDC. Источник: закреплённый корпус `v5-order`
+от 2026-12-18, сверка 2026-12-20.
+
+В runtime 26 публичных чтений Market. Из них 20 новых имеют статус `READY`;
+параметры, ограничения и источники перечислены в `market_review.pages`.
 Шесть публичных чтений — `LIVE_VERIFIED` только для фактически выполненных
 безопасных запросов global mainnet. Три исходных контракта сохранены.
 `kline`, `orderbook` и `recent-trade` проверяют category-specific лимиты;
 неизвестные поля запроса запрещены, цены и объёмы остаются строками.
 Общий IP budget — 600/5 с. Локальный потолок 10/с не называется биржевой квотой.
 
-Подписанные `account.info` и `wallet-balance` имеют статус `READY`:
-descriptor, HMAC/RSA signer, UID quota и fake same-key proof есть, live-ключа нет.
+Подписанные `account.account-info`, `account.wallet-balance`, `position.position`,
+`order.open-order`, `order.order-list` и `order.execution` имеют статус `READY`:
+descriptor, HMAC/RSA signer, UID quota (`50/s`), cursor pagination (где
+документирована) и fake same-key proof есть, live-ключа в приёмке нет.
+Для `retCode=10006` блокируются только UID-группы квоты исходного запроса,
+включая обращения с другим ключом или IP того же UID. Публичный запрос без
+UID не блокирует egress по этому коду. HTTP 403 и 429 имеют приоритет.
 `query-api` — внутренний proof, не клиентская операция: ответ может содержать
-идентификатор ключа. Для допуска нужен read-only UTA key (`readOnly=1`,
-`uta=1`) и grant на proof тем же credential. Read-write key намеренно
-отклоняется. Testnet, Demo и региональные origin не активированы.
+идентификатор ключа. Для допуска нужен UTA read-only key (строго `readOnly=1`,
+`uta=1`) и grant на proof тем же credential; ключи с `readOnly=0` отклоняются
+с `ACCESS_DENIED`, операции записи не зарегистрированы. Локальный допуск времени для медленного `/v5/market/time` —
+до 5 с, при этом окно Bybit `server_time + 1000` остаётся авторитетом
+(`10002`). Testnet, Demo и региональные origin не активированы.
 Формат ключа и команды — в [runbook](owner-acceptance.md).
 
-Публичный spot WS дополнительно допускает snapshot-only `publicTrade` и
-`orderbook.1`. Level 1 не применяет `delta`; книги глубже одного уровня
-остаются выключенными до отдельной сверки `u`/`seq` и восстановления.
-Общие лимиты профиля — 500 новых соединений за 5 минут и 1000 market-data
-соединений на IP. Потолок 40 каналов и 5 контрольных сообщений в секунду
-локальный, не биржевая квота.
+Публичный WS включает 40 потоков:
+
+- `spot`, `linear` и `inverse`: `ticker`, `public-trade`, `kline`, `price-limit`,
+  `orderbook-{1,50,200,1000}`, `orderbook-rpi`, `orderbook-full`;
+- `linear` и `inverse` дополнительно: `all-liquidation`, `adl-alert`, `insurance`;
+- `option`: `ticker`, `orderbook-{25,100}` по символу и
+  [public-trade](https://bybit-exchange.github.io/docs/v5/websocket/public/trade)
+  по `base_coin`. `COMMAND_RESP` без `req_id` сопоставляется по единственной
+  теме в списках успеха и отказа в рамках текущей сессии.
+
+`publicTrade` доставляется как событие и при wire `type=snapshot`. Для
+[ADL](https://bybit-exchange.github.io/docs/v5/websocket/public/adl-alert)
+и [страховых пулов](https://bybit-exchange.github.io/docs/v5/websocket/public/insurance-pool)
+Gateway передаёт `snapshot` и `delta` как отдельные события без замены всей
+серии по одному обновлению. Обе формы ADL наблюдались 2026-12-20 на inverse.
+
+Для [полной книги](https://bybit-exchange.github.io/docs/v5/websocket/public/full-ob)
+на 2026-12-20 Gateway буферизует delta и получает снимок через общий HTTP engine.
+Первый RAW — REST envelope с меткой `source=rest_snapshot` в метаданных IPC.
+Только при совпадении `seq` и `u` в буфере клиент получает снимок и последующие
+WS-сообщения. Разрыв `u` или `u=1` требует повторной синхронизации. Действуют
+лимиты очередей и размера сообщения; слишком большой снимок не обрезается.
+
+По [ticker](https://bybit-exchange.github.io/docs/v5/websocket/public/ticker)
+и [лимитам](https://bybit-exchange.github.io/docs/v5/rate-limit) на 2026-12-20:
+для spot и option ticker только snapshot. Для linear/inverse `cs` —
+cross sequence, не непрерывная нумерация по символу. Локальная защита
+требует растущий `cs` для delta. Бывает, что первый snapshot и delta
+приходят до ACK: до подтверждения они остаются в пределах лимитов очереди
+текущего канала и общего бюджета, без доставки подписчикам. При регрессии, отсутствии базы или новом
+подписчике нужна ресинхронизация. Level 1 не применяет `delta`; для остальных
+[глубин](https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook)
+и RPI новый snapshot заменяет базу, delta требует роста `u` и `seq`.
+Общие лимиты всех четырёх профилей — 500 новых
+соединений за 5 минут и 1000 market-data соединений на IP отдельно на
+категорию. Экземпляры `WsEngine` с общим `RateLimiter` резервируют место
+до подключения и освобождают после остановки, не после завершения handshake.
+Между отдельными процессами общего счётчика нет.
+Потолок 40 каналов и 5 контрольных сообщений в секунду локальный,
+не биржевая квота. При HTTP 403 (`Throttle::blocked`) `RateLimiter::ban_live`
+помечает домен `(bybit, live, egress)`: `WsEngine` закрывает только
+затронутые сессии Bybit и не делает reconnect до окончания cooldown (не
+затрагивая остальные биржи).

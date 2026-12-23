@@ -1,8 +1,11 @@
 #include "exchanges/bybit/private_rest.hpp"
+#include "exchanges/bybit/reviewed_rest.hpp"
 #include "exchanges/bybit/rest_signing.hpp"
 #include "exchanges/http_policy.hpp"
 #include "exchanges/registry.hpp"
+#include "execution/http_response.hpp"
 #include <qxs/encoding.hpp>
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -23,6 +26,10 @@ namespace {
     constexpr auto proof="bybit.v5.user.apikey-info";
     constexpr auto wallet="bybit.v5.account.wallet-balance";
     constexpr auto account_info="bybit.v5.account.account-info";
+    constexpr auto position_info="bybit.v5.position.position";
+    constexpr auto open_order="bybit.v5.order.open-order";
+    constexpr auto order_history="bybit.v5.order.order-list";
+    constexpr auto execution_list="bybit.v5.order.execution";
     constexpr auto params=R"({"coin":"USDT,USDC","accountType":"UNIFIED"})";
     constexpr auto query="accountType=UNIFIED&coin=USDT%2CUSDC";
     constexpr auto exact_body=R"({ "quantity": "0.0000000000000000001", "label":"A+B" })";
@@ -58,6 +65,81 @@ namespace {
         return found->second;
     }
 
+    void market(const cat::MultiRevision& snapshot,const fs::path& examples) {
+        const auto bybit=snapshot.exchange("bybit");
+        check(bybit&&std::size(g::bybit::public_reads)==23,"three legacy plus 23 compiled market reads");
+        for (const auto id:g::bybit::public_reads) {
+            const auto leaf=std::string(id.substr(id.rfind('.')+1));
+            const auto request=read(examples/(leaf+".request.json"));
+            const auto wire=cat::prepare_public_http(*bybit,id,request);
+            check(wire&&wire->origin=="https://api.bybit.com"&&wire->path.starts_with("/v5/market/")&&
+                  wire->body.empty()&&wire->headers.empty(),"unsigned market fixture");
+            check(std::ranges::any_of(wire->charges,[](const auto& charge) {
+                return charge.group=="bybit.common-ip"&&charge.maximum==600&&charge.window==5s;
+            })&&std::ranges::any_of(wire->charges,[&](const auto& charge) {
+                return charge.group=="local."+std::string(id)&&charge.maximum==10&&charge.window==1s;
+            }),"shared IP and per-read local limits");
+            auto input=bj::parse(request);
+            input.as_object()["uid"]="other";
+            check(!cat::prepare_public_http(*bybit,id,bj::serialize(input)),"closed public request");
+            auto response=bj::parse(read(examples/(leaf+".success.json")));
+            check(bybit->validate_response(id,"success",response)==cat::Verdict::valid,
+                  "market success fixture");
+            if (wire->cursor) {
+                check(cat::read_next_cursor(*wire,response).has_value(),"market cursor fixture");
+                auto missing=response;
+                missing.at("result").as_object().erase("nextPageCursor");
+                check(!cat::read_next_cursor(*wire,missing),"missing cursor is not terminal");
+            }
+            if(leaf=="corporate-action"){
+                auto& row=response.at("result").at("list").as_array().front().as_object();
+                for(const auto* action:{"ForwardSplit","ReverseSplit"})
+                    for(const auto* direction:{"FORWARD","REVERSE"}){
+                        row["actionType"]=action;
+                        row.at("details").as_object()["splitType"]=direction;
+                        check((bybit->validate_response(id,"success",response)==cat::Verdict::valid)==
+                              (action[0]==direction[0]),"split direction matches action");
+                    }
+            }
+            response.as_object()["result"]=nullptr;
+            check(bybit->validate_response(id,"success",response)!=cat::Verdict::valid,
+                  "retCode zero cannot replace a market result");
+        }
+        const auto prepare=[&](const char* name,std::string_view input) {
+            return cat::prepare_public_http(*bybit,std::string("bybit.v5.market.")+name,input);
+        };
+        check(prepare("instruments",R"({"category":"spot"})")&&
+              prepare("instruments",R"({"category":"spot","status":"Trading"})")&&
+              !prepare("instruments",R"({"category":"spot","status":"PreLaunch"})")&&
+              prepare("instruments",R"({"category":"linear","status":"PreLaunch"})"),"spot trading only");
+        check(prepare("mark-kline",R"({"category":"option","symbol":"BTC-25DEC26-90000-C-USDT","interval":"1","limit":500})")&&
+              !prepare("mark-kline",R"({"category":"option","symbol":"BTC-25DEC26-90000-C-USDT","interval":"1","limit":501})")&&
+              prepare("mark-kline",R"({"symbol":"BTCUSDT","interval":"1","limit":1000})"),
+              "mark candle category caps and omitted category");
+        check(!prepare("premium-index-kline",R"({"category":"inverse","symbol":"BTCUSD","interval":"1"})")&&
+              !prepare("index-kline",R"({"symbol":"BTCUSDT","interval":"1","start":2,"end":1})")&&
+              !prepare("delivery-price",R"({"category":"linear","baseCoin":"BTC"})")&&
+              !prepare("risk-limit",R"({"category":"inverse","cursor":"a"})"),
+              "category and range restrictions");
+        check(!prepare("history-fund-rate",R"({"category":"linear","symbol":"BTCUSDT","startTime":1})")&&
+              prepare("history-fund-rate",R"({"category":"linear","symbol":"BTCUSDT","endTime":1})")&&
+              !prepare("iv",R"({"category":"option","endTime":1})")&&
+              prepare("iv",R"({"category":"option","startTime":1700000000000,"endTime":1702592000000})")&&
+              !prepare("iv",R"({"category":"option","startTime":1700000000000,"endTime":1702592000001})"),
+              "funding and volatility timestamp pairs");
+        check(!prepare("long-short-ratio",R"({"category":"linear","symbol":"BTCUSDT","period":"1h","startTime":"18446744073709551616"})")&&
+              !prepare("long-short-ratio",R"({"category":"linear","symbol":"BTCUSDT","period":"1h","endTime":"123x"})"),
+              "ratio decimal timestamp parsing");
+        const auto types=prepare("option-base-coins",R"({"underlyingType":"0,2"})");
+        check(types&&types->query=="underlyingType=0%2C2"&&
+              !prepare("option-base-coins",R"({"underlyingType":"1,,2"})")&&
+              !prepare("option-base-coins",R"({"underlyingType":"5"})"),"option underlying list");
+        auto book=bj::parse(read(examples/"rpi-orderbook.success.json"));
+        book.at("result").at("a").as_array().front().as_array().pop_back();
+        check(bybit->validate_response("bybit.v5.market.rpi-orderbook","success",book)!=cat::Verdict::valid,
+              "ordinary price-size pair cannot stand in for an RPI level");
+    }
+
     void vectors(const cat::MultiRevision& snapshot,const fs::path& rsa_file) {
         auto bybit=snapshot.exchange("bybit");
         auto get=cat::prepare_private_http(*bybit,wallet,params);
@@ -66,6 +148,43 @@ namespace {
         check(!cat::prepare_private_http(*bybit,wallet,R"({"accountType":"FUND"})"),"wallet account type");
         check(!cat::prepare_private_http(*bybit,wallet,R"({"accountType":"UNIFIED","coin":"BTC,,ETH"})"),"wallet invalid coin list");
         check(!cat::prepare_private_http(*bybit,wallet,R"({"accountType":"UNIFIED","uid":"42"})"),"unknown account selector");
+        check(!cat::prepare_public_http(*bybit,position_info,R"({"category":"linear","symbol":"BTCUSDT"})"),"unsigned position denied");
+        check(!cat::prepare_private_http(*bybit,position_info,R"({"category":"linear"})"),"linear position requires symbol or settleCoin");
+        check(!cat::prepare_private_http(*bybit,position_info,R"({"category":"linear","symbol":"BTCUSDT","baseCoin":"BTC"})"),"linear position rejects baseCoin");
+        check(!cat::prepare_private_http(*bybit,position_info,R"({"category":"inverse","baseCoin":"BTC"})"),"inverse position rejects baseCoin");
+        const auto pos=cat::prepare_private_http(*bybit,position_info,R"({"category":"linear","symbol":"BTCUSDT","limit":50})");
+        check(pos&&pos->query=="category=linear&symbol=BTCUSDT&limit=50"&&pos->pagination_mode==cat::PaginationMode::cursor,"position exact query and cursor");
+        check(!cat::prepare_public_http(*bybit,open_order,R"({"category":"spot"})"),"unsigned open order denied");
+        check(!cat::prepare_private_http(*bybit,open_order,R"({"category":"spot","settleCoin":"USDT"})"),"spot open order rejects settleCoin");
+        check(!cat::prepare_private_http(*bybit,open_order,R"({"category":"linear"})"),"linear open order requires filter");
+        check(cat::prepare_private_http(*bybit,open_order,R"({"category":"option","settleCoin":"USDC"})")&&
+              cat::prepare_private_http(*bybit,open_order,R"({"category":"option","settleCoin":"USDT"})")&&
+              cat::prepare_private_http(*bybit,execution_list,R"({"category":"linear","settleCoin":"USDT"})"),
+              "supported settlement filters");
+        const auto open=cat::prepare_private_http(*bybit,open_order,R"({"category":"linear","symbol":"BTCUSDT","openOnly":0,"limit":20})");
+        check(open&&open->query=="category=linear&symbol=BTCUSDT&openOnly=0&limit=20"&&open->pagination_mode==cat::PaginationMode::cursor,"open order exact query and cursor");
+        check(!cat::prepare_public_http(*bybit,order_history,R"({"category":"linear"})"),"unsigned order history denied");
+        for(const auto* id:{open_order,order_history}){
+            for(std::string_view category:{"spot","linear","inverse","option"}){
+                for(std::string_view filter:{"Order","StopOrder","tpslOrder","OcoOrder","BidirectionalTpslOrder"}){
+                    const bj::object input{{"category",category},{"orderFilter",filter},{"symbol","BTCUSDT"}};
+                    const bool allowed=category=="spot"||filter=="Order"||
+                        (filter=="StopOrder"&&category!="option");
+                    check(cat::prepare_private_http(*bybit,id,bj::serialize(input)).has_value()==allowed,
+                          "order filter matches product category");
+                }
+            }
+        }
+        check(!cat::prepare_private_http(*bybit,order_history,R"({"category":"linear","orderStatus":"Filled,,Cancelled"})"),"invalid orderStatus list");
+        check(!cat::prepare_private_http(*bybit,order_history,R"({"category":"linear","startTime":1700000001000,"endTime":1700000000000})"),"order history reversed window");
+        check(!cat::prepare_private_http(*bybit,order_history,R"({"category":"linear","startTime":1700000000000,"endTime":1700604800001})"),"order history window exceeds 7 days");
+        const auto hist=cat::prepare_private_http(*bybit,order_history,R"({"category":"linear","symbol":"BTCUSDT","orderStatus":"Filled,Cancelled","limit":20})");
+        check(hist&&hist->query=="category=linear&symbol=BTCUSDT&orderStatus=Filled%2CCancelled&limit=20"&&hist->pagination_mode==cat::PaginationMode::cursor,"order history exact query and cursor");
+        check(!cat::prepare_public_http(*bybit,execution_list,R"({"category":"linear"})"),"unsigned execution list denied");
+        check(!cat::prepare_private_http(*bybit,execution_list,R"({"category":"linear","startTime":1700000000000,"endTime":1700604800001})"),"execution list window exceeds 7 days");
+        check(!cat::prepare_private_http(*bybit,execution_list,R"({"category":"linear","orderLinkId":"bad id!"})"),"execution list invalid orderLinkId");
+        const auto execs=cat::prepare_private_http(*bybit,execution_list,R"({"category":"linear","symbol":"BTCUSDT","limit":50})");
+        check(execs&&execs->query=="category=linear&symbol=BTCUSDT&limit=50"&&execs->pagination_mode==cat::PaginationMode::cursor,"execution list exact query and cursor");
         const auto signed_at=ac::SigningTime{1700000000000LL,1ms};
 
         auto post=*get;
@@ -93,7 +212,8 @@ namespace {
         verify(post,rsa,"d8BQNJLfPUXKt+6CNNU9eCt++lISr7NMzpFthG3j4JoodV7i04DWMRBbKoimCLR2VP7ewOX7sVpSDw0VYvGhZuT22aTnmb+LmgMirWmsYg/NssEAfb90RWxX4EyWnP32WiEAEfIaK5tAAPBzR1QF4vHhyHRt6l/8y6kNMgX1PdPBy5caKVWv5N+nMa9K4xPnf/HlXF4qyT9pA6o1+n+cZ1LAE8jdf5BOSkYfB5ZgsGPcf7ZROIfaiJUA13SGj25Zuubhj2vH4M0XkRRl6T4FIovRxWMj/N5jA/THyVwttIwq3GaUD3RiWz9DGSYSwwEKpKdNMcr4YNBbgixB7DVZwg==");
         get->query.clear();
         verify(*get,hmac,"d1f4071ee0e10d7d1f69322c9a922444d32257979a8092f96de5bd33aa3e9b7b");
-        check(!g::bybit::sign_rest(*get,qxs::encoding::bytes(hmac),{signed_at.timestamp_ms,501ms}),"uncertain time fails closed");
+        check(g::bybit::sign_rest(*get,qxs::encoding::bytes(hmac),{signed_at.timestamp_ms,1500ms}).has_value(),"slow time sample remains signable");
+        check(!g::bybit::sign_rest(*get,qxs::encoding::bytes(hmac),{signed_at.timestamp_ms,5001ms}),"uncertain time fails closed");
         get->origin="https://api-testnet.bybit.com";
         check(!g::bybit::sign_rest(*get,qxs::encoding::bytes(hmac),signed_at),"no testnet fallback");
         post.identity.effect=g::Effect::write;
@@ -116,6 +236,8 @@ namespace {
             {"credentials",bj::array{credentials("primary"),credentials("other")}},
             {"principals",bj::array{bj::object{{"id","operator"},{"uid",::geteuid()},
                 {"grants",bj::array{grant(wallet,"primary"),grant(account_info,"primary"),
+                    grant(position_info,"primary"),grant(open_order,"primary"),
+                    grant(order_history,"primary"),grant(execution_list,"primary"),
                     grant(proof,different_proof_key?"other":"primary")}}}}}
         };
         const auto file=temp.path/"access.json";
@@ -126,7 +248,8 @@ namespace {
     }
 
     struct Fake final:ex::Transport {
-        std::string proof_raw,account_raw,wallet_raw;
+        std::string proof_raw,account_raw,wallet_raw,position_raw,open_order_raw,order_list_raw,execution_raw;
+        unsigned proof_http_status=200;
         unsigned proofs=0,reads=0;
         void request_stop()noexcept override{}
         std::expected<void,ex::WireFailure> send(const cat::PreparedHttp& request,ex::Clock::time_point,
@@ -141,11 +264,24 @@ namespace {
             }else if(request.path=="/v5/account/info"){
                 check(request.query.empty(),"account state route");
                 ++reads;raw=&account_raw;
+            }else if(request.path=="/v5/position/list"){
+                check(request.query=="category=linear&symbol=BTCUSDT","position exact request");
+                ++reads;raw=&position_raw;
+            }else if(request.path=="/v5/order/realtime"){
+                check(request.query=="category=linear&symbol=BTCUSDT&openOnly=0&limit=20","open order exact request");
+                ++reads;raw=&open_order_raw;
+            }else if(request.path=="/v5/order/history"){
+                check(request.query=="category=linear&symbol=BTCUSDT&orderStatus=Filled%2CCancelled&limit=20","order history exact request");
+                ++reads;raw=&order_list_raw;
+            }else if(request.path=="/v5/execution/list"){
+                check(request.query=="category=linear&symbol=BTCUSDT&limit=50","execution exact request");
+                ++reads;raw=&execution_raw;
             }else{
                 check(request.path=="/v5/account/wallet-balance"&&request.query==query,"wallet exact request");
                 ++reads;raw=&wallet_raw;
             }
-            completion(ex::WireResponse{200,{{"Content-Type","application/json"}},*raw,0});
+            const unsigned status=request.path=="/v5/user/query-api"?proof_http_status:200U;
+            completion(ex::WireResponse{status,{{"Content-Type","application/json"}},*raw,0});
             return {};
         }
     };
@@ -153,11 +289,57 @@ namespace {
     void execution(const cat::MultiRevision& snapshot,const fs::path& examples) {
         const auto endpoint=snapshot.resolve(wallet);
         const auto state=snapshot.resolve(account_info);
+        const auto position=snapshot.resolve(position_info);
+        const auto open=snapshot.resolve(open_order);
+        const auto history=snapshot.resolve(order_history);
+        const auto execs=snapshot.resolve(execution_list);
         const auto time=snapshot.resolve("bybit.v5.market.time");
-        check(endpoint&&state&&time,"catalog signed runtime");
+        check(endpoint&&state&&position&&open&&history&&execs&&time,"catalog signed runtime");
+        const auto now=ex::Clock::now();
+        const auto wall=std::chrono::system_clock::now();
+        const auto oversized=ex::inspect_response(*time,ex::WireResponse{403,{},"oversize",0},
+            1,now,now,wall,wall);
+        check(oversized.banned&&oversized.cooldown==10min&&!oversized.result.payload&&!oversized.retry,
+              "oversized Bybit 403 still bans egress without returning body");
+        const auto truncated=ex::inspect_response(*time,std::unexpected(ex::WireFailure{
+            g::Status::overloaded,g::DeliveryState::possibly_sent,{},false,true}),1,now,now,wall,wall);
+        check(truncated.banned&&truncated.cooldown==10min&&!truncated.result.payload&&!truncated.retry&&
+              truncated.result.status==g::Status::overloaded&&truncated.result.http_status==0,
+              "unknown status on transport overrun fails closed");
+        const auto truncated_200=ex::inspect_response(*time,std::unexpected(ex::WireFailure{
+            g::Status::overloaded,g::DeliveryState::possibly_sent,{},false,true,200}),1,now,now,wall,wall);
+        check(!truncated_200.banned&&!truncated_200.cooldown&&!truncated_200.retry&&
+              truncated_200.result.status==g::Status::overloaded&&truncated_200.result.http_status==200,
+              "known 200 on transport overrun does not quarantine Bybit");
+        const auto truncated_429=ex::inspect_response(*time,std::unexpected(ex::WireFailure{
+            g::Status::overloaded,g::DeliveryState::possibly_sent,{},false,true,429}),1,now,now,wall,wall);
+        check(!truncated_429.banned&&truncated_429.cooldown==60s&&!truncated_429.retry&&
+              truncated_429.result.status==g::Status::overloaded&&truncated_429.result.http_status==429,
+              "known 429 on transport overrun cools down without pool ban");
+        const auto truncated_403=ex::inspect_response(*time,std::unexpected(ex::WireFailure{
+            g::Status::overloaded,g::DeliveryState::possibly_sent,{},false,true,403}),1,now,now,wall,wall);
+        check(truncated_403.banned&&truncated_403.cooldown==10min&&!truncated_403.retry&&
+              truncated_403.result.status==g::Status::overloaded&&truncated_403.result.http_status==403,
+              "known 403 on transport overrun bans Bybit");
+        const auto binance=snapshot.resolve("binance.spot.market.time");
+        check(binance.has_value(),"Binance clock");
+        const auto truncated_418=ex::inspect_response(*binance,std::unexpected(ex::WireFailure{
+            g::Status::overloaded,g::DeliveryState::possibly_sent,{},false,true,418}),1,now,now,wall,wall);
+        check(truncated_418.banned&&truncated_418.cooldown==72h&&!truncated_418.retry&&
+              truncated_418.result.status==g::Status::overloaded&&truncated_418.result.http_status==418,
+              "known 418 on transport overrun applies Binance 72h ban");
+        const auto ban=ex::inspect_response(*binance,ex::WireResponse{418,{},"large",0},
+            1,now,now,wall,wall);
+        check(ban.banned&&ban.cooldown==72h&&!ban.result.payload,"oversized Binance ban");
+        for(unsigned status:{429U,403U}){
+            const auto limited=ex::inspect_response(*time,
+                ex::WireResponse{status,{{"Retry-After","900"}},"large",0},1,now,now,wall,wall);
+            check(limited.banned==(status==403)&&limited.cooldown==900s&&!limited.result.payload&&
+                  !limited.retry,"oversized response preserves header cooldown");
+        }
         ac::PrivateContracts contracts;
         g::bybit::register_private_rest(contracts);
-        check(contracts.size()==2&&!contracts.contains(proof)&&!contracts.contains("bybit.v5.order.create"),"closed private allowlist");
+        check(contracts.size()==6&&!contracts.contains(proof)&&!contracts.contains("bybit.v5.order.create"),"closed private allowlist");
 
         const auto time_doc=bj::parse(R"({"result":{"timeNano":"1700000000000123456"}})");
         const auto sample=g::exchanges::server_time_ms(time->operation->identity,time_doc,{});
@@ -172,6 +354,27 @@ namespace {
         Fake upstream;
         upstream.account_raw=read(examples/"account-info.success.json");
         upstream.wallet_raw=read(examples/"wallet-balance.success.json");
+        upstream.position_raw=read(examples/"position.success.json");
+        upstream.open_order_raw=read(examples/"open-order.success.json");
+        upstream.order_list_raw=read(examples/"order-list.success.json");
+        upstream.execution_raw=read(examples/"execution.success.json");
+        const auto bybit=snapshot.exchange("bybit");
+        const auto check_page=[&](const char* id,const std::string& raw){
+            auto response=bj::parse(raw);
+            auto& page=response.at("result").as_object();
+            check(bybit->validate_response(id,"success",response)==cat::Verdict::valid,
+                  "signed page fixture");
+            page.erase("nextPageCursor");
+            check(bybit->validate_response(id,"success",response)!=cat::Verdict::valid,
+                  "signed page requires a cursor even on the last page");
+            page["nextPageCursor"]=nullptr;
+            check(bybit->validate_response(id,"success",response)!=cat::Verdict::valid,
+                  "signed page rejects null cursor");
+        };
+        check_page(position_info,upstream.position_raw);
+        check_page(open_order,upstream.open_order_raw);
+        check_page(order_history,upstream.order_list_raw);
+        check_page(execution_list,upstream.execution_raw);
         const auto proof_raw=read(examples/"apikey-info.success.json");
         upstream.proof_raw=proof_raw;
         ex::RateLimiter limits;
@@ -184,6 +387,9 @@ namespace {
         };
         auto matching=policy(temp,false);
         auto mismatch=policy(temp,true);
+        check(run(matching,*execs,R"({"category":"spot","settleCoin":"USDT"})").result.status==g::Status::invalid_request&&
+              run(matching,*open,R"({"category":"option","settleCoin":"BTC"})").result.status==g::Status::invalid_request&&
+              upstream.proofs==0&&upstream.reads==0,"unsupported settlement denied before proof");
         check(run(mismatch,*endpoint,params).result.status==g::Status::access_denied&&upstream.proofs==0,
               "grant with different credential denied before network");
         check(run(matching,*endpoint,params,"foreign").result.status==g::Status::access_denied&&upstream.proofs==0,
@@ -194,23 +400,88 @@ namespace {
         result=run(matching,*state,"{}").result;
         check(result.status==g::Status::ok&&result.payload&&result.payload->raw==upstream.account_raw&&upstream.proofs==2&&upstream.reads==2,
               "signed account state");
+        result=run(matching,*position,R"({"category":"linear","symbol":"BTCUSDT"})").result;
+        check(result.status==g::Status::ok&&result.payload&&result.payload->raw==upstream.position_raw&&upstream.proofs==3&&upstream.reads==3,
+              "signed position list");
+        result=run(matching,*open,R"({"category":"linear","symbol":"BTCUSDT","openOnly":0,"limit":20})").result;
+        check(result.status==g::Status::ok&&result.payload&&result.payload->raw==upstream.open_order_raw&&upstream.proofs==4&&upstream.reads==4,
+              "signed open orders");
+        result=run(matching,*history,R"({"category":"linear","symbol":"BTCUSDT","orderStatus":"Filled,Cancelled","limit":20})").result;
+        check(result.status==g::Status::ok&&result.payload&&result.payload->raw==upstream.order_list_raw&&upstream.proofs==5&&upstream.reads==5,
+              "signed order history");
+        result=run(matching,*execs,R"({"category":"linear","symbol":"BTCUSDT","limit":50})").result;
+        check(result.status==g::Status::ok&&result.payload&&result.payload->raw==upstream.execution_raw&&upstream.proofs==6&&upstream.reads==6,
+              "signed execution list");
+        // Отдельный RateLimiter: у /v5/user/query-api лимит 10/с на UID,
+        // а сценарии ошибок ниже проверяют контракты доказательства, не квоту.
+        ex::RateLimiter proof_limits;
+        const auto run_proof=[&](std::shared_ptr<const ac::Policy> local,const cat::ResolvedOperation& operation,
+            std::string_view request,std::string_view ref="main") {
+            ac::PolicySlot slot(local);
+            ac::PrivateExecutor executor(slot,clock,proof_limits,upstream,nullptr,{},0);
+            return executor.execute({operation,local,"operator",std::string(ref),{},std::string(request)},
+                contracts.at(operation.operation->identity.id),{ex::Clock::now()+2s,{}});
+        };
         auto bad=bj::parse(proof_raw).as_object();
         bad.at("result").as_object()["userID"]=9007199254740992LL;
         upstream.proof_raw=bj::serialize(bad);
-        result=run(matching,*endpoint,params).result;
-        check(result.status==g::Status::access_denied&&!result.payload&&upstream.reads==2,"wrong exact UID does not disclose proof or wallet");
+        result=run_proof(matching,*endpoint,params).result;
+        check(result.status==g::Status::access_denied&&!result.payload&&upstream.proofs==7&&upstream.reads==6,"wrong exact UID does not disclose proof or wallet");
         bad=bj::parse(proof_raw).as_object();
         bad.at("result").as_object()["readOnly"]=0;
         upstream.proof_raw=bj::serialize(bad);
-        result=run(matching,*endpoint,params).result;
-        check(result.status!=g::Status::ok&&!result.payload&&upstream.reads==2,"read-write key rejected before wallet");
+        result=run_proof(matching,*endpoint,params).result;
+        check(result.status==g::Status::access_denied&&!result.payload&&upstream.proofs==8&&upstream.reads==6,"read-write key rejected before wallet");
+        bad.at("result").as_object()["readOnly"]=2;
+        upstream.proof_raw=bj::serialize(bad);
+        result=run_proof(matching,*endpoint,params).result;
+        check(result.status!=g::Status::ok&&!result.payload&&upstream.proofs==9&&upstream.reads==6,"unknown key mode rejected before wallet");
         upstream.proof_raw=R"({"retCode":10002,"retMsg":"time window"})";
-        result=run(matching,*endpoint,params).result;
-        check(result.status==g::Status::auth_failed&&!result.payload&&upstream.reads==2,"time-window error fail closed");
+        result=run_proof(matching,*endpoint,params).result;
+        check(result.status==g::Status::auth_failed&&!result.payload&&upstream.proofs==10&&upstream.reads==6,"time-window error fail closed");
         upstream.proof_raw=proof_raw;
         upstream.wallet_raw=R"({"retCode":10005,"retMsg":"permission denied"})";
-        result=run(matching,*endpoint,params).result;
-        check(result.status==g::Status::access_denied&&result.attempts==1&&upstream.reads==3,"exchange permission error not retried");
+        result=run_proof(matching,*endpoint,params).result;
+        check(result.status==g::Status::access_denied&&result.attempts==1&&upstream.proofs==11&&upstream.reads==7,"exchange permission error not retried");
+        bad=bj::parse(proof_raw).as_object();
+        bad.at("result").as_object()["parentUid"]="123";
+        upstream.proof_raw=bj::serialize(bad);
+        result=run_proof(matching,*endpoint,params).result;
+        check(result.status!=g::Status::ok&&!result.payload&&upstream.reads==7,"wrong parent hides proof and prevents read");
+        upstream.proof_raw=proof_raw;
+        upstream.wallet_raw=R"({"retCode":10006,"retMsg":"Too many visits"})";
+        result=run_proof(matching,*endpoint,params).result;
+        check(result.status==g::Status::rate_limited&&upstream.reads==8,"wallet UID throttled");
+        result=run_proof(matching,*state,"{}").result;
+        check(result.status==g::Status::ok&&upstream.reads==9,"wallet cooldown does not block proof or account info");
+        result=run_proof(matching,*endpoint,params).result;
+        check(result.status==g::Status::rate_limited&&upstream.reads==9,"wallet cooldown enforced before send");
+        ac::PolicySlot shared_slot(matching);
+        ex::RateLimiter cache_limits;
+        ac::PrivateExecutor cached(shared_slot,clock,cache_limits,upstream,nullptr,{},0);
+        auto bound=contracts.at(account_info);
+        const auto cached_read=[&]{
+            return cached.execute({*state,matching,"operator","main",{},"{}"},bound,
+                {ex::Clock::now()+2s,{}});
+        };
+        check(cached_read().result.status==g::Status::ok,"prime same-key proof cache");
+        const auto before=upstream.proofs;
+        bound.binding->read_path="/v5/account/info";
+        result=cached_read().result;
+        check(result.status==g::Status::config_error&&!result.payload&&upstream.proofs==before&&
+              upstream.reads==10,"cached proof cannot bypass route validation");
+        // Verify HTTP 429 on proof propagates http_status without disclosing proof RAW.
+        ex::RateLimiter p429_limits;
+        ac::PolicySlot p429_slot(matching);
+        ac::PrivateExecutor p429_exec(p429_slot,clock,p429_limits,upstream,nullptr,{},0);
+        upstream.proof_http_status=429;
+        upstream.proof_raw=R"({"retCode":10006,"retMsg":"Too many visits"})";
+        const auto p429=p429_exec.execute({*endpoint,matching,"operator","main",{},std::string(params)},
+            contracts.at(wallet),{ex::Clock::now()+2s,{}}).result;
+        upstream.proof_http_status=200;
+        upstream.proof_raw=proof_raw;
+        check(p429.status==g::Status::rate_limited&&p429.http_status==429&&!p429.payload,
+              "proof HTTP 429 preserves http_status without disclosing proof body");
     }
 }
 
@@ -222,6 +493,7 @@ int main(int argc,char** argv){
         cat::MultiStore store(std::move(*registry));
         const auto snapshot=store.initialize(argv[1]);
         check(snapshot.has_value(),"compiled catalog");
+        market(**snapshot,fs::path(argv[1])/"bybit/examples");
         vectors(**snapshot,argv[2]);
         execution(**snapshot,fs::path(argv[1])/"bybit/examples");
         std::cout<<"Bybit exact HMAC/RSA, clock, account proof and private read contracts passed\n";

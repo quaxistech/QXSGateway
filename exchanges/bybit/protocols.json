@@ -31,6 +31,191 @@
       "id": "bybit.spot.ws.orderbook-1",
       "profile": "v5-ws-spot",
       "channel": "orderbook.1"
+    },
+    {
+      "id": "bybit.spot.ws.orderbook-50",
+      "profile": "v5-ws-spot",
+      "channel": "orderbook.50"
+    },
+    {
+      "id": "bybit.spot.ws.orderbook-200",
+      "profile": "v5-ws-spot",
+      "channel": "orderbook.200"
+    },
+    {
+      "id": "bybit.spot.ws.orderbook-1000",
+      "profile": "v5-ws-spot",
+      "channel": "orderbook.1000"
+    },
+    {
+      "id": "bybit.spot.ws.orderbook-rpi",
+      "profile": "v5-ws-spot",
+      "channel": "orderbook.rpi"
+    },
+    {
+      "id": "bybit.spot.ws.orderbook-full",
+      "profile": "v5-ws-spot",
+      "channel": "orderbook.full"
+    },
+    {
+      "id": "bybit.spot.ws.price-limit",
+      "profile": "v5-ws-spot",
+      "channel": "priceLimit"
+    },
+    {
+      "id": "bybit.spot.ws.kline",
+      "profile": "v5-ws-spot",
+      "channel": "kline"
+    },
+    {
+      "id": "bybit.linear.ws.ticker",
+      "profile": "v5-ws-linear",
+      "channel": "tickers"
+    },
+    {
+      "id": "bybit.linear.ws.public-trade",
+      "profile": "v5-ws-linear",
+      "channel": "publicTrade"
+    },
+    {
+      "id": "bybit.linear.ws.orderbook-1",
+      "profile": "v5-ws-linear",
+      "channel": "orderbook.1"
+    },
+    {
+      "id": "bybit.linear.ws.orderbook-50",
+      "profile": "v5-ws-linear",
+      "channel": "orderbook.50"
+    },
+    {
+      "id": "bybit.linear.ws.orderbook-200",
+      "profile": "v5-ws-linear",
+      "channel": "orderbook.200"
+    },
+    {
+      "id": "bybit.linear.ws.orderbook-1000",
+      "profile": "v5-ws-linear",
+      "channel": "orderbook.1000"
+    },
+    {
+      "id": "bybit.linear.ws.orderbook-rpi",
+      "profile": "v5-ws-linear",
+      "channel": "orderbook.rpi"
+    },
+    {
+      "id": "bybit.linear.ws.orderbook-full",
+      "profile": "v5-ws-linear",
+      "channel": "orderbook.full"
+    },
+    {
+      "id": "bybit.linear.ws.price-limit",
+      "profile": "v5-ws-linear",
+      "channel": "priceLimit"
+    },
+    {
+      "id": "bybit.linear.ws.adl-alert",
+      "profile": "v5-ws-linear",
+      "channel": "adlAlert"
+    },
+    {
+      "id": "bybit.linear.ws.insurance",
+      "profile": "v5-ws-linear",
+      "channel": "insurance"
+    },
+    {
+      "id": "bybit.linear.ws.kline",
+      "profile": "v5-ws-linear",
+      "channel": "kline"
+    },
+    {
+      "id": "bybit.linear.ws.all-liquidation",
+      "profile": "v5-ws-linear",
+      "channel": "allLiquidation"
+    },
+    {
+      "id": "bybit.inverse.ws.ticker",
+      "profile": "v5-ws-inverse",
+      "channel": "tickers"
+    },
+    {
+      "id": "bybit.inverse.ws.public-trade",
+      "profile": "v5-ws-inverse",
+      "channel": "publicTrade"
+    },
+    {
+      "id": "bybit.inverse.ws.orderbook-1",
+      "profile": "v5-ws-inverse",
+      "channel": "orderbook.1"
+    },
+    {
+      "id": "bybit.inverse.ws.orderbook-50",
+      "profile": "v5-ws-inverse",
+      "channel": "orderbook.50"
+    },
+    {
+      "id": "bybit.inverse.ws.orderbook-200",
+      "profile": "v5-ws-inverse",
+      "channel": "orderbook.200"
+    },
+    {
+      "id": "bybit.inverse.ws.orderbook-1000",
+      "profile": "v5-ws-inverse",
+      "channel": "orderbook.1000"
+    },
+    {
+      "id": "bybit.inverse.ws.orderbook-rpi",
+      "profile": "v5-ws-inverse",
+      "channel": "orderbook.rpi"
+    },
+    {
+      "id": "bybit.inverse.ws.orderbook-full",
+      "profile": "v5-ws-inverse",
+      "channel": "orderbook.full"
+    },
+    {
+      "id": "bybit.inverse.ws.price-limit",
+      "profile": "v5-ws-inverse",
+      "channel": "priceLimit"
+    },
+    {
+      "id": "bybit.inverse.ws.adl-alert",
+      "profile": "v5-ws-inverse",
+      "channel": "adlAlert"
+    },
+    {
+      "id": "bybit.inverse.ws.insurance",
+      "profile": "v5-ws-inverse",
+      "channel": "insurance"
+    },
+    {
+      "id": "bybit.inverse.ws.kline",
+      "profile": "v5-ws-inverse",
+      "channel": "kline"
+    },
+    {
+      "id": "bybit.inverse.ws.all-liquidation",
+      "profile": "v5-ws-inverse",
+      "channel": "allLiquidation"
+    },
+    {
+      "id": "bybit.option.ws.ticker",
+      "profile": "v5-ws-option",
+      "channel": "tickers"
+    },
+    {
+      "id": "bybit.option.ws.public-trade",
+      "profile": "v5-ws-option",
+      "channel": "publicTrade"
+    },
+    {
+      "id": "bybit.option.ws.orderbook-25",
+      "profile": "v5-ws-option",
+      "channel": "orderbook.25"
+    },
+    {
+      "id": "bybit.option.ws.orderbook-100",
+      "profile": "v5-ws-option",
+      "channel": "orderbook.100"
     }
   ],
   "rpcs": []

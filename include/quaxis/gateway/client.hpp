@@ -29,7 +29,8 @@ namespace quaxis::gateway::client {
         // Literal IP в доверенном https_origin разрешён непосредственно.
         std::vector<std::string> allowed_nonpublic_ips{};
     };
-    enum class Route { health,status,capabilities,call,reload,recovery,reconcile };
+    enum class Route { health,status,capabilities,call,reload,recovery,reconcile,
+                       snapshot,reload_checked,reconcile_checked };
     enum class FailureKind { invalid_options, invalid_request, overloaded, canceled, timeout, transport, protocol, unsupported, rejected, resync_required };
     struct Failure {FailureKind kind;std::error_code code{};bool possibly_sent=false;};
     struct Response {unsigned http_status=0;std::string json;};

@@ -1,6 +1,6 @@
 # Только локальный checkout принятой ревизии, без FetchContent/network.
 set(QXSLIB_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../QXSLib" CACHE PATH
-    "Local checkout of QXSLib v0.2.0")
+    "Local checkout of QXSLib v0.2.1")
 option(QXSGATEWAY_ENABLE_QXSLIB_POSTGRES
     "Expose QXS::postgres from the same pinned checkout for SDK consumers" OFF)
 include("${CMAKE_CURRENT_LIST_DIR}/VerifyQXSLib.cmake")
@@ -25,7 +25,7 @@ if(QXSGATEWAY_ENABLE_QXSLIB_POSTGRES)
     set(QXSLIB_BUILD_POSTGRES ON)
 endif()
 if(NOT GATEWAY_SANITIZER STREQUAL "thread")
-    # Нативные transport profiles и durable Journal QXSLib v0.2.0.
+    # Нативные transport profiles и durable Journal QXSLib v0.2.1.
     foreach(component IN ITEMS JSON LOG CLI PROCESS NET HTTP WEBSOCKET SERVER)
         set(QXSLIB_BUILD_${component} ON)
     endforeach()

@@ -1,0 +1,8 @@
+{
+  "category": "linear",
+  "symbol": "BTCUSDT",
+  "period": "1h",
+  "limit": 2,
+  "startTime": "1696089600000",
+  "endTime": "1696262400000"
+}

@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "period": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value",
+          "time",
+          "period"
+        ]
+      }
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "category": {
+      "type": "string",
+      "const": "option"
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "category",
+    "result"
+  ],
+  "additionalProperties": true
+}

@@ -2,6 +2,7 @@
 #include "execution/http_response.hpp"
 #include "exchanges/http_policy.hpp"
 #include <algorithm>
+#include <array>
 #include <condition_variable>
 #include <list>
 #include <random>
@@ -14,16 +15,7 @@ namespace quaxis::gateway::execution {
         using Ms=std::chrono::milliseconds;
         // Отдельный wake gate: callback может выполняться inline внутри
         // submit/stop_callback. Он не захватывает mutex очереди диспетчера.
-        struct Wake {
-            std::mutex mutex;
-            std::condition_variable cv;
-            bool pending=false;
-            void signal() noexcept {std::lock_guard lock(mutex);pending=true;cv.notify_one();}
-            void wait(Clock::time_point end) {
-                std::unique_lock lock(mutex);
-                cv.wait_until(lock,end,[this]{return pending;});pending=false;
-            }
-        };
+        using Wake=QuotaWake;
         struct Notify {std::shared_ptr<Wake> wake;void operator()() const noexcept {wake->signal();}};
         struct Waiter {
             Caller caller;
@@ -111,6 +103,7 @@ namespace quaxis::gateway::execution {
         std::map<std::string,CacheEntry,std::less<>> cache;
         HttpStats stats;
         std::string last_principal;
+        std::array<Clock::time_point,2> last_bybit_ban_{};
         bool closed=false;
         std::mt19937_64 random{std::random_device{}()};
         std::jthread worker;
@@ -171,8 +164,13 @@ namespace quaxis::gateway::execution {
             auto& result=inspected.result;result.attempts=j.attempts;
             j.possibly_sent=j.possibly_sent||result.delivery!=DeliveryState::not_sent;
             if(j.possibly_sent&&result.delivery==DeliveryState::not_sent)result.delivery=DeliveryState::possibly_sent;
-            if(inspected.cooldown){
-                if(auto blocked=limiter->block_live(j.quota,now+*inspected.cooldown);!blocked){
+            // Public reads have no UID bucket. A provider UID error must not
+            // suppress unrelated requests on this egress.
+            if(inspected.uid_only)inspected.retry=false;
+            else if(inspected.cooldown){
+                const auto until=now+*inspected.cooldown;
+                auto blocked=inspected.banned?limiter->ban_live(j.quota,until):limiter->block_live(j.quota,until);
+                if(!blocked){
                     // Невозможно сохранить ban state -> закрыть admission.
                     closed=true;result.status=Status::internal_error;inspected.retry=false;
                 }
@@ -210,7 +208,7 @@ namespace quaxis::gateway::execution {
             // j остаётся владеющим объектом и при отмене всех consumers.
             const auto now=Clock::now();
             if(now>=j->deadline){finish(*j,failure(Status::timeout,j->attempts,j->possibly_sent));return;}
-            auto decision=limiter->reserve_live(j->quota,j->prepared.charges);
+            auto decision=limiter->reserve_live(j->quota,j->prepared.charges,wake);
             if(!decision){finish(*j,failure(decision.error()==LimitIssue::exhausted_resources?Status::overloaded:Status::config_error,j->attempts,j->possibly_sent));return;}
             if(!decision->admitted){
                 if(!decision->pending&&decision->next>=j->deadline)finish(*j,failure(Status::rate_limited,j->attempts,j->possibly_sent));
@@ -249,6 +247,29 @@ namespace quaxis::gateway::execution {
                     {
                         std::unique_lock lock(mutex);
                         auto now=Clock::now();prune_cache(now);
+                        constexpr std::array<std::string_view,2> envs{"live","demo"};
+                        std::optional<Clock::time_point> quarantine_until;
+                        bool ban_check_failed=false;
+                        for(std::size_t idx=0;idx<envs.size();++idx){
+                            const auto ban=limiter->banned_until_live(
+                                QuotaContext{"bybit",std::string(envs[idx]),options.egress,{},{},{},{}});
+                            if(!ban){ban_check_failed=true;break;}
+                            if(*ban&&**ban>last_bybit_ban_[idx]){
+                                last_bybit_ban_[idx]=**ban;
+                                quarantine_until=quarantine_until?std::max(*quarantine_until,**ban):**ban;
+                            }
+                        }
+                        if(ban_check_failed){
+                            closed=true;
+                            lock.unlock();
+                            transport->quarantine_exchange("bybit",now+10min);
+                            lock.lock();
+                        }else if(quarantine_until){
+                            const auto until=*quarantine_until;
+                            lock.unlock();
+                            transport->quarantine_exchange("bybit",until);
+                            lock.lock();
+                        }
                         for(auto i=jobs.begin();i!=jobs.end();){
                             auto& j=**i;
                             // Сначала локальная отмена/дедлайн consumer;
@@ -271,7 +292,10 @@ namespace quaxis::gateway::execution {
                         // Нет busy loop для готового Job при заполненном
                         // per-origin/active limit: ждём completion/deadline.
                     }
-                    wake->wait(next);
+                    if(wake->wait(next)){
+                        std::lock_guard lock(mutex);
+                        for(auto& job:jobs)if(job->quota_wait)job->next=Clock::now();
+                    }
                 }
             } catch(...) {
                 // Fail closed; при исключении в обработке ответа ни один
@@ -289,7 +313,9 @@ namespace quaxis::gateway::execution {
         std::shared_ptr<RateLimiter> l,std::unique_ptr<Transport> t) {
         if(!s||!l||!t||!valid_options(o))return std::unexpected(Status::config_error);
         try {
-            auto engine=std::unique_ptr<HttpEngine>(new HttpEngine(std::make_unique<Impl>(std::move(s),std::move(o),std::move(l),std::move(t))));
+            auto impl=std::make_unique<Impl>(std::move(s),std::move(o),std::move(l),std::move(t));
+            if(!impl->limiter->register_ban_wake(impl->wake))return std::unexpected(Status::overloaded);
+            auto engine=std::unique_ptr<HttpEngine>(new HttpEngine(std::move(impl)));
             engine->impl_->start();return engine;
         }catch(...){return std::unexpected(Status::internal_error);}
     }
@@ -360,6 +386,7 @@ namespace quaxis::gateway::execution {
         catch(...){return reject(Status::internal_error);}
     }
     HttpStats HttpEngine::statistics() const {std::lock_guard lock(impl_->mutex);return impl_->stats;}
+    std::chrono::milliseconds HttpEngine::max_timeout()const noexcept{return impl_->options.max_timeout;}
     void HttpEngine::request_stop() noexcept {{std::lock_guard lock(impl_->mutex);impl_->closed=true;}impl_->wake->signal();}
     void HttpEngine::shutdown() noexcept {
         request_stop();if(impl_->worker.joinable())impl_->worker.join();

@@ -1,6 +1,7 @@
 #pragma once
 #include "catalog/registry.hpp"
 #include "execution/ws_contract.hpp"
+#include "execution/http_engine.hpp"
 #include <set>
 #include <map>
 
@@ -15,6 +16,7 @@ namespace quaxis::gateway::execution {
         std::string egress="default-egress";
         std::set<std::string,std::less<>> enabled_operations;
         std::shared_ptr<const WsOperationContracts> trusted_operations{};
+        std::shared_ptr<HttpEngine> snapshot_engine{};
     };
     struct WsPacket {
         std::uint64_t epoch=0,sequence=0;
@@ -25,6 +27,7 @@ namespace quaxis::gateway::execution {
         Status status=Status::ok;
         bool binary=false;
         std::int64_t received_at_ms=0;
+        bool rest_snapshot=false;
     };
     struct WsConsumerState {
         StreamState state=StreamState::connecting;
@@ -60,6 +63,11 @@ namespace quaxis::gateway::execution {
         std::uint64_t opened=0,connect_rejected=0,disconnected=0,subscribe_acks=0,nacks=0,
             heartbeat_received=0,heartbeat_sent=0,quota_denials=0,unmatched_frames=0,diagnostics_dropped=0;
     };
+    struct WsProfileStats {
+        std::size_t sessions=0,open=0,channels=0,live=0,consumers=0;
+        std::optional<std::chrono::milliseconds> last_data_age;
+    };
+    using WsProfiles=std::map<std::string,WsProfileStats,std::less<>>;
     class WsEngine final {
     public:
         static std::expected<std::unique_ptr<WsEngine>,Status> create(catalog::MultiRevision::Ptr,
@@ -82,10 +90,13 @@ namespace quaxis::gateway::execution {
             std::shared_ptr<WsBinding> binding={});
         [[nodiscard]] std::optional<WsConsumerState> state(std::string_view principal,std::uint64_t consumer) const;
         [[nodiscard]] std::optional<WsPacket> next(std::string_view principal,std::uint64_t consumer);
+        [[nodiscard]] std::optional<WsPacket> next_in_epoch(std::string_view principal,
+            std::uint64_t consumer,std::optional<std::uint64_t> expected);
         // Только для RPC; сначала обработать packet, затем terminal.
         [[nodiscard]] std::optional<WsRpcPoll> poll_rpc(std::string_view principal,std::uint64_t consumer);
         [[nodiscard]] bool unsubscribe(std::string_view principal,std::uint64_t consumer);
         [[nodiscard]] WsStats statistics() const;
+        [[nodiscard]] WsStats statistics(WsProfiles& public_profiles) const;
         [[nodiscard]] std::vector<WsDiagnostic> diagnostics() const;
         [[nodiscard]] std::map<std::string,WsOperationStats,std::less<>> operation_statistics() const;
         void shutdown() noexcept;

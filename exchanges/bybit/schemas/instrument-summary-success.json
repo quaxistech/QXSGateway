@@ -1,0 +1,105 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "symbolType": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "baseCoin": {
+                "type": "string"
+              },
+              "settleCoin": {
+                "type": "string"
+              },
+              "fullName": {
+                "type": "string"
+              },
+              "marketRegion": {
+                "type": "string"
+              },
+              "underlyingTicker": {
+                "type": "string"
+              },
+              "qtyStep": {
+                "type": "string"
+              },
+              "tickSize": {
+                "type": "string"
+              },
+              "priceIndex": {
+                "type": "string"
+              },
+              "deliveryTime": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol",
+              "symbolType",
+              "displayName",
+              "baseCoin",
+              "settleCoin",
+              "fullName",
+              "marketRegion",
+              "underlyingTicker",
+              "qtyStep",
+              "tickSize",
+              "priceIndex",
+              "deliveryTime"
+            ]
+          }
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "option"
+          ]
+        },
+        "nextPageCursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "list",
+        "category",
+        "nextPageCursor"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

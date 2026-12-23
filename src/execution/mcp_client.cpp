@@ -12,13 +12,43 @@ namespace quaxis::gateway::execution {
         McpFailure fail(Status s,DeliveryState d=DeliveryState::not_sent,unsigned h=0){return {s,d,h,{}};}
         constexpr auto received=DeliveryState::response_received;
         std::string lower(std::string_view s){std::string r(s);for(auto& c:r)if(c>='A'&&c<='Z')c=static_cast<char>(c-'A'+'a');return r;}
+        bool header_equals(std::string_view a,std::string_view b) noexcept{
+            if(a.size()!=b.size())return false;
+            for(std::size_t i=0;i<a.size();++i){
+                unsigned char x=static_cast<unsigned char>(a[i]),y=static_cast<unsigned char>(b[i]);
+                if(x>='A'&&x<='Z')x=static_cast<unsigned char>(x-'A'+'a');
+                if(y>='A'&&y<='Z')y=static_cast<unsigned char>(y-'A'+'a');
+                if(x!=y)return false;
+            }
+            return true;
+        }
         std::string_view trim(std::string_view s){while(!s.empty()&&(s.front()==' '||s.front()=='\t'))s.remove_prefix(1);while(!s.empty()&&(s.back()==' '||s.back()=='\t'||s.back()=='\r'))s.remove_suffix(1);return s;}
         McpResult<std::optional<std::string>> header(const WireResponse& r,std::string_view name){
             std::optional<std::string> v;for(const auto& [n,x]:r.headers)if(lower(n)==name){if(v)return std::unexpected(fail(Status::protocol_error,received,r.status));v=std::string(trim(x));}return v;
         }
         bool token(std::string_view s){return !s.empty()&&s.size()<=1024&&std::ranges::all_of(s,[](unsigned char c){return c>=0x21&&c<=0x7e;});}
         std::string str(const bj::value* v){return v&&v->is_string()?std::string(v->as_string()):std::string{};}
-        struct Pending {std::promise<WireOutcome> promise;std::shared_ptr<RateLimiter> limiter;std::uint64_t ticket;std::stop_source stop;};
+        bool content_block(const bj::value& value){
+            if(!value.is_object())return false;
+            const auto& block=value.as_object();
+            const auto string_field=[](const bj::object& o,std::string_view key){
+                const auto* field=o.if_contains(key);
+                return field&&field->is_string();
+            };
+            const auto type=str(block.if_contains("type"));
+            if(type=="text")return string_field(block,"text");
+            if(type=="image"||type=="audio")
+                return string_field(block,"data")&&string_field(block,"mimeType");
+            if(type=="resource_link")return string_field(block,"uri")&&string_field(block,"name");
+            if(type!="resource")return false;
+            const auto* resource=block.if_contains("resource");
+            if(!resource||!resource->is_object())return false;
+            const auto& contents=resource->as_object();
+            const bool has_text=contents.contains("text"),has_blob=contents.contains("blob");
+            return string_field(contents,"uri")&&(has_text!=has_blob)&&
+                (has_text?string_field(contents,"text"):string_field(contents,"blob"));
+        }
+        struct Pending {std::promise<WireOutcome> promise;std::shared_ptr<RateLimiter> limiter;QuotaContext quota;std::uint64_t ticket;std::stop_source stop;};
         // SSE конечного HTTP-ответа: RFC event boundaries, несколько data
         // lines, comments; не исполняем серверные запросы и неизвестные events.
         McpResult<std::vector<std::string>> frames(const WireResponse& r){
@@ -27,13 +57,32 @@ namespace quaxis::gateway::execution {
             if(type=="application/json")return std::vector<std::string>{r.body};
             if(type!="text/event-stream")return std::unexpected(fail(Status::protocol_error,received,r.status));
             std::vector<std::string> out;std::string data,event;std::string_view rest=r.body;
+            bool event_id=false;
+            std::size_t events=0;
+            if(rest.starts_with("\xEF\xBB\xBF"))rest.remove_prefix(3);
             while(!rest.empty()){
-                auto end=rest.find('\n');if(end==rest.npos)return std::unexpected(fail(Status::protocol_error,received,r.status));
-                auto line=rest.substr(0,end);rest.remove_prefix(end+1);if(!line.empty()&&line.back()=='\r')line.remove_suffix(1);
-                if(line.empty()){if(!data.empty()){if((!event.empty()&&event!="message")||out.size()>=256)return std::unexpected(fail(Status::protocol_error,received,r.status));data.pop_back();out.push_back(std::move(data));data.clear();}event.clear();continue;}
+                const auto end=rest.find_first_of("\r\n");
+                if(end==rest.npos)return std::unexpected(fail(Status::protocol_error,received,r.status));
+                const auto line=rest.substr(0,end);
+                rest.remove_prefix(end+(rest.substr(end).starts_with("\r\n")?2U:1U));
+                if(line.empty()){
+                    if(!data.empty()){
+                        if((!event.empty()&&event!="message")||++events>256)
+                            return std::unexpected(fail(Status::protocol_error,received,r.status));
+                        data.pop_back();
+                        // Streamable HTTP can prime the stream with an ID and empty data.
+                        // It is not a JSON-RPC response or a reason to resend the POST.
+                        if(!data.empty()||!event_id)out.push_back(std::move(data));
+                        data.clear();
+                    }
+                    event.clear();
+                    event_id=false;
+                    continue;
+                }
                 if(line.front()==':')continue;
                 const auto colon=line.find(':');auto key=line.substr(0,colon);auto v=colon==line.npos?std::string_view{}:line.substr(colon+1);if(v.starts_with(' '))v.remove_prefix(1);
                 if(key=="data"){data.append(v);data+='\n';}else if(key=="event")event=v;
+                else if(key=="id")event_id=!v.empty()&&v.find('\0')==v.npos;
             }
             if(!data.empty()||out.empty())return std::unexpected(fail(Status::protocol_error,received,r.status));
             return out;
@@ -67,13 +116,13 @@ namespace quaxis::gateway::execution {
         const std::string_view text(reinterpret_cast<const char*>(bytes.data()),bytes.size());
         if(text.empty()||text.size()>8192||!std::ranges::all_of(text,[](unsigned char c){return c>=0x21&&c<=0x7e;}))return std::unexpected(fail(Status::invalid_request));
         if(initialized_)return std::unexpected(fail(Status::config_error));
-        bearer_=std::move(value);return {};
+        bearer_=std::move(value);bearer_required_=true;return {};
     }
     void McpClient::invalidate() noexcept {initialized_=false;invalidated_=true;tools_.clear();version_.clear();session_.clear();}
     McpResult<WireResponse> McpClient::send(catalog::Method method,std::string body,Clock::time_point end,std::stop_token stop){
         if(!limiter_||profile_.origin.empty()||profile_.path.empty()||profile_.rates.empty()||body.size()>profile_.max_bytes)return std::unexpected(fail(Status::config_error));
         if(stop.stop_requested()||Clock::now()>=end)return std::unexpected(fail(Status::timeout));
-        auto state=std::make_shared<Pending>();state->limiter=limiter_;auto future=state->promise.get_future();
+        auto state=std::make_shared<Pending>();state->limiter=limiter_;state->quota=quota_;auto future=state->promise.get_future();
         std::stop_callback cancel(stop,[state]{state->stop.request_stop();});
         catalog::PreparedHttp p{};p.identity={"mcp.internal",profile_.exchange,profile_.profile,profile_.revision,Environment::live,OperationKind::mcp,Access::public_data,Effect::read,false};
         p.method=method;p.origin=profile_.origin;p.path=profile_.path;p.body=std::move(body);if(method==catalog::Method::post)p.content_type="application/json";
@@ -86,17 +135,35 @@ namespace quaxis::gateway::execution {
         std::expected<void,WireFailure> admission=std::unexpected(WireFailure{Status::access_denied});
         auto dispatch=[&]{
             if(stop.stop_requested()||Clock::now()>=end){admission=std::unexpected(WireFailure{Status::timeout});return false;}
-            admission=transport_.send(p,end,state->stop.get_token(),[state](WireOutcome r){(void)state->limiter->complete_live(state->ticket);state->promise.set_value(std::move(r));});
+            admission=transport_.send(p,end,state->stop.get_token(),[state](WireOutcome r){
+                // Publish even for a late completion after caller cancellation.
+                if(r&&r->status==429){
+                    std::chrono::milliseconds delay{60000};
+                    const auto wall=std::chrono::system_clock::now();
+                    for(const auto& [key,value]:r->headers){
+                        if(header_equals(key,"retry-after"))
+                            if(auto d=retry_after(value,wall))delay=std::max(delay,*d);
+                    }
+                    const auto until=Clock::now()+delay;
+                    if(!state->limiter->block_ticket_live(state->ticket,until,catalog::Scope::ip))
+                        (void)state->limiter->block_live(state->quota,until);
+                }
+                (void)state->limiter->complete_live(state->ticket);
+                state->promise.set_value(std::move(r));
+            });
             return admission.has_value();
         };
         const bool sent=guard_?guard_(dispatch):dispatch();
         if(!sent){(void)limiter_->complete_live(state->ticket);return std::unexpected(fail(admission?Status::internal_error:admission.error().status,admission?DeliveryState::possibly_sent:admission.error().delivery));}
         if(future.wait_until(end)!=std::future_status::ready){state->stop.request_stop();return std::unexpected(fail(Status::timeout,DeliveryState::possibly_sent));}
         auto outcome=future.get();if(!outcome)return std::unexpected(fail(outcome.error().status,outcome.error().delivery));
-        if(outcome->body.size()>profile_.max_bytes)return std::unexpected(fail(Status::overloaded,received,outcome->status));
         if(outcome->status==401||outcome->status==403){invalidate();bearer_.reset();return std::unexpected(fail(outcome->status==401?Status::auth_required:Status::access_denied,received,outcome->status));}
         if(outcome->status==429)return std::unexpected(fail(Status::rate_limited,received,429));
-        if(outcome->status==404&&!session_.empty())invalidate();
+        if(outcome->status==404&&!session_.empty()){
+            invalidate();
+            return std::unexpected(fail(Status::upstream_error,received,404));
+        }
+        if(outcome->body.size()>profile_.max_bytes)return std::unexpected(fail(Status::overloaded,received,outcome->status));
         return std::move(*outcome);
     }
     McpResult<bj::object> McpClient::request(std::string_view method,bj::object params,Clock::time_point end,std::stop_token stop,std::string* raw_reply){
@@ -119,7 +186,12 @@ namespace quaxis::gateway::execution {
             if(kind==catalog::McpFrame::result){if(result||rpc_error||!o.at("result").is_object())return std::unexpected(fail(Status::protocol_error,received,200));result=o.at("result").as_object();correlated=&raw;continue;}
             // Только уведомления, не JSON-RPC requests от сервера. Любой
             // неизвестный response ID означает потерю корреляции.
-            if(o.contains("id")||str(o.if_contains("jsonrpc"))!="2.0"||!str(o.if_contains("method")).starts_with("notifications/"))return std::unexpected(fail(Status::protocol_error,received,200));
+            const auto* notification_params=o.if_contains("params");
+            if(o.contains("id")||o.contains("result")||o.contains("error")||
+                (notification_params&&!notification_params->is_object())||
+                str(o.if_contains("jsonrpc"))!="2.0"||
+                !str(o.if_contains("method")).starts_with("notifications/"))
+                return std::unexpected(fail(Status::protocol_error,received,200));
             if(str(o.if_contains("method"))=="notifications/tools/list_changed"){invalidated_=true;tools_.clear();}
         }
         if(raw_reply&&correlated)*raw_reply=*correlated;
@@ -129,6 +201,7 @@ namespace quaxis::gateway::execution {
     }
     McpResult<std::string> McpClient::initialize(Clock::time_point end,std::stop_token stop){
         std::scoped_lock lock(mutex_);if(initialized_)return version_;invalidate();
+        if(bearer_required_&&!bearer_)return std::unexpected(fail(Status::auth_required));
         if(profile_.versions.empty())return std::unexpected(fail(Status::config_error));
         auto edition=catalog::mcp_edition(profile_.versions.front());if(!edition||edition->lifecycle!=catalog::McpLifecycle::initialized_session)return std::unexpected(fail(Status::unsupported_operation));
         auto r=request("initialize",{{"protocolVersion",profile_.versions.front()},{"capabilities",bj::object{}},{"clientInfo",bj::object{{"name","QXSGateway"},{"version","1"}}}},end,stop);
@@ -162,9 +235,14 @@ namespace quaxis::gateway::execution {
         if(!initialized_||invalidated_||it==tools_.end()||it->second!=approved.descriptor)return std::unexpected(fail(Status::access_denied));
         catalog::Documents docs{{"input.json",mcp_validation_schema(it->second.at("inputSchema"))}};if(auto output=it->second.if_contains("outputSchema"))docs.emplace("output.json",mcp_validation_schema(*output));
         auto schemas=catalog::Schemas::compile(std::move(docs));if(!schemas||schemas->validate("input.json",args)!=catalog::Verdict::valid)return std::unexpected(fail(Status::invalid_request));
-        auto r=request("tools/call",{{"name",name},{"arguments",args}},end,stop,raw_reply);if(!r)return r;
+        auto r=request("tools/call",{{"name",name},{"arguments",args}},end,stop,raw_reply);
+        if(!r){
+            if(r.error().status==Status::protocol_error){invalidated_=true;tools_.clear();}
+            return r;
+        }
         const auto* content=r->if_contains("content");const auto* error=r->if_contains("isError");
-        if(!content||!content->is_array()||(error&&!error->is_bool()))return std::unexpected(fail(Status::schema_mismatch,received,200));
+        if(!content||!content->is_array()||!std::ranges::all_of(content->as_array(),content_block)||
+            (error&&!error->is_bool()))return std::unexpected(fail(Status::schema_mismatch,received,200));
         if(error&&error->as_bool())return std::unexpected(fail(Status::exchange_rejected,received,200));
         if(schemas->contains("output.json")){const auto* value=r->if_contains("structuredContent");if(!value||schemas->validate("output.json",*value)!=catalog::Verdict::valid)return std::unexpected(fail(Status::schema_mismatch,received,200));}
         return r;

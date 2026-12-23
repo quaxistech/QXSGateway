@@ -1,0 +1,135 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "nextPageCursor": {
+          "type": "string"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "orderId": {
+                "type": "string"
+              },
+              "orderLinkId": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string"
+              },
+              "orderPrice": {
+                "type": "string"
+              },
+              "orderQty": {
+                "type": "string"
+              },
+              "leavesQty": {
+                "type": "string"
+              },
+              "orderType": {
+                "type": "string"
+              },
+              "stopOrderType": {
+                "type": "string"
+              },
+              "execFee": {
+                "type": "string"
+              },
+              "execFeeV2": {
+                "type": "string"
+              },
+              "execId": {
+                "type": "string"
+              },
+              "execPrice": {
+                "type": "string"
+              },
+              "execQty": {
+                "type": "string"
+              },
+              "execType": {
+                "type": "string"
+              },
+              "execValue": {
+                "type": "string"
+              },
+              "execTime": {
+                "type": "string"
+              },
+              "feeCurrency": {
+                "type": "string"
+              },
+              "isMaker": {
+                "type": "boolean"
+              },
+              "feeRate": {
+                "type": "string"
+              },
+              "markPrice": {
+                "type": "string"
+              },
+              "indexPrice": {
+                "type": "string"
+              },
+              "underlyingPrice": {
+                "type": "string"
+              },
+              "closedSize": {
+                "type": "string"
+              },
+              "seq": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "symbol",
+              "orderId",
+              "side",
+              "execId",
+              "execPrice",
+              "execQty",
+              "execTime"
+            ]
+          }
+        }
+      },
+      "required": [
+        "category",
+        "list",
+        "nextPageCursor"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

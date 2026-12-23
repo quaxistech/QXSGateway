@@ -1,0 +1,82 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "baseCoin": {
+                "type": "string"
+              },
+              "quoteCoin": {
+                "type": "string"
+              },
+              "settleCoin": {
+                "type": "string"
+              },
+              "optionShowName": {
+                "type": "string"
+              },
+              "optionOnlineTime": {
+                "type": "integer"
+              },
+              "hasSymbol": {
+                "enum": [
+                  0,
+                  1
+                ]
+              },
+              "underlyingType": {
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            "required": [
+              "baseCoin",
+              "quoteCoin",
+              "settleCoin",
+              "optionShowName",
+              "optionOnlineTime",
+              "hasSymbol",
+              "underlyingType"
+            ]
+          }
+        }
+      },
+      "required": [
+        "list"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

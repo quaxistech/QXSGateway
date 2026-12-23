@@ -39,7 +39,7 @@ def main():
     result = run(executable, "--check-catalog-set", root)
     check(result["exchange_count"] == 5 and result["documented_operations"] == count + len(bingx) + len(bybit) + len(deferred),
           "catalog set counts")
-    check(result["documented_streams"] == 44 and result["protocol_profiles"] == 42 and result["documented_rpc"] == 1, "protocol counts")
+    check(result["documented_streams"] == 81 and result["protocol_profiles"] == 42 and result["documented_rpc"] == 1, "protocol counts")
     check(result["executable_operations"] == 0 and result["activated"] is False,
           "inspection must not activate anything")
     reviewed = [*review["records"], *bingx, *bybit]

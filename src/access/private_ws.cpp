@@ -167,6 +167,9 @@ namespace quaxis::gateway::access {
                 const auto& id=resolved->operation->identity;
                 if(id.effect==Effect::read?!command_id.empty():!valid_identifier(command_id))return std::unexpected(Status::invalid_request);
                 if(id.effect==Effect::credential&&!runtime.journal)return std::unexpected(Status::unavailable);
+                // Pin before the lifecycle check. A later rotation will still
+                // fail the worker's dispatch/delivery checks against this pin.
+                const auto proof_policy=contract->proof_read==operation?policies->snapshot():admitted;
                 if(!policies->authorize_session_dispatch(*admitted,principal,id,guards,ref,[]{return true;}))return std::unexpected(Status::access_denied);
                 // Один outstanding lifecycle operation на binding и один
                 // control worker на весь демон. Никогда не ждём на WS strand.
@@ -175,7 +178,7 @@ namespace quaxis::gateway::access {
                 auto lease=resources->acquire({0,1,65536U+response_limit},ResourceClass::control);if(!lease)return std::unexpected(Status::overloaded);
                 try{
                     auto promise=std::make_shared<std::promise<SessionCommandReply>>();auto future=promise->get_future();
-                    PrivateInvocation call{*resolved,admitted,principal,ref,std::string(command_id),std::string(params),guards};
+                    PrivateInvocation call{*resolved,proof_policy,principal,ref,std::string(command_id),std::string(params),guards};
                     auto submitted=runtime.workers->submit([binding_slot=std::move(*binding_slot),control_slot=std::move(*control_slot),
                         lease=std::move(*lease),promise,call=std::move(call),c,contracts=runtime.contracts,journal=runtime.journal,
                         policies,clock,limiter,transport,refresh=runtime.refresh,response_limit](qxs::ops::Control ctl)mutable->qxs::Result<void>{

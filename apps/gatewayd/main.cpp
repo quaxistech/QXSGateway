@@ -201,6 +201,26 @@ namespace
             Probe{"bybit.v5.market.kline",R"({"category":"spot","symbol":"BTCUSDT","interval":"1","limit":1})"},
             Probe{"bybit.v5.market.orderbook",R"({"category":"spot","symbol":"BTCUSDT","limit":1})"},
             Probe{"bybit.v5.market.recent-trade",R"({"category":"spot","symbol":"BTCUSDT","limit":1})"},
+            Probe{"bybit.v5.market.adl-alert",R"({"symbol":"BTCUSDT"})"},
+            Probe{"bybit.v5.market.corporate-action",R"({"category":"option","baseCoin":"AAPL"})"},
+            Probe{"bybit.v5.market.delivery-price",R"({"category":"option","baseCoin":"BTC","limit":1})"},
+            Probe{"bybit.v5.market.fee-group-info",R"({"productType":"contract","groupId":"1"})"},
+            Probe{"bybit.v5.market.full-ob",R"({"category":"spot","symbol":"BTCUSDT"})"},
+            Probe{"bybit.v5.market.history-fund-rate",R"({"category":"linear","symbol":"BTCUSDT","limit":1})"},
+            Probe{"bybit.v5.market.index-components",R"({"indexName":"BTCUSDT"})"},
+            Probe{"bybit.v5.market.index-kline",R"({"category":"linear","symbol":"BTCUSDT","interval":"1","limit":1})"},
+            Probe{"bybit.v5.market.instrument-summary",R"({"category":"linear","limit":1})"},
+            Probe{"bybit.v5.market.insurance",R"({"coin":"USDT"})"},
+            Probe{"bybit.v5.market.iv",R"({"category":"option","baseCoin":"ETH","period":30})"},
+            Probe{"bybit.v5.market.long-short-ratio",R"({"category":"linear","symbol":"BTCUSDT","period":"1h","limit":1})"},
+            Probe{"bybit.v5.market.mark-kline",R"({"category":"linear","symbol":"BTCUSDT","interval":"1","limit":1})"},
+            Probe{"bybit.v5.market.new-delivery-price",R"({"category":"option","baseCoin":"BTC"})"},
+            Probe{"bybit.v5.market.open-interest",R"({"category":"linear","symbol":"BTCUSDT","intervalTime":"1h","limit":1})"},
+            Probe{"bybit.v5.market.option-base-coins",R"({"underlyingType":"0,2"})"},
+            Probe{"bybit.v5.market.order-price-limit",R"({"category":"linear","symbol":"BTCUSDT"})"},
+            Probe{"bybit.v5.market.premium-index-kline",R"({"category":"linear","symbol":"BTCUSDT","interval":"1","limit":1})"},
+            Probe{"bybit.v5.market.risk-limit",R"({"category":"inverse","symbol":"BTCUSD"})"},
+            Probe{"bybit.v5.market.rpi-orderbook",R"({"category":"spot","symbol":"BTCUSDT","limit":1})"},
             Probe{"bitget.uta.demo.market.instruments",R"({"category":"SPOT","symbol":"BTCUSDT"})"},
             Probe{"bitget.uta.market.futures-account-long-short",R"({"symbol":"BTCUSDT","period":"5m"})"},
             Probe{"bitget.uta.market.futures-active-buy-sell",R"({"symbol":"BTCUSDT","period":"1d"})"},
@@ -382,6 +402,39 @@ namespace
         summary["allocation_failed"]=capture.allocation_failed;
         std::cout<<boost::json::serialize(summary)<<std::endl;
     }
+    // Dated option symbols expire. Select a quoted instrument from the same
+    // reviewed public origin instead of pinning a contract past its expiry.
+    std::optional<std::string> option_probe_params(execution::HttpEngine& engine)
+    {
+        namespace ex=execution;
+        using namespace std::chrono_literals;
+        constexpr auto operation="bybit.v5.market.tickers";
+        auto request=engine.submit(operation,R"({"category":"option","baseCoin":"BTC"})",
+                                      {"operator-probe",ex::Clock::now()+15s});
+        if(!request)return {};
+        const auto result=request->get();
+        if(result.status!=Status::ok||!result.payload)return {};
+        auto parsed=qxs::parse_json(result.payload->raw);
+        if(!parsed||!parsed->is_object())return {};
+        const auto* data=parsed->as_object().if_contains("result");
+        if(!data||!data->is_object()||data->as_object().if_contains("category")==nullptr||
+           data->as_object().at("category")!="option")return {};
+        const auto* list=data->as_object().if_contains("list");
+        if(!list||!list->is_array())return {};
+        for(const auto& item:list->as_array()){
+            if(!item.is_object())continue;
+            const auto& row=item.as_object();
+            const auto* symbol=row.if_contains("symbol");
+            if(!symbol||!symbol->is_string()||!std::string_view(symbol->as_string()).starts_with("BTC-"))continue;
+            const auto quoted=[&](const char* key){
+                const auto* v=row.if_contains(key);
+                return v&&v->is_string()&&!v->as_string().empty()&&*v!="0";
+            };
+            if(quoted("ask1Price")&&quoted("bid1Price")&&quoted("volume24h"))
+                return boost::json::serialize(boost::json::object{{"symbol",*symbol}});
+        }
+        return {};
+    }
     int probe_ws(const std::string& directory,bool bingx_only=false,bool capture_frames=false)
     {
         namespace ex=execution;
@@ -389,7 +442,7 @@ namespace
         auto registry=exchanges::builtin_registry();if(!registry)return reject_catalog(registry.error());
         catalog::MultiStore store(std::move(*registry));auto snapshot=store.initialize(directory);
         if(!snapshot)return reject_catalog(snapshot.error());
-        struct Probe {const char* id;const char* params;std::uint64_t a=0,b=0;std::optional<ex::WsPacket> first,second;bool done=false;bool binary=false;};
+        struct Probe {std::string id,params;std::uint64_t a=0,b=0;std::optional<ex::WsPacket> first,second;bool done=false;bool binary=false;};
         std::vector<Probe> probes{
             {"bitget.uta.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
             {"bitget.uta.ws.books",R"({"symbol":"BTCUSDT","instrument_type":"usdt-futures"})",0,0,{},{},false},
@@ -425,16 +478,49 @@ namespace
             {"bybit.spot.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
             {"bybit.spot.ws.public-trade",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
             {"bybit.spot.ws.orderbook-1",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"bybit.spot.ws.kline",R"({"symbol":"BTCUSDT","interval":"1"})",0,0,{},{},false},
+            {"bybit.linear.ws.ticker",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"bybit.linear.ws.public-trade",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"bybit.linear.ws.orderbook-1",R"({"symbol":"BTCUSDT"})",0,0,{},{},false},
+            {"bybit.linear.ws.kline",R"({"symbol":"BTCUSDT","interval":"1"})",0,0,{},{},false},
+            {"bybit.inverse.ws.ticker",R"({"symbol":"BTCUSD"})",0,0,{},{},false},
+            {"bybit.inverse.ws.public-trade",R"({"symbol":"BTCUSD"})",0,0,{},{},false},
+            {"bybit.inverse.ws.orderbook-1",R"({"symbol":"BTCUSD"})",0,0,{},{},false},
+            {"bybit.inverse.ws.kline",R"({"symbol":"BTCUSD","interval":"1"})",0,0,{},{},false},
             {"gate.spot.ws.ticker",R"({"symbol":"BTC_USDT"})",0,0,{},{},false},
             {"bitget.uta.sbe.books50",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true},
             {"bitget.uta.sbe.books1",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true},
             {"bitget.uta.sbe.public-trade",R"({"symbol":"BTCUSDT","instrument_type":"spot"})",0,0,{},{},false,true}
         };
+        auto limiter=std::make_shared<ex::RateLimiter>();
+        ex::WsOptions options;options.unsubscribe_grace=0ms;options.idle_timeout=1s;options.max_queue_messages=128;
+        if(!bingx_only){
+            ex::HttpOptions rest;
+            rest.enabled_operations={"bybit.v5.market.tickers","bybit.v5.market.full-ob"};
+            auto http_wire=ex::make_public_transport();if(!http_wire)return fail("HTTP probe transport unavailable");
+            auto http=ex::HttpEngine::create(*snapshot,rest,limiter,std::move(*http_wire));
+            if(!http)return fail("HTTP probe initialization failed");
+            options.snapshot_engine=std::move(*http);
+            for(const std::string category:{"spot","linear","inverse"}){
+                const auto params=category=="inverse"?R"({"symbol":"BTCUSD"})":R"({"symbol":"BTCUSDT"})";
+                for(const auto* op:{"orderbook-50","orderbook-200","orderbook-1000","orderbook-rpi","orderbook-full","price-limit"})
+                    probes.push_back({"bybit."+category+".ws."+op,params,0,0,{},{},false});
+                if(category!="spot"){
+                    for(const auto* op:{"adl-alert","insurance"})
+                        probes.push_back({"bybit."+category+".ws."+op,
+                            category=="inverse"?R"({"coin":"inverse"})":R"({"coin":"USDT"})",0,0,{},{},false});
+                }
+            }
+            auto option=option_probe_params(*options.snapshot_engine);
+            if(!option)return fail("Bybit public option selection failed");
+            for(const auto* op:{"ticker","orderbook-25","orderbook-100"})
+                probes.push_back({std::string("bybit.option.ws.")+op,*option,0,0,{},{},false});
+            probes.push_back({"bybit.option.ws.public-trade",R"({"base_coin":"BTC"})",0,0,{},{},false});
+        }
         if(bingx_only)std::erase_if(probes,[capture_frames](const auto& probe){
             const auto id=std::string_view(probe.id);
             return capture_frames?id!="bingx.swap.ws.depth5":!id.starts_with("bingx.swap.ws.");
         });
-        ex::WsOptions options;options.unsubscribe_grace=0ms;options.idle_timeout=1s;options.max_queue_messages=128;
         for(const auto& probe:probes)options.enabled_operations.emplace(probe.id);
         if(!bingx_only)options.enabled_operations.emplace("binance.spot.ws.time");
         ex::BingxProbeLog capture;
@@ -443,7 +529,7 @@ namespace
             if(!bingx_only)return fail("Frame capture requires isolated BingX probe");
             *transport=std::make_unique<ex::BingxProbeCapture>(std::move(*transport),capture);
         }
-        auto engine=ex::WsEngine::create(*snapshot,options,std::make_shared<ex::RateLimiter>(),std::move(*transport));
+        auto engine=ex::WsEngine::create(*snapshot,options,limiter,std::move(*transport));
         if(!engine)return fail("WS engine initialization failed");
         auto& e=**engine;std::size_t passed=0;
         for(auto& p:probes){auto a=e.subscribe("probe-a",p.id,p.params);auto b=e.subscribe("probe-b",p.id,p.params);
@@ -454,7 +540,8 @@ namespace
         std::expected<std::uint64_t,Status> rpc=std::unexpected(Status::unsupported_operation);
         if(!bingx_only)rpc=e.rpc("probe-a","binance.spot.ws.time","{}",ex::Clock::now()+30s);
         bool rpc_done=bingx_only||!rpc,rpc_ok=false;
-        const auto deadline=ex::Clock::now()+40s;
+        // Observe a full one-minute candle interval even on a quiet Demo market.
+        const auto deadline=ex::Clock::now()+65s;
         while(ex::Clock::now()<deadline){
             bool all=true;
             for(auto& p:probes){if(p.done)continue;all=false;

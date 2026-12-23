@@ -1,0 +1,33 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "category": "linear",
+    "nextPageCursor": "132766%3A2%2C132766%3A2",
+    "list": [
+      {
+        "symbol": "BTCUSDT",
+        "orderId": "8c065341-7b52-4ca9-ac2c-37e31ac55c94",
+        "orderLinkId": "synth-003",
+        "side": "Buy",
+        "orderPrice": "50000.00",
+        "orderQty": "0.003",
+        "leavesQty": "0",
+        "orderType": "Limit",
+        "execFee": "0.071409",
+        "execId": "e0cbe81d-0f18-5866-9415-cf319b5dab3b",
+        "execPrice": "49999.50000001",
+        "execQty": "0.003",
+        "execType": "Trade",
+        "execValue": "149.9985",
+        "execTime": "1700000001000",
+        "feeCurrency": "USDT",
+        "isMaker": false,
+        "feeRate": "0.0006",
+        "seq": 100
+      }
+    ]
+  },
+  "retExtInfo": {},
+  "time": 1700000002000
+}

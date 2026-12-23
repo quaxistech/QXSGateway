@@ -7,18 +7,16 @@
 27 Release, 27 ASan/UBSan, 4 TSan; 15 public HTTP, 5 public WS, 1 public RPC,
 5 каталогов, отдельный настоящий group IPC с разными непривилегированными UID.
 Private REST/WS/RPC, native SDK и RAW binary проверены синтетическим upstream.
-QXSLib v0.2.0 закреплена на `6ecfd3a908aad2d6e89d1acf7f9e3f7dfb7870c3`.
-
-Предыдущая поставка прошла Debug 28/28, Release 28/28 и distinct-UID group
-IPC. ASan/UBSan остановился на проверке unsubscribe (27/28), без сообщения
-санитайзера; новая поставка требует 29+29+29+7 = 94 offline тестов и live probes.
+QXSLib v0.2.1 закреплена на `d25e677e8cef78e8b44e9b5658808e13611fd334`.
 
 **Приёмка этапа 6:** подтверждены 94/94 offline (29 Debug, 29 Release, 29 ASan/UBSan, 7 TSan), 5 каталогов, 15/15 live public HTTP, 5/5 live WS + 1/1 RPC, distinct-UID group IPC. Подробности и границы — `docs/stage6-acceptance.md`.
 
-Production daemon регистрирует только принятые публичные операции; реальные
-private API не активированы. Конкретные официальные signer, entitlement,
-login, OAuth/token, listen-key, schema, error/evidence и reconciliation rules
-пяти бирж относятся к реализации соответствующих адаптеров по SPEC.
+`gatewayd` регистрирует публичные операции, private REST Bitget, BingX и Bybit,
+private WS и торговые RPC Bitget с правилами reconciliation. Регистрация сама
+по себе не даёт прав: требуются policy, соответствующий credential, допуск
+связанных проверок и для записей доступный журнал. Подтверждение подписки
+на тихий канал не доказывает получение события. Для `account` и `position`
+после потери базы и при позднем присоединении требуется новый snapshot.
 Синтетические fixture endpoints не являются официальными биржевыми API.
 
 ## Доверенная граница и конфигурация
@@ -46,6 +44,9 @@ Reload валидирует весь новый snapshot перед публик
 ACL-only reload сохраняет engines и общий quota history. Замена каталога
 требует отсутствия активных операций и WS-сессий; иначе отказ без частичного
 commit. Credentials не входят в лог/диагностические IDs.
+До остановки процесса hash локального bearer закреплён за исходным principal,
+в том числе после удаления principal. При 4096 разных привязках reload с новым
+hash отклоняется без вытеснения предыдущих привязок.
 
 ## IPC, SDK и CLI
 
@@ -55,7 +56,16 @@ socket 0600. Group mode требует явный trusted group, allowlist UID �
 Клиент задаёт ожидаемый UID/GID сервера. Не ослаблять проверку chmod 0777,
 proxy или доверять только владельцу pathname. Remote по умолчанию выключен;
 явный TLS/mTLS, CA, hostname/SAN и client certificates. Прямой libcurl из SDK
-удалён: HTTP и WS используют нативные QXSLib v0.2.0 transport profiles.
+удалён: HTTP и WS используют нативные QXSLib v0.2.1 transport profiles.
+
+`/v1/capabilities` сохраняет `operations` и возвращает `details` для разрешённых
+привязок: профиль, `effect`, собственный `account_ref` при наличии и `available`
+на уровне допуска сервиса. `schemas` указывает ревизию и операцию, для REST также
+идентификаторы схем запроса и вариантов ответа. Для разрешённого MCP `request`
+и `responses.success` содержат проверенные схемы аргументов и результата.
+Доступность не гарантирует
+квоту или доступ на бирже. `exchange_message` в HTTP-результате передаёт строку
+сообщения биржи до 4096 байт отдельно от кода и RAW.
 
 HTTP GET `/v1/health`, `/v1/status`, `/v1/capabilities`; POST `/v1/call`,
 `/v1/admin/reload`, `/v1/admin/recovery`, `/v1/admin/reconcile` (local admin).
@@ -76,6 +86,55 @@ JSON UTF-8 metadata <= 64 KiB, точные payload bytes, общий limit. CLI
 `gatewayctl config validate [--settings PATH] [--access PATH] [--catalog PATH]`
 использует те же offline parsers, что daemon; не открывает listeners, DB и
 upstream. `gatewayctl diagnostics` — alias SDK status, без секретов.
+
+### QXSAdmin
+
+Локальный `Client::request(Route::snapshot)` и `gatewayctl snapshot` используют
+`GET /v1/status?snapshot=1`. В корне policy задайте стабильный уникальный
+`"instance_id":"gateway-eu-1"`; смена требует restart. Наблюдателю укажите
+`"observe":true` в его principal, без `admin`; расширить права reload не может.
+Для SSH проверяется UID локального агента и его собственный bearer при наличии.
+Используйте отдельный `Client` и историю на каждое подключение. Проверяйте UID
+сервера и ожидаемую метку. При смене `boot_id` сбросьте предыдущие поколения.
+
+Снимок ограничен одним запросом за 500 мс на principal (429), 64 профилями
+(`profiles_truncated`) и фиксированным набором счётчиков. `AUTHORIZED` означает
+совпадение ACL, список исполнимых ID проверяйте через `capabilities`. Ревизии
+показывают загруженные адаптеры. HTTP и WS счётчики общие для процесса,
+собраны последовательно в одном поколении; они не доказывают доступность
+конкретного upstream. Байты обозначены `_bytes`, время — `_ms`, счётчики
+сбрасываются при замене engine. `live` и `ready` относятся к приложению,
+`degraded` указывает на недоступность требуемого журнала или неготовые
+публичные каналы разрешённых профилей. Для активных public WS `open` —
+число открытых соединений, `live_channels` — готовых каналов,
+`last_data_age_ms` — возраст последних данных профиля. `OPEN` означает
+успешное открытие, `BUSY` — работу обслуживания, а не число спорных команд.
+При ошибке IPC, `fresh:false` или истечении срока из [§6](../SPEC.md)
+отобразите отсутствие актуальных данных. Опрос не открывает соединений с биржей.
+
+В `status` и `diagnostics` для `observe`/`admin`: `calls_per_second` за последнюю
+полную секунду монотонных часов, `calls_completed`, `call_errors` и
+`last_call_latency_us` по завершённым вызовам IPC. `http_429_responses` считает
+upstream HTTP `429` по вызовам `/v1/call` (включая случаи последующего отказа
+`403` при отзыве ACL после отправки; локальные ответы IPC `429` на throttle
+`GET /v1/status?snapshot=1` и admission `rate_limited` в него не входят).
+`pending_writes` — занятые позиции очереди записи, `unknown_outcome_replies` —
+счётчик ответов с неопределённым исходом. Актуальный список незакрытых команд
+читайте через локальную административную `recovery`, с учётом пагинации.
+`quota_remaining_min` показывает наименьший остаток активных квот группы за
+указанное окно без идентификаторов субъектов, до 64 групп (`quota_truncated`).
+Блокировки доменов учитываются отдельно в `blocked_domains`. `connection_leases`
+считает соединения, удерживающие capacity. Кэш агрегатов лимитера действует до 500 мс.
+
+`Route::reload_checked` / `gatewayctl reload-checked` принимают JSON
+`{"if_match":"<из snapshot>"}`, `Route::reconcile_checked` /
+`gatewayctl reconcile-checked` — также `id` из `recovery`. CLI читает stdin.
+SDK возвращает future; проверяйте admission, `Failure::possibly_sent`,
+HTTP и `status` по отдельности. При `IPC_POSSIBLY_SENT`, таймауте или отмене
+сверьте запуск, поколение, `reloading` и recovery до нового решения.
+Действует только последний снимок principal в пределах двух секунд; во время
+reload `if_match` отсутствует. Условие защищает от повторного использования снимка, не является правом
+доступа. Локальный admin может использовать legacy-маршруты без условия.
 
 ## Durable command gate
 
@@ -196,7 +255,8 @@ python3 scripts/check_gateway.py --phase all --jobs 1
 ./build/debug/gatewayd --probe-ws exchanges
 ```
 
-Матрица 94 tests (29+29+29+7), без skipped. TSan: domain, ResourceBudget,
+Базовая матрица этапа 6: 94 tests (29+29+29+7), без skipped; актуальная полная
+матрица через `check_gateway.py` проверяет все зарегистрированные наборы (без skipped). TSan: domain, ResourceBudget,
 Foundation Runtime, RateLimiter, реальный CommandJournal/SQLite, Upgrade grant
 validation, fair admission/control permit. JSON/Config, catalog, HTTP/WS scheduler/transport, PolicySlot,
 daemon/IPC SDK пока не входят в TSan. ASan/UBSan и строгие warnings сохраняются.
@@ -222,7 +282,10 @@ policy. Не передавать секреты через argv/environment; п
 ./build/debug/gatewayctl capabilities
 ```
 
-`deploy/systemd/quaxis-gateway.service` — user unit template, не включается
-автоматически. Установка только после целевой приёмки и решения оператора.
-Старые сведения о v0.1.0, libcurl IPC и ручной миграции SQLite не применимы.
-Все нормативные требования SPEC и T01–T25 остаются обязательными.
+`deploy/systemd/quaxis-gateway.service` — user unit template; для локальной
+эксплуатации публичного `v0.1.0` устанавливается в
+`~/.config/systemd/user/quaxis-gateway.service` и включается через
+`systemctl --user enable --now quaxis-gateway.service`.
+Старые сведения о libcurl IPC и ручной миграции SQLite не применимы.
+Требования безопасности для будущего торгового production-релиза (SPEC и T01–T25)
+сохраняются.

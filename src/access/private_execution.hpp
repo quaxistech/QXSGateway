@@ -14,9 +14,11 @@ namespace quaxis::gateway::access {
     // не вокруг DB, ожидания upstream или сетевого callback.
     class PolicySlot final {
     public:
-        explicit PolicySlot(std::shared_ptr<const Policy> initial):current_(std::move(initial)){}
+        static constexpr std::size_t kMaxTokenBindings=4096;
+        explicit PolicySlot(std::shared_ptr<const Policy> initial);
         [[nodiscard]] std::shared_ptr<const Policy> snapshot() const;
-        // Внешний владелец заранее проверяет reload_compatible на expected.
+        // Предварительная проверка не резервирует привязки до publish.
+        [[nodiscard]] bool can_publish(const std::shared_ptr<const Policy>& expected,const Policy& next) const;
         [[nodiscard]] bool publish(const std::shared_ptr<const Policy>& expected,std::shared_ptr<const Policy> next);
         [[nodiscard]] bool still_authorized(const Policy& admitted,std::string_view principal,
             const OperationIdentity&,std::string_view account_ref) const;
@@ -34,6 +36,9 @@ namespace quaxis::gateway::access {
     private:
         friend class PrivateExecutor;
         mutable std::shared_mutex mutex_;std::shared_ptr<const Policy> current_;
+        using TokenBindings=std::map<std::string,std::string,std::less<>>;
+        TokenBindings token_owners_;
+        [[nodiscard]] bool check_bindings(const Policy&,TokenBindings* additions) const;
         using ProofKey=std::tuple<std::string,std::string,std::uint64_t>;
         struct ProofEntry {std::set<std::string,std::less<>> claims;execution::Clock::time_point expires;};
         std::map<ProofKey,ProofEntry> proofs_;
@@ -154,7 +159,9 @@ namespace quaxis::gateway::access {
         const std::size_t read_retries_,response_limit_;
         const bool control_lane_;
         struct Retry {bool allowed=false;std::chrono::milliseconds cooldown{0};};
+        struct ProofOutcome {Status status=Status::ok;unsigned http_status=0;};
         [[nodiscard]] PrivateResult execute_unchecked(const PrivateInvocation&,const PrivateContract&,qxs::ops::Control);
-        [[nodiscard]] PrivateResult execute_once(const PrivateInvocation&,const PrivateContract&,qxs::ops::Control,Retry&);
+        [[nodiscard]] PrivateResult execute_once(const PrivateInvocation&,const PrivateContract&,
+            qxs::ops::Control,Retry&,const std::function<ProofOutcome()>& prove_write={});
     };
 }

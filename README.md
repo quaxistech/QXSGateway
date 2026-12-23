@@ -7,20 +7,24 @@ C++23, Linux, CMake 3.28+, Ninja. Нормативный baseline — [SPEC.md](
 
 ## Текущее состояние
 
-Этапы 1–6 приняты в границах [ROADMAP.md](ROADMAP.md). Production-приёмка
-Bitget и Bybit открыта; состояние и доказательства приведены в
-[матрице приёмки](docs/production-acceptance.md). Действующие контракты
-BingX (включая подписанные чтения), Binance и Gate.io входят в обязательную
-регрессию.
+Этапы 1–6 приняты в границах [ROADMAP.md](ROADMAP.md). **Релиз `v0.1.0`**
+зафиксирован для ограниченной локальной эксплуатации публичных API
+(`Bitget UTA` и `Bybit V5`) и интеграции прикладных сервисов (`QXSAdmin`,
+`AltSpy`), без подтверждения готовности к реальной торговле. Состояние и
+доказательства приведены в [матрице приёмки](docs/production-acceptance.md).
+Действующие контракты BingX (включая подписанные чтения), Binance и Gate.io
+сохраняются в каталоге и входят в обязательную регрессию.
 
-Каталог содержит 409 REST-дескрипторов (Bitget: 358, из них 14 Demo; Bybit: 9; BingX: 34)
-и 44 WS-дескриптора (Bitget: 32, включая три потока с авторизацией Reality,
-SBE и Demo; Bybit public spot: 3; BingX public: 7). Отдельно
+Bitget r26 содержит 358 REST-дескрипторов, включая 14 Demo, и 32 WS
+с Reality, SBE и Demo. Bybit r7 — 26 публичных и шесть подписанных
+чтений, внутренний proof и 40 публичных WS для четырёх категорий. Отдельно
 зарегистрированы 14 приватных потоков и 12 торговых RPC Bitget live/demo;
 у Binance есть публичный WS RPC `time`. Наличие дескриптора или
 доверенной runtime-привязки не означает private live-верификацию.
 
-Общие компоненты и подключение клиентов описаны в
+Для [QXSAdmin](docs/secure-execution.md#qxsadmin) доступны локальные
+`gatewayctl snapshot`, `reload-checked`, `reconcile-checked` и соответствующие
+маршруты `QXSGateway::client`. Общие компоненты и подключение клиентов описаны в
 [docs/secure-execution.md](docs/secure-execution.md); актуальные
 контракты и ограничения Bitget — в [docs/bitget-contracts.md](docs/bitget-contracts.md),
 проверка предпосылок ТЗ BingX Bot Copy — в [docs/bingx-bot-copy-feasibility.md](docs/bingx-bot-copy-feasibility.md).
@@ -29,8 +33,8 @@ SBE и Demo; Bybit public spot: 3; BingX public: 7). Отдельно
 
 ## Зависимость QXSLib
 
-Нужен чистый локальный checkout `v0.2.0`, commit
-`6ecfd3a908aad2d6e89d1acf7f9e3f7dfb7870c3`. По умолчанию соседний каталог
+Нужен чистый локальный checkout `v0.2.1`, commit
+`d25e677e8cef78e8b44e9b5658808e13611fd334`. По умолчанию соседний каталог
 `../QXSLib`. CMake проверяет HEAD, локальный тег, состояние tracked и
 untracked файлов на configure и build. Ignored build-артефакты допустимы.
 Используется `add_subdirectory`; автоматического скачивания и повторного
@@ -114,6 +118,35 @@ int main(int argc, char** argv) {
 не должны обходить shared budgets, ACL и journal. Для нескольких приложений
 рекомендуется один gatewayd с общими соединениями/квотами.
 
+## Локальная установка и пользовательский systemd
+
+```bash
+cmake --install build/release --prefix "$HOME/.local"
+mkdir -p "$HOME/.config/quaxis-gateway" && chmod 700 "$HOME/.config/quaxis-gateway"
+# Создайте ~/.config/quaxis-gateway/access.json (chmod 600) с публичными grants
+~/.local/bin/gatewayctl config validate \
+  --access "$HOME/.config/quaxis-gateway/access.json" \
+  --catalog "$HOME/.local/share/quaxis-gateway/exchanges"
+install -Dm644 deploy/systemd/quaxis-gateway.service \
+  "$HOME/.config/systemd/user/quaxis-gateway.service"
+systemctl --user daemon-reload
+systemctl --user enable --now quaxis-gateway.service
+```
+
+Управление и диагностика локального демона (Unix IPC `$XDG_RUNTIME_DIR/quaxis-gateway/gateway.sock`,
+без внешних TCP-слушателей):
+
+```bash
+systemctl --user status quaxis-gateway.service
+journalctl --user -u quaxis-gateway.service -n 50 --no-pager
+~/.local/bin/gatewayctl health
+~/.local/bin/gatewayctl status
+~/.local/bin/gatewayctl diagnostics
+~/.local/bin/gatewayctl capabilities
+~/.local/bin/gatewayctl snapshot
+# printf '{"if_match":"<token>"}\n' | ~/.local/bin/gatewayctl reload-checked
+```
+
 ## Запуск ядра после сборки
 
 ```bash
@@ -133,8 +166,8 @@ int main(int argc, char** argv) {
 для другой биржи требуется явный `--catalog-exchange`.
 `--check-catalog-set` требует все зарегистрированные каталоги сразу,
 выводит отдельные ревизии и суммарные счётчики; сетевой доступ не включается.
-`--probe-http` выполняет 65 безопасных публичных чтений; `--probe-ws`
-проверяет 35 публичных потоков и один публичный RPC, включая fan-out,
+`--probe-http` выполняет безопасные публичные чтения; `--probe-ws`
+проверяет публичные потоки и Binance `time` RPC, включая fan-out,
 subscribe/unsubscribe ACK и естественный drain. `--probe-ws-bingx exchanges`
 изолирует семь потоков BingX (с `--capture-public-frames` — только depth5).
 Эти проверки используют общие

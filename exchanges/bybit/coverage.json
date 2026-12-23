@@ -46,7 +46,7 @@
     "source": "https://bybit-exchange.github.io/docs/v5/user/apikey-info",
     "verified_at": "2026-12-19",
     "status": "READY",
-    "reason": "Any-permission signed key proof. Internal only: validates documented readOnly, userID, isMaster and parentUid; never publishes the proof response over IPC."
+    "reason": "Internal key proof. Accepts read-only and read-write keys (readOnly 0 or 1); no write operation is registered. Validates userID, uta, isMaster and parentUid. The proof response is never returned to the client."
   },
   {
     "id": "bybit.v5.account.account-info",
@@ -61,5 +61,173 @@
     "verified_at": "2026-12-19",
     "status": "READY",
     "reason": "Signed own-account balance read for accountType=UNIFIED; fake upstream only so far."
+  },
+  {
+    "id": "bybit.v5.position.position",
+    "source": "https://bybit-exchange.github.io/docs/v5/position/position",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Signed own-account position read with same-key identity proof and cursor pagination; fake upstream only so far."
+  },
+  {
+    "id": "bybit.v5.order.open-order",
+    "source": "https://bybit-exchange.github.io/docs/v5/order/open-order",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Signed own-account realtime open/recent-closed order read with same-key identity proof and cursor pagination; fake upstream only so far."
+  },
+  {
+    "id": "bybit.v5.order.order-list",
+    "source": "https://bybit-exchange.github.io/docs/v5/order/order-list",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Signed own-account order history read (7-day window) with same-key identity proof and cursor pagination; fake upstream only so far."
+  },
+  {
+    "id": "bybit.v5.order.execution",
+    "source": "https://bybit-exchange.github.io/docs/v5/order/execution",
+    "verified_at": "2026-12-19",
+    "status": "READY",
+    "reason": "Signed own-account execution/fill history read (7-day window) with same-key identity proof and cursor pagination; fake upstream only so far."
+  },
+  {
+    "id": "bybit.v5.market.adl-alert",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/adl-alert",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned insurance pool ADL metrics. Use the symbol table, not the malformed & delimiter. Table updateTime and example updatedTime are both documented."
+  },
+  {
+    "id": "bybit.v5.market.corporate-action",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/corporate-action",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned option corporate actions. Split fixture first; dividend example omits category. No published upper limit."
+  },
+  {
+    "id": "bybit.v5.market.delivery-price",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/delivery-price",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned delivery history. baseCoin only for options; an empty delivery window is valid."
+  },
+  {
+    "id": "bybit.v5.market.fee-group-info",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/fee-group-info",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned contract fee schedule, not account fees. Applicability to Pro/MM is not proof of client entitlement."
+  },
+  {
+    "id": "bybit.v5.market.full-ob",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/full-ob",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned full snapshot excluding RPI. Fixture removes editorial ellipses, not a complete live book."
+  },
+  {
+    "id": "bybit.v5.market.history-fund-rate",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/history-fund-rate",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned historical funding rates, not personal funding payments. startTime requires endTime."
+  },
+  {
+    "id": "bybit.v5.market.index-components",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/index-components",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned index composition and weights by index name."
+  },
+  {
+    "id": "bybit.v5.market.index-kline",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/index-kline",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned five-column index candles; defaults to linear."
+  },
+  {
+    "id": "bybit.v5.market.instrument-summary",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/instrument-summary",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned linear and option instrument summaries; distinct from instruments-info."
+  },
+  {
+    "id": "bybit.v5.market.insurance",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/insurance",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned exchange insurance pools, not wallet balances."
+  },
+  {
+    "id": "bybit.v5.market.iv",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/iv",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned option volatility. Official array result with top-level category and no retExtInfo/time. Paired timestamps up to 30 days."
+  },
+  {
+    "id": "bybit.v5.market.long-short-ratio",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/long-short-ratio",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned aggregate long/short ratios, not account positions."
+  },
+  {
+    "id": "bybit.v5.market.mark-kline",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/mark-kline",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned five-column mark candles. Options capped at 500, futures at 1000."
+  },
+  {
+    "id": "bybit.v5.market.new-delivery-price",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/new-delivery-price",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned option settlements per base coin; no cursor or symbol selector."
+  },
+  {
+    "id": "bybit.v5.market.open-interest",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/open-interest",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned aggregate open interest over recorded intervals."
+  },
+  {
+    "id": "bybit.v5.market.option-base-coins",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/option-base-coins",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned option underlyings. Comma-separated type codes 0 through 4."
+  },
+  {
+    "id": "bybit.v5.market.order-price-limit",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/order-price-limit",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned public price bands, not an order action."
+  },
+  {
+    "id": "bybit.v5.market.premium-index-kline",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/premium-index-kline",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned five-column premium candles for linear contracts only."
+  },
+  {
+    "id": "bybit.v5.market.risk-limit",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/risk-limit",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned published risk tiers. Linear cursor; inverse fixture omits cursor and is excerpted at the editorial ellipsis."
+  },
+  {
+    "id": "bybit.v5.market.rpi-orderbook",
+    "source": "https://bybit-exchange.github.io/docs/v5/market/rpi-orderbook",
+    "verified_at": "2026-12-20",
+    "status": "READY",
+    "reason": "Unsigned three-column RPI snapshot. Supply required limit=1 per table despite omission in HTTP example."
   }
 ]

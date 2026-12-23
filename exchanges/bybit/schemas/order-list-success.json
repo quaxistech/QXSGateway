@@ -1,0 +1,128 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "nextPageCursor": {
+          "type": "string"
+        },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "type": "string"
+              },
+              "orderLinkId": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string"
+              },
+              "positionIdx": {
+                "type": "integer"
+              },
+              "orderStatus": {
+                "type": "string"
+              },
+              "avgPrice": {
+                "type": "string"
+              },
+              "leavesQty": {
+                "type": "string"
+              },
+              "leavesValue": {
+                "type": "string"
+              },
+              "cumExecQty": {
+                "type": "string"
+              },
+              "cumExecValue": {
+                "type": "string"
+              },
+              "cumExecFee": {
+                "type": "string"
+              },
+              "timeInForce": {
+                "type": "string"
+              },
+              "orderType": {
+                "type": "string"
+              },
+              "stopOrderType": {
+                "type": "string"
+              },
+              "reduceOnly": {
+                "type": "boolean"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "updatedTime": {
+                "type": "string"
+              },
+              "cumFeeDetail": {
+                "type": "object"
+              },
+              "rpiTakerAccess": {
+                "type": "boolean"
+              },
+              "rpiMatchedQty": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "orderId",
+              "symbol",
+              "price",
+              "qty",
+              "side",
+              "orderStatus"
+            ]
+          }
+        }
+      },
+      "required": [
+        "category",
+        "list",
+        "nextPageCursor"
+      ]
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "inverse",
+        "option"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "baseCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "settleCoin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "not": {
+        "required": [
+          "baseCoin"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "category": {
+          "const": "option"
+        }
+      }
+    }
+  ]
+}

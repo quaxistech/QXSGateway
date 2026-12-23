@@ -1,0 +1,23 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "list": [
+      {
+        "category": "option",
+        "symbol": "AAPLUSDT",
+        "baseCoin": "AAPL",
+        "actionType": "ForwardSplit",
+        "status": "SUCCESS",
+        "effectiveTime": 1788278400000,
+        "details": {
+          "splitFactor": "4",
+          "splitType": "FORWARD"
+        }
+      }
+    ],
+    "nextPageCursor": ""
+  },
+  "retExtInfo": {},
+  "time": 1788300000000
+}

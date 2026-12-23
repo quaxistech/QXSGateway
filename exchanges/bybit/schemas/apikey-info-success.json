@@ -17,7 +17,10 @@
         },
         "readOnly": {
           "type": "integer",
-          "const": 1
+          "enum": [
+            0,
+            1
+          ]
         },
         "uta": {
           "type": "integer",

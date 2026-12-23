@@ -65,7 +65,7 @@ namespace quaxis::gateway::bybit {
                 request.origin!=origin||!request.path.starts_with("/v5/")||!request.headers.empty()||(!get&&!post))
                 return std::unexpected(Status::config_error);
             if (time.timestamp_ms<946684800000LL||time.timestamp_ms>4102444800000LL||
-                time.uncertainty<0ms||time.uncertainty>500ms)
+                time.uncertainty<0ms||time.uncertainty>5s)
                 return std::unexpected(Status::unavailable);
             const auto credentials=parse(material);
             if (!credentials) return std::unexpected(Status::auth_failed);

@@ -48,6 +48,7 @@ namespace quaxis::gateway::access {
         std::string token_hash, certificate;
         bool admin=false;
         std::vector<Grant> grants;
+        bool observe=false;
     };
     // Transport-level allowlist дополняет, а не заменяет principal ACL.
     // Каталог сокета заранее создаётся оператором (0750/0710, нужный GID).
@@ -100,12 +101,15 @@ namespace quaxis::gateway::access {
         [[nodiscard]] std::expected<Authorization,Status> authorize(std::string_view principal,
             const OperationIdentity&,std::string_view account_ref) const;
         [[nodiscard]] bool same_authentication(std::string_view id,const Policy& next) const;
+        // Pairwise only; PolicySlot also enforces lifetime bearer ownership.
         [[nodiscard]] bool reload_compatible(const Policy& next) const;
+        [[nodiscard]] const std::string& instance_id() const noexcept {return instance_id_;}
         [[nodiscard]] std::expected<qxs::crypto::Secret,Status> secret(const Credential&) const;
         [[nodiscard]] const std::optional<LocalGroup>& local_group() const noexcept {return local_group_;}
         [[nodiscard]] const std::optional<Remote>& remote() const noexcept {return remote_;}
         [[nodiscard]] const std::map<std::string,Identity,std::less<>>& principals() const noexcept {return principals_;}
     private:
+        std::string instance_id_;
         AccountRegistry accounts_;
         CredentialStore credentials_;
         std::map<std::string,Identity,std::less<>> principals_;

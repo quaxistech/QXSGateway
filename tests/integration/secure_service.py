@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Настоящие Unix/TLS соединения к production server. Без обращения к биржам."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 import hashlib
 import http.client
 import json
@@ -61,7 +62,7 @@ def run_cli(path, *args, input_text=None, expected=0):
     auth = [] if '--token-file' in args else ['--token-file',str(path.parent/'owner-token')]
     # Reload заново проверяет весь каталог. На ASan проверка может занять
     # больше 10 секунд; CLI сам ограничивает ожидание запроса 70 секундами.
-    timeout = 75 if args[-1] == 'reload' else 10
+    timeout = 75 if args[-1] in ('reload','reload-checked') else 10
     p = subprocess.run([CLI,'--socket',str(path),*auth,*args],input=input_text,text=True,capture_output=True,timeout=timeout)
     obj=json.loads(p.stdout) if p.stdout else {}
     check(expected is None or p.returncode == expected, f'CLI {args}: {p.returncode} {summary(obj)} {p.stderr}')
@@ -117,9 +118,27 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     sock=directory/'gateway.sock';config=directory/'access.json';token_file=directory/'token';token='a'*64
     token_file.write_text(token);token_file.chmod(0o600)
     owner_file=directory/'owner-token';owner_file.write_text(OWNER);owner_file.chmod(0o600)
+    silent_path=directory/'silent.sock'
+    with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as silent:
+        silent.bind(str(silent_path));silent_path.chmod(0o600);silent.listen(2)
+        stalled=subprocess.run([NATIVE,str(silent_path),str(owner_file)],timeout=6)
+        check(stalled.returncode==0,'SDK pre-cancel and ambiguous timeout')
+        silent.settimeout(1)
+        with silent.accept()[0] as sent:
+            check(b'POST /v1/admin/reload' in sent.recv(4096),'timeout after actual send')
+        with silent.accept()[0] as ws_sent:
+            check(b'GET /v1/stream' in ws_sent.recv(4096),'silent Stream::open upgrade attempt')
+        silent.setblocking(False)
+        try:
+            silent.accept()[0].close()
+            raise RuntimeError('automatic replay after timeout')
+        except BlockingIOError:
+            pass
     policy={'accounts':[],'account_refs':[],'credentials':[],'principals':[
         {'id':'owner','uid':os.geteuid(),'token_sha256':hashlib.sha256(OWNER.encode()).hexdigest(),'admin':True,'grants':[{'operation':'bitget.uta.market.time','effect':'read'}]},
         {'id':'limited','uid':os.geteuid(),'token_sha256':hashlib.sha256(token.encode()).hexdigest(),'grants':[]}], 'remote':None}
+    policy['instance_id']='first'
+    policy['principals'][1]['observe']=True
     write_policy(config,policy)
     checked=subprocess.run([CLI,'config','validate','--access',str(config),'--catalog',str(ROOT)],capture_output=True,text=True,timeout=20)
     check(checked.returncode==0,'offline config validation: '+checked.stderr)
@@ -129,7 +148,23 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     try:
         check((sock.stat().st_mode & 0o777)==0o600,'socket mode')
         check(run_cli(sock,'health')['ready'],'SDK health')
-        check(run_cli(sock,'capabilities')['operations']==['bitget.uta.market.time'],'owner capabilities')
+        initial=run_cli(sock,'snapshot')
+        next_snapshot=time.monotonic()+0.5
+        check(initial['fresh'] and initial['instance_id']=='first' and initial['config_revision']==1
+              and initial['boot_id']==run_cli(sock,'health')['boot_id'],'identified first service')
+        observer=run_cli(sock,'--token-file',str(token_file),'snapshot')
+        check(not observer['can_reload'] and 'if_match' not in observer and not observer['profiles']
+              and all(word not in json.dumps(observer) for word in (OWNER,token,'account_ref','raw_json')),
+              'bounded observer projection')
+        guard=json.dumps({'if_match':initial['if_match']})
+        check(run_cli(sock,'reload-checked',input_text='{}',expected=1)=={},'no checked downgrade')
+        check(req(sock,'POST','/v1/admin/reload',guard,{'Authorization':'Bearer '+token})[0]==403,
+              'observer cannot use owner condition')
+        caps=run_cli(sock,'capabilities')
+        check(caps['operations']==['bitget.uta.market.time'],'owner capabilities')
+        detail,=caps['details']
+        check(detail['available'] and detail['effect']=='read' and 'account_ref' not in detail and
+              'success' in detail['schemas']['responses'],'public capability metadata')
         check(run_cli(sock,'--token-file',str(token_file),'capabilities')['operations']==[],'separate app identity')
         check(req(sock,'GET','/v1/health',headers={'Authorization':'Bearer '+'b'*64})[0]==403,'invalid token fallback')
         check(req(sock,'GET','/v1/health',headers={'Origin':'https://example.test'})[0]==403,'browser origin denied')
@@ -140,16 +175,126 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         with ws_connect(sock,'Bearer '+token) as ws:
             ws_send(ws,{'type':'ping','request_id':'p'});check(ws_read(ws)['type']=='pong','IPC ping')
             ws_send(ws,{'type':'subscribe','request_id':'s','operation':'bingx.swap.ws.depth5','params':{'symbol':'BTC-USDT'}});check(ws_read(ws)['status']=='ACCESS_DENIED','stream ACL')
+        denied=json.dumps({'type':'subscribe','request_id':'s','operation':'bingx.swap.ws.depth5',
+                           'params':{'symbol':'BTC-USDT'}}).encode()
+        for mode in ('subscribe','subscribe-frames'):
+            proc=subprocess.run([CLI,'--socket',str(sock),'--token-file',str(owner_file),mode],
+                                input=denied,capture_output=True,timeout=10)
+            raw=proc.stdout
+            if mode=='subscribe-frames':
+                check(raw[:1]==b'\0' and int.from_bytes(raw[1:5],'big')==len(raw)-5,'CLI error frame')
+                raw=raw[5:]
+            check(proc.returncode==1 and json.loads(raw)['status']=='ACCESS_DENIED','CLI terminal denial')
+        policy['principals'][1]['observe']=False
         policy['principals'][0]['grants']=[];write_policy(config,policy)
-        check(run_cli(sock,'reload')['status']=='OK','atomic reload')
-        check(run_cli(sock,'capabilities')['operations']==[],'revoked policy')
+        check(run_cli(sock,'reload-checked',input_text=guard)['config_revision']==2,'atomic reload')
+        check(req(sock,'POST','/v1/admin/reload',guard)[0]==409,'stale reload')
+        check(run_cli(sock,'--token-file',str(token_file),'snapshot',expected=1)['status']=='ACCESS_DENIED',
+              'immediate observer revocation')
+        caps=run_cli(sock,'capabilities')
+        check(not caps['operations'] and not caps['details'],'revoked policy')
         check(req(sock,'POST','/v1/call',call)[0]==403,'revoked operation denied')
         check(run_cli(sock,'status')['http_dispatches']==0,'no external calls')
         policy['principals'][0]['grants']=[{'operation':'bitget.uta.market.time','effect':'read'}];write_policy(config,policy)
         check(req(sock,'POST','/v1/admin/reload','{}')[0]!=200,'reload must not expand rights')
         check(run_cli(sock,'capabilities')['operations']==[],'failed reload preserves old snapshot')
+        time.sleep(max(0,next_snapshot-time.monotonic()))
+        check(run_cli(sock,'snapshot')['config_revision']==2,'failed reload preserves revision')
     finally:
         stop(p,sock)
+    other=directory/'other';other.mkdir(mode=0o700)
+    other_sock=other/'gateway.sock'
+    write_policy(other/'access.json',dict(policy,instance_id='second'))
+    shutil.copy(owner_file,other/'owner-token')
+    tickers=['bitget.uta.ws.ticker','bybit.spot.ws.ticker']
+    first=dict(policy,principals=[dict(policy['principals'][0],grants=[
+        {'operation':op,'effect':'read'} for op in tickers])])
+    write_policy(config,first)
+    with ExitStack() as stack:
+        p=start(sock,config,fake=True);stack.callback(stop,p,sock)
+        q=start(other_sock,other/'access.json',fake=True)
+        try:
+            a=run_cli(sock,'snapshot');b=run_cli(other_sock,'snapshot')
+            check(a['instance_id']=='first' and b['instance_id']=='second'
+                  and len({a['boot_id'],b['boot_id'],initial['boot_id']})==3,'restart and instance isolation')
+            for target in (sock,other_sock):
+                check(req(target,'POST','/v1/admin/reload',guard)[0]==409,'foreign or pre-restart condition')
+                stats=run_cli(target,'diagnostics')
+                check(stats['http_dispatches']==stats['ws_connects']==0,'passive diagnostics')
+            time.sleep(2.05)
+            check(req(other_sock,'POST','/v1/admin/reload',json.dumps({'if_match':b['if_match']}))[0]==409,
+                  'expired sample refused without a revision change')
+            fresh=run_cli(other_sock,'snapshot')
+            condition=json.dumps({'if_match':fresh['if_match']})
+            hold=other/'hold-reload'
+            hold.touch()
+            with ws_connect(other_sock,'Bearer '+OWNER) as stream, ThreadPoolExecutor(max_workers=1) as pool:
+                reload_job=pool.submit(req,other_sock,'POST','/v1/admin/reload',condition)
+                try:
+                    deadline=time.monotonic()+4
+                    while not (other/'reload-started').exists():
+                        check(time.monotonic()<deadline and not reload_job.done(),'reload worker entered')
+                        time.sleep(.02)
+                    time.sleep(.51)
+                    busy=run_cli(other_sock,'snapshot')
+                    check(busy['reloading'] and not busy['ready'] and 'if_match' not in busy and
+                          not busy['can_reload'] and not busy['can_reconcile'],'no guard during publication')
+                    check(req(other_sock,'POST','/v1/admin/reload',condition)[0]==409,'busy replay conflicts')
+                    check(req(other_sock,'POST','/v1/admin/reload','{}')[0]==503,'legacy busy response')
+                    ws_send(stream,{'type':'subscribe','request_id':'while-busy','operation':tickers[0],
+                                    'params':{'symbol':'BTCUSDT'}})
+                    failed=ws_read(stream)
+                    check(failed['type']=='error' and failed['request_id']=='while-busy' and
+                          failed['status']=='UNAVAILABLE','busy stream error correlation')
+                finally:
+                    hold.unlink()
+                check(reload_job.result()[0]==200,'guarded reload completes')
+            check(req(other_sock,'POST','/v1/admin/reload',condition)[0]==409,'consumed condition replay')
+        finally:
+            stop(q,other_sock)
+        check(not run_cli(other_sock,'snapshot',expected=1) and run_cli(sock,'health')['live'],
+              'disconnected server cannot return cached success')
+        clients=[stack.enter_context(ws_connect(sock,'Bearer '+OWNER)) for _ in range(12)]
+        def cpu_ticks():
+            return sum(map(int,pathlib.Path(f'/proc/{p.pid}/stat').read_text().split()[13:15]))
+        cpu=cpu_ticks();begin=time.monotonic()
+        for conn in clients:
+            for index,op in enumerate(tickers):
+                ws_send(conn,{'type':'subscribe','request_id':str(index),'operation':op,
+                              'params':{'symbol':'BTCUSDT'}})
+        for conn in clients:
+            ack={};seen=set()
+            for _ in range(64):
+                frame=ws_read(conn)
+                if frame['type']=='subscribed':
+                    ack[frame['subscription_id']]=frame['request_id']
+                if frame['type']=='data':
+                    index=ack[frame['subscription_id']]
+                    check(('1.24' if index=='0' else '1.23') in frame['payload'],'cross-exchange isolation')
+                    seen.add(index)
+                    if len(seen)==2:break
+            check(seen=={'0','1'},'ACK followed by actual data for both adapters')
+        elapsed=time.monotonic()-begin
+        stats=run_cli(sock,'status')
+        check(len(stats['profiles'])==2 and all(view['open']==1 for view in stats['profiles'].values())
+              and 'if_match' not in stats,'ordinary status reports active profiles without a guard')
+        check(stats['ws_sessions']==stats['ws_channels']==stats['ws_connects']==2
+              and stats['ws_consumers']==24 and not stats['ws_overflow'],'shared upstream fan-out')
+        deadline=time.monotonic()+3
+        while True:
+            code,active=req(sock,'GET','/v1/status?snapshot=1')
+            if code!=429:break
+            check(time.monotonic()<deadline,'snapshot throttle never released')
+            time.sleep(.1)
+        check(code==200 and len(active['profiles'])==2 and all(
+              row['live_channels']==row['open']==1 and row['consumers']==12
+              and row['last_data_age_ms']>=0 for row in active['profiles'].values()),
+              'authorized profile data and connection gauges')
+        check(req(sock,'GET','/v1/status?snapshot=1')[0]==429,'bounded poll rate')
+        rss=int(pathlib.Path(f'/proc/{p.pid}/statm').read_text().split()[1])*os.sysconf('SC_PAGE_SIZE')
+        print('dual-fanout',dict(first_all_ms=round(elapsed*1000),rss_bytes=rss,
+              cpu_ms=1000*(cpu_ticks()-cpu)/os.sysconf('SC_CLK_TCK'),budget_bytes=stats['budget_bytes']))
+    write_policy(config,policy)
     ca, pairs=certs(directory)
     good_cert,good_key=pairs['good'];server_cert,server_key=pairs['server']
     fingerprint=hashlib.sha256(ssl.PEM_cert_to_DER_cert(good_cert.read_text())).hexdigest()
@@ -174,6 +319,47 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     # Fake upstream is injected only by the separately compiled test runner.
     # Both real IPC clients go through the production ACL, scheduler and engine.
     policy['remote']=None;policy['principals'].pop()
+    bound=dict(policy,accounts=[],account_refs=[],credentials=[],principals=[
+        dict(principal,grants=[]) for principal in policy['principals']])
+    reads=[]
+    for exchange,profile,read,proof,params in (
+        ('bybit','v5','bybit.v5.account.wallet-balance','bybit.v5.user.apikey-info',{'accountType':'UNIFIED'}),
+        ('bitget','uta-v3','bitget.uta.account.assets','bitget.uta.account.info',{})):
+        bound['accounts'].append(dict(id=exchange,master=exchange,uid='100',exchange=exchange,
+                                      profile=profile,environment='live'))
+        bound['account_refs'].append(dict(ref=exchange,account=exchange))
+        for suffix in ('-a','-b'):
+            material=directory/(exchange+suffix)
+            material.write_text('fixture-material-'+exchange+suffix)
+            material.chmod(0o600)
+            bound['credentials'].append(dict(id=exchange+suffix,account=exchange,file=str(material),
+                                              generation=1,effects=['read']))
+        reads.append(dict(request_id='proof-check',operation=read,account_ref=exchange,params=params))
+        for principal in bound['principals']:
+            principal['grants'].append(dict(operation=read,account_ref=exchange,
+                                             credential=exchange+'-a',effect='read'))
+        bound['principals'][0]['grants'].append(dict(operation=proof,account_ref=exchange,
+                                                      credential=exchange+'-a',effect='read'))
+        if exchange=='bybit':
+            bound['principals'][1]['grants'].append(dict(operation=proof,account_ref=exchange,
+                                                         credential=exchange+'-b',effect='read'))
+    write_policy(config,bound);p=start(sock,config,fake=True)
+    try:
+        caps=run_cli(sock,'capabilities')
+        allowed=caps['operations']
+        check({d['account_ref'] for d in caps['details']}=={'bitget','bybit'} and
+              all(d['effect']=='read' and 'credential' not in d for d in caps['details']),
+              'only granted private bindings')
+        check(all(r['operation'] in allowed for r in reads) and 'bybit.v5.user.apikey-info' not in allowed,
+              'same-key grants enable reads but not internal proof')
+        denied=run_cli(sock,'--token-file',str(token_file),'capabilities')
+        check(not denied['operations'] and not denied['details'] and not denied['private_execution'],'missing or mismatched proof')
+        for read in reads:
+            check(req(sock,'POST','/v1/call',json.dumps(read),{'Authorization':'Bearer '+token})[0]==403,
+                  'bound read denied before dispatch')
+        check(run_cli(sock,'status')['http_dispatches']==0,'no proof traffic')
+    finally:
+        stop(p,sock)
     bingx = pathlib.Path(ROOT)/'bingx'
     bingx_ops = {}
     for product, profile, env, marker in (
@@ -213,6 +399,16 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         call['account_ref']='vst'
         check(req(sock,'POST','/v1/call',json.dumps(call),{'Authorization':'Bearer '+token})[0]==403,
               'BingX principal cannot borrow account grant')
+        (directory/'signed-throttle').touch()
+        time.sleep(1.05)  # Separate the upstream 429 from local per-second admission.
+        limited=run_cli(sock,'call',input_text=json.dumps(call))
+        check(limited['status']=='RATE_LIMITED' and limited['retry_after_ms']==120000 and
+              limited['upstream_headers']=={'retry-after':'120'} and 'fixture-private' not in json.dumps(limited),
+              'signed response retry metadata and header filtering')
+        counters=run_cli(sock,'diagnostics')
+        check(counters['http_429_responses']==1 and counters['call_errors']>=1 and
+              counters['last_call_latency_us']>=0 and counters['calls_completed']>=1 and
+              'fixture-private' not in json.dumps(counters),'safe rate-limit diagnostics')
     finally:
         stop(p,sock)
         for key in ('accounts','account_refs','credentials'):
@@ -220,18 +416,32 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     # Отдельная сессия IPC MCP с проверенным тестовым контрактом.
     mcp_id='bitget.uta.mcp.fixture.market'
     revision=json.loads((pathlib.Path(ROOT)/'bitget/manifest.json').read_text())['revision']
-    descriptor={'name':'fixture.market','inputSchema':{'type':'object','properties':{'symbol':{'type':'string'}},'required':['symbol'],'additionalProperties':False}}
+    descriptor={'name':'search','inputSchema':{'type':'object','properties':{'symbol':{'type':'string'}},'required':['symbol'],'additionalProperties':False}}
     mcp_config=directory/'mcp-tools.json'
-    write_policy(mcp_config,{'catalog_revision':revision,'issuer':'','operations':[{'id':mcp_id,'access':'public','effect':'read','descriptor':descriptor,'fixed_arguments':{}}]})
+    write_policy(mcp_config,{'catalog_revision':revision,'issuer':'','operations':[{'id':mcp_id,'access':'public','effect':'read','descriptor':descriptor,'fixed_arguments':{},'action_success_schema':descriptor['inputSchema']}]})
     policy['principals'][0]['grants']=[{'operation':mcp_id,'effect':'read'}]
     policy['principals'][1]['grants']=[]
     write_policy(config,policy);p=start(sock,config,fake=True)
     try:
-        check(run_cli(sock,'capabilities')['operations']==[mcp_id],'reviewed MCP capability')
+        caps=run_cli(sock,'capabilities')
+        check(caps['operations']==[mcp_id] and caps['details'][0]['schemas']['request']==descriptor['inputSchema']
+              and caps['details'][0]['schemas']['responses']['success']==descriptor['inputSchema']
+              and 'fixed_arguments' not in json.dumps(caps),'reviewed MCP capability')
         call={'request_id':'mcp-1','operation':mcp_id,'params':{'symbol':'BTC'}}
         result=run_cli(sock,'call',input_text=json.dumps(call))
         raw_mcp=json.loads(result['raw_json'])
         check(result['status']=='OK' and raw_mcp['jsonrpc']=='2.0' and isinstance(raw_mcp['id'],str) and raw_mcp['result']['content'][0]['text']=='fixture-mcp-response','real IPC MCP exact JSON-RPC envelope')
+        mcp_throttle=directory/'mcp-throttle'
+        mcp_throttle.touch()
+        try:
+            mcp_before=run_cli(sock,'diagnostics')['http_429_responses']
+            limited_mcp=run_cli(sock,'call',input_text=json.dumps(call))
+            check(limited_mcp['status']=='RATE_LIMITED' and limited_mcp.get('upstream_http_status')==429 and
+                  'raw_json' not in limited_mcp,'MCP upstream 429 status')
+            check(run_cli(sock,'diagnostics')['http_429_responses']==mcp_before+1,
+                  'MCP upstream 429 counted in http_429_responses')
+        finally:
+            mcp_throttle.unlink(missing_ok=True)
         check(req(sock,'POST','/v1/call',json.dumps(call),{'Authorization':'Bearer '+token})[0]==403,'MCP principal isolation')
         call['operation']='bitget.uta.mcp.unknown'
         check(req(sock,'POST','/v1/call',json.dumps(call))[1]['status']=='UNSUPPORTED_OPERATION','unknown MCP operation rejected')
@@ -442,7 +652,18 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         item=listing['commands'][0];check(item['reference']=='three' and item['principal']=='limited','stored recovery binding')
         check(req(sock,'POST','/v1/admin/recovery',json.dumps({'after':'','limit':100}),{'Authorization':'Bearer '+token})[0]==403,'non-admin recovery denied')
         check(req(sock,'POST','/v1/admin/reconcile',json.dumps({'id':item['id'],'outcome':'CONFIRMED'}))[0]==400,'no caller-supplied evidence')
-        rec=run_cli(sock,'reconcile',input_text=json.dumps({'id':item['id']}))
+        for bad_match in ('', None, 123):
+            st_r, body_r = req(sock,'POST','/v1/admin/reload',json.dumps({'if_match':bad_match}))
+            check(st_r==400 and body_r.get('status')=='INVALID_REQUEST',f'malformed reload if_match {bad_match!r}: {st_r} {body_r}')
+            st_c, body_c = req(sock,'POST','/v1/admin/reconcile',json.dumps({'id':item['id'],'if_match':bad_match}))
+            check(st_c==400 and body_c.get('status')=='INVALID_REQUEST',f'malformed reconcile if_match {bad_match!r}: {st_c} {body_c}')
+        st=run_cli(sock,'status')
+        snap=run_cli(sock,'snapshot')
+        check('degraded' in st and 'degraded' in snap and st['degraded']==snap['degraded'],
+              f'consistent degraded field: {st.get("degraded")} vs {snap.get("degraded")}')
+        reconcile_input=json.dumps({'id':item['id'],'if_match':snap['if_match']})
+        rec=run_cli(sock,'reconcile-checked',input_text=reconcile_input)
+        check(req(sock,'POST','/v1/admin/reconcile',reconcile_input)[0]==409,'reconcile replay')
         check(rec.get('command_state')=='CONFIRMED',f'read-only reconcile: {rec}')
         reconciled=command('three',mode='unknown',auth=token);check(field(reconciled,'command_state')=='CONFIRMED' and field(reconciled,'attempts')==0,'reconciled duplicate never sent')
         rotated=command('new-key');check(field(rotated,'command_state')=='CONFIRMED' and json.loads(rotated['raw_json'])['key']=='D','new generation used')
@@ -455,10 +676,12 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
     try:
         check(ws_command('ws-deny',account='a')['status']=='ACCESS_DENIED','RPC revoked account')
         first=ws_command('ws-ok',account='b');check(field(first,'command_state')=='CONFIRMED' and json.loads(first['raw_json'])['key']=='C','authenticated durable WS RPC')
+        check('upstream_http_status' not in first,'WS RPC has no HTTP response status')
         check(field(ws_command('ws-ok',account='b'),'attempts')==0,'WS duplicate not sent')
         check(ws_command('ws-ok',account='b',mode='reject')['status']=='COMMAND_CONFLICT','WS conflicting command')
         rejected=ws_command('ws-reject',account='b',mode='reject');check(field(rejected,'command_state')=='REJECTED','WS rejection evidence')
         lost=ws_command('ws-recover',account='b',mode='unknown');check(field(lost,'command_state')=='UNKNOWN_OUTCOME','WS ambiguous result')
+        check(run_cli(sock,'diagnostics')['unknown_outcome_replies']>=1,'ambiguous write diagnostics')
         check(field(ws_command('ws-recover',account='b',mode='unknown'),'attempts')==0,'ambiguous WS not replayed')
         # A lifecycle-only contract cannot be invoked by external IPC,
         # even by a principal holding the exact lifecycle credential grant.

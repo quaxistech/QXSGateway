@@ -210,10 +210,10 @@ confirmation и reconciliation для write также не готовы.
 
 ## Bybit signed reads
 
-Использовать существующий ключ **Read-Only** основного или subaccount UTA
-на global mainnet. Read-write ключ этот срез отклоняет, даже если биржа
-разрешила бы чтение. Testnet, Demo и региональные hostname пока не
-активированы: не подменять ими `api.bybit.com`.
+Использовать ключ основного или subaccount UTA на global mainnet
+(строго **Read-Only**, `readOnly=1`; ключи с `readOnly=0` отклоняются с
+`ACCESS_DENIED`). Testnet, Demo и
+региональные hostname пока не активированы: не подменять ими `api.bybit.com`.
 
 Файл credential, права `0600`, четыре LF-строки для HMAC:
 
@@ -229,13 +229,19 @@ HMAC-SHA256
 `bybit`, профиль `v5`, окружение `live`, `uid` равен Bybit `userID`.
 Для subaccount `master` — внутренний id основного аккаунта. Одному
 credential нужны read grants на `bybit.v5.account.account-info`,
-`bybit.v5.account.wallet-balance` и guard `bybit.v5.user.apikey-info`.
+`bybit.v5.account.wallet-balance`, `bybit.v5.position.position`,
+`bybit.v5.order.open-order`, `bybit.v5.order.order-list`,
+`bybit.v5.order.execution` и guard `bybit.v5.user.apikey-info`.
 Последний ID не вызывается клиентом и не возвращает payload: Gateway
 сверяет `userID`, `readOnly=1`, `uta=1`, `isMaster` и `parentUid`.
 
 ```bash
 read_api bybit.v5.account.account-info bybit-live '{}'
 read_api bybit.v5.account.wallet-balance bybit-live '{"accountType":"UNIFIED","coin":"USDT"}'
+read_api bybit.v5.position.position bybit-live '{"category":"linear","settleCoin":"USDT"}'
+read_api bybit.v5.order.open-order bybit-live '{"category":"linear","settleCoin":"USDT"}'
+read_api bybit.v5.order.order-list bybit-live '{"category":"linear","limit":20}'
+read_api bybit.v5.order.execution bybit-live '{"category":"linear","limit":20}'
 ```
 
 До предоставления ключа эти операции остаются `READY`. Успешный ответ

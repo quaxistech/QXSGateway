@@ -1,6 +1,7 @@
 #include "catalog/protocol_contract.hpp"
 #include <algorithm>
 #include <charconv>
+#include <chrono>
 #include <limits>
 #include <new>
 #include <set>
@@ -28,20 +29,6 @@ namespace quaxis::gateway::catalog
             return v && ((v->is_int64() && v->as_int64()>0) ||
                 (v->is_uint64() && v->as_uint64()>0));
         }
-        // Limited depth5 — не delta и не произвольный массив объектов.
-        // Проверяем форму; не преобразуем финансовые строки в double.
-        bool bybit_price_level(const bj::value& level) {
-            return level.is_array() && level.as_array().size()==2 &&
-                std::ranges::all_of(level.as_array(),[](const auto& item){return item.is_string() && !item.as_string().empty();});
-        }
-        bool bybit_book_side(const bj::value* side) {
-            return arr(side) && side->as_array().size()<=1000 &&
-                std::ranges::all_of(side->as_array(),bybit_price_level);
-        }
-        bool bybit_level1(const bj::value* data,std::string_view symbol) {
-            return obj(data) && eq(field(*data,"s"),symbol) && integer(field(*data,"u")) &&
-                bybit_book_side(field(*data,"a")) && bybit_book_side(field(*data,"b"));
-        }
         bool bybit_trades(const bj::value* data,std::string_view symbol) {
             return arr(data) && !data->as_array().empty() && data->as_array().size()<=1024 &&
                 std::ranges::all_of(data->as_array(),[&](const auto& row){
@@ -50,6 +37,7 @@ namespace quaxis::gateway::catalog
                         str(field(row,"v")) && !field(row,"v")->as_string().empty();
                 });
         }
+        // Limited depth5 — не delta и не произвольный массив объектов.
         bool depth5_side(const bj::value* v) {
             return arr(v) && v->as_array().size()<=5 &&
                 std::ranges::all_of(v->as_array(),[](const auto& level){
@@ -64,6 +52,25 @@ namespace quaxis::gateway::catalog
             return std::ranges::all_of(names,[&](auto n){
                 const auto* v=field(row,n);return str(v)&&!v->as_string().empty();
             });
+        }
+        bool bybit_interval(const bj::value* value) {
+            constexpr std::string_view intervals[]{"1","3","5","15","30","60","120","240","360","720","D","W","M"};
+            return str(value) && std::ranges::find(intervals,sv(value->as_string()))!=std::end(intervals);
+        }
+        bool bybit_klines(const bj::value* data,std::string_view interval) {
+            return arr(data) && !data->as_array().empty() && data->as_array().size()<=64 &&
+                std::ranges::all_of(data->as_array(),[&](const auto& row){
+                    return row.is_object() && positive_integer(field(row,"start")) && positive_integer(field(row,"end")) &&
+                        eq(field(row,"interval"),interval) && boolean(field(row,"confirm")) &&
+                        strings(row,{"open","close","high","low","volume","turnover"});
+                });
+        }
+        bool bybit_liquidations(const bj::value* data,std::string_view symbol) {
+            return arr(data) && !data->as_array().empty() && data->as_array().size()<=1024 &&
+                std::ranges::all_of(data->as_array(),[&](const auto& row){
+                    return row.is_object() && positive_integer(field(row,"T")) && eq(field(row,"s"),symbol) &&
+                        (eq(field(row,"S"),"Buy") || eq(field(row,"S"),"Sell")) && strings(row,{"v","p"});
+                });
         }
         bool bingx_interval(const bj::value* value){
             constexpr std::string_view intervals[]{"1m","3m","5m","15m","30m","1h","2h","4h",
@@ -105,6 +112,9 @@ namespace quaxis::gateway::catalog
             // URL/topic. Новые форматы вводятся после review инструмента.
             if (symbol.empty() || symbol.size()>64) return false;
             if (format==SymbolFormat::upper_alnum) return std::ranges::all_of(symbol,upper);
+            if (format==SymbolFormat::upper_alnum_dash)
+                return !symbol.starts_with('-') && !symbol.ends_with('-') && symbol.find("--")==symbol.npos &&
+                    std::ranges::all_of(symbol,[](char c){return upper(c) || c=='-';});
             const char sep=format==SymbolFormat::upper_dash_pair?'-':'_';
             const auto split=symbol.find(sep);
             return split!=symbol.npos && split>0 && split+1<symbol.size() &&
@@ -176,12 +186,178 @@ namespace quaxis::gateway::catalog
             if(s.empty()||result.ec!=std::errc{}||result.ptr!=s.data()+s.size())return {};
             return n;
         }
-        bool bg_decimal(const bj::value* v,bool allow_zero=true){
-            if(!str(v))return false;
-            const auto s=sv(v->as_string());if(s.empty()||s.size()>80)return false;
+        bool decimal_text(std::string_view s,bool allow_zero){
+            if(s.empty()||s.size()>80)return false;
             bool dot=false,nonzero=false;
             for(const char c:s){if(c=='.'&&!dot){dot=true;continue;}if(c<'0'||c>'9')return false;if(c!='0')nonzero=true;}
             return s.front()!='.'&&s.back()!='.'&&(allow_zero||nonzero);
+        }
+        bool bg_decimal(const bj::value* v,bool allow_zero=true){
+            return str(v)&&decimal_text(sv(v->as_string()),allow_zero);
+        }
+        bool bybit_expiry(std::string_view expiry){
+            if(expiry.size()!=6&&expiry.size()!=7)return false;
+            const auto digits=[](char c){return c>='0'&&c<='9';};
+            const auto day=expiry.substr(0,expiry.size()-5);
+            const auto month=expiry.substr(day.size(),3);
+            const auto year=expiry.substr(expiry.size()-2);
+            constexpr std::string_view months[]{"JAN","FEB","MAR","APR","MAY","JUN",
+                "JUL","AUG","SEP","OCT","NOV","DEC"};
+            const auto it=std::ranges::find(months,month);
+            if(it==std::end(months)||!std::ranges::all_of(day,digits)||
+                !std::ranges::all_of(year,digits))return false;
+            const auto number=[](std::string_view s){
+                return (s.size()==2?(s.front()-'0')*10:0)+(s.back()-'0');
+            };
+            return std::chrono::year_month_day{std::chrono::year{2000+number(year)},
+                std::chrono::month{static_cast<unsigned>(it-months+1)},
+                std::chrono::day{static_cast<unsigned>(number(day))}}.ok();
+        }
+        bool bybit_option_symbol(std::string_view text,std::string_view base={}){
+            if(text.empty()||text.size()>64)return false;
+            const auto split=text.find('-');
+            if(split==text.npos)return false;
+            const auto base_seg=text.substr(0,split);
+            if(!symbol_ok(base_seg,SymbolFormat::upper_alnum)||(!base.empty()&&base_seg!=base))return false;
+            text.remove_prefix(split+1);
+            const auto expiry=text.substr(0,text.find('-'));
+            if(expiry.size()==text.size()||!bybit_expiry(expiry))return false;
+            text.remove_prefix(expiry.size()+1);
+            const auto end=text.find('-');
+            if(end==text.npos||!decimal_text(text.substr(0,end),false))return false;
+            text.remove_prefix(end+1);
+            if(text.ends_with("-USDT")||text.ends_with("-USDC"))text.remove_suffix(5);
+            return text=="C"||text=="P";
+        }
+        bool bybit_option_trades(const bj::value& frame,std::string_view base){
+            const auto* data=field(frame,"data");
+            if(!strings(frame,{"id"})||!positive_integer(field(frame,"ts"))||
+                !arr(data)||data->as_array().empty()||data->as_array().size()>1024)return false;
+            std::uint64_t last=0;
+            for(const auto& row:data->as_array()){
+                const auto* time=field(row,"T");
+                if(!positive_integer(time)||!strings(row,{"s","i","p","v","mP","iP","mIv","iv"})||
+                    !bybit_option_symbol(sv(field(row,"s")->as_string()),base)||
+                    !(eq(field(row,"S"),"Buy")||eq(field(row,"S"),"Sell"))||
+                    !boolean(field(row,"BT"))||(field(row,"RPI")&&!boolean(field(row,"RPI")))||
+                    (field(row,"seq")&&!positive_integer(field(row,"seq"))))return false;
+                const auto current=time->is_uint64()?time->as_uint64():static_cast<std::uint64_t>(time->as_int64());
+                if(current<last)return false;
+                last=current;
+                for(std::string_view key:{"p","v","mP","iP","mIv","iv"})
+                    if(!decimal_text(sv(field(row,key)->as_string()),key!="p"&&key!="v"))return false;
+            }
+            return true;
+        }
+        bool bybit_signed_decimal(const bj::value* value){
+            if(!str(value))return false;
+            auto text=sv(value->as_string());
+            if(text.starts_with('-'))text.remove_prefix(1);
+            return decimal_text(text,true);
+        }
+        bool bybit_price_limit(const bj::value* data,std::string_view symbol){
+            // The response table describes an array; the JSON example has a single object.
+            if(arr(data)&&data->as_array().size()==1)data=&data->as_array().front();
+            if(!obj(data)||!eq(field(*data,"symbol"),symbol))return false;
+            for(const auto key:{"buyLmt","sellLmt"}){
+                const auto* price=field(*data,key);
+                if(!str(price)||!decimal_text(sv(price->as_string()),false))return false;
+            }
+            return true;
+        }
+        bool bybit_pool_coin(const bj::value* value,std::string_view pool){
+            if(!str(value))return false;
+            const auto coin=sv(value->as_string());
+            if(pool=="inverse")return symbol_ok(coin,SymbolFormat::upper_alnum)&&coin!="USDT"&&coin!="USDC";
+            return (pool=="USDT"||pool=="USDC")&&coin==pool;
+        }
+        bool bybit_insurance(const bj::value* data,std::string_view pool){
+            const auto valid=[&](const bj::value& row){
+                return strings(row,{"symbols","updateTime"})&&bybit_pool_coin(field(row,"coin"),pool)&&
+                    bybit_signed_decimal(field(row,"balance"))&&bg_uint(field(row,"updateTime")).value_or(0)>0;
+            };
+            return arr(data)&&data->as_array().size()<=4096&&std::ranges::all_of(data->as_array(),valid);
+        }
+        bool bybit_adl(const bj::value* data,std::string_view coin){
+            if(!arr(data)||data->as_array().size()>4096)return false;
+            for(const auto& row:data->as_array()){
+                if(!bybit_pool_coin(field(row,"c"),coin)||!strings(row,{"s"})||
+                    !symbol_ok(sv(field(row,"s")->as_string()),SymbolFormat::upper_alnum_dash))return false;
+                // The table uses strings; the published example uses JSON numbers including mb.
+                // Validate the representation only. The original RAW payload is not reserialized.
+                const auto* balance=field(row,"b");
+                const bool numeric=balance&&balance->is_number();
+                for(const auto key:{"b","i_pr","pr","adl_tt","adl_sr"}){
+                    const auto* value=field(row,key);
+                    if(numeric?(!value||!value->is_number()):!bybit_signed_decimal(value))return false;
+                }
+                const auto* mb=field(row,"mb");
+                if(!eq(mb,"")&&!(numeric&&mb&&mb->is_number()))return false;
+            }
+            return true;
+        }
+        enum class BybitBook { standard, rpi, full };
+        bool bybit_side(const bj::value* side,std::size_t depth,bool delta,bool bids,BybitBook book){
+            // A delta can remove the entire previous side and insert its replacement.
+            if(!arr(side)||side->as_array().size()>(delta?2*depth:depth))return false;
+            std::string_view previous;
+            std::size_t inserts=0,removals=0;
+            for(const auto& level:side->as_array()){
+                if(!level.is_array()||level.as_array().size()!=(book==BybitBook::rpi?3u:2u))return false;
+                const auto& pair=level.as_array();
+                if(!str(&pair[0]))return false;
+                auto price=sv(pair[0].as_string());
+                if(!decimal_text(price,false))return false;
+                bool present=false;
+                for(std::size_t i=1;i<pair.size();++i){
+                    if(!str(&pair[i]))return false;
+                    const auto size=sv(pair[i].as_string());
+                    if(!decimal_text(size,true))return false;
+                    present|=size.find_first_not_of("0.")!=size.npos;
+                }
+                if(present)++inserts;
+                else if(delta)++removals;
+                else return false;
+                if(inserts>depth||removals>depth)return false;
+                if(delta&&book!=BybitBook::full)continue;
+                // Compare exact positive decimals without floating point or scale conversion.
+                price.remove_prefix(price.find_first_not_of('0'));
+                if(price.contains('.')){
+                    while(price.ends_with('0'))price.remove_suffix(1);
+                    if(price.ends_with('.'))price.remove_suffix(1);
+                }
+                const auto whole=[](std::string_view p){return p.substr(0,p.find('.')).size();};
+                if(!previous.empty()){
+                    const auto cmp=whole(previous)==whole(price)?previous<=>price:whole(previous)<=>whole(price);
+                    if(bids?cmp<=0:cmp>=0)return false;
+                }
+                previous=price;
+            }
+            return true;
+        }
+        FrameKind bybit_book(const PreparedStream& r,const bj::value& frame){
+            const auto* data=field(frame,"data");
+            const auto* type=field(frame,"type");
+            const bool delta=eq(type,"delta"),deep=r.rule.data==StreamData::delta;
+            const auto level=std::string_view(r.rule.channel).substr(sizeof("orderbook.")-1);
+            const auto book=level=="full"?BybitBook::full:level=="rpi"?BybitBook::rpi:BybitBook::standard;
+            if((book!=BybitBook::standard&&!deep)||(book==BybitBook::full&&!delta))return FrameKind::malformed;
+            if(!deep&&!eq(type,"snapshot"))return FrameKind::unrelated;
+            if((!delta&&!eq(type,"snapshot"))||!obj(data)||!eq(field(*data,"s"),r.symbol)||
+                !positive_integer(field(*data,"u")))return FrameKind::malformed;
+            if(deep&&(!positive_integer(field(*data,"seq"))||!positive_integer(field(frame,"ts"))||
+                (field(frame,"cts")&&!positive_integer(field(frame,"cts")))||
+                (book!=BybitBook::full&&delta&&numeric_eq(field(*data,"u"),1))))return FrameKind::malformed;
+            // Full deltas have a local parsing ceiling, not a guaranteed upstream depth.
+            std::size_t depth=book==BybitBook::full?10000:50;
+            if(book==BybitBook::standard){
+                const auto parsed=std::from_chars(level.data(),level.data()+level.size(),depth);
+                if(parsed.ec!=std::errc{}||parsed.ptr!=level.data()+level.size()||!depth||depth>1000)
+                    return FrameKind::malformed;
+            }
+            if(!bybit_side(field(*data,"b"),depth,delta,true,book)||
+                !bybit_side(field(*data,"a"),depth,delta,false,book))return FrameKind::malformed;
+            return delta?FrameKind::delta:FrameKind::snapshot;
         }
         bool bg_levels(const bj::value* v,std::size_t width,std::size_t max){
             return arr(v)&&v->as_array().size()<=max&&std::ranges::all_of(v->as_array(),[&](const auto& row){
@@ -371,14 +547,25 @@ namespace quaxis::gateway::catalog
             const bool bg=d->rule.wire==StreamWire::bitget_args;
             const auto topic=std::string_view(d->rule.channel);
             const bool bx=d->rule.wire==StreamWire::bingx_data_type;
-            const bool coin=bg&&!binary&&bg_coin(topic),kline=topic=="kline"&&((bg&&!binary)||bx);
-            const auto* symbol=field(params,coin?"coin":"symbol");
+            const bool by=d->rule.wire==StreamWire::bybit_args;
+            const bool coin=bg&&!binary&&bg_coin(topic),kline=topic=="kline"&&((bg&&!binary)||bx||by);
+            const bool option=by&&p->id=="v5-ws-option";
+            const bool base_coin=option&&topic=="publicTrade";
+            const bool pool=by&&(topic=="insurance"||topic=="adlAlert");
+            const auto* symbol=field(params,(coin||pool)?"coin":base_coin?"base_coin":"symbol");
             const bool category_only=bg&&!binary&&(topic=="instruments"||(topic=="liquidation"&&!symbol));
             const auto* instrument=field(params,"instrument_type");
             const auto* interval=field(params,"interval");
             const auto symbol_valid=[&]{
                 if(!str(symbol))return false;
                 const auto text=sv(symbol->as_string());
+                if(pool)return p->id=="v5-ws-inverse"?text=="inverse":
+                    p->id=="v5-ws-linear"&&(text=="USDT"||text=="USDC");
+                if(option&&!base_coin)return bybit_option_symbol(text);
+                if(by&&(p->id=="v5-ws-linear"||p->id=="v5-ws-inverse")){
+                    const auto split=text.find('-');
+                    if(split!=text.npos&&!bybit_expiry(text.substr(split+1)))return false;
+                }
                 if(bg&&eq(instrument,"coin-futures"))return bitget_ws_symbol(text,"coin-futures");
                 return symbol_ok(text,d->rule.symbol_format);
             };
@@ -391,6 +578,7 @@ namespace quaxis::gateway::catalog
             if(instrument&&!( (bg&&bg_reality(topic)&&eq(instrument,"UTA"))||eq(instrument,"spot")||eq(instrument,"usdt-futures")||eq(instrument,"coin-futures")||eq(instrument,"usdc-futures")))return std::unexpected(ProtocolIssue::invalid_params);
             if(bg_future(topic)&&eq(instrument,"spot"))return std::unexpected(ProtocolIssue::invalid_params);
             if(kline&&bx&&!bingx_interval(interval))return std::unexpected(ProtocolIssue::invalid_params);
+            if(kline&&by&&!bybit_interval(interval))return std::unexpected(ProtocolIssue::invalid_params);
             if(kline&&bg&&!(eq(interval,"1m")||eq(interval,"3m")||eq(interval,"5m")||eq(interval,"15m")||eq(interval,"30m")||eq(interval,"1H")||eq(interval,"4H")||eq(interval,"6H")||eq(interval,"12H")||eq(interval,"1D")))return std::unexpected(ProtocolIssue::invalid_params);
             // 2^53-1 — совместимый с JSON consumers верхний предел ID,
             // не биржевая квота. Повтор ID/epoch контролирует менеджер.
@@ -417,7 +605,7 @@ namespace quaxis::gateway::catalog
                 if(kline)r.topic+='_'+r.interval;
                 msg={{"id",r.request_id},{"reqType",command==StreamCommand::subscribe?"sub":"unsub"},{"dataType",r.topic}}; break;
             case StreamWire::bybit_args:
-                r.topic=r.rule.channel+"."+r.symbol;
+                r.topic=kline?r.rule.channel+"."+r.interval+"."+r.symbol:r.rule.channel+"."+r.symbol;
                 msg={{"req_id",r.request_id},{"op",op},{"args",bj::array{r.topic}}}; break;
             case StreamWire::gate_channel:
                 r.topic=r.rule.channel;
@@ -435,6 +623,17 @@ namespace quaxis::gateway::catalog
         // _CM (например BTCUSD_CM). На wire символ остаётся неизменным.
         if(instrument_type=="coin-futures"&&symbol.size()<=64&&symbol.ends_with("_CM"))symbol.remove_suffix(3);
         return symbol_ok(symbol,SymbolFormat::upper_alnum);
+    }
+    bool bybit_full_snapshot(const bj::value& book){
+        if(!obj(&book))return false;
+        const auto* sym=field(book,"s");
+        const auto* bids=field(book,"b");
+        const auto* asks=field(book,"a");
+        return str(sym)&&!sym->as_string().empty()&&
+            positive_integer(field(book,"u"))&&positive_integer(field(book,"seq"))&&
+            bybit_side(bids,100000,false,true,BybitBook::full)&&
+            bybit_side(asks,100000,false,false,BybitBook::full)&&
+            (!bids->as_array().empty()||!asks->as_array().empty());
     }
     std::optional<std::pair<std::uint64_t,std::uint64_t>> bitget_depth_sequence(const bj::value& v){
         const auto* data=field(v,"data");if(!arr(data)||data->as_array().size()!=1)return {};
@@ -524,22 +723,74 @@ namespace quaxis::gateway::catalog
             if(r.command==StreamCommand::unsubscribe)return FrameKind::ignored;
             return bingx_market_data(r,v,data)?data_kind(r):FrameKind::malformed;
         case StreamWire::bybit_args:
+            if(eq(field(v,"type"),"COMMAND_RESP")){
+                // Option COMMAND_RESP can omit both op and req_id. Only one
+                // command per topic is outstanding on the ordered session.
+                if(r.profile.id!="v5-ws-option"||(field(v,"req_id")&&!eq(field(v,"req_id"),r.request_id))||
+                    (field(v,"op")&&!eq(field(v,"op"),op)))return FrameKind::unrelated;
+                if(!obj(data)||!boolean(field(v,"success"))||field(v,"topic"))return FrameKind::malformed;
+                const auto* ok=field(*data,"successTopics");
+                const auto* fail=field(*data,"failTopics");
+                if(!arr(ok)||!arr(fail)||ok->as_array().size()+fail->as_array().size()!=1)
+                    return FrameKind::malformed;
+                const bool accepted=fail->as_array().empty();
+                const auto& topic=(accepted?ok:fail)->as_array().front();
+                if(!str(&topic)||topic.as_string().empty())return FrameKind::malformed;
+                if(!eq(&topic,r.topic))return FrameKind::unrelated;
+                return accepted&&field(v,"success")->as_bool()?FrameKind::ack:FrameKind::nack;
+            }
             if (const auto* req=field(v,"req_id")) {
                 if (!eq(req,r.request_id) || !eq(field(v,"op"),op)) return FrameKind::unrelated;
+                if(r.profile.id=="v5-ws-option"&&(data||field(v,"type")||field(v,"topic")))
+                    return FrameKind::malformed;
                 const auto* success=field(v,"success");
                 return boolean(success)?(success->as_bool()?FrameKind::ack:FrameKind::nack):FrameKind::malformed;
             }
             if (!eq(field(v,"topic"),r.topic)) return FrameKind::unrelated;
-            // Глубокий orderbook delta не применяется к snapshot-only каналам.
-            // Несовпадающий type не рвёт сессию: это не подтверждённый кадр.
-            if (r.rule.channel=="publicTrade" || r.rule.channel=="orderbook.1") {
-                if (r.command==StreamCommand::unsubscribe) return FrameKind::ignored;
+            if (r.command==StreamCommand::unsubscribe) return FrameKind::ignored;
+            if(r.rule.channel.starts_with("orderbook."))return bybit_book(r,v);
+            if(r.rule.channel=="priceLimit"){
+                return !field(v,"type")&&positive_integer(field(v,"ts"))&&bybit_price_limit(data,r.symbol)?
+                    FrameKind::snapshot:FrameKind::malformed;
+            }
+            if(r.rule.channel=="adlAlert"){
+                const auto* type=field(v,"type");
+                return (eq(type,"snapshot")||eq(type,"delta"))&&positive_integer(field(v,"ts"))&&
+                    bybit_adl(data,r.symbol)?FrameKind::event:FrameKind::malformed;
+            }
+            if(r.rule.channel=="insurance"){
+                // Only changed isolated balances are published, not a complete pool baseline.
+                const auto* type=field(v,"type");
+                return (eq(type,"snapshot")||eq(type,"delta"))&&positive_integer(field(v,"ts"))&&
+                    bybit_insurance(data,r.symbol)?FrameKind::event:FrameKind::malformed;
+            }
+            if (r.rule.channel=="publicTrade") {
                 if (!eq(field(v,"type"),"snapshot")) return FrameKind::unrelated;
-                const bool valid=r.rule.channel=="publicTrade"?bybit_trades(data,r.symbol):bybit_level1(data,r.symbol);
+                const bool valid=r.profile.id=="v5-ws-option"?
+                    bybit_option_trades(v,r.symbol):bybit_trades(data,r.symbol);
                 return valid?data_kind(r):FrameKind::malformed;
             }
-            return eq(field(v,"type"),"snapshot") && obj(data) && eq(field(*data,"symbol"),r.symbol) &&
-                str(field(*data,"lastPrice"))?data_kind(r):FrameKind::malformed;
+            if (r.rule.channel=="kline") {
+                if (!eq(field(v,"type"),"snapshot")) return FrameKind::unrelated;
+                return bybit_klines(data,r.interval)?data_kind(r):FrameKind::malformed;
+            }
+            if (r.rule.channel=="allLiquidation") {
+                if (!eq(field(v,"type"),"snapshot")) return FrameKind::unrelated;
+                return bybit_liquidations(data,r.symbol)?data_kind(r):FrameKind::malformed;
+            }
+            if (r.rule.channel=="tickers") {
+                if (!obj(data) || !eq(field(*data,"symbol"),r.symbol)) return FrameKind::malformed;
+                const auto* type=field(v,"type");
+                const bool linear_or_inverse=r.profile.id=="v5-ws-linear"||r.profile.id=="v5-ws-inverse";
+                const bool option=r.profile.id=="v5-ws-option";
+                if (linear_or_inverse && eq(type,"delta")) {
+                    const auto* last=field(*data,"lastPrice");
+                    return (!last || str(last))?FrameKind::delta:FrameKind::malformed;
+                }
+                if (!(eq(type,"snapshot") || (option && !type))) return FrameKind::unrelated;
+                return str(field(*data,"lastPrice"))?FrameKind::snapshot:FrameKind::malformed;
+            }
+            return FrameKind::malformed;
         case StreamWire::gate_channel:
             if (!eq(field(v,"channel"),r.topic)) return FrameKind::unrelated;
             if (id && eq(event,op)) {

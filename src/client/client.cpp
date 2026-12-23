@@ -124,15 +124,19 @@ namespace quaxis::gateway::client {
             switch (r) {
             case Route::health: return "/v1/health";
             case Route::status: return "/v1/status";
+            case Route::snapshot: return "/v1/status?snapshot=1";
             case Route::capabilities: return "/v1/capabilities";
             case Route::call: return "/v1/call";
+            case Route::reload_checked:
             case Route::reload: return "/v1/admin/reload";
             case Route::recovery: return "/v1/admin/recovery";
+            case Route::reconcile_checked:
             case Route::reconcile: return "/v1/admin/reconcile";
             }
             return {};
         }
-        bool post(Route r) { return r == Route::call || r == Route::reload || r == Route::recovery || r == Route::reconcile; }
+        bool checked(Route r) {return r==Route::reload_checked||r==Route::reconcile_checked;}
+        bool post(Route r) { return checked(r)||r == Route::call || r == Route::reload || r == Route::recovery || r == Route::reconcile; }
         bool object_json(std::string_view data, std::size_t limit) {
             qxs::JsonLimits limits;
             limits.max_bytes = limit;
@@ -191,6 +195,13 @@ namespace quaxis::gateway::client {
             if (route_path(route).empty() || timeout <= 0ms || timeout > 120s || json.size() > max_request ||
                 (post(route) ? json.empty() : !json.empty())) return std::unexpected(fail(FailureKind::invalid_request));
             if (stop.stop_requested()) return std::unexpected(fail(FailureKind::canceled));
+            if(checked(route)){
+                qxs::JsonLimits limits;limits.max_bytes=4096;
+                auto input=qxs::parse_json(json,limits);
+                const auto* match=input&&input->is_object()?input->as_object().if_contains("if_match"):nullptr;
+                if(!match||!match->is_string()||match->as_string().empty())
+                    return std::unexpected(fail(FailureKind::invalid_request));
+            }
             auto deadline = net::Deadline::after(timeout);
             if (!deadline) return std::unexpected(network_failure(deadline.error()));
             http::Request request(impl_->endpoint.origin + std::string(route_path(route)), *deadline, impl_->endpoint.policy);
@@ -235,13 +246,20 @@ namespace quaxis::gateway::client {
                 // mailbox mutex при синхронном вызове stop callbacks.
                 lifetime.request_stop();
             }
+            void terminate_disconnect(Failure why) noexcept {
+                { std::lock_guard lock(mutex);
+                    if (opened && why.kind == FailureKind::timeout) why.kind = FailureKind::transport;
+                    if (!failed) { failed = true; failure = why; }
+                    opened = false; messages.clear(); bytes = 0; cv.notify_all(); }
+                lifetime.request_stop();
+            }
             void event(ws::Event event) {
                 if (event.status == ws::Status::open) {
                     std::lock_guard lock(mutex);
                     if (!failed) { opened = true; generation = event.generation; }
                     cv.notify_all();
                 } else if (event.status == ws::Status::disconnected || event.status == ws::Status::stopped) {
-                    terminate(network_failure(event.error));
+                    terminate_disconnect(network_failure(event.error));
                 }
             }
             void message(std::uint64_t gen, ws::Message value) noexcept {
