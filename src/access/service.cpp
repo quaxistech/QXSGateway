@@ -28,6 +28,7 @@
 #include <boost/asio/signal_set.hpp>
 #include <boost/asio/executor_work_guard.hpp>
 #include <algorithm>
+#include <deque>
 #include <mutex>
 #include <array>
 #include <csignal>
@@ -274,7 +275,11 @@ namespace quaxis::gateway::access {
                     if(!reviewed)throw std::runtime_error("MCP review registry rejected");
                     mcp_=std::make_shared<const McpContracts>(std::move(*reviewed));
                 }
-                if(!factories_.private_contracts->empty()||(factories_.ws_contracts&&!factories_.ws_contracts->empty())||(mcp_&&!mcp_->operations.empty())){
+                const bool needs_private_runtime=
+                    (policy_->uses_private_or_write()&&
+                     (!factories_.private_contracts->empty()||(factories_.ws_contracts&&!factories_.ws_contracts->empty())))||
+                    (mcp_&&!mcp_->operations.empty());
+                if(needs_private_runtime){
                     private_pool_=&application_->workers();
                     // Durable state never lives in XDG_RUNTIME_DIR. A failed
                     // journal blocks writes; public/authorized reads survive.
@@ -585,7 +590,59 @@ namespace quaxis::gateway::access {
                 if(r.peer.tls&&!r.peer.certificate_sha256.empty()&&auth.empty())return policy_->identify({},r.peer.certificate_sha256,{});
                 return nullptr;
             }
-            bj::object base(const Pending& p,Status status,DeliveryState delivery){
+            struct ErrorDetail {
+                unsigned http_status=0;
+                std::string_view code{};
+                std::string_view message{};
+            };
+            struct RecentError {
+                std::int64_t time_ms=0;
+                std::string operation;
+                std::string status;
+                unsigned upstream_http_status=0;
+                std::string exchange_code;
+                std::string message;
+            };
+            static std::string sanitize_error_text(std::string_view input,std::size_t limit){
+                std::string out;
+                out.reserve(std::min(input.size(),limit));
+                for(unsigned char ch:input){
+                    if(out.size()>=limit)break;
+                    if(ch=='\r'||ch=='\n'||ch=='\t')out.push_back(' ');
+                    else if(ch>=0x20&&ch!=0x7f)out.push_back(static_cast<char>(ch));
+                }
+                return out;
+            }
+            void record_error(std::string_view operation,Status status,std::int64_t ts_ms,ex::Clock::time_point now,const ErrorDetail* detail){
+                const std::string status_str(wire_name(status));
+                ++call_errors_;
+                ++call_errors_by_status_[status_str];
+                RecentError entry{ts_ms,std::string(operation),status_str,
+                    detail?detail->http_status:0U,
+                    detail?sanitize_error_text(detail->code,64):std::string{},
+                    detail?sanitize_error_text(detail->message,160):std::string{}};
+                recent_errors_.push_back(entry);
+                while(recent_errors_.size()>16)recent_errors_.pop_front();
+                const auto log_key=std::make_pair(entry.operation,entry.status);
+                auto it=error_log_due_.find(log_key);
+                if(it==error_log_due_.end()){
+                    if(error_log_due_.size()>=128){
+                        std::erase_if(error_log_due_,[now](const auto& kv){return now>=kv.second;});
+                    }
+                    if(error_log_due_.size()<128){
+                        error_log_due_.emplace(log_key,now+60s);
+                        std::cerr<<"call_error time_ms="<<ts_ms<<" operation="<<entry.operation
+                                 <<" status="<<entry.status<<" http="<<entry.upstream_http_status
+                                 <<" code="<<entry.exchange_code<<" msg="<<entry.message<<'\n';
+                    }
+                }else if(now>=it->second){
+                    it->second=now+60s;
+                    std::cerr<<"call_error time_ms="<<ts_ms<<" operation="<<entry.operation
+                             <<" status="<<entry.status<<" http="<<entry.upstream_http_status
+                             <<" code="<<entry.exchange_code<<" msg="<<entry.message<<'\n';
+                }
+            }
+            bj::object base(const Pending& p,Status status,DeliveryState delivery,const ErrorDetail* detail=nullptr){
                 const auto now=ex::Clock::now();
                 const auto second=std::chrono::floor<std::chrono::seconds>(now);
                 if(second!=rate_window_){
@@ -593,11 +650,12 @@ namespace quaxis::gateway::access {
                     rate_window_=second;current_rate_=0;
                 }
                 ++current_rate_;++completed_calls_;
-                if(status!=Status::ok)++call_errors_;
+                const auto ts_ms=now_ms();
+                if(status!=Status::ok)record_error(p.identity.id,status,ts_ms,now,detail);
                 last_latency_us_=std::chrono::duration_cast<std::chrono::microseconds>(now-p.started).count();
                 return {{"request_id",p.request_id},{"operation",p.identity.id},{"profile",p.identity.profile},
                     {"catalog_revision",p.identity.catalog_revision},{"status",std::string(wire_name(status))},
-                    {"delivery",std::string(wire_name(delivery))},{"received_at_ms",now_ms()}};
+                    {"delivery",std::string(wire_name(delivery))},{"received_at_ms",ts_ms}};
             }
             void add_payload(bj::object& o,const ex::Payload& data){
                 if(data.http_status)o["upstream_http_status"]=data.http_status;
@@ -618,7 +676,11 @@ namespace quaxis::gateway::access {
                     reply(p.reply,403,base(p,Status::access_denied,result.delivery));return;
                 }
                 if(result.status==Status::ok&&result.payload&&result.payload->server_time)(void)clock_->publish(p.identity,*result.payload->server_time);
-                auto o=base(p,result.status,result.delivery);o["cached"]=result.cached;o["attempts"]=result.attempts;
+                const ErrorDetail detail{
+                    result.payload?result.payload->http_status:result.http_status,
+                    (result.payload&&result.payload->exchange_code)?std::string_view(*result.payload->exchange_code):std::string_view{},
+                    (result.payload&&result.payload->exchange_message)?std::string_view(*result.payload->exchange_message):std::string_view{}};
+                auto o=base(p,result.status,result.delivery,&detail);o["cached"]=result.cached;o["attempts"]=result.attempts;
                 if(result.payload)add_payload(o,*result.payload);
                 else if(result.http_status!=0)o["upstream_http_status"]=result.http_status;
                 reply(p.reply,result.delivery==DeliveryState::response_received?200:http_status(result.status),std::move(o));
@@ -672,7 +734,12 @@ namespace quaxis::gateway::access {
                 if(!private_reply_authorized(p)){
                     reply(p.reply,403,base(p,Status::access_denied,result.result.delivery));return;
                 }
-                const auto& r=result.result;auto o=base(p,r.status,r.delivery);o["attempts"]=r.attempts;o["cached"]=false;
+                const auto& r=result.result;
+                const ErrorDetail detail{
+                    r.payload?r.payload->http_status:r.http_status,
+                    (r.payload&&r.payload->exchange_code)?std::string_view(*r.payload->exchange_code):std::string_view{},
+                    (r.payload&&r.payload->exchange_message)?std::string_view(*r.payload->exchange_message):std::string_view{}};
+                auto o=base(p,r.status,r.delivery,&detail);o["attempts"]=r.attempts;o["cached"]=false;
                 if(result.command_state)o["command_state"]=std::string(wire_name(*result.command_state));
                 if(result.command_state==CommandState::unknown_outcome)++unknown_replies_;
                 if(r.payload)add_payload(o,*r.payload);
@@ -820,6 +887,20 @@ namespace quaxis::gateway::access {
                     const auto elapsed=std::chrono::floor<std::chrono::seconds>(now)-rate_window_;
                     out["calls_per_second"]=elapsed==0s?previous_rate_:elapsed==1s?current_rate_:0;
                     out["calls_completed"]=completed_calls_;out["call_errors"]=call_errors_;
+                    {
+                        bj::object errors_by_status;
+                        for(const auto& [status_key,count]:call_errors_by_status_)errors_by_status[status_key]=count;
+                        out["call_errors_by_status"]=std::move(errors_by_status);
+                        bj::array recent;
+                        for(const auto& err:recent_errors_){
+                            bj::object row{{"time_ms",err.time_ms},{"operation",err.operation},{"status",err.status}};
+                            if(err.upstream_http_status)row["upstream_http_status"]=err.upstream_http_status;
+                            if(!err.exchange_code.empty())row["exchange_code"]=err.exchange_code;
+                            if(!err.message.empty())row["message"]=err.message;
+                            recent.emplace_back(std::move(row));
+                        }
+                        out["recent_errors"]=std::move(recent);
+                    }
                     out["http_429_responses"]=http_429_;
                     if(completed_calls_)out["last_call_latency_us"]=last_latency_us_;
                     out["pending_writes"]=std::ranges::count_if(pending_,[](const Pending& job){return job.write;});
@@ -845,7 +926,7 @@ namespace quaxis::gateway::access {
                     out["sampled_at_ms"]=now_ms();out["valid_for_ms"]=2000;
                     out["fresh"]=bool(state);out["live"]=live;out["reloading"]=reloading_;
                     out["journal"]=!private_pool_?"DISABLED":journal_?"OPEN":"UNAVAILABLE";
-                    out["recovery"]=!journal_?"UNAVAILABLE":maintenance_?"BUSY":"IDLE";
+                    out["recovery"]=!private_pool_?"DISABLED":!journal_?"UNAVAILABLE":maintenance_?"BUSY":"IDLE";
                     out["http_queue_bytes"]=h.queue_bytes;out["http_rejected"]=h.rejected;
                     out["ws_queue_bytes"]=w.queued_bytes;out["ws_quota_denials"]=w.quota_denials;
                     out["can_reload"]=p.admin&&ready;out["can_reconcile"]=p.admin&&ready&&journal_&&!maintenance_;
@@ -1062,6 +1143,9 @@ namespace quaxis::gateway::access {
             const std::string boot_id_=new_boot_id();
             std::uint64_t config_revision_=1,control_revision_=1,sample_id_=0;
             std::uint64_t current_rate_=0,previous_rate_=0,completed_calls_=0,call_errors_=0,http_429_=0,unknown_replies_=0;
+            std::map<std::string,std::uint64_t> call_errors_by_status_;
+            std::deque<RecentError> recent_errors_;
+            std::map<std::pair<std::string,std::string>,ex::Clock::time_point> error_log_due_;
             std::int64_t last_latency_us_=0;
             ex::Clock::time_point rate_window_{},quota_due_{};
             std::optional<ex::QuotaSnapshot> last_quota_;

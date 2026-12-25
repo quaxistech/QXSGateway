@@ -240,6 +240,17 @@ namespace quaxis::gateway::access {
     bool Policy::same_authentication(std::string_view id,const Policy& next)const{
         const auto* a=principal(id);const auto* b=next.principal(id);return a&&b&&a->uid==b->uid&&a->token_hash==b->token_hash&&a->certificate==b->certificate;
     }
+    bool Policy::uses_private_or_write()const noexcept{
+        if(!accounts_.accounts_.empty()||!credentials_.credentials_.empty())return true;
+        for(const auto& [id,p]:principals_){
+            (void)id;
+            for(const auto& g:p.grants){
+                if(!g.account_ref.empty()||!g.credential.empty())return true;
+                if(g.effect!=Effect::unspecified&&g.effect!=Effect::read)return true;
+            }
+        }
+        return false;
+    }
     bool Policy::reload_compatible(const Policy& next)const{
         if(remote_!=next.remote_||local_group_!=next.local_group_||instance_id_!=next.instance_id_)return false;
         // Reload не повышает права. Новые grants/principals вводятся через

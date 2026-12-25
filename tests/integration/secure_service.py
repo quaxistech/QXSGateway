@@ -152,6 +152,11 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         next_snapshot=time.monotonic()+0.5
         check(initial['fresh'] and initial['instance_id']=='first' and initial['config_revision']==1
               and initial['boot_id']==run_cli(sock,'health')['boot_id'],'identified first service')
+        check(initial.get('journal')=='DISABLED' and initial.get('recovery')=='DISABLED'
+              and initial.get('degraded') is False and initial.get('can_reconcile') is False,
+              f'public read-only journal disabled and healthy: {initial}')
+        check(isinstance(initial.get('call_errors_by_status'),dict) and isinstance(initial.get('recent_errors'),list),
+              'error diagnostics fields exposed to admin')
         observer=run_cli(sock,'--token-file',str(token_file),'snapshot')
         check(not observer['can_reload'] and 'if_match' not in observer and not observer['profiles']
               and all(word not in json.dumps(observer) for word in (OWNER,token,'account_ref','raw_json')),
@@ -834,5 +839,31 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
             'params':{'clientId':'blocked','mode':'ok'}})
         result=req(denied_sock,'POST','/v1/call',body)[1]
         check(result['status'] in ('UNSUPPORTED_OPERATION','UNAVAILABLE'),'failed journal blocks WS write')
+        failed_snap=run_cli(denied_sock,'--token-file',str(owner_file),'snapshot')
+        check(failed_snap.get('journal')=='UNAVAILABLE' and failed_snap.get('recovery')=='UNAVAILABLE'
+              and failed_snap.get('degraded') is True,'private policy with failed journal reports UNAVAILABLE/degraded')
     finally:stop(p,denied_sock)
+    # Public read-only policy in a 0750 directory never opens commands.sqlite
+    # and reports call_errors_by_status / recent_errors on failed calls.
+    pubdir=directory/'public-only';pubdir.mkdir(mode=0o750)
+    pub_run=directory/'public-run';pub_run.mkdir(mode=0o700)
+    pub_cfg=pubdir/'access.json'
+    write_policy(pub_cfg,{'accounts':[],'account_refs':[],'credentials':[],'principals':[
+        {'id':'owner','uid':os.geteuid(),'token_sha256':hashlib.sha256(OWNER.encode()).hexdigest(),'admin':True,
+         'grants':[{'operation':'bitget.uta.market.time','effect':'read'}]}],'remote':None})
+    pub_sock=pub_run/'gateway.sock';p=start(pub_sock,pub_cfg,fake=True,root=root)
+    try:
+        pub_snap=run_cli(pub_sock,'--token-file',str(owner_file),'snapshot')
+        check(pub_snap.get('journal')=='DISABLED' and pub_snap.get('recovery')=='DISABLED'
+              and pub_snap.get('degraded') is False,'public policy in 0750 stays healthy')
+        check(not (pubdir/'commands.sqlite').exists(),'public policy does not create commands.sqlite')
+        # Force an upstream failure via short deadline or fixture call.
+        err_reply=req(pub_sock,'POST','/v1/call',json.dumps({'request_id':'err-diag-1','operation':'bitget.uta.market.time','params':{},'timeout_ms':1}))[1]
+        if err_reply.get('status')!='OK':
+            after_err=run_cli(pub_sock,'--token-file',str(owner_file),'status')
+            check(after_err.get('call_errors',0)>=1 and isinstance(after_err.get('call_errors_by_status'),dict)
+                  and err_reply['status'] in after_err['call_errors_by_status']
+                  and len(after_err.get('recent_errors',[]))>=1,
+                  f'error diagnostics recorded: {after_err}')
+    finally:stop(p,pub_sock)
 print('Unix IPC / principals / mTLS / shared WS / private gate / durable dedup / rotation / quotas / shutdown OK')

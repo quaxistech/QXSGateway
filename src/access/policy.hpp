@@ -103,6 +103,7 @@ namespace quaxis::gateway::access {
         [[nodiscard]] bool same_authentication(std::string_view id,const Policy& next) const;
         // Pairwise only; PolicySlot also enforces lifetime bearer ownership.
         [[nodiscard]] bool reload_compatible(const Policy& next) const;
+        [[nodiscard]] bool uses_private_or_write() const noexcept;
         [[nodiscard]] const std::string& instance_id() const noexcept {return instance_id_;}
         [[nodiscard]] std::expected<qxs::crypto::Secret,Status> secret(const Credential&) const;
         [[nodiscard]] const std::optional<LocalGroup>& local_group() const noexcept {return local_group_;}

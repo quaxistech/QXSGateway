@@ -101,5 +101,12 @@ int main(){
     check(!ac::Policy::parse(bj::serialize(changed)),"duplicate group UID denied");
     changed.at("local_group").as_object()["allowed_uids"]=bj::array{};
     check(!ac::Policy::parse(bj::serialize(changed)),"empty group UID allowlist denied");
+    check(p->uses_private_or_write(),"policy with accounts/writes reports private/write usage");
+    bj::object public_only{
+        {"accounts",bj::array{}},{"account_refs",bj::array{}},{"credentials",bj::array{}},
+        {"principals",bj::array{bj::object{{"id","owner"},{"uid",uid},{"token_sha256",*owner_token},{"admin",true},
+            {"grants",bj::array{bj::object{{"operation","bitget.uta.market.time"},{"effect","read"}}}}}}}};
+    auto pub=ac::Policy::parse(bj::serialize(public_only));
+    check(pub&&!pub->uses_private_or_write(),"public read-only policy does not require private/write journal");
     return failures?1:0;
 }
