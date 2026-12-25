@@ -41,16 +41,28 @@
             "type": "string"
           },
           "ask1Price": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bid1Price": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bid1Size": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "ask1Size": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "price24hPcnt": {
             "type": "string"
@@ -86,8 +98,13 @@
             "type": "string"
           },
           "deliveryStatus": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
+              "",
+              null,
               "delivery_config_period",
               "delivery_normal",
               "delivery_before",

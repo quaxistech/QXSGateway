@@ -2896,7 +2896,7 @@
       "reason": "Demo REST reference and gatewayd live probe confirmed paptrading: 1, HTTP 200 / 00000 and both server timing headers. Demo /market/time returned 404 / 40404.",
       "schemas": {
         "instruments-request.json": "82f551019ed168e3ed7ecbc3e227bc3d86a6565111025fe0d577981d134991a9",
-        "instruments-success.json": "7aff467b29dadd154e29ea265a9504d91278afb79299e040394f03e954aa7f0b",
+        "instruments-success.json": "fb02eaa460977a7172efbf6e281ac65185a5a66dba6e419d1677628b84ce554f",
         "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
       },
       "source_url_exception": "https://www.bitget.com/docs/catalog/market-market-data/market-instruments",
@@ -4476,7 +4476,7 @@
       "reason": "r15 public safe probe succeeded; exact descriptor/schema pinned; only tested parameter variants are live evidence. Accepted r15 descriptor retained a historical source URL; method/path and exact current source record hashes reviewed separately.",
       "schemas": {
         "instruments-request.json": "82f551019ed168e3ed7ecbc3e227bc3d86a6565111025fe0d577981d134991a9",
-        "instruments-success.json": "7aff467b29dadd154e29ea265a9504d91278afb79299e040394f03e954aa7f0b",
+        "instruments-success.json": "fb02eaa460977a7172efbf6e281ac65185a5a66dba6e419d1677628b84ce554f",
         "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b"
       },
       "source_url_exception": "https://www.bitget.com/docs/catalog/market-market-data/market-instruments",
@@ -4957,7 +4957,7 @@
       "schemas": {
         "rest-error.json": "92164bc32a041bfd5016bc10b6976ff531ad2cbcb202660b2b8fef0e95adc80b",
         "uta-tickers-request.json": "60b9eb9ac24b33189608258e51de90f3f52f18c36641898970b5dcbf81157a8f",
-        "uta-tickers-success.json": "5b39f9ee0e97e32b3ef1b29f79f345a22db9006be57e9b8851b42071b914bbb3"
+        "uta-tickers-success.json": "6e37392e549e3083e5d903c1bc410685f127c57d7e86f1be5bab3848cb968f07"
       },
       "source_url_exception": null,
       "sources": [

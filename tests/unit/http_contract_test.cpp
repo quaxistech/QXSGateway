@@ -518,6 +518,43 @@ namespace
 
         reject(s,"bitget.uta.market.futures-account-long-short",R"({"symbol":"BTCUSDT","period":"1d"})");
         reject(s,"bitget.uta.market.futures-position-long-short",R"({"symbol":"BTCUSDT","period":"1d"})");
+        // Live-shape schema regressions (anonymized responses observed from production VDS):
+        // 1. Bybit V5 returns category:"" when a filtered instruments query yields an empty list.
+        check(by->validate_response(instruments,"success",bj::parse(
+            R"({"retCode":0,"retMsg":"OK","result":{"category":"","list":[],"nextPageCursor":""},"retExtInfo":{},"time":1700000000000})"))==cat::Verdict::valid,
+            "Bybit empty instruments category string");
+        check(by->validate_response(instruments,"success",bj::parse(
+            R"({"retCode":10001,"retMsg":"ERR","result":{"category":"linear","list":[]},"retExtInfo":{},"time":1700000000000})"))==cat::Verdict::invalid,
+            "Bybit nonzero retCode rejected");
+        check(by->validate_response(instruments,"success",bj::parse(
+            R"({"retCode":0,"retMsg":"OK","result":{"category":"linear","list":[{"status":"Trading"}]},"retExtInfo":{},"time":1700000000000})"))==cat::Verdict::invalid,
+            "Bybit missing symbol rejected");
+        check(by->validate_response(instruments,"success",bj::parse(
+            R"({"retCode":0,"retMsg":"OK","result":{"category":"bogus","list":[]},"retExtInfo":{},"time":1700000000000})"))==cat::Verdict::invalid,
+            "Bybit unknown category rejected");
+        // 2. Bitget UTA MARGIN instruments return areaSymbol:null and nullable optional extra fields.
+        check(public_revision->validate_response("bitget.uta.market.instruments","success",bj::parse(
+            R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":[{"category":"MARGIN","symbol":"BTCUSDT","areaSymbol":null,"isin":null,"marketRegion":null}]})"))==cat::Verdict::valid,
+            "Bitget MARGIN null areaSymbol");
+        check(public_revision->validate_response("bitget.uta.market.instruments","success",bj::parse(
+            R"({"code":"40001","msg":"error","requestTime":1700000000000,"data":[]})"))==cat::Verdict::invalid,
+            "Bitget nonzero code rejected");
+        check(public_revision->validate_response("bitget.uta.market.instruments","success",bj::parse(
+            R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":[{"category":"MARGIN","areaSymbol":null}]})"))==cat::Verdict::invalid,
+            "Bitget missing symbol rejected");
+        // 3. Bitget UTA tickers return null BBO sizes on empty sides and deliveryStatus:"" on perpetuals.
+        check(public_revision->validate_response("bitget.uta.market.tickers","success",bj::parse(
+            R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":[{"category":"SPOT","symbol":"EXAMPLEUSDT","lastPrice":"1.0","bid1Price":null,"ask1Price":null,"bid1Size":null,"ask1Size":null}]})"))==cat::Verdict::valid,
+            "Bitget SPOT null BBO fields");
+        check(public_revision->validate_response("bitget.uta.market.tickers","success",bj::parse(
+            R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":[{"category":"USDT-FUTURES","symbol":"BTCUSDT","lastPrice":"50000.0","deliveryStatus":""}]})"))==cat::Verdict::valid,
+            "Bitget perpetual empty deliveryStatus");
+        check(public_revision->validate_response("bitget.uta.market.tickers","success",bj::parse(
+            R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":[{"category":"USDT-FUTURES","symbol":"BTCUSDT","lastPrice":"50000.0","deliveryStatus":"bogus"}]})"))==cat::Verdict::invalid,
+            "Bitget unknown deliveryStatus rejected");
+        check(public_revision->validate_response("bitget.uta.market.tickers","success",bj::parse(
+            R"({"code":"00000","msg":"success","requestTime":1700000000000,"data":[{"category":"USDT-FUTURES","symbol":"BTCUSDT","lastPrice":50000.0,"deliveryStatus":""}]})"))==cat::Verdict::invalid,
+            "Bitget numeric lastPrice rejected");
         fixtures(root,s);synthetic(root,*registry);
     }
 }
