@@ -191,7 +191,9 @@ namespace quaxis::gateway::access {
             ho.max_per_origin=std::min(ho.max_per_origin,limits.http_per_origin);
             ho.max_timeout=std::min(ho.max_timeout,limits.max_timeout);ho.retries=std::min(ho.retries,limits.safe_read_retries);
             ex::WsOptions wo;wo.enabled_operations=stream_ids;wo.trusted_operations=factories.ws_contracts;
-            wo.max_queue_messages=std::min(wo.max_queue_messages,limits.client_queue_messages);
+            // A transport drain can enqueue a burst before the service tick can dispatch it.
+            constexpr std::size_t max_service_ws_consumer_queue_messages = 128;
+            wo.max_queue_messages=std::min(max_service_ws_consumer_queue_messages,limits.client_queue_messages);
             wo.max_queue_bytes=std::min(wo.max_queue_bytes,limits.client_queue_bytes);
             wo.max_total_queue_bytes=std::min(wo.max_total_queue_bytes,limits.buffer_bytes);
             wo.max_queue_bytes=std::min(wo.max_queue_bytes,wo.max_total_queue_bytes);wo.max_message_bytes=std::min(wo.max_message_bytes,wo.max_queue_bytes);

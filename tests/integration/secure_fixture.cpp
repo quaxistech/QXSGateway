@@ -416,6 +416,17 @@ namespace {
             const auto now=ex::Clock::now();
             if(now<next_data_)return;
             next_data_=now+25ms;
+            if(events_.empty()&&std::filesystem::exists(markers_/"spot-ticker-burst")){
+                for(const auto& [id,s]:sessions_)if(s.subscribed&&s.profile=="v5-ws-spot"){
+                    std::filesystem::remove(markers_/"spot-ticker-burst");
+                    for(int i=1;i<=24;++i){
+                        const auto msg=bj::serialize(bj::object{{"topic","tickers.BTCUSDT"},{"type","snapshot"},
+                            {"data",bj::object{{"symbol","BTCUSDT"},{"lastPrice",std::to_string(100+i)}}}});
+                        push({ex::WsEventKind::message,id,1,msg});
+                    }
+                    return;
+                }
+            }
             if(events_.empty())for(const auto& [id,s]:sessions_)if(s.subscribed){
                 if(s.profile==ws_stream_profile)
                     push({ex::WsEventKind::message,id,1,std::string("\0\xff",2)+s.key,false});

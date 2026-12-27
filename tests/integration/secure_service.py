@@ -299,6 +299,22 @@ with tempfile.TemporaryDirectory(prefix='qxg-secure-') as name:
         rss=int(pathlib.Path(f'/proc/{p.pid}/statm').read_text().split()[1])*os.sysconf('SC_PAGE_SIZE')
         print('dual-fanout',dict(first_all_ms=round(elapsed*1000),rss_bytes=rss,
               cpu_ms=1000*(cpu_ticks()-cpu)/os.sysconf('SC_CLK_TCK'),budget_bytes=stats['budget_bytes']))
+        # A transport drain can enqueue more than 16 frames before the service
+        # gets a chance to send any of them to an otherwise responsive client.
+        (directory/'spot-ticker-burst').touch()
+        prices=[]
+        for _ in range(128):
+            frame=ws_read(clients[0])
+            check(frame['type']!='error','bounded WS burst unexpectedly terminated a subscription')
+            if frame['type']!='data':
+                continue
+            data=json.loads(frame['payload'])['data']
+            if isinstance(data,dict) and data['lastPrice']!='1.23':
+                prices.append(data['lastPrice'])
+                if len(prices)==24:
+                    break
+        check(prices==list(map(str,range(101,125))),'complete ordered WS burst')
+        check(run_cli(sock,'status')['ws_overflow']==0,'no overflow during bounded WS burst')
     write_policy(config,policy)
     ca, pairs=certs(directory)
     good_cert,good_key=pairs['good'];server_cert,server_key=pairs['server']

@@ -90,7 +90,6 @@ namespace quaxis::gateway::execution {
                     // PreparedHttp поступает из доверенного catalog compiler.
                     // QXS дополнительно проверяет URL, DNS IP, фактического
                     // peer и TLS identity; redirect и decompress выключены.
-                    http::Request request(p.origin+p.target(),*deadline,policy_);
                     // Public engine остаётся read-only. Private gate передаёт
                     // только подготовленный и подписанный trusted request.
                     const bool private_request=p.identity.access==Access::private_account;
@@ -98,6 +97,14 @@ namespace quaxis::gateway::execution {
                     if(!private_request&&!mcp_request&&(p.identity.access!=Access::public_data||p.identity.effect!=Effect::read||
                         (p.method!=catalog::Method::get&&p.method!=catalog::Method::head)||!p.body.empty()||!p.content_type.empty()))
                         return std::unexpected(WireFailure{Status::unsupported_operation,DeliveryState::not_sent,{},false});
+                    if(p.content_type.empty()&&!p.body.empty())
+                        return std::unexpected(WireFailure{Status::config_error,DeliveryState::not_sent,{},false});
+                    http::Request request(p.origin+p.target(),*deadline,policy_);
+                    if(!p.content_type.empty()){
+                        std::optional<std::string> body(std::in_place,p.body);
+                        request.body.swap(body);
+                        request.headers.push_back({"Content-Type",p.content_type});
+                    }
                     switch(p.method){
                     case catalog::Method::get:request.method=http::Method::get;break;
                     case catalog::Method::head:request.method=http::Method::head;break;
@@ -107,9 +114,6 @@ namespace quaxis::gateway::execution {
                     case catalog::Method::delete_:request.method=http::Method::delete_;break;
                     case catalog::Method::options:request.method=http::Method::options;break;
                     }
-                    if(!p.content_type.empty()){
-                        request.body=p.body;request.headers.push_back({"Content-Type",p.content_type});
-                    }else if(!p.body.empty())return std::unexpected(WireFailure{Status::config_error,DeliveryState::not_sent,{},false});
                     request.headers.reserve(request.headers.size()+p.headers.size());
                     for(const auto& [n,v]:p.headers)request.headers.push_back(http::Header{n,v});
                     // Shared admission budget across client_ and bybit_ so total
