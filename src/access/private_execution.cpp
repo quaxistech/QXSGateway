@@ -15,7 +15,8 @@ namespace quaxis::gateway::access {
         constexpr std::size_t max_wire=2U*1024U*1024U;
         std::string_view env(Environment e){return e==Environment::live?"live":e==Environment::demo?"demo":"";}
         bool same_binding(const Authorization& a,const Authorization& b){
-            if(!a.account||!b.account||!a.credential||!b.credential)return false;
+            if(!a.account||!b.account||!a.credential||!b.credential||!a.master||!b.master||
+                a.master->uid!=b.master->uid)return false;
             const auto& x=*a.account;const auto& y=*b.account;
             return x.id==y.id&&x.uid==y.uid&&x.master==y.master&&x.exchange==y.exchange&&x.profile==y.profile&&x.environment==y.environment&&
                 a.credential->id==b.credential->id&&a.credential->generation==b.credential->generation&&a.credential->material&&b.credential->material&&
@@ -465,6 +466,9 @@ namespace quaxis::gateway::access {
             inspected.result.attempts=1;
             if(contract.authorize_response&&inspected.result.status==Status::ok&&!contract.authorize_response(*prepared,inspected)){
                 inspected.result.status=Status::schema_mismatch;inspected.result.payload.reset();
+            }
+            if(contract.redact_unverified_response&&inspected.result.status!=Status::ok){
+                inspected.result.payload.reset();
             }
             bool quota_ok=true;
             if(inspected.cooldown){

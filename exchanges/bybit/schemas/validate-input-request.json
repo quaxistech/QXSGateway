@@ -1,0 +1,109 @@
+{
+  "type": "object",
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "cell_number": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 400
+    },
+    "min_price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "max_price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "leverage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "grid_type": {
+      "type": "integer",
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "grid_mode": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3
+      ]
+    },
+    "stop_loss_price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "take_profit_price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "tp_sl_type": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "entry_price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "stop_loss_per": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "take_profit_per": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "trailing_stop_per": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "init_margin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "move_up_price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "move_down_price": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  },
+  "required": [
+    "symbol",
+    "cell_number",
+    "min_price",
+    "max_price",
+    "leverage",
+    "grid_type",
+    "grid_mode"
+  ],
+  "additionalProperties": false
+}

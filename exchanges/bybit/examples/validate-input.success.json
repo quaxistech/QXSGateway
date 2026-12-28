@@ -1,0 +1,30 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "status_code": 0,
+    "check_code": "FGRID_CHECK_CODE_SUCCESS",
+    "investment": {
+      "from": "200",
+      "to": "500"
+    },
+    "cell_number": {
+      "from": "2",
+      "to": "400"
+    },
+    "min_price": {
+      "from": "80000",
+      "to": "90000"
+    },
+    "max_price": {
+      "from": "91000",
+      "to": "100000"
+    },
+    "leverage": {
+      "from": "1",
+      "to": "20"
+    }
+  },
+  "retExtInfo": {},
+  "time": 1700000000000
+}

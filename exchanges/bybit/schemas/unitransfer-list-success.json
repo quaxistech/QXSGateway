@@ -1,0 +1,123 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "properties": {
+              "transferId": {
+                "type": "string",
+                "minLength": 36,
+                "maxLength": 36
+              },
+              "coin": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4,
+                "const": "USDT"
+              },
+              "amount": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "fromMemberId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "toMemberId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "fromAccountType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16,
+                "enum": [
+                  "UNIFIED",
+                  "FUND"
+                ]
+              },
+              "toAccountType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16,
+                "enum": [
+                  "UNIFIED",
+                  "FUND"
+                ]
+              },
+              "timestamp": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 15
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20,
+                "enum": [
+                  "SUCCESS",
+                  "FAILED",
+                  "PENDING",
+                  "STATUS_UNKNOWN"
+                ]
+              }
+            },
+            "required": [
+              "transferId",
+              "coin",
+              "amount",
+              "fromMemberId",
+              "toMemberId",
+              "fromAccountType",
+              "toAccountType",
+              "timestamp",
+              "status"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "nextPageCursor": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "list",
+        "nextPageCursor"
+      ],
+      "additionalProperties": true
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

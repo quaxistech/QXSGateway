@@ -1,0 +1,8 @@
+{
+  "accountType": "UNIFIED",
+  "toAccountType": "FUND",
+  "coin": "USDT",
+  "toMemberId": "10001",
+  "withTransferSafeAmount": 1,
+  "memberId": "20002"
+}

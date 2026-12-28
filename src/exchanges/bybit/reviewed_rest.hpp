@@ -3,7 +3,7 @@
 #include "catalog/catalog.hpp"
 #include <string_view>
 namespace quaxis::gateway::bybit {
-    inline constexpr std::string_view revision="bybit-2026-12-19-r7";
+    inline constexpr std::string_view revision="bybit-2026-12-28-r8";
     inline void apply_rest_review(catalog::Trust& trust) {
         trust.reviewed_errors_sha256="779510dfa809f61cfe7070d932122d02450db0da2f15e246dfc000323602a81b";
         trust.reviewed.emplace("bybit.v5.market.time",catalog::ReviewedOperation{catalog::Coverage::live_verified,"b397ddf376ae78b333de9a2bbb0eba76333e01aee342eba3efd165e3b3f544ee","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"empty-request.json","7cce9970b1299f7789482edd63b456ed5edd6cb79dd6d9be98e076866db957e5"},{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"},{"time-success.json","ca6bf547f95163e301393d03e47c58fdd96830742cefdc2ed4d34262644ddbc4"}}});
@@ -19,6 +19,9 @@ namespace quaxis::gateway::bybit {
         trust.reviewed.emplace("bybit.v5.order.open-order",catalog::ReviewedOperation{catalog::Coverage::ready,"f323501de1560bdea9e7a497fc36daa29eb235ed38b61604b76f8716170e6db0","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"open-order-request.json","7a54d9497698376defe4cf205fde0126dd7471eda463868593845e7898e85b16"},{"open-order-success.json","11b22c7344f354a8f278d320daee7f921db2a389ef734000f8a222e9d3001a85"},{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"}}});
         trust.reviewed.emplace("bybit.v5.order.order-list",catalog::ReviewedOperation{catalog::Coverage::ready,"dd42cfa46b52436dd9c9df72233856cf165948a9fd7b610a53f51dfc2c68816b","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"order-list-request.json","efa7c28909612e023c825c96a7ae31779a405a4dc69636f1d7e2150e967c9475"},{"order-list-success.json","275187a895f806ca1bb80f2fc9f9409dcb9359d49762002a48c43936ef525e6a"},{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"}}});
         trust.reviewed.emplace("bybit.v5.order.execution",catalog::ReviewedOperation{catalog::Coverage::ready,"eaf8a62eabd9370eb89b080592d2224a3f0397d2483a082d6aed6a613515fb9f","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"execution-request.json","0bef1757e2f63decb93b375c8d3083c60595985831fab87107208d0830d29304"},{"execution-success.json","078616df88011399f93ca4695bb500ddeddec62bc698fc6a4b7e096565ea1001"},{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"}}});
+        trust.reviewed.emplace("bybit.v5.asset.balance.account-coin-balance",catalog::ReviewedOperation{catalog::Coverage::ready,"636f080c35886d6dc9e37f133cda591bee17c9135731d3983bb2253db2d0614b","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"account-coin-balance-request.json","ef5509e553ccdc005ac938787389cb31860427214d2c5679ed3c981416364c18"},{"account-coin-balance-success.json","d5120619102ceaffff14dee95ae4dc37a18f8e1ebbcdfc8c11af393de750e217"},{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"}}});
+        trust.reviewed.emplace("bybit.v5.asset.transfer.unitransfer-list",catalog::ReviewedOperation{catalog::Coverage::ready,"2b5a1f26bf5f0994e2e007b93e757c4ddcd199f57f0229fb9395ec039f5f3270","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"},{"unitransfer-list-request.json","dd04502f36ea2c457c333aed0da9128ca1d27b6c87a9030bc89a0ce9baeb47d5"},{"unitransfer-list-success.json","1491234c45f3d853fdbad1a3e0af45f26f510f876ab7d2e2b0a93b02eb3c517d"}}});
+        trust.reviewed.emplace("bybit.v5.bot.futures-grid.validate-input",catalog::ReviewedOperation{catalog::Coverage::ready,"4270f9888b227fff33fe840f81cdea09878f70f4986ef1d1ec96dab93d9b31e7","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"},{"validate-input-request.json","3b76a30ef2e533e87bb495caa3f0436235295db6b7ec99760835ec2d30fc3945"},{"validate-input-success.json","9509600d347b89109547886dbb411fbc98ead446787d96b7aa7f3c4cff1838ff"}}});
         trust.reviewed.emplace("bybit.v5.market.adl-alert",catalog::ReviewedOperation{catalog::Coverage::ready,"34cfbfce0b3fb4eb3c84f5b22489c1b88c87427a64f836240f59fd8eec1010f9","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"adl-alert-request.json","fd032e1ab7ef3bf80f6d2bb4cdfe52bd37d67a6e954bbbab4445a0cdc87e5e7c"},{"adl-alert-success.json","e9036ae2737e24e5039c688557d791dab8c5488817d8d90203662212c96203d8"},{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"}}});
         trust.reviewed.emplace("bybit.v5.market.corporate-action",catalog::ReviewedOperation{catalog::Coverage::ready,"f13d715c632690c195d68b414f8e6ba634a2065f03b3c0da03622fdcd11c2c07","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"corporate-action-request.json","bcc0998f834bb8bcea88ef7a818f513afcdd67152db3c1b725a995f144a21f3e"},{"corporate-action-success.json","20e748612e1898e0759fe8773793e5e2f43cf53e5c7d7fad34f175293f88207b"},{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"}}});
         trust.reviewed.emplace("bybit.v5.market.delivery-price",catalog::ReviewedOperation{catalog::Coverage::ready,"81972bf5b2ea3f672c43d7aceb99fa4bf92926e651649f089754fed0e752038f","23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",{{"delivery-price-request.json","fc6d721b5afd84f0a39b4cc91216571ef5c706d9e80ee18bbc2c3349d20e1c28"},{"delivery-price-success.json","bcaa34bfa32f1d193cabf32cb2df043f307cae309b5d0f3fdc70d31883ca95b3"},{"rest-error.json","06e82d1c75156e7a0ba076955d9ea8a5ee42ef45782a50719769d882fbb0f30e"}}});
@@ -65,14 +68,17 @@ namespace quaxis::gateway::bybit {
         "bybit.v5.market.risk-limit",
         "bybit.v5.market.rpi-orderbook",
     };
-    struct SignedRead {const char* id;const char* path;const char* permission;};
+    struct SignedRead {const char* id;const char* path;const char* permission;catalog::Method method;};
     inline constexpr SignedRead signed_reads[]{
-        {"bybit.v5.user.apikey-info","/v5/user/query-api","signed-key"},
-        {"bybit.v5.account.account-info","/v5/account/info","uta-read"},
-        {"bybit.v5.account.wallet-balance","/v5/account/wallet-balance","uta-read"},
-        {"bybit.v5.position.position","/v5/position/list","uta-read"},
-        {"bybit.v5.order.open-order","/v5/order/realtime","uta-read"},
-        {"bybit.v5.order.order-list","/v5/order/history","uta-read"},
-        {"bybit.v5.order.execution","/v5/execution/list","uta-read"},
+        {"bybit.v5.user.apikey-info","/v5/user/query-api","signed-key",catalog::Method::get},
+        {"bybit.v5.account.account-info","/v5/account/info","uta-read",catalog::Method::get},
+        {"bybit.v5.account.wallet-balance","/v5/account/wallet-balance","uta-read",catalog::Method::get},
+        {"bybit.v5.position.position","/v5/position/list","uta-read",catalog::Method::get},
+        {"bybit.v5.order.open-order","/v5/order/realtime","uta-read",catalog::Method::get},
+        {"bybit.v5.order.order-list","/v5/order/history","uta-read",catalog::Method::get},
+        {"bybit.v5.order.execution","/v5/execution/list","uta-read",catalog::Method::get},
+        {"bybit.v5.asset.balance.account-coin-balance","/v5/asset/transfer/query-account-coin-balance","uta-read",catalog::Method::get},
+        {"bybit.v5.asset.transfer.unitransfer-list","/v5/asset/transfer/query-universal-transfer-list","uta-sub-transfer-list",catalog::Method::get},
+        {"bybit.v5.bot.futures-grid.validate-input","/v5/fgridbot/validate","uta-read",catalog::Method::post},
     };
 }

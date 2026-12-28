@@ -1,0 +1,9 @@
+{
+  "transferId": "a09d8fd1-1b72-456b-9ba7-fb66d76c8d02",
+  "coin": "USDT",
+  "startTime": 1699999999000,
+  "endTime": 1700000001000,
+  "fromMemberId": "20002",
+  "toMemberId": "10001",
+  "limit": 10
+}

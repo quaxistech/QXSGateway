@@ -66,6 +66,7 @@ namespace quaxis::gateway::access {
         const Account* account=nullptr;
         const Credential* credential=nullptr;
         const Grant* grant=nullptr; // borrowed from immutable Policy
+        const Account* master=nullptr;
     };
     // Отдельные registry и store: account/alias никогда не владеют
     // ключевым материалом. Изменяемые контейнеры доступны только parser;

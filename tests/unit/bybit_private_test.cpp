@@ -24,6 +24,9 @@ namespace {
     constexpr auto marker="QXG-BYBIT-V5-LIVE-1\n";
     constexpr auto hmac="QXG-BYBIT-V5-LIVE-1\nHMAC-SHA256\nfixture-key\nfixture-secret\n";
     constexpr auto proof="bybit.v5.user.apikey-info";
+    constexpr auto safe_balance="bybit.v5.asset.balance.account-coin-balance";
+    constexpr auto transfer_records="bybit.v5.asset.transfer.unitransfer-list";
+    constexpr auto validate_grid="bybit.v5.bot.futures-grid.validate-input";
     constexpr auto wallet="bybit.v5.account.wallet-balance";
     constexpr auto account_info="bybit.v5.account.account-info";
     constexpr auto position_info="bybit.v5.position.position";
@@ -220,26 +223,29 @@ namespace {
         check(!g::bybit::sign_rest(post,qxs::encoding::bytes(hmac),signed_at),"no write signing");
     }
 
-    std::shared_ptr<const ac::Policy> policy(const Temp& temp,bool different_proof_key) {
+    std::shared_ptr<const ac::Policy> policy(const Temp& temp,bool different_proof_key,bool child=false) {
         const auto secret=temp.path/"fixture.txt";
         put(secret,hmac);
         const auto credentials=[&](const char* id){
-            return bj::object{{"id",id},{"account","master"},{"file",secret.string()},{"generation",1},{"effects",bj::array{"read"}}};
+            return bj::object{{"id",id},{"account",child?"child":"master"},{"file",secret.string()},{"generation",1},{"effects",bj::array{"read"}}};
         };
         const auto grant=[](const char* operation,const char* key){
             return bj::object{{"operation",operation},{"account_ref","main"},{"credential",key},{"effect","read"}};
         };
-        const bj::object data{
-            {"accounts",bj::array{bj::object{{"id","master"},{"uid","9007199254740993"},{"master","master"},
+        bj::object data{
+            {"accounts",bj::array{bj::object{{"id","master"},{"uid",child?"10001":"9007199254740993"},{"master","master"},
                 {"exchange","bybit"},{"profile","v5"},{"environment","live"}}}},
-            {"account_refs",bj::array{bj::object{{"ref","main"},{"account","master"}}}},
+            {"account_refs",bj::array{bj::object{{"ref","main"},{"account",child?"child":"master"}}}},
             {"credentials",bj::array{credentials("primary"),credentials("other")}},
             {"principals",bj::array{bj::object{{"id","operator"},{"uid",::geteuid()},
                 {"grants",bj::array{grant(wallet,"primary"),grant(account_info,"primary"),
                     grant(position_info,"primary"),grant(open_order,"primary"),
                     grant(order_history,"primary"),grant(execution_list,"primary"),
+                    grant(safe_balance,"primary"),grant(transfer_records,"primary"),grant(validate_grid,"primary"),
                     grant(proof,different_proof_key?"other":"primary")}}}}}
         };
+        if (child) data.at("accounts").as_array().emplace_back(bj::object{{"id","child"},{"uid","20002"},
+            {"master","master"},{"exchange","bybit"},{"profile","v5"},{"environment","live"}});
         const auto file=temp.path/"access.json";
         put(file,bj::serialize(data));
         auto loaded=ac::Policy::load(file);
@@ -249,12 +255,17 @@ namespace {
 
     struct Fake final:ex::Transport {
         std::string proof_raw,account_raw,wallet_raw,position_raw,open_order_raw,order_list_raw,execution_raw;
+        std::string safe_balance_raw,transfer_records_raw;
+        std::string validate_raw;
         unsigned proof_http_status=200;
         unsigned proofs=0,reads=0;
         void request_stop()noexcept override{}
         std::expected<void,ex::WireFailure> send(const cat::PreparedHttp& request,ex::Clock::time_point,
             std::stop_token,Completion completion)override {
-            check(request.origin=="https://api.bybit.com"&&request.method==cat::Method::get&&request.body.empty(),"trusted signed read");
+            const bool validation=request.path=="/v5/fgridbot/validate";
+            check(request.origin=="https://api.bybit.com"&&request.identity.effect==g::Effect::read&&
+                  (validation?(request.method==cat::Method::post&&request.query.empty()):(
+                    request.method==cat::Method::get&&request.body.empty())),"trusted signed read");
             const ac::SignedFields wire{request.query,request.body,request.headers};
             check(header(wire,"X-BAPI-API-KEY")=="fixture-key"&&header(wire,"X-BAPI-SIGN").size()==64,"same synthetic read key");
             const std::string* raw=nullptr;
@@ -276,6 +287,18 @@ namespace {
             }else if(request.path=="/v5/execution/list"){
                 check(request.query=="category=linear&symbol=BTCUSDT&limit=50","execution exact request");
                 ++reads;raw=&execution_raw;
+            }else if(request.path=="/v5/asset/transfer/query-account-coin-balance"){
+                check(request.query=="memberId=20002&toMemberId=10001&accountType=UNIFIED&toAccountType=FUND&coin=USDT&withTransferSafeAmount=1",
+                      "safe balance exact scoped request");
+                ++reads;raw=&safe_balance_raw;
+            }else if(request.path=="/v5/asset/transfer/query-universal-transfer-list"){
+                check(request.query=="transferId=a09d8fd1-1b72-456b-9ba7-fb66d76c8d02&coin=USDT&startTime=1699999999000&endTime=1700000001000&fromMemberId=20002&toMemberId=10001&limit=10",
+                      "transfer records exact scoped request");
+                ++reads;raw=&transfer_records_raw;
+            }else if(validation){
+                check(request.body==R"({"symbol":"BTCUSDT","cell_number":20,"min_price":"85000.1","max_price":"95000.0","leverage":"3","grid_type":1,"grid_mode":1,"init_margin":"300"})",
+                      "exact native validation body");
+                ++reads;raw=&validate_raw;
             }else{
                 check(request.path=="/v5/account/wallet-balance"&&request.query==query,"wallet exact request");
                 ++reads;raw=&wallet_raw;
@@ -339,7 +362,9 @@ namespace {
         }
         ac::PrivateContracts contracts;
         g::bybit::register_private_rest(contracts);
-        check(contracts.size()==6&&!contracts.contains(proof)&&!contracts.contains("bybit.v5.order.create"),"closed private allowlist");
+        check(contracts.size()==9&&!contracts.contains(proof)&&!contracts.contains("bybit.v5.order.create")&&
+              !contracts.contains("bybit.v5.bot.futures-grid.create")&&!contracts.contains("bybit.v5.asset.transfer.unitransfer"),
+              "closed private allowlist");
 
         const auto time_doc=bj::parse(R"({"result":{"timeNano":"1700000000000123456"}})");
         const auto sample=g::exchanges::server_time_ms(time->operation->identity,time_doc,{});
@@ -482,6 +507,90 @@ namespace {
         upstream.proof_raw=proof_raw;
         check(p429.status==g::Status::rate_limited&&p429.http_status==429&&!p429.payload,
               "proof HTTP 429 preserves http_status without disclosing proof body");
+
+        auto balance=snapshot.resolve(safe_balance);
+        auto records=snapshot.resolve(transfer_records);
+        check(balance&&records,"scoped asset read routes");
+        auto child=policy(temp,false,true);
+        ac::PolicySlot transfer_slot(child);
+        ex::RateLimiter transfer_limits;
+        auto child_proof=bj::parse(proof_raw).as_object();
+        auto& identity=child_proof.at("result").as_object();
+        identity["userID"]=20002;
+        identity["parentUid"]="10001";
+        identity["isMaster"]=false;
+        identity["permissions"]=bj::object{{"Wallet",bj::array{}}};
+        upstream.proof_raw=bj::serialize(child_proof);
+        upstream.safe_balance_raw=read(examples/"account-coin-balance.success.json");
+        upstream.transfer_records_raw=read(examples/"unitransfer-list.success.json");
+        auto balance_params=bj::parse(read(examples/"account-coin-balance.request.json")).as_object();
+        const auto records_params=read(examples/"unitransfer-list.request.json");
+        ac::PrivateExecutor no_wallet(transfer_slot,clock,transfer_limits,upstream,nullptr,{},0);
+        const auto invoke=[&](ac::PrivateExecutor& executor,const cat::ResolvedOperation& operation,std::string request) {
+            return executor.execute({operation,child,"operator","main",{},std::move(request)},
+                contracts.at(operation.operation->identity.id),{ex::Clock::now()+2s,{}}).result;
+        };
+        const auto calls_before=upstream.proofs+upstream.reads;
+        auto wrong=balance_params;
+        wrong["toMemberId"]="10002";
+        check(invoke(no_wallet,*balance,bj::serialize(wrong)).status==g::Status::access_denied&&
+              upstream.proofs+upstream.reads==calls_before,"unregistered parent rejected before network");
+        check(invoke(no_wallet,*balance,bj::serialize(balance_params)).status==g::Status::ok,
+              "proved child safe balance");
+        const auto before_missing_claim=upstream.reads;
+        check(invoke(no_wallet,*records,records_params).status==g::Status::access_denied&&
+              upstream.reads==before_missing_claim,"cached proof lacks wallet permission");
+        identity["permissions"]=bj::object{{"Wallet",bj::array{"SubMemberTransferList"}}};
+        upstream.proof_raw=bj::serialize(child_proof);
+        ac::PolicySlot wallet_slot(child);
+        ac::PrivateExecutor with_wallet(wallet_slot,clock,transfer_limits,upstream,nullptr,{},0);
+        check(invoke(with_wallet,*balance,bj::serialize(balance_params)).status==g::Status::ok&&
+              invoke(with_wallet,*records,records_params).status==g::Status::ok,
+              "cached proof preserves wallet claim");
+        auto wrong_records=bj::parse(upstream.transfer_records_raw).as_object();
+        wrong_records.at("result").as_object().at("list").as_array().front().as_object()["fromMemberId"]="999";
+        upstream.transfer_records_raw=bj::serialize(wrong_records);
+        auto wrong_record=invoke(with_wallet,*records,records_params);
+        check(wrong_record.status==g::Status::schema_mismatch&&!wrong_record.payload,
+              "foreign transfer result never disclosed");
+        auto bad_balance=bj::parse(upstream.safe_balance_raw).as_object();
+        bad_balance.at("result").as_object().at("balance").as_object()["walletBalance"]="unknown";
+        upstream.safe_balance_raw=bj::serialize(bad_balance);
+        const auto invalid_balance=invoke(with_wallet,*balance,bj::serialize(balance_params));
+        check(invalid_balance.status==g::Status::schema_mismatch&&!invalid_balance.payload,
+              "malformed wallet balance never disclosed");
+        upstream.safe_balance_raw=R"({"retCode":10005,"retMsg":"private provider message"})";
+        const auto withheld=invoke(with_wallet,*balance,bj::serialize(balance_params));
+        check(withheld.status==g::Status::access_denied&&!withheld.payload,
+              "unverified provider error is withheld");
+        const auto validate=snapshot.resolve(validate_grid);
+        check(validate.has_value(),"native Grid validation descriptor");
+        const auto validate_params=read(examples/"validate-input.request.json");
+        upstream.validate_raw=read(examples/"validate-input.success.json");
+        check(invoke(with_wallet,*validate,validate_params).status==g::Status::ok,"documented native validation");
+        auto ambiguous=bj::parse(upstream.validate_raw).as_object();
+        ambiguous.at("result").as_object()["status_code"]=200;
+        upstream.validate_raw=bj::serialize(ambiguous);
+        const auto unexpected=invoke(with_wallet,*validate,validate_params);
+        check(unexpected.status==g::Status::schema_mismatch&&!unexpected.payload,"ambiguous nested success denied");
+        const auto invalid_range=[&](std::string_view key,std::string_view from,std::string_view to) {
+            auto response=bj::parse(read(examples/"validate-input.success.json")).as_object();
+            response.at("result").as_object()[key]=bj::object{{"from",from},{"to",to}};
+            upstream.validate_raw=bj::serialize(response);
+            const auto outcome=invoke(with_wallet,*validate,validate_params);
+            return outcome.status==g::Status::schema_mismatch&&!outcome.payload;
+        };
+        check(invalid_range("investment","100.01","100.001")&&invalid_range("cell_number","2.5","50"),
+              "inverted Decimal and fractional cell ranges denied");
+        auto protections=bj::parse(validate_params).as_object();
+        protections["trailing_stop_per"]="5";
+        const auto before_protection=upstream.reads;
+        check(invoke(with_wallet,*validate,bj::serialize(protections)).status==g::Status::access_denied&&
+              upstream.reads==before_protection,"unconfirmed protection units denied before upstream");
+        protections.erase("trailing_stop_per");
+        protections["min_price"]="095000.000";
+        check(invoke(with_wallet,*validate,bj::serialize(protections)).status==g::Status::access_denied&&
+              upstream.reads==before_protection,"numerically equal price bounds denied before upstream");
     }
 }
 

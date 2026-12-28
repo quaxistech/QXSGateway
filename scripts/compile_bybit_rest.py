@@ -250,7 +250,8 @@ def compile_operation(row, pages, routes, date, limits):
     else:
         check(digest(page) == row["source_sha256"], f"unreviewed page change: {page_id}")
     private = row["access"] == "signed_read"
-    check(method == "GET" and row["access"] in ("public_read", "signed_read") and row["access_evidence"],
+    safe_post = private and method == "POST" and path == "/v5/fgridbot/validate"
+    check((method == "GET" or safe_post) and row["access"] in ("public_read", "signed_read") and row["access_evidence"],
           f"no approved read decision: {page_id}")
     if private:
         check(page["auth_evidence"] == "signed-header-in-example" and path in limits and
@@ -294,7 +295,7 @@ def compile_operation(row, pages, routes, date, limits):
         "id": op_id, "profile": "v5", "kind": "rest", "method": method, "path": path,
         "auth": "bybit-rest-v5" if private else "none",
         "permissions": [row["permission"]] if private else [], "effect": "read",
-        "parameters": [{"name": key, "in": "query"} for key in documented],
+        "parameters": [{"name": key, "in": "body" if safe_post else "query"} for key in documented],
         "request_schema": request_name,
         "response_variants": {"success": response_name, "exchange_error": "rest-error.json"},
         "rate_limits": [{
@@ -302,7 +303,8 @@ def compile_operation(row, pages, routes, date, limits):
             "scope": "uid" if private else "ip",
             "max": row["uid_limit"] if private else 10, "weight": 1, "window_ms": 1000,
         }],
-        "retry": "safe_read", "pagination": row["pagination"], "source": page["source_url"], "verified_at": date,
+        "retry": "none" if safe_post else "safe_read",
+        "pagination": row["pagination"], "source": page["source_url"], "verified_at": date,
     }
     status = row["status"]
     expected = "READY" if private or "mdx_sha256" in row else "LIVE_VERIFIED"
@@ -324,7 +326,7 @@ def compile_catalog(root=ROOT, generate=False):
     check(review["revision"] == manifest["revision"] and review["format"] == 1,
           "Bybit review revision mismatch")
     pages = {}
-    for group in ("v5-market", "v5-account", "v5-user", "v5-position", "v5-order", "v5-rate-limit"):
+    for group in ("v5-market", "v5-account", "v5-user", "v5-position", "v5-order", "v5-asset", "v5-bot", "v5-rate-limit"):
         source = load(corpus / f"groups/{group}.json")
         if group == "v5-market":
             check(digest(source) == review["market_review"]["group_sha256"],
@@ -336,7 +338,7 @@ def compile_catalog(root=ROOT, generate=False):
     limits = {}
     for table in policy["other_tables"]:
         for row in table["rows"]:
-            path = next((cell for cell in row if re.fullmatch(r"/v5/(user|account|position|order|execution)/[a-z-]+", cell)), None)
+            path = next((cell for cell in row if re.fullmatch(r"/v5/(user|account|position|order|execution|asset/transfer|fgridbot)/[a-z-]+", cell)), None)
             frequency = next((m for cell in row if (m := re.fullmatch(r"(\d+)(?: req)?/s", cell))), None)
             if path and frequency:
                 limits[path] = int(frequency[1])
@@ -375,7 +377,7 @@ def compile_catalog(root=ROOT, generate=False):
         header.append(f'        trust.reviewed.emplace("{op["id"]}",catalog::ReviewedOperation'
                       f'{{catalog::Coverage::live_verified,"{digest(op)}","{digest(profile)}",{{{hashes}}}}});')
     market = review["market_review"]
-    rows = [(row, review["reviewed_at"]) for row in review["operations"]]
+    rows = [(row, row.get("reviewed_at", review["reviewed_at"])) for row in review["operations"]]
     check(all("source_sha256" in row and "mdx_sha256" not in row for row, _ in rows),
           "missing original review digest")
     kline, = [row for row, _ in rows if row["page"] == "v5.market.kline"]
@@ -407,9 +409,9 @@ def compile_catalog(root=ROOT, generate=False):
                       f'{{catalog::Coverage::{enum_status},"{digest(op)}","{digest(profile)}",{{{hashes}}}}});')
     header.extend(["    }", "    inline constexpr std::string_view public_reads[]{"])
     header.extend(f'        "{op["id"]}",' for op in public)
-    header.extend(["    };", "    struct SignedRead {const char* id;const char* path;const char* permission;};",
+    header.extend(["    };", "    struct SignedRead {const char* id;const char* path;const char* permission;catalog::Method method;};",
                    "    inline constexpr SignedRead signed_reads[]{"])
-    header.extend(f'        {{"{op["id"]}","{op["path"]}","{op["permissions"][0]}"}},' for op in signed)
+    header.extend(f'        {{"{op["id"]}","{op["path"]}","{op["permissions"][0]}",catalog::Method::{op["method"].lower()}}},' for op in signed)
     header.extend(["    };", "}"])
     check(manifest["operations"] == ["rest/v5/market.json", OPERATIONS, ACCOUNT_OPERATIONS],
           "unreviewed operation manifest")

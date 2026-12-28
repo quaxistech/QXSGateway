@@ -120,6 +120,7 @@ namespace quaxis::gateway::access {
         std::function<bool(const Authorization&,const catalog::PreparedHttp&)> authorize_request{};
         // Проверка связанного с запросом ответа до раскрытия RAW.
         std::function<bool(const catalog::PreparedHttp&,const execution::Inspected&)> authorize_response{};
+        bool redact_unverified_response=false;
         bool external_reconciliation=false;
         std::set<std::string,std::less<>> external_compatible_revisions{};
         [[nodiscard]] bool matches(const catalog::ResolvedOperation&) const;

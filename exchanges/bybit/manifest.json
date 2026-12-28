@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "bybit-2026-12-19-r7",
+  "revision": "bybit-2026-12-28-r8",
   "exchange": "bybit",
   "profiles": "profiles.json",
   "schemas": [
@@ -70,7 +70,13 @@
     "risk-limit-request.json",
     "risk-limit-success.json",
     "rpi-orderbook-request.json",
-    "rpi-orderbook-success.json"
+    "rpi-orderbook-success.json",
+    "account-coin-balance-request.json",
+    "account-coin-balance-success.json",
+    "unitransfer-list-request.json",
+    "unitransfer-list-success.json",
+    "validate-input-request.json",
+    "validate-input-success.json"
   ],
   "operations": [
     "rest/v5/market.json",

@@ -1,0 +1,57 @@
+{
+  "type": "object",
+  "properties": {
+    "memberId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "toMemberId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "accountType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16,
+      "enum": [
+        "UNIFIED",
+        "FUND"
+      ]
+    },
+    "toAccountType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16,
+      "enum": [
+        "UNIFIED",
+        "FUND"
+      ]
+    },
+    "coin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4,
+      "const": "USDT"
+    },
+    "withBonus": {
+      "type": "integer",
+      "const": 0
+    },
+    "withTransferSafeAmount": {
+      "type": "integer",
+      "const": 1
+    },
+    "withLtvTransferSafeAmount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "accountType",
+    "coin"
+  ],
+  "additionalProperties": false
+}

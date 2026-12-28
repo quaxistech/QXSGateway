@@ -91,6 +91,27 @@
     "reason": "Signed own-account execution/fill history read (7-day window) with same-key identity proof and cursor pagination; fake upstream only so far."
   },
   {
+    "id": "bybit.v5.asset.balance.account-coin-balance",
+    "source": "https://bybit-exchange.github.io/docs/v5/asset/balance/account-coin-balance",
+    "verified_at": "2026-12-28",
+    "status": "READY",
+    "reason": "Signed read restricted to USDT, a proven subaccount and the registered parent; synthetic fixture."
+  },
+  {
+    "id": "bybit.v5.asset.transfer.unitransfer-list",
+    "source": "https://bybit-exchange.github.io/docs/v5/asset/transfer/unitransfer-list",
+    "verified_at": "2026-12-28",
+    "status": "READY",
+    "reason": "Signed records read scoped to transfer UUID, verified child-to-parent route and the same-key wallet claim; synthetic fixture."
+  },
+  {
+    "id": "bybit.v5.bot.futures-grid.validate-input",
+    "source": "https://bybit-exchange.github.io/docs/v5/bot/futures-grid/validate-input",
+    "verified_at": "2026-12-28",
+    "status": "READY",
+    "reason": "Non-mutating validation of core USDT settings on a proven child UTA. Ambiguous success codes and optional protection units are rejected; synthetic fixture."
+  },
+  {
     "id": "bybit.v5.market.adl-alert",
     "source": "https://bybit-exchange.github.io/docs/v5/market/adl-alert",
     "verified_at": "2026-12-20",

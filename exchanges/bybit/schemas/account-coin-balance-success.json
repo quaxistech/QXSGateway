@@ -1,0 +1,91 @@
+{
+  "type": "object",
+  "properties": {
+    "retCode": {
+      "type": "integer",
+      "const": 0
+    },
+    "retMsg": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "accountType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "enum": [
+            "UNIFIED",
+            "FUND"
+          ]
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "balance": {
+          "type": "object",
+          "properties": {
+            "coin": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4,
+              "const": "USDT"
+            },
+            "walletBalance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "transferBalance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "transferSafeAmount": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "ltvTransferSafeAmount": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "coin",
+            "walletBalance",
+            "transferBalance",
+            "transferSafeAmount",
+            "ltvTransferSafeAmount"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "accountType",
+        "memberId",
+        "balance"
+      ],
+      "additionalProperties": true
+    },
+    "retExtInfo": {
+      "type": "object"
+    },
+    "time": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "retCode",
+    "retMsg",
+    "result",
+    "retExtInfo",
+    "time"
+  ],
+  "additionalProperties": true
+}

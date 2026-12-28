@@ -1,0 +1,10 @@
+{
+  "symbol": "BTCUSDT",
+  "cell_number": 20,
+  "min_price": "85000.1",
+  "max_price": "95000.0",
+  "leverage": "3",
+  "grid_type": 1,
+  "grid_mode": 1,
+  "init_margin": "300"
+}

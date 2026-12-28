@@ -1,0 +1,17 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "accountType": "UNIFIED",
+    "memberId": "20002",
+    "balance": {
+      "coin": "USDT",
+      "walletBalance": "100.001",
+      "transferBalance": "45.12",
+      "transferSafeAmount": "31.01",
+      "ltvTransferSafeAmount": ""
+    }
+  },
+  "retExtInfo": {},
+  "time": 1700000000000
+}

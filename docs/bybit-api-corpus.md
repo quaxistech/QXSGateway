@@ -134,6 +134,25 @@ category-форму; их нельзя смешивать в одной подп
 продуктами Advanced Earn. Страницы не взаимозаменяемы: параметры и примеры
 нужно брать из страницы конкретного продукта, а не из первой найденной копии.
 
+## Runtime r8
+
+Добавлены подписанные чтения `bybit.v5.bot.futures-grid.validate-input`,
+`bybit.v5.asset.balance.account-coin-balance` и `bybit.v5.asset.transfer.unitransfer-list`.
+Допуск привязан к подтверждённому UTA read-only ключу, UID субаккаунта и его
+зарегистрированного родителя. История требует подтверждённого права `SubMemberTransferList`
+и точного UUID операции. Validate допускает основные параметры USDT и использует POST без
+автоповтора. Параметры защитных ордеров требуют подтверждения единиц. Неоднозначные
+ответы и данные вне scope скрываются. Проверки подписанных методов выполнены
+на имитации. На VDS установлен r8 с выключенными private execution и writes.
+Сборки Debug и Ubuntu 24.04 Release прошли по 47 тестов. Публичный
+`bybit.v5.market.time` после перезапуска вернул HTTP 200 и код 0.
+Предыдущие бинарники и каталог Bybit сохранены в
+`/var/backups/quaxis/gateway-bybit-read.0cWRpnZ9`.
+
+Create, Detail, Close и Universal Transfer остаются вне разрешённого набора.
+Публичный контракт не установил однозначный способ обнаружить Futures Grid bot
+после потери ответа Create. До подтверждения действует `BLOCKED_NATIVE_DISCOVERY`.
+
 ## Runtime r7: public reads и signed UTA reads
 
 `python3 scripts/compile_bybit_rest.py` проверяет детерминированную генерацию

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
-  "revision": "bybit-2026-12-19-r7",
+  "revision": "bybit-2026-12-28-r8",
   "reviewed_at": "2026-12-19",
   "profile_sha256": "23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",
   "errors_sha256": "779510dfa809f61cfe7070d932122d02450db0da2f15e246dfc000323602a81b",
@@ -2114,6 +2114,661 @@
           },
           "retExtInfo": {},
           "time": 1700000002000
+        }
+      }
+    },
+    {
+      "page": "v5.asset.balance.account-coin-balance",
+      "route": "GET /v5/asset/transfer/query-account-coin-balance",
+      "source_sha256": "e66c659c61cb5d7fa841968d647e04998b3e953688b93678084d6a70fecc3260",
+      "access": "signed_read",
+      "access_evidence": "Signed read restricted to USDT, a proven subaccount and the registered parent; synthetic fixture.",
+      "permission": "uta-read",
+      "uid_limit": 450,
+      "status": "READY",
+      "pagination": "none",
+      "request": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "toMemberId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "accountType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16,
+            "enum": [
+              "UNIFIED",
+              "FUND"
+            ]
+          },
+          "toAccountType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16,
+            "enum": [
+              "UNIFIED",
+              "FUND"
+            ]
+          },
+          "coin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4,
+            "const": "USDT"
+          },
+          "withBonus": {
+            "type": "integer",
+            "const": 0
+          },
+          "withTransferSafeAmount": {
+            "type": "integer",
+            "const": 1
+          },
+          "withLtvTransferSafeAmount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "accountType",
+          "coin"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "accountType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16,
+            "enum": [
+              "UNIFIED",
+              "FUND"
+            ]
+          },
+          "memberId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "balance": {
+            "type": "object",
+            "properties": {
+              "coin": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4,
+                "const": "USDT"
+              },
+              "walletBalance": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "transferBalance": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "transferSafeAmount": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "ltvTransferSafeAmount": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "coin",
+              "walletBalance",
+              "transferBalance",
+              "transferSafeAmount",
+              "ltvTransferSafeAmount"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "accountType",
+          "memberId",
+          "balance"
+        ],
+        "additionalProperties": true
+      },
+      "synthetic_fixture": {
+        "params": {
+          "accountType": "UNIFIED",
+          "toAccountType": "FUND",
+          "coin": "USDT",
+          "toMemberId": "10001",
+          "withTransferSafeAmount": 1,
+          "memberId": "20002"
+        },
+        "response": {
+          "retCode": 0,
+          "retMsg": "OK",
+          "result": {
+            "accountType": "UNIFIED",
+            "memberId": "20002",
+            "balance": {
+              "coin": "USDT",
+              "walletBalance": "100.001",
+              "transferBalance": "45.12",
+              "transferSafeAmount": "31.01",
+              "ltvTransferSafeAmount": ""
+            }
+          },
+          "retExtInfo": {},
+          "time": 1700000000000
+        }
+      },
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "page": "v5.asset.transfer.unitransfer-list",
+      "route": "GET /v5/asset/transfer/query-universal-transfer-list",
+      "source_sha256": "8c8dc3a76a6447fd8a676ad3322a934f1fa6151e2cdaeb5af1154b480cae264a",
+      "access": "signed_read",
+      "access_evidence": "Signed records read scoped to transfer UUID, verified child-to-parent route and the same-key wallet claim; synthetic fixture.",
+      "permission": "uta-sub-transfer-list",
+      "uid_limit": 5,
+      "status": "READY",
+      "pagination": {
+        "kind": "cursor",
+        "request_parameter": "cursor",
+        "response_path": [
+          "result",
+          "nextPageCursor"
+        ]
+      },
+      "request": {
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36
+          },
+          "coin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4,
+            "const": "USDT"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "enum": [
+              "SUCCESS",
+              "FAILED",
+              "PENDING",
+              "STATUS_UNKNOWN"
+            ]
+          },
+          "startTime": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 253402300799999
+          },
+          "endTime": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 253402300799999
+          },
+          "fromMemberId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "toMemberId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "transferId": {
+                  "type": "string",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "coin": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4,
+                  "const": "USDT"
+                },
+                "amount": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "fromMemberId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                "toMemberId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                "fromAccountType": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16,
+                  "enum": [
+                    "UNIFIED",
+                    "FUND"
+                  ]
+                },
+                "toAccountType": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16,
+                  "enum": [
+                    "UNIFIED",
+                    "FUND"
+                  ]
+                },
+                "timestamp": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 15
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20,
+                  "enum": [
+                    "SUCCESS",
+                    "FAILED",
+                    "PENDING",
+                    "STATUS_UNKNOWN"
+                  ]
+                }
+              },
+              "required": [
+                "transferId",
+                "coin",
+                "amount",
+                "fromMemberId",
+                "toMemberId",
+                "fromAccountType",
+                "toAccountType",
+                "timestamp",
+                "status"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "nextPageCursor": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "list",
+          "nextPageCursor"
+        ],
+        "additionalProperties": true
+      },
+      "synthetic_fixture": {
+        "params": {
+          "transferId": "a09d8fd1-1b72-456b-9ba7-fb66d76c8d02",
+          "coin": "USDT",
+          "startTime": 1699999999000,
+          "endTime": 1700000001000,
+          "fromMemberId": "20002",
+          "toMemberId": "10001",
+          "limit": 10
+        },
+        "response": {
+          "retCode": 0,
+          "retMsg": "OK",
+          "result": {
+            "list": [
+              {
+                "transferId": "a09d8fd1-1b72-456b-9ba7-fb66d76c8d02",
+                "coin": "USDT",
+                "amount": "11.0001",
+                "fromMemberId": "20002",
+                "toMemberId": "10001",
+                "fromAccountType": "UNIFIED",
+                "toAccountType": "FUND",
+                "timestamp": "1700000000000",
+                "status": "SUCCESS"
+              }
+            ],
+            "nextPageCursor": ""
+          },
+          "retExtInfo": {},
+          "time": 1700000000000
+        }
+      },
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "page": "v5.bot.futures-grid.validate-input",
+      "route": "POST /v5/fgridbot/validate",
+      "source_sha256": "36c977f10db4c5a181733d1893f8b92ef4606e4bfcf9b636231ebabdd8851242",
+      "access": "signed_read",
+      "access_evidence": "Non-mutating validation of core USDT settings on a proven child UTA. Ambiguous success codes and optional protection units are rejected; synthetic fixture.",
+      "permission": "uta-read",
+      "uid_limit": 10,
+      "reviewed_at": "2026-12-28",
+      "status": "READY",
+      "pagination": "none",
+      "request": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "cell_number": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 400
+          },
+          "min_price": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "max_price": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "leverage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "grid_type": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "grid_mode": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "stop_loss_price": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "take_profit_price": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "tp_sl_type": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "entry_price": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "stop_loss_per": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "take_profit_per": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "trailing_stop_per": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "init_margin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "move_up_price": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "move_down_price": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "symbol",
+          "cell_number",
+          "min_price",
+          "max_price",
+          "leverage",
+          "grid_type",
+          "grid_mode"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "status_code": {
+            "type": "integer",
+            "const": 0
+          },
+          "check_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "const": "FGRID_CHECK_CODE_SUCCESS"
+          },
+          "investment": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": true
+          },
+          "cell_number": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": true
+          },
+          "min_price": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": true
+          },
+          "max_price": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": true
+          },
+          "leverage": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "status_code",
+          "check_code",
+          "investment",
+          "cell_number",
+          "min_price",
+          "max_price",
+          "leverage"
+        ],
+        "additionalProperties": true
+      },
+      "synthetic_fixture": {
+        "params": {
+          "symbol": "BTCUSDT",
+          "cell_number": 20,
+          "min_price": "85000.1",
+          "max_price": "95000.0",
+          "leverage": "3",
+          "grid_type": 1,
+          "grid_mode": 1,
+          "init_margin": "300"
+        },
+        "response": {
+          "retCode": 0,
+          "retMsg": "OK",
+          "result": {
+            "status_code": 0,
+            "check_code": "FGRID_CHECK_CODE_SUCCESS",
+            "investment": {
+              "from": "200",
+              "to": "500"
+            },
+            "cell_number": {
+              "from": "2",
+              "to": "400"
+            },
+            "min_price": {
+              "from": "80000",
+              "to": "90000"
+            },
+            "max_price": {
+              "from": "91000",
+              "to": "100000"
+            },
+            "leverage": {
+              "from": "1",
+              "to": "20"
+            }
+          },
+          "retExtInfo": {},
+          "time": 1700000000000
         }
       }
     }

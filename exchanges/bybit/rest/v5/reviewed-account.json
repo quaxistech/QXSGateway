@@ -412,5 +412,244 @@
     },
     "source": "https://bybit-exchange.github.io/docs/v5/order/execution",
     "verified_at": "2026-12-19"
+  },
+  {
+    "id": "bybit.v5.asset.balance.account-coin-balance",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/asset/transfer/query-account-coin-balance",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "memberId",
+        "in": "query"
+      },
+      {
+        "name": "toMemberId",
+        "in": "query"
+      },
+      {
+        "name": "accountType",
+        "in": "query"
+      },
+      {
+        "name": "toAccountType",
+        "in": "query"
+      },
+      {
+        "name": "coin",
+        "in": "query"
+      },
+      {
+        "name": "withBonus",
+        "in": "query"
+      },
+      {
+        "name": "withTransferSafeAmount",
+        "in": "query"
+      },
+      {
+        "name": "withLtvTransferSafeAmount",
+        "in": "query"
+      }
+    ],
+    "request_schema": "account-coin-balance-request.json",
+    "response_variants": {
+      "success": "account-coin-balance-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.asset.balance.account-coin-balance",
+        "scope": "uid",
+        "max": 450,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/asset/balance/account-coin-balance",
+    "verified_at": "2026-12-28"
+  },
+  {
+    "id": "bybit.v5.asset.transfer.unitransfer-list",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/v5/asset/transfer/query-universal-transfer-list",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-sub-transfer-list"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "transferId",
+        "in": "query"
+      },
+      {
+        "name": "coin",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query"
+      },
+      {
+        "name": "startTime",
+        "in": "query"
+      },
+      {
+        "name": "endTime",
+        "in": "query"
+      },
+      {
+        "name": "fromMemberId",
+        "in": "query"
+      },
+      {
+        "name": "toMemberId",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      },
+      {
+        "name": "cursor",
+        "in": "query"
+      }
+    ],
+    "request_schema": "unitransfer-list-request.json",
+    "response_variants": {
+      "success": "unitransfer-list-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.asset.transfer.unitransfer-list",
+        "scope": "uid",
+        "max": 5,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "safe_read",
+    "pagination": {
+      "kind": "cursor",
+      "request_parameter": "cursor",
+      "response_path": [
+        "result",
+        "nextPageCursor"
+      ]
+    },
+    "source": "https://bybit-exchange.github.io/docs/v5/asset/transfer/unitransfer-list",
+    "verified_at": "2026-12-28"
+  },
+  {
+    "id": "bybit.v5.bot.futures-grid.validate-input",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/v5/fgridbot/validate",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "symbol",
+        "in": "body"
+      },
+      {
+        "name": "cell_number",
+        "in": "body"
+      },
+      {
+        "name": "min_price",
+        "in": "body"
+      },
+      {
+        "name": "max_price",
+        "in": "body"
+      },
+      {
+        "name": "leverage",
+        "in": "body"
+      },
+      {
+        "name": "grid_type",
+        "in": "body"
+      },
+      {
+        "name": "grid_mode",
+        "in": "body"
+      },
+      {
+        "name": "stop_loss_price",
+        "in": "body"
+      },
+      {
+        "name": "take_profit_price",
+        "in": "body"
+      },
+      {
+        "name": "tp_sl_type",
+        "in": "body"
+      },
+      {
+        "name": "entry_price",
+        "in": "body"
+      },
+      {
+        "name": "stop_loss_per",
+        "in": "body"
+      },
+      {
+        "name": "take_profit_per",
+        "in": "body"
+      },
+      {
+        "name": "trailing_stop_per",
+        "in": "body"
+      },
+      {
+        "name": "init_margin",
+        "in": "body"
+      },
+      {
+        "name": "move_up_price",
+        "in": "body"
+      },
+      {
+        "name": "move_down_price",
+        "in": "body"
+      }
+    ],
+    "request_schema": "validate-input-request.json",
+    "response_variants": {
+      "success": "validate-input-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.bot.futures-grid.validate-input",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/bot/futures-grid/validate-input",
+    "verified_at": "2026-12-28"
   }
 ]

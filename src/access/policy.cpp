@@ -233,7 +233,7 @@ namespace quaxis::gateway::access {
             if(op.exchange=="bitget"&&op.effect==Effect::credential&&(!p->admin||!p->uid))break;
             if(op.exchange=="bitget"&&((op.id=="bitget.uta.tax.records"&&!c->tax_only)||
                 (c->tax_only&&op.id!="bitget.uta.tax.records"&&op.id!="bitget.uta.account.info")))break;
-            return Authorization{a,c,&g};
+            return Authorization{a,c,&g,accounts_.find(a->master)};
         }
         return std::unexpected(Status::access_denied);
     }
