@@ -9,6 +9,7 @@
 #include "execution/ws_codec.hpp"
 #include "execution/qxs_http_transport.hpp"
 #include "exchanges/bitget/agent_hub.hpp"
+#include "exchanges/bybit/account_inspection.hpp"
 #include <qxs/json.hpp>
 #include <qxs/secrets.hpp>
 #include <qxs/encoding.hpp>
@@ -149,6 +150,41 @@ namespace
         std::cout << boost::json::serialize(result) << '\n';
         return std::cout ? 0 : 1;
     }
+    int inspect_bybit_key(const std::string& file,const std::string& directory,std::optional<bybit::AccountScope> scope) {
+        namespace bj=boost::json;
+        auto registry=exchanges::builtin_registry();
+        if (!registry) return fail("Catalog registry unavailable");
+        catalog::MultiStore store(std::move(*registry));
+        auto catalogs=store.initialize(directory);
+        if (!catalogs) return reject_catalog(catalogs.error());
+        auto raw=qxs::read_secret_file(file,16384);
+        if (!raw) return fail("Invalid protected credential file");
+        auto credential=qxs::crypto::Secret::copy(qxs::encoding::bytes(*raw));
+        OPENSSL_cleanse(raw->data(),raw->size());
+        if (!credential) return fail("Credential unavailable");
+        auto transport=execution::make_public_transport();
+        if (!transport) return fail("Transport unavailable");
+        const auto evidence=bybit::inspect_subaccount(**catalogs,**transport,credential->view(),scope);
+        if (!evidence) {
+            std::cout<<bj::serialize(bj::object{{"status",std::string(wire_name(evidence.error()))}})<<'\n';
+            return 1;
+        }
+        bj::array reads;
+        for (const auto& read:evidence->reads) {
+            bj::array fields;
+            for (const auto& field:read.incompatible_fields) fields.emplace_back(field);
+            reads.emplace_back(bj::object{{"operation",read.operation},{"status",std::string(wire_name(read.status))},
+                {"http_status",read.http_status},{"exchange_code",read.exchange_code},{"incompatible_fields",std::move(fields)}});
+        }
+        const bool verified=!evidence->reads.empty()&&std::ranges::all_of(evidence->reads,
+            [](const auto& read){return read.status==Status::ok;});
+        std::cout<<bj::serialize(bj::object{{"status","OK"},{"uid",evidence->uid},{"parent_uid",evidence->parent_uid},
+            {"read_only",evidence->read_only},{"orders",evidence->orders},{"positions",evidence->positions},
+            {"submember_transfer",evidence->submember_transfer},{"withdraw",evidence->withdraw},
+            {"read_verification",scope?(verified?"VERIFIED":"INCOMPLETE"):"NOT_REQUESTED"},{"reads",std::move(reads)}})<<'\n';
+        return std::cout&&(!scope||verified)?0:1;
+    }
+
     int probe_mcp(const std::string& token_file,const std::string& oauth_file){
         namespace ex=execution;namespace bj=boost::json;
         auto transport=ex::make_public_transport();
@@ -635,11 +671,15 @@ int main(int argc, char** argv)
         auto configured = qxs::cli::configure_service(cli,options,"gatewayd",QXS_GATEWAY_VERSION);
         if (!configured) return fail("CLI configuration failed");
         bool diagnostics = false,capture_bingx_frames=false,mcp_probe=false;
-        std::string serve_policy,check_policy,catalog_root,socket_path,mcp_token_file,mcp_oauth_file;
+        std::string serve_policy,check_policy,catalog_root,socket_path,mcp_token_file,mcp_oauth_file,bybit_key_file;
+        std::string bybit_subaccount,bybit_parent;
         cli.add_option("--serve",serve_policy,"Run secure API with protected access policy");
         cli.add_option("--check-access",check_policy,"Validate protected access policy offline");
         cli.add_option("--catalog-root",catalog_root,"Catalog directory for --serve");
         cli.add_option("--socket",socket_path,"Explicit Unix socket path for --serve");
+        cli.add_option("--inspect-bybit-key",bybit_key_file,"Inspect a protected Bybit subaccount key without starting a listener");
+        cli.add_option("--bybit-subaccount",bybit_subaccount,"Expected UID for fixed Bybit account read probes");
+        cli.add_option("--bybit-parent",bybit_parent,"Expected parent UID for fixed Bybit account read probes");
         std::string catalog_dir, catalog_set_dir, catalog_exchange, http_probe_dir, ws_probe_dir, bingx_probe_dir;
         cli.add_option("--check-catalog",catalog_dir,"Validate one catalog offline; no network or activation");
         cli.add_option("--catalog-exchange",catalog_exchange,"Registered exchange for --check-catalog (default: bitget)");
@@ -654,6 +694,18 @@ int main(int argc, char** argv)
         cli.add_flag("--diagnostics",diagnostics,"Start core, print diagnostics, then shut down");
         const auto parsed = qxs::cli::parse(cli,argc,argv,std::cout,std::cerr);
         if (!parsed.run) return parsed.exit_code;
+        if (!bybit_key_file.empty()) {
+            if (catalog_root.empty()||options.check_config||!options.config.empty()||diagnostics||capture_bingx_frames||
+                mcp_probe||!mcp_token_file.empty()||!mcp_oauth_file.empty()||!catalog_dir.empty()||
+                !catalog_set_dir.empty()||!catalog_exchange.empty()||!http_probe_dir.empty()||!ws_probe_dir.empty()||
+                !bingx_probe_dir.empty()||!serve_policy.empty()||!check_policy.empty()||!socket_path.empty())
+                return fail("Choose Bybit key inspection and provide its catalog root");
+            if (bybit_subaccount.empty()!=bybit_parent.empty()) return fail("Supply both Bybit scope UIDs");
+            std::optional<bybit::AccountScope> scope;
+            if (!bybit_subaccount.empty()) scope=bybit::AccountScope{bybit_subaccount,bybit_parent};
+            return inspect_bybit_key(bybit_key_file,catalog_root,scope);
+        }
+        if (!bybit_subaccount.empty()||!bybit_parent.empty()) return fail("Bybit read verification requires key inspection");
         if(!mcp_probe&&(!mcp_token_file.empty()||!mcp_oauth_file.empty()))return fail("MCP credentials require --probe-mcp");
         if(!mcp_token_file.empty()&&!mcp_oauth_file.empty())return fail("Choose one MCP credential file");
         if(mcp_probe){

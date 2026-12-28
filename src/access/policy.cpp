@@ -98,6 +98,7 @@ namespace quaxis::gateway::access {
                 require(p.credentials_.credentials_.emplace(c.id,c).second);
             }
             std::set<std::string> tokens,certificates;std::set<std::uint32_t> default_uids,token_uids;
+            std::map<std::string,std::string,std::less<>> bybit_bot_owners;
             for(const auto& item:array(o,"principals",256)){
                 const auto& a=item.as_object();fields(a,{"id","uid","token_sha256","certificate_sha256","admin","observe","grants"});
                 Identity id;id.id=identifier(a,"id");id.token_hash=optional(a,"token_sha256");id.certificate=optional(a,"certificate_sha256");
@@ -109,10 +110,24 @@ namespace quaxis::gateway::access {
                 if(const auto* v=a.if_contains("admin")){require(v->is_bool());id.admin=v->as_bool();}
                 if(const auto* v=a.if_contains("observe"))id.observe=v->as_bool();
                 for(const auto& g:array(a,"grants",4096)){
-                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs","target_uids","withdrawal_destinations","target_key_hashes"});
+                    const auto& go=g.as_object();fields(go,{"operation","account_ref","credential","effect","transfer_pairs","target_uids","withdrawal_destinations","target_key_hashes","bybit_bot_ids"});
                     Grant v{identifier(go,"operation"),optional(go,"account_ref"),optional(go,"credential"),effect(get(go,"effect"))};
                     if(v.account_ref.empty())require(v.credential.empty()&&v.effect==Effect::read);
                     else{const auto ref=p.accounts_.refs_.find(v.account_ref);const auto cred=p.credentials_.credentials_.find(v.credential);require(ref!=p.accounts_.refs_.end()&&cred!=p.credentials_.credentials_.end()&&cred->second.account==ref->second&&cred->second.effects.contains(v.effect));}
+                    const auto* bot_ids=go.if_contains("bybit_bot_ids");
+                    if(v.operation=="bybit.v5.bot.futures-grid.get-detail"){
+                        const auto* owner=p.accounts_.resolve(v.account_ref);
+                        require(v.effect==Effect::read&&owner&&owner->id!=owner->master&&owner->exchange=="bybit"&&
+                            owner->profile=="v5"&&owner->environment==Environment::live&&bot_ids&&bot_ids->is_array()&&
+                            !bot_ids->as_array().empty()&&bot_ids->as_array().size()<=100U);
+                        for(const auto& bot_value:bot_ids->as_array()){
+                            const auto bot=str(bot_value);
+                            require(!bot.empty()&&bot.size()<=20U&&bot.front()!='0'&&
+                                std::ranges::all_of(bot,[](char c){return c>='0'&&c<='9';})&&v.bybit_bot_ids.emplace(bot).second);
+                            const auto [binding,inserted]=bybit_bot_owners.emplace(bot,owner->id);
+                            require(inserted||binding->second==owner->id);
+                        }
+                    }else require(!bot_ids);
                     if(const auto* pairs=go.if_contains("transfer_pairs")){
                         const bool old_transfer=v.operation=="bitget.uta.account.sub-transfer";
                         const bool move=v.operation=="bitget.uta.account.move-positions";
@@ -267,7 +282,8 @@ namespace quaxis::gateway::access {
                 const auto before=std::find_if(old->grants.begin(),old->grants.end(),[&](const Grant& entry){return entry.operation==g.operation&&entry.account_ref==g.account_ref&&entry.credential==g.credential&&entry.effect==g.effect;});
                 if(before==old->grants.end()||!std::includes(before->transfer_pairs.begin(),before->transfer_pairs.end(),g.transfer_pairs.begin(),g.transfer_pairs.end())||!std::includes(before->target_uids.begin(),before->target_uids.end(),g.target_uids.begin(),g.target_uids.end())||
                     !std::includes(before->withdrawal_destinations.begin(),before->withdrawal_destinations.end(),g.withdrawal_destinations.begin(),g.withdrawal_destinations.end())||
-                    !std::includes(before->target_key_hashes.begin(),before->target_key_hashes.end(),g.target_key_hashes.begin(),g.target_key_hashes.end()))return false;
+                    !std::includes(before->target_key_hashes.begin(),before->target_key_hashes.end(),g.target_key_hashes.begin(),g.target_key_hashes.end())||
+                    !std::includes(before->bybit_bot_ids.begin(),before->bybit_bot_ids.end(),g.bybit_bot_ids.begin(),g.bybit_bot_ids.end()))return false;
             }
         }
         // Нельзя перепривязать стабильный account/credential ID или alias.

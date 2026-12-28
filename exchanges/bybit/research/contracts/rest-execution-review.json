@@ -1,7 +1,7 @@
 {
   "format": 1,
   "source_commit": "521b73510c16d4ae8ab4d3405514e9076109cbfd",
-  "revision": "bybit-2026-12-28-r8",
+  "revision": "bybit-2026-12-28-r10",
   "reviewed_at": "2026-12-19",
   "profile_sha256": "23a15102a6c2b99cc97b3c344f918dd59394a08135fb2142e07d9438791479e9",
   "errors_sha256": "779510dfa809f61cfe7070d932122d02450db0da2f15e246dfc000323602a81b",
@@ -882,7 +882,7 @@
       "source_sha256": "58f6e002e42e05d46618b13fea7b42ed743b6a6b6f705db015d4e89a0f05c947",
       "access": "signed_read",
       "status": "READY",
-      "access_evidence": "Signed UTA state read with a same-key identity proof; fake upstream only so far.",
+      "access_evidence": "Signed UTA state read with same-key identity proof. Mainnet account info and the documented example omit retExtInfo and time.",
       "permission": "uta-read",
       "uid_limit": 50,
       "pagination": "none",
@@ -2765,6 +2765,146 @@
             "leverage": {
               "from": "1",
               "to": "20"
+            }
+          },
+          "retExtInfo": {},
+          "time": 1700000000000
+        }
+      }
+    },
+    {
+      "page": "v5.bot.futures-grid.get-detail",
+      "route": "POST /v5/fgridbot/detail",
+      "source_sha256": "589f5cfe6af122b4b2fa930bb44f74f7f3897070cc2b6f272089e7831fd76a36",
+      "access": "signed_read",
+      "status": "READY",
+      "access_evidence": "Synthetic read fixture for an operator-attested bot ID bound to one verified subaccount. No discovery, close confirmation or venue effects.",
+      "permission": "uta-read",
+      "uid_limit": 10,
+      "pagination": "none",
+      "reviewed_at": "2026-12-28",
+      "request": {
+        "type": "object",
+        "properties": {
+          "bot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "bot_id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "status_code": {
+            "type": "integer",
+            "const": 0
+          },
+          "detail": {
+            "type": "object",
+            "properties": {
+              "bot_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 32
+              },
+              "quote_token": {
+                "type": "string",
+                "const": "USDT"
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "grid_mode": {
+                "type": "string"
+              },
+              "grid_type": {
+                "type": "string"
+              },
+              "current_position": {
+                "type": "string"
+              },
+              "equity": {
+                "type": "string"
+              },
+              "mark_price": {
+                "type": "string"
+              },
+              "liquidation_price": {
+                "type": "string"
+              },
+              "realised_pnl": {
+                "type": "string"
+              },
+              "unrealised_pnl": {
+                "type": "string"
+              },
+              "funding_fee": {
+                "type": "string"
+              },
+              "position_balance": {
+                "type": "string"
+              },
+              "available_balance": {
+                "type": "string"
+              },
+              "total_order_balance": {
+                "type": "string"
+              },
+              "create_time": {
+                "type": "string"
+              },
+              "modify_time": {
+                "type": "string"
+              },
+              "end_time": {
+                "type": "string"
+              },
+              "close_reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "bot_id",
+              "symbol",
+              "quote_token",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "status_code",
+          "detail"
+        ]
+      },
+      "synthetic_fixture": {
+        "params": {
+          "bot_id": "9007199254740993"
+        },
+        "response": {
+          "retCode": 0,
+          "retMsg": "OK",
+          "result": {
+            "status_code": 0,
+            "detail": {
+              "bot_id": "9007199254740993",
+              "symbol": "BTCUSDT",
+              "quote_token": "USDT",
+              "status": "FUTURE_GRID_STATUS_COMPLETED",
+              "current_position": "",
+              "mark_price": "",
+              "liquidation_price": ""
             }
           },
           "retExtInfo": {},

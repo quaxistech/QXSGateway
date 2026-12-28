@@ -250,7 +250,7 @@ def compile_operation(row, pages, routes, date, limits):
     else:
         check(digest(page) == row["source_sha256"], f"unreviewed page change: {page_id}")
     private = row["access"] == "signed_read"
-    safe_post = private and method == "POST" and path == "/v5/fgridbot/validate"
+    safe_post = private and method == "POST" and path in ("/v5/fgridbot/validate", "/v5/fgridbot/detail")
     check((method == "GET" or safe_post) and row["access"] in ("public_read", "signed_read") and row["access_evidence"],
           f"no approved read decision: {page_id}")
     if private:
@@ -291,6 +291,9 @@ def compile_operation(row, pages, routes, date, limits):
     if page_id == "v5.market.iv":
         success["properties"]["category"] = {"type": "string", "const": "option"}
         success["required"] = ["retCode", "retMsg", "category", "result"]
+    if page_id == "v5.account.account-info":
+        # The documented example and the mainnet response omit this metadata.
+        success["required"] = ["retCode", "retMsg", "result"]
     descriptor = {
         "id": op_id, "profile": "v5", "kind": "rest", "method": method, "path": path,
         "auth": "bybit-rest-v5" if private else "none",

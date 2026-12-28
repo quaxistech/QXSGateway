@@ -40,6 +40,7 @@ namespace quaxis::gateway::access {
         std::set<WithdrawalDestination> withdrawal_destinations{};
         // SHA-256 идентификатора целевого API key, никогда не secret/passphrase.
         std::set<std::string,std::less<>> target_key_hashes{};
+        std::set<std::string,std::less<>> bybit_bot_ids{};
         bool operator==(const Grant&) const=default;
     };
     struct Identity {

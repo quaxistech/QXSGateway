@@ -1,0 +1,18 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "status_code": 0,
+    "detail": {
+      "bot_id": "9007199254740993",
+      "symbol": "BTCUSDT",
+      "quote_token": "USDT",
+      "status": "FUTURE_GRID_STATUS_COMPLETED",
+      "current_position": "",
+      "mark_price": "",
+      "liquidation_price": ""
+    }
+  },
+  "retExtInfo": {},
+  "time": 1700000000000
+}

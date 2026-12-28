@@ -14,6 +14,7 @@ namespace quaxis::gateway::bybit {
         constexpr std::string_view balance_id="bybit.v5.asset.balance.account-coin-balance";
         constexpr std::string_view records_id="bybit.v5.asset.transfer.unitransfer-list";
         constexpr std::string_view validate_id="bybit.v5.bot.futures-grid.validate-input";
+        constexpr std::string_view detail_id="bybit.v5.bot.futures-grid.get-detail";
 
         std::string_view query_field(std::string_view query,std::string_view name) {
             while (!query.empty()) {
@@ -165,6 +166,28 @@ namespace quaxis::gateway::bybit {
             return true;
         }
 
+        bool scoped_grid_detail(const access::Authorization& auth,const catalog::PreparedHttp& request) {
+            const auto body=qxs::parse_json(request.body);
+            const auto* row=body?body->if_object():nullptr;
+            return auth.account&&auth.master&&auth.grant&&auth.account->id!=auth.master->id&&row&&
+                auth.grant->bybit_bot_ids.contains(field(*row,"bot_id"));
+        }
+
+        bool scoped_grid_detail_result(const catalog::PreparedHttp& request,const execution::Inspected& response) {
+            if (!response.result.payload) return false;
+            const auto parsed=qxs::parse_json(response.result.payload->raw);
+            const auto* envelope=parsed?parsed->if_object():nullptr;
+            const auto* result=envelope?envelope->if_contains("result"):nullptr;
+            const auto* outer=result?result->if_object():nullptr;
+            const auto* item=outer?outer->if_contains("detail"):nullptr;
+            const auto* detail=item?item->if_object():nullptr;
+            const auto body=qxs::parse_json(request.body);
+            const auto* row=body?body->if_object():nullptr;
+            if (!detail||!row||field(*detail,"bot_id")!=field(*row,"bot_id")) return false;
+            const auto symbol=field(*detail,"symbol");
+            return symbol.size()>4&&symbol.ends_with("USDT");
+        }
+
         std::expected<Claims,Status> prove_account(const access::Account& account,const access::Account& master,
             const execution::HttpResult& result) {
             if (result.status!=Status::ok||!result.payload||!result.payload->json_valid)
@@ -237,6 +260,11 @@ namespace quaxis::gateway::bybit {
             if (operation.id==validate_id) {
                 contract.authorize_request=scoped_grid_validation;
                 contract.authorize_response=documented_validation_ranges;
+                contract.redact_unverified_response=true;
+            }
+            if (operation.id==detail_id) {
+                contract.authorize_request=scoped_grid_detail;
+                contract.authorize_response=scoped_grid_detail_result;
                 contract.redact_unverified_response=true;
             }
             contracts.emplace(operation.id,std::move(contract));

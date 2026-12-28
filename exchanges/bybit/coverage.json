@@ -53,7 +53,7 @@
     "source": "https://bybit-exchange.github.io/docs/v5/account/account-info",
     "verified_at": "2026-12-19",
     "status": "READY",
-    "reason": "Signed UTA state read with a same-key identity proof; fake upstream only so far."
+    "reason": "Signed UTA state read with same-key identity proof. Mainnet account info and the documented example omit retExtInfo and time."
   },
   {
     "id": "bybit.v5.account.wallet-balance",
@@ -110,6 +110,13 @@
     "verified_at": "2026-12-28",
     "status": "READY",
     "reason": "Non-mutating validation of core USDT settings on a proven child UTA. Ambiguous success codes and optional protection units are rejected; synthetic fixture."
+  },
+  {
+    "id": "bybit.v5.bot.futures-grid.get-detail",
+    "source": "https://bybit-exchange.github.io/docs/v5/bot/futures-grid/get-detail",
+    "verified_at": "2026-12-28",
+    "status": "READY",
+    "reason": "Synthetic read fixture for an operator-attested bot ID bound to one verified subaccount. No discovery, close confirmation or venue effects."
   },
   {
     "id": "bybit.v5.market.adl-alert",

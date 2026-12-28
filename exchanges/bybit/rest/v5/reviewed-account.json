@@ -651,5 +651,41 @@
     "pagination": "none",
     "source": "https://bybit-exchange.github.io/docs/v5/bot/futures-grid/validate-input",
     "verified_at": "2026-12-28"
+  },
+  {
+    "id": "bybit.v5.bot.futures-grid.get-detail",
+    "profile": "v5",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/v5/fgridbot/detail",
+    "auth": "bybit-rest-v5",
+    "permissions": [
+      "uta-read"
+    ],
+    "effect": "read",
+    "parameters": [
+      {
+        "name": "bot_id",
+        "in": "body"
+      }
+    ],
+    "request_schema": "get-detail-request.json",
+    "response_variants": {
+      "success": "get-detail-success.json",
+      "exchange_error": "rest-error.json"
+    },
+    "rate_limits": [
+      {
+        "group": "bybit.v5.bot.futures-grid.get-detail",
+        "scope": "uid",
+        "max": 10,
+        "weight": 1,
+        "window_ms": 1000
+      }
+    ],
+    "retry": "none",
+    "pagination": "none",
+    "source": "https://bybit-exchange.github.io/docs/v5/bot/futures-grid/get-detail",
+    "verified_at": "2026-12-28"
   }
 ]

@@ -102,7 +102,7 @@ if(NOT GATEWAY_SANITIZER STREQUAL "thread")
     add_library(QXSGateway::websocket ALIAS gateway_ws_execution)
     # QXS::server/journal остаются владельцами сетевых и DB протоколов.
     find_package(OpenSSL 3.0 REQUIRED)
-    add_library(gateway_access STATIC src/access/policy.cpp src/access/private_execution.cpp src/access/private_ws.cpp src/access/private_ws_command.cpp src/access/mcp_access.cpp src/access/service.cpp src/exchanges/bitget/private_rest.cpp src/exchanges/bitget/private_ws.cpp src/exchanges/bitget/trading_ws.cpp src/exchanges/bingx/private_rest.cpp src/exchanges/bybit/private_rest.cpp src/exchanges/bybit/rest_signing.cpp)
+    add_library(gateway_access STATIC src/access/policy.cpp src/access/private_execution.cpp src/access/private_ws.cpp src/access/private_ws_command.cpp src/access/mcp_access.cpp src/access/service.cpp src/exchanges/bitget/private_rest.cpp src/exchanges/bitget/private_ws.cpp src/exchanges/bitget/trading_ws.cpp src/exchanges/bingx/private_rest.cpp src/exchanges/bybit/private_rest.cpp src/exchanges/bybit/rest_signing.cpp src/exchanges/bybit/account_inspection.cpp)
     target_link_libraries(gateway_access PUBLIC gateway_config gateway_http_execution gateway_ws_execution
         QXS::server gateway_journal QXS::crypto QXS::concurrency gateway_runtime PRIVATE OpenSSL::Crypto gateway_build_options)
     add_library(QXSGateway::access ALIAS gateway_access)

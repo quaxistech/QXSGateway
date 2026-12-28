@@ -1,4 +1,5 @@
 #include "exchanges/bybit/private_rest.hpp"
+#include "exchanges/bybit/account_inspection.hpp"
 #include "exchanges/bybit/reviewed_rest.hpp"
 #include "exchanges/bybit/rest_signing.hpp"
 #include "exchanges/http_policy.hpp"
@@ -27,6 +28,7 @@ namespace {
     constexpr auto safe_balance="bybit.v5.asset.balance.account-coin-balance";
     constexpr auto transfer_records="bybit.v5.asset.transfer.unitransfer-list";
     constexpr auto validate_grid="bybit.v5.bot.futures-grid.validate-input";
+    constexpr auto detail_grid="bybit.v5.bot.futures-grid.get-detail";
     constexpr auto wallet="bybit.v5.account.wallet-balance";
     constexpr auto account_info="bybit.v5.account.account-info";
     constexpr auto position_info="bybit.v5.position.position";
@@ -223,7 +225,8 @@ namespace {
         check(!g::bybit::sign_rest(post,qxs::encoding::bytes(hmac),signed_at),"no write signing");
     }
 
-    std::shared_ptr<const ac::Policy> policy(const Temp& temp,bool different_proof_key,bool child=false) {
+    std::shared_ptr<const ac::Policy> policy(const Temp& temp,bool different_proof_key,bool child=false,
+        std::string_view bot_id={}) {
         const auto secret=temp.path/"fixture.txt";
         put(secret,hmac);
         const auto credentials=[&](const char* id){
@@ -246,6 +249,11 @@ namespace {
         };
         if (child) data.at("accounts").as_array().emplace_back(bj::object{{"id","child"},{"uid","20002"},
             {"master","master"},{"exchange","bybit"},{"profile","v5"},{"environment","live"}});
+        if (!bot_id.empty()) {
+            auto detail=grant(detail_grid,"primary");
+            detail["bybit_bot_ids"]=bj::array{bot_id};
+            data.at("principals").as_array().front().as_object().at("grants").as_array().push_back(std::move(detail));
+        }
         const auto file=temp.path/"access.json";
         put(file,bj::serialize(data));
         auto loaded=ac::Policy::load(file);
@@ -254,17 +262,27 @@ namespace {
     }
 
     struct Fake final:ex::Transport {
+        std::string time_raw;
         std::string proof_raw,account_raw,wallet_raw,position_raw,open_order_raw,order_list_raw,execution_raw;
         std::string safe_balance_raw,transfer_records_raw;
-        std::string validate_raw;
+        std::string validate_raw,detail_raw;
         unsigned proof_http_status=200;
+        unsigned wallet_http_status=200;
+        bool provisioning_reads=false;
         unsigned proofs=0,reads=0;
         void request_stop()noexcept override{}
         std::expected<void,ex::WireFailure> send(const cat::PreparedHttp& request,ex::Clock::time_point,
             std::stop_token,Completion completion)override {
+            if(request.path=="/v5/market/time"){
+                check(request.origin=="https://api.bybit.com"&&request.method==cat::Method::get&&
+                    request.headers.empty()&&request.query.empty(),"public signing clock request");
+                completion(ex::WireResponse{200,{{"Content-Type","application/json"}},time_raw,0});
+                return {};
+            }
             const bool validation=request.path=="/v5/fgridbot/validate";
+            const bool detail=request.path=="/v5/fgridbot/detail";
             check(request.origin=="https://api.bybit.com"&&request.identity.effect==g::Effect::read&&
-                  (validation?(request.method==cat::Method::post&&request.query.empty()):(
+                  ((validation||detail)?(request.method==cat::Method::post&&request.query.empty()):(
                     request.method==cat::Method::get&&request.body.empty())),"trusted signed read");
             const ac::SignedFields wire{request.query,request.body,request.headers};
             check(header(wire,"X-BAPI-API-KEY")=="fixture-key"&&header(wire,"X-BAPI-SIGN").size()==64,"same synthetic read key");
@@ -276,19 +294,25 @@ namespace {
                 check(request.query.empty(),"account state route");
                 ++reads;raw=&account_raw;
             }else if(request.path=="/v5/position/list"){
-                check(request.query=="category=linear&symbol=BTCUSDT","position exact request");
+                check(request.query==(provisioning_reads?"category=linear&settleCoin=USDT&limit=50":
+                      "category=linear&symbol=BTCUSDT"),"position exact request");
                 ++reads;raw=&position_raw;
             }else if(request.path=="/v5/order/realtime"){
-                check(request.query=="category=linear&symbol=BTCUSDT&openOnly=0&limit=20","open order exact request");
+                check(request.query==(provisioning_reads?"category=linear&settleCoin=USDT&openOnly=0&limit=20":
+                      "category=linear&symbol=BTCUSDT&openOnly=0&limit=20"),"open order exact request");
                 ++reads;raw=&open_order_raw;
             }else if(request.path=="/v5/order/history"){
-                check(request.query=="category=linear&symbol=BTCUSDT&orderStatus=Filled%2CCancelled&limit=20","order history exact request");
+                check(request.query==(provisioning_reads?"category=linear&settleCoin=USDT&limit=20":
+                      "category=linear&symbol=BTCUSDT&orderStatus=Filled%2CCancelled&limit=20"),"order history exact request");
                 ++reads;raw=&order_list_raw;
             }else if(request.path=="/v5/execution/list"){
-                check(request.query=="category=linear&symbol=BTCUSDT&limit=50","execution exact request");
+                check(request.query==(provisioning_reads?"category=linear&settleCoin=USDT&limit=20":
+                      "category=linear&symbol=BTCUSDT&limit=50"),"execution exact request");
                 ++reads;raw=&execution_raw;
             }else if(request.path=="/v5/asset/transfer/query-account-coin-balance"){
-                check(request.query=="memberId=20002&toMemberId=10001&accountType=UNIFIED&toAccountType=FUND&coin=USDT&withTransferSafeAmount=1",
+                check(request.query==(provisioning_reads?
+                      "toMemberId=10001&accountType=UNIFIED&toAccountType=FUND&coin=USDT&withTransferSafeAmount=1":
+                      "memberId=20002&toMemberId=10001&accountType=UNIFIED&toAccountType=FUND&coin=USDT&withTransferSafeAmount=1"),
                       "safe balance exact scoped request");
                 ++reads;raw=&safe_balance_raw;
             }else if(request.path=="/v5/asset/transfer/query-universal-transfer-list"){
@@ -299,15 +323,72 @@ namespace {
                 check(request.body==R"({"symbol":"BTCUSDT","cell_number":20,"min_price":"85000.1","max_price":"95000.0","leverage":"3","grid_type":1,"grid_mode":1,"init_margin":"300"})",
                       "exact native validation body");
                 ++reads;raw=&validate_raw;
+            }else if(detail){
+                check(request.body==R"({"bot_id":"9007199254740993"})","exact approved native bot ID");
+                ++reads;raw=&detail_raw;
             }else{
-                check(request.path=="/v5/account/wallet-balance"&&request.query==query,"wallet exact request");
+                check(request.path=="/v5/account/wallet-balance"&&
+                    request.query==(provisioning_reads?"accountType=UNIFIED&coin=USDT":query),"wallet exact request");
                 ++reads;raw=&wallet_raw;
             }
-            const unsigned status=request.path=="/v5/user/query-api"?proof_http_status:200U;
+            const unsigned status=request.path=="/v5/user/query-api"?proof_http_status:
+                request.path=="/v5/account/wallet-balance"?wallet_http_status:200U;
             completion(ex::WireResponse{status,{{"Content-Type","application/json"}},*raw,0});
             return {};
         }
     };
+
+    void provisioning(const cat::MultiRevision& snapshot,const fs::path& examples) {
+        Fake upstream;
+        upstream.time_raw=read(examples/"time.success.json");
+        auto envelope=bj::parse(read(examples/"apikey-info.success.json")).as_object();
+        auto& payload=envelope.at("result").as_object();
+        payload["readOnly"]=0;
+        payload["isMaster"]=false;
+        payload["parentUid"]="10001";
+        payload["permissions"]=bj::object{{"ContractTrade",bj::array{"Order","Position"}},
+            {"Wallet",bj::array{"SubMemberTransferList"}}};
+        payload["apiKey"]="provider-echo-must-not-be-returned";
+        upstream.proof_raw=bj::serialize(envelope);
+        const auto evidence=g::bybit::inspect_subaccount(snapshot,upstream,qxs::encoding::bytes(hmac));
+        check(evidence&&evidence->uid=="9007199254740993"&&evidence->parent_uid=="10001"&&
+            !evidence->read_only&&evidence->orders&&evidence->positions&&evidence->submember_transfer&&
+            !evidence->withdraw&&upstream.proofs==1&&upstream.reads==0,"exact isolated subaccount identity");
+        const auto wrong=g::bybit::inspect_subaccount(snapshot,upstream,qxs::encoding::bytes(hmac),
+            g::bybit::AccountScope{"9007199254740993","10002"});
+        check(!wrong&&wrong.error()==g::Status::access_denied&&upstream.reads==0,"unapproved parent never receives reads");
+        upstream.provisioning_reads=true;
+        auto account_fixture=bj::parse(read(examples/"account-info.success.json")).as_object();
+        account_fixture.erase("retExtInfo");
+        account_fixture.erase("time");
+        upstream.account_raw=bj::serialize(account_fixture);
+        upstream.wallet_raw=read(examples/"wallet-balance.success.json");
+        upstream.position_raw=read(examples/"position.success.json");
+        upstream.open_order_raw=read(examples/"open-order.success.json");
+        upstream.order_list_raw=read(examples/"order-list.success.json");
+        upstream.execution_raw=read(examples/"execution.success.json");
+        auto balance=bj::parse(read(examples/"account-coin-balance.success.json")).as_object();
+        balance.at("result").as_object()["memberId"]="9007199254740993";
+        upstream.safe_balance_raw=bj::serialize(balance);
+        const g::bybit::AccountScope approved{"9007199254740993","10001"};
+        const auto verified=g::bybit::inspect_subaccount(snapshot,upstream,qxs::encoding::bytes(hmac),approved);
+        check(verified&&verified->reads.size()==7&&upstream.reads==7&&
+            std::ranges::all_of(verified->reads,[](const auto& read){return read.status==g::Status::ok;}),
+            "provisioning scoped reads only");
+        upstream.wallet_http_status=429;
+        upstream.wallet_raw=R"({"retCode":10006,"retMsg":"Too many visits"})";
+        const auto throttled=g::bybit::inspect_subaccount(snapshot,upstream,qxs::encoding::bytes(hmac),approved);
+        check(throttled&&throttled->reads.size()==7&&upstream.reads==9&&
+            throttled->reads.back().status==g::Status::rate_limited&&throttled->reads.back().http_status==0,
+            "no additional send after throttling");
+        payload["isMaster"]=true;
+        upstream.proof_raw=bj::serialize(envelope);
+        const auto master=g::bybit::inspect_subaccount(snapshot,upstream,qxs::encoding::bytes(hmac));
+        check(!master&&master.error()==g::Status::access_denied,"master account cannot be provisioned");
+        const auto before=upstream.proofs;
+        const auto invalid=g::bybit::inspect_subaccount(snapshot,upstream,qxs::encoding::bytes("invalid"));
+        check(!invalid&&upstream.proofs==before,"invalid key never sends a signed request");
+    }
 
     void execution(const cat::MultiRevision& snapshot,const fs::path& examples) {
         const auto endpoint=snapshot.resolve(wallet);
@@ -362,7 +443,7 @@ namespace {
         }
         ac::PrivateContracts contracts;
         g::bybit::register_private_rest(contracts);
-        check(contracts.size()==9&&!contracts.contains(proof)&&!contracts.contains("bybit.v5.order.create")&&
+        check(contracts.size()==10&&!contracts.contains(proof)&&!contracts.contains("bybit.v5.order.create")&&
               !contracts.contains("bybit.v5.bot.futures-grid.create")&&!contracts.contains("bybit.v5.asset.transfer.unitransfer"),
               "closed private allowlist");
 
@@ -591,6 +672,32 @@ namespace {
         protections["min_price"]="095000.000";
         check(invoke(with_wallet,*validate,bj::serialize(protections)).status==g::Status::access_denied&&
               upstream.reads==before_protection,"numerically equal price bounds denied before upstream");
+
+        const auto detail=snapshot.resolve(detail_grid);
+        check(detail.has_value(),"native Grid detail descriptor");
+        auto approved_bot=policy(temp,false,true,"9007199254740993");
+        auto other_bot=policy(temp,false,true,"9007199254740994");
+        ac::PolicySlot detail_slot(approved_bot);
+        ex::RateLimiter detail_limits;
+        ac::PrivateExecutor reader(detail_slot,clock,detail_limits,upstream,nullptr,{},0);
+        const auto detail_request=read(examples/"get-detail.request.json");
+        upstream.detail_raw=read(examples/"get-detail.success.json");
+        const auto read_detail=[&](std::string request) {
+            return reader.execute({*detail,approved_bot,"operator","main",{},std::move(request)},
+                contracts.at(detail_grid),{ex::Clock::now()+2s,{}}).result;
+        };
+        const auto before_detail=upstream.proofs+upstream.reads;
+        check(read_detail(R"({"bot_id":"9007199254740994"})").status==g::Status::access_denied&&
+            upstream.proofs+upstream.reads==before_detail,"foreign bot denied before proof");
+        check(read_detail(detail_request).status==g::Status::ok,"approved bot detail");
+        auto wrong_bot=bj::parse(upstream.detail_raw).as_object();
+        wrong_bot.at("result").as_object().at("detail").as_object()["bot_id"]="9007199254740994";
+        upstream.detail_raw=bj::serialize(wrong_bot);
+        const auto mismatched=read_detail(detail_request);
+        check(mismatched.status==g::Status::schema_mismatch&&!mismatched.payload,"foreign detail concealed");
+        check(!detail_slot.can_publish(approved_bot,*other_bot)&&detail_slot.publish(approved_bot,child),
+            "bot grants require restart to widen and allow revocation");
+        check(read_detail(detail_request).status==g::Status::access_denied,"detail denied after revocation");
     }
 }
 
@@ -604,6 +711,7 @@ int main(int argc,char** argv){
         check(snapshot.has_value(),"compiled catalog");
         market(**snapshot,fs::path(argv[1])/"bybit/examples");
         vectors(**snapshot,argv[2]);
+        provisioning(**snapshot,fs::path(argv[1])/"bybit/examples");
         execution(**snapshot,fs::path(argv[1])/"bybit/examples");
         std::cout<<"Bybit exact HMAC/RSA, clock, account proof and private read contracts passed\n";
         return 0;

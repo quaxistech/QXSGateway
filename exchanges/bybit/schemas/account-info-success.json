@@ -44,9 +44,7 @@
   "required": [
     "retCode",
     "retMsg",
-    "result",
-    "retExtInfo",
-    "time"
+    "result"
   ],
   "additionalProperties": true
 }

@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "bot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    }
+  },
+  "required": [
+    "bot_id"
+  ],
+  "additionalProperties": false
+}

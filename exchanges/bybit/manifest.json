@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "bybit-2026-12-28-r8",
+  "revision": "bybit-2026-12-28-r10",
   "exchange": "bybit",
   "profiles": "profiles.json",
   "schemas": [
@@ -76,7 +76,9 @@
     "unitransfer-list-request.json",
     "unitransfer-list-success.json",
     "validate-input-request.json",
-    "validate-input-success.json"
+    "validate-input-success.json",
+    "get-detail-request.json",
+    "get-detail-success.json"
   ],
   "operations": [
     "rest/v5/market.json",
